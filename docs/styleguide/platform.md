@@ -46,6 +46,8 @@ protected onKeydown(event: KeyboardEvent): void {
   `hx-kbd`. No shortcut is written into a text, a label or a `title`.
 - Only an implemented shortcut is shown: each shown `keys` array has a handler that runs the action on that platform.
 - The control that runs the action has `aria-keyshortcuts` with the names of the table.
+- A menu item shows its shortcut through [`shortcut` of `HxMenuItem`](../components/menu.md#shortcuts); the app's
+  handler uses `hxShortcut(spec).matches` for the same spec.
 
 ```html
 <button
@@ -113,8 +115,6 @@ Found in the Helix apps. They are notes, not rules.
 
 These have no Helix carrier and are therefore no rule yet:
 
-- A shortcut label on an `hx-menu` or `hx-menubar` item:
-  [#1259](https://github.com/GravionLabs/helix/issues/1259).
 - The width and color of scrollbars: [#1260](https://github.com/GravionLabs/helix/issues/1260).
 - A UI font for apps without the `helix-shell` stylesheet:
   [#1247](https://github.com/GravionLabs/helix/issues/1247).

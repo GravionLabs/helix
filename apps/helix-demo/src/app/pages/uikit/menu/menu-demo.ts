@@ -9,6 +9,7 @@ import {
   HxMenu,
   HxMenubar,
   type HxMenuItem,
+  hxShortcut,
   HxStep,
   HxStepList,
   HxStepper,
@@ -49,6 +50,7 @@ import { HxNavigationSection } from '../sections/navigation/navigation-section';
   templateUrl: './menu-demo.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './menu-demo.scss',
+  host: { '(document:keydown)': 'onShortcut($event)' },
 })
 export class MenuDemo {
   protected readonly settings = inject(DemoSettings);
@@ -253,10 +255,21 @@ export class MenuDemo {
     },
   ];
 
+  /** The action the Save or Find item ran last. */
+  readonly lastAction = signal('');
+
   overlayMenuItems: HxMenuItem[] = [
     {
       label: 'Save',
       icon: 'pi pi-save',
+      shortcut: 'Mod+S',
+      command: () => this.lastAction.set('Saved'),
+    },
+    {
+      label: 'Find',
+      icon: 'pi pi-search',
+      shortcut: 'Mod+F',
+      command: () => this.lastAction.set('Find opened'),
     },
     {
       label: 'Update',
@@ -274,4 +287,14 @@ export class MenuDemo {
       icon: 'pi pi-home',
     },
   ];
+
+  /** The menu only shows a shortcut: the page matches the same spec and calls the item's `command`. */
+  protected onShortcut(event: KeyboardEvent): void {
+    const item = this.overlayMenuItems.find(
+      ({ shortcut }) => shortcut && hxShortcut(shortcut).matches(event),
+    );
+    if (!item) return;
+    event.preventDefault();
+    item.command?.({ originalEvent: event, item });
+  }
 }

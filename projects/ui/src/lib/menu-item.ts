@@ -37,4 +37,10 @@ export interface HxMenuItem {
   ariaLabel?: string;
   /** A short text shown next to the label, e.g. a count. */
   badge?: string;
+  /**
+   * An `hxShortcut` spec, e.g. `'Mod+S'`: `hx-menu` and the submenus of `hx-menubar` show it and set
+   * `aria-keyshortcuts`. The menu does not run it: the app's key handler tests `hxShortcut(spec).matches` and calls
+   * the same `command`.
+   */
+  shortcut?: string;
 }

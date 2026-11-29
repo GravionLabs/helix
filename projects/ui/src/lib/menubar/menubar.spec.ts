@@ -180,3 +180,73 @@ describe('HxMenubar', () => {
     expect(queries.at(-1)).toBe('(max-width: 599.98px)');
   });
 });
+
+describe('HxMenubar shortcuts', () => {
+  @Component({
+    imports: [HxMenubar],
+    template: `<hx-menubar ariaLabel="Main" [model]="items" />`,
+  })
+  class ShortcutHost {
+    items: HxMenuItem[] = [
+      { label: 'Search', shortcut: 'Mod+K', command: () => undefined },
+      {
+        label: 'File',
+        shortcut: 'Alt+F',
+        items: [{ label: 'Save', shortcut: 'Mod+S' }, { label: 'Close' }],
+      },
+    ];
+  }
+
+  let fixture: ComponentFixture<ShortcutHost>;
+  const settle = async () => {
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await fixture.whenStable();
+  };
+  const topItems = () => [
+    ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[role=menuitem]'),
+  ];
+  const openFile = async (platform: string) => {
+    document.documentElement.setAttribute('data-platform', platform);
+    await TestBed.configureTestingModule({
+      imports: [ShortcutHost],
+      providers: [provideRouter([])],
+    }).compileComponents();
+    fixture = TestBed.createComponent(ShortcutHost);
+    await settle();
+    topItems()[1].click();
+    await settle();
+    return [...document.querySelectorAll<HTMLElement>('.cdk-overlay-container [role=menuitem]')];
+  };
+
+  afterEach(() => {
+    document.documentElement.removeAttribute('data-platform');
+    document.querySelectorAll('.cdk-overlay-container').forEach((c) => {
+      c.innerHTML = '';
+    });
+  });
+
+  it.each([
+    ['macos', ['⌘', 'S'], 'Meta+S'],
+    ['linux', ['Ctrl', 'S'], 'Control+S'],
+  ])('shows the shortcut of a submenu item on %s', async (platform, keys, aria) => {
+    const [save, close] = await openFile(platform);
+    expect(
+      [...save.querySelectorAll('.hx-menu-shortcut > hx-kbd.hx-kbd-sm kbd')].map((key) =>
+        key.textContent?.trim(),
+      ),
+    ).toEqual(keys);
+    expect(save.getAttribute('aria-keyshortcuts')).toBe(aria);
+    expect(close.querySelector('hx-kbd')).toBeNull();
+    expect(close.hasAttribute('aria-keyshortcuts')).toBe(false);
+  });
+
+  it('shows no shortcut on the top-level items', async () => {
+    await openFile('windows');
+    expect(topItems().length).toBe(2);
+    for (const item of topItems()) {
+      expect(item.querySelector('hx-kbd')).toBeNull();
+      expect(item.hasAttribute('aria-keyshortcuts')).toBe(false);
+    }
+  });
+});
