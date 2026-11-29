@@ -157,12 +157,7 @@
                   <div class="line">demo % <span class="cursor"></span></div>
                 </div>
               } @else {
-                <div class="settings">
-                  <h3>Settings</h3>
-                  <p>
-                    The settings of the app open as a tab, like a pane. Close the tab to go back.
-                  </p>
-                </div>
+                <hx-settings-view [(page)]="settingsPage" [(collapsed)]="settingsCollapsed" />
               }
             </div>
           } @else {

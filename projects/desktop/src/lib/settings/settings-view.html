@@ -1,0 +1,110 @@
+<nav class="hx-settings-nav" aria-label="Settings categories">
+  <hx-field>
+    <input
+      #search
+      hx-input
+      fluid
+      size="small"
+      type="search"
+      class="hx-settings-search"
+      placeholder="Search settings"
+      aria-label="Search settings"
+      [value]="query()"
+      (input)="setQuery($event)"
+      (keydown)="onSearchKeydown($event)"
+    />
+  </hx-field>
+  @if (visibleGroups().length) {
+    <ul class="hx-settings-tree" role="tree" aria-label="Settings">
+      @for (group of visibleGroups(); track group.id) {
+        <li role="none">
+          <div
+            #node
+            class="hx-settings-node hx-settings-group"
+            role="treeitem"
+            [attr.data-node]="'g:' + group.id"
+            [attr.aria-expanded]="expanded(group.id)"
+            aria-selected="false"
+            [attr.tabindex]="tabStop() === 'g:' + group.id ? 0 : -1"
+            (click)="toggleGroup(group.id)"
+            (focus)="focused('g:' + group.id)"
+            (keydown)="onTreeKeydown($event, 'g:' + group.id)"
+          >
+            <svg class="hx-settings-chevron" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M6 4l4 4-4 4" />
+            </svg>
+            {{ group.title }}
+          </div>
+          @if (expanded(group.id)) {
+            <ul class="hx-settings-pages" role="group">
+              @for (entry of group.pages; track entry.id) {
+                <li role="none">
+                  <div
+                    #node
+                    class="hx-settings-node hx-settings-page-node"
+                    role="treeitem"
+                    [attr.data-node]="'p:' + entry.id"
+                    [attr.aria-selected]="current()?.page?.id === entry.id"
+                    [attr.tabindex]="tabStop() === 'p:' + entry.id ? 0 : -1"
+                    (click)="selectPage(entry.id)"
+                    (focus)="focused('p:' + entry.id)"
+                    (keydown)="onTreeKeydown($event, 'p:' + entry.id)"
+                  >
+                    {{ entry.title }}
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </li>
+      }
+    </ul>
+  }
+  <!-- always in the DOM: a live region announces only what changes inside it -->
+  <div class="hx-settings-empty" role="status">
+    @if (query().trim() && !visibleGroups().length) {
+      No settings match.
+    }
+  </div>
+</nav>
+
+<div class="hx-settings-main">
+  @if (current(); as shown) {
+    <header class="hx-settings-header">
+      <h1>
+        <span class="hx-settings-crumb-group">{{ shown.group.title }}</span>
+        <span class="hx-settings-crumb-separator"> › </span>
+        <span>{{ shown.page.title }}</span>
+      </h1>
+    </header>
+    <div class="hx-settings-scroll">
+      <div class="hx-settings-page" [class.hx-settings-page-wide]="shown.page.wide">
+        @for (section of sections(); track section.id) {
+          <section [attr.aria-labelledby]="section.title ? idPrefix + '-section-' + $index : null">
+            @if (section.title) {
+              <h2 [id]="idPrefix + '-section-' + $index">{{ section.title }}</h2>
+            }
+            @if (section.description) {
+              <p class="hx-settings-description">{{ section.description }}</p>
+            }
+            @for (item of section.items; track item.id) {
+              <div class="hx-settings-item">
+                @if (itemTemplate(); as slot) {
+                  <ng-container
+                    [ngTemplateOutlet]="slot.template"
+                    [ngTemplateOutletContext]="{ $implicit: item }"
+                  />
+                } @else {
+                  <span>{{ item.label }}</span>
+                  @if (item.kind === 'readonly') {
+                    <span class="hx-settings-value">{{ item.value() }}</span>
+                  }
+                }
+              </div>
+            }
+          </section>
+        }
+      </div>
+    </div>
+  }
+</div>

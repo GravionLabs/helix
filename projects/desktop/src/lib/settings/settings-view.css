@@ -1,0 +1,166 @@
+/* The settings frame with poimen's proportions. Spacing and type read the `rem` tokens, so the density scales them. */
+:host {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--h-surface-panel);
+  color: var(--h-text-color);
+}
+
+.hx-settings-nav {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  box-sizing: border-box;
+  width: 240px;
+  min-height: 0;
+  padding: var(--h-space-3) var(--h-space-2);
+  gap: var(--h-space-2);
+  overflow-y: auto;
+  border-inline-end: 1px solid var(--h-border-panel);
+}
+
+.hx-settings-tree,
+.hx-settings-pages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hx-settings-node {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--h-space-1);
+  padding: var(--h-space-1) var(--h-space-2);
+  border-radius: var(--h-border-radius-sm);
+  font-size: var(--h-font-size-sm);
+  cursor: pointer;
+  user-select: none;
+}
+
+.hx-settings-node:hover {
+  background: var(--h-surface-hover);
+}
+
+.hx-settings-node:focus-visible {
+  outline: 2px solid var(--h-primary-color);
+  outline-offset: -2px;
+}
+
+.hx-settings-group {
+  font-weight: 600;
+}
+
+.hx-settings-chevron {
+  flex: none;
+  width: var(--h-font-size-sm);
+  height: var(--h-font-size-sm);
+  fill: none;
+  stroke: var(--h-text-muted-color);
+  stroke-width: 1.5;
+}
+
+.hx-settings-group[aria-expanded="true"] .hx-settings-chevron {
+  transform: rotate(90deg);
+}
+
+.hx-settings-page-node {
+  padding-inline-start: var(--h-space-7);
+}
+
+.hx-settings-page-node[aria-selected="true"] {
+  background: var(--h-highlight-background);
+  color: var(--h-highlight-color);
+  font-weight: 600;
+}
+
+/* The marker of the current page: a pill of its own, so it does not follow the corners of the row. */
+.hx-settings-page-node[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  inset-block: var(--h-space-1);
+  inset-inline-start: 0;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--h-primary-color);
+}
+
+.hx-settings-empty:not(:empty) {
+  padding: var(--h-space-1) var(--h-space-2);
+  font-size: var(--h-font-size-sm);
+  color: var(--h-text-muted-color);
+}
+
+.hx-settings-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.hx-settings-header {
+  flex: none;
+  padding: var(--h-space-3) var(--h-space-6);
+  border-bottom: 1px solid var(--h-border-panel);
+}
+
+.hx-settings-header h1 {
+  margin: 0;
+  font-size: var(--h-font-size-md);
+  font-weight: 600;
+}
+
+.hx-settings-crumb-group,
+.hx-settings-crumb-separator {
+  color: var(--h-text-muted-color);
+  font-weight: 400;
+}
+
+.hx-settings-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* One shared cap, left-aligned beside the navigation; the scrollbar stays at the edge of the view. */
+.hx-settings-page {
+  box-sizing: border-box;
+  max-width: 800px;
+  padding: var(--h-space-2) var(--h-space-6) var(--h-space-8);
+}
+
+.hx-settings-page-wide {
+  max-width: 1200px;
+}
+
+.hx-settings-page h2 {
+  margin: var(--h-space-5) 0 var(--h-space-2);
+  font-size: var(--h-font-size-sm);
+  font-weight: 600;
+}
+
+.hx-settings-description {
+  max-width: 80ch;
+  margin: 0 0 var(--h-space-2);
+  font-size: var(--h-font-size-xs);
+  color: var(--h-text-muted-color);
+}
+
+.hx-settings-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--h-space-1) var(--h-space-4);
+  padding: var(--h-space-1) 0;
+  font-size: var(--h-font-size-sm);
+}
+
+.hx-settings-value {
+  color: var(--h-text-muted-color);
+  overflow-wrap: anywhere;
+}

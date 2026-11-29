@@ -120,6 +120,20 @@ describe('DesktopOverviewDemo', () => {
     await render();
     expect(tabs().map((t) => t.textContent?.trim())).toEqual([expect.stringContaining('Settings')]);
     expect(root.querySelector('.side-head h3')?.textContent).toBe('Spaces');
+    expect(root.querySelector('hx-settings-view h1')?.textContent).toContain('Appearance');
+  });
+
+  it('keeps the chosen settings page while the tab is closed', async () => {
+    const node = (key: string) => root.querySelector<HTMLElement>(`[data-node="${key}"]`)!;
+    activity('Settings').click();
+    await render();
+    node('p:server').click();
+    await render();
+    root.querySelector<HTMLButtonElement>('button[aria-label="Close Settings"]')!.click();
+    await render();
+    activity('Settings').click();
+    await render();
+    expect(node('p:server').getAttribute('aria-selected')).toBe('true');
   });
 
   it('filters the spaces by name, branch or pane', async () => {
