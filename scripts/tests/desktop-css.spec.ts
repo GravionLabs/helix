@@ -66,3 +66,34 @@ describe('desktop stylesheet: inset layout of HxAppShell', () => {
     }
   });
 });
+
+describe('desktop stylesheet: active item of the activity bar (#1288)', () => {
+  it('gives every item the same area, 36px wide and 40px high', () => {
+    const item = declarations('.hx-activity-bar-item');
+    expect(item).toContain('width: 36px');
+    expect(item).toContain('height: 40px');
+  });
+
+  it('tints the active item, also while hovered, and keeps the text colour', () => {
+    for (const selector of ['.hx-activity-bar-active', '.hx-activity-bar-active:hover']) {
+      const rules = declarations(selector);
+      expect(rules).toContain('color: var(--h-text-color)');
+      expect(rules).toContain(
+        'background: color-mix(in srgb, var(--h-primary-color) 12%, transparent)',
+      );
+    }
+  });
+
+  it('marks it with a straight pill, as high as the area, 2px beside it', () => {
+    const pill = declarations('.hx-activity-bar-active::before');
+    expect(pill).toContain('inset-block: 0');
+    expect(pill).toContain('inset-inline-start: -5px');
+    expect(pill).toContain('width: 3px');
+    expect(pill).toContain('border-radius: 2px');
+    expect(pill).toContain('background: var(--h-primary-color)');
+  });
+
+  it('draws no inset shadow, which would bend around the corners of the item', () => {
+    expect(declarations('.hx-activity-bar-active')).not.toContain('box-shadow');
+  });
+});
