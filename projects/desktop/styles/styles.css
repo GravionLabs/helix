@@ -33,7 +33,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
+    width: 36px;
     height: 40px;
     padding: 0;
     border: 0;
@@ -50,9 +50,21 @@
     outline: 2px solid var(--h-primary-color);
     outline-offset: -2px;
   }
-  .hx-activity-bar-active {
+  .hx-activity-bar-active,
+  .hx-activity-bar-active:hover {
     color: var(--h-text-color);
-    box-shadow: inset 2px 0 0 var(--h-primary-color);
+    background: color-mix(in srgb, var(--h-primary-color) 12%, transparent);
+  }
+  /* The marker of the active item: a pill beside the tinted area, as high as the area, with a 2px gap.
+     It is an element of its own, so it does not follow the corners of the item. */
+  .hx-activity-bar-active::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: -5px;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--h-primary-color);
   }
   /* One icon size for templates and named icons alike. */
   .hx-activity-bar-icon {
@@ -165,7 +177,11 @@
     inset-block-end: 100%;
     inset-inline-end: 0;
     margin-block-end: 4px;
+    box-sizing: border-box;
     min-width: 200px;
+    max-width: calc(100vw - 8px);
+    max-height: calc(100vh - 34px);
+    overflow: auto;
     padding: 8px 12px;
     border: 1px solid var(--h-content-border-color);
     border-radius: 6px;
@@ -451,4 +467,10 @@
     height: 8px;
     padding: 0;
   }
+}
+
+/* The UI font chosen in the settings (`provideHxSettings`). Unlayered and only while it is set, so it wins over
+   the font of the page and changes nothing otherwise. */
+html[style*="--hx-font-family"] body {
+  font-family: var(--hx-font-family);
 }

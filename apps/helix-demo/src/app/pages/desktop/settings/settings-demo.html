@@ -1,0 +1,29 @@
+<app-source-tabs library="helix-desktop" directory="desktop/settings" componentName="settings-demo">
+  <h2>Settings view</h2>
+  <p>
+    <code>hx-settings-view</code> of <code>&#64;gravionlabs/helix-desktop</code>. The group
+    <strong>Workspace</strong> and its pages are registered by this page;
+    <code>provideHxSettings()</code> is provided by its route, so
+    <strong>Appearance &amp; Behavior</strong> has the shared page "Appearance".
+  </p>
+
+  <div style="height: 520px; border: 1px solid var(--h-content-border-color)">
+    <hx-settings-view [(page)]="page" [(collapsed)]="collapsed" />
+  </div>
+
+  <p>
+    <button hx-button type="button" variant="text" (click)="openEditor()">
+      Open "Editor" (deep link)
+    </button>
+    <button hx-button type="button" variant="text" (click)="openRetired()">
+      Open the retired id "{{ retired }}"
+    </button>
+  </p>
+  <p>
+    Current page id: <code>{{ page() }}</code>
+  </p>
+
+  <ng-template #badge>
+    <span class="status-badge">{{ status() }}</span>
+  </ng-template>
+</app-source-tabs>

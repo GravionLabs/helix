@@ -20,6 +20,8 @@ that status line and links to later records.
 | [0011](0011-hx-field-wiring-context-and-error-visibility.md)                 | How `hx-field` wires a control and when it shows the error                               | proposed |
 | [0012](0012-list-row-roles-tab-stop-and-selected-state.md)                   | Roles, tab stop and selected state of `hx-list`                                          | proposed |
 | [0013](0013-size-classes-for-hx-dialog.md)                                   | Size classes for `hx-dialog`                                                             | accepted |
+| [0014](0014-settings-view-in-helix-desktop.md)                               | Settings view in helix-desktop                                                           | proposed |
+| [0015](0015-color-mode-in-hxtheme.md)                                        | Color mode in HxTheme                                                                    | proposed |
 
 Template:
 

@@ -39,6 +39,9 @@ export type HxPrimaryColor = (typeof HX_PRIMARY_COLORS)[number];
 /** The densities: `comfortable` is the Helix look as it is, `compact` the 13 px root with tighter shell sizes. */
 export const HX_DENSITIES = ['comfortable', 'compact'] as const;
 export type HxDensity = (typeof HX_DENSITIES)[number];
+/** The color modes: a fixed scheme, or `system`, which follows `prefers-color-scheme`. */
+export const HX_COLOR_MODES = ['light', 'dark', 'system'] as const;
+export type HxColorMode = (typeof HX_COLOR_MODES)[number];
 export const HX_SURFACE_NAMES = Object.keys(HX_SURFACES) as HxSurface[];
 export {
   HX_THEME_PRESETS,
@@ -64,7 +67,9 @@ export interface HxThemeOptions {
   manageDark?: boolean;
   /** Where the choice is remembered (localStorage). `null` (the default) remembers nothing. */
   storageKey?: string | null;
-  /** Dark mode when nothing is remembered; by default the system setting (`prefers-color-scheme`). */
+  /** The color mode when nothing is remembered; by default `system` (`prefers-color-scheme`). */
+  mode?: HxColorMode;
+  /** Short for `mode: 'dark'` / `'light'` when nothing is remembered; `mode` wins over it. */
   dark?: boolean;
   /**
    * The preset when nothing is remembered: a bundled one (`helix` by default, `vitepress`, `compact`) or one of
@@ -96,6 +101,8 @@ export const HX_THEME_OPTIONS = new InjectionToken<HxThemeOptions>('HX_THEME_OPT
 });
 
 interface Saved {
+  mode?: HxColorMode;
+  /** Only read: the state remembered before there was a `mode`. */
   dark?: boolean;
   preset?: string;
   primary?: HxPrimaryColor | null;
@@ -178,6 +185,7 @@ const COMPACT_CSS =
  *
  * // anywhere
  * readonly theme = inject(HxTheme);
+ * theme.setMode('system');
  * theme.toggleDark();
  * theme.setPrimary('emerald');
  * theme.setSurface('zinc');
@@ -197,7 +205,8 @@ export class HxTheme {
     ...this.#options.presets,
   };
 
-  readonly #dark = signal(this.#saved.dark ?? this.#options.dark ?? this.#systemDark());
+  readonly #mode = signal(this.#initialMode());
+  readonly #systemDark = signal(false);
   readonly #preset = signal(this.#initialPreset());
   readonly #primary = signal<HxPrimaryColor | null>(
     this.#saved.primary ?? this.#options.primary ?? null,
@@ -211,7 +220,13 @@ export class HxTheme {
       null,
   );
 
-  readonly dark = this.#dark.asReadonly();
+  /** The chosen color mode. */
+  readonly mode = this.#mode.asReadonly();
+  /** Whether dark mode is on; in the mode `system` it follows `prefers-color-scheme`. */
+  readonly dark = computed(() => {
+    const mode = this.#mode();
+    return mode === 'system' ? this.#systemDark() : mode === 'dark';
+  });
   /** The name of the preset in use. */
   readonly preset = this.#preset.asReadonly();
   /** The names of the presets to choose from: the bundled ones, then those of the app. */
@@ -255,12 +270,14 @@ export class HxTheme {
   });
 
   #darkApplied = false;
+  #remembers = true;
   #write: ((css: string) => void) | null = null;
   #remove: (() => void) | null = null;
 
   constructor() {
+    this.#watchSystem();
     effect(() => {
-      const dark = this.#dark();
+      const dark = this.dark();
       if (!this.#browser || this.#options.manageDark === false) return;
       const root = this.#doc.documentElement;
       const doc = this.#doc as Document & { startViewTransition?: (update: () => void) => unknown };
@@ -279,7 +296,7 @@ export class HxTheme {
     });
     effect(() =>
       this.#save({
-        dark: this.#dark(),
+        mode: this.#mode(),
         preset: this.#preset(),
         primary: this.#primary(),
         surface: this.#surface(),
@@ -290,12 +307,28 @@ export class HxTheme {
     inject(DestroyRef).onDestroy(() => this.#remove?.());
   }
 
-  setDark(dark: boolean): void {
-    this.#dark.set(dark);
+  /**
+   * Stops writing to `storageKey`, for an app that keeps the choices itself (a settings file). What was loaded at
+   * start-up stays in use; called before the first change detection, the key is never written.
+   */
+  stopRemembering(): void {
+    this.#remembers = false;
   }
 
+  /** `system` follows `prefers-color-scheme`, also when it changes later. */
+  setMode(mode: HxColorMode): void {
+    if (!HX_COLOR_MODES.includes(mode)) throw new Error(`unknown color mode "${mode}"`);
+    this.#mode.set(mode);
+  }
+
+  /** Sets the mode `dark` or `light`: the system setting is no longer followed. */
+  setDark(dark: boolean): void {
+    this.#mode.set(dark ? 'dark' : 'light');
+  }
+
+  /** Switches to the opposite of what is shown, as a fixed mode. */
   toggleDark(): void {
-    this.#dark.update((dark) => !dark);
+    this.setDark(!this.dark());
   }
 
   /** `null` goes back to the primary colour of the preset. */
@@ -340,9 +373,30 @@ export class HxTheme {
     return option;
   }
 
-  #systemDark(): boolean {
-    const view = this.#doc.defaultView;
-    return this.#browser && !!view?.matchMedia?.('(prefers-color-scheme: dark)').matches;
+  /** The remembered mode (or the `dark` of an older state), else the options, else `system`. */
+  #initialMode(): HxColorMode {
+    const { mode, dark } = this.#saved;
+    const saved = HX_COLOR_MODES.find((m) => m === mode);
+    if (saved) return saved;
+    if (typeof dark === 'boolean') return dark ? 'dark' : 'light';
+    const option = this.#options.mode;
+    if (option !== undefined) {
+      if (!HX_COLOR_MODES.includes(option)) throw new Error(`unknown color mode "${option}"`);
+      return option;
+    }
+    if (this.#options.dark !== undefined) return this.#options.dark ? 'dark' : 'light';
+    return 'system';
+  }
+
+  /** Keeps the system setting current; it is only shown in the mode `system`. */
+  #watchSystem(): void {
+    if (!this.#browser) return;
+    const media = this.#doc.defaultView?.matchMedia?.('(prefers-color-scheme: dark)');
+    if (!media) return;
+    this.#systemDark.set(media.matches);
+    const update = (event: MediaQueryListEvent) => this.#systemDark.set(event.matches);
+    media.addEventListener?.('change', update);
+    inject(DestroyRef).onDestroy(() => media.removeEventListener?.('change', update));
   }
 
   #load(): Saved {
@@ -360,9 +414,12 @@ export class HxTheme {
 
   #save(state: Saved): void {
     const key = this.#options.storageKey;
-    if (!this.#browser || !key) return;
+    if (!this.#browser || !key || !this.#remembers) return;
+    // others may keep values under the same key (the font settings of helix-desktop): they stay
+    const stored: Saved = { ...this.#load(), ...state };
+    delete stored.dark;
     try {
-      this.#doc.defaultView?.localStorage.setItem(key, JSON.stringify(state));
+      this.#doc.defaultView?.localStorage.setItem(key, JSON.stringify(stored));
     } catch {
       // storage full or blocked: the choice just does not survive a reload
     }

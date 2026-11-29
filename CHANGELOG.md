@@ -59,6 +59,7 @@ All notable changes to this project are documented here. Generated with
 
 ### Fixed
 
+- The overlay nav rail of `helix-shell` below 992px is flush with the window again, and the closed rail is fully off screen. Apps can drop their `.helix-nav-rail` override for narrow windows (`top`/`bottom`/`left`, `border-width`, `border-radius`) (#1272)
 - Repair signal-migration spec breakage (batch 1/3: fileupload, scroller, toggleswitch, inputmask, treetable, carousel, selectbutton, slider, toast) (#411)
 - Repair signal-migration spec breakage (batch 2/3: password, skeleton, listbox, panel, speeddial, paginator, select, scrolltop, cascadeselect, splitter, metergroup, menubar, inputnumber, orderlist, editor, scrollpanel, dataview) (#412)
 - Repair signal-migration spec breakage (batch 3/3: menus, dialogs, small components) (#413)

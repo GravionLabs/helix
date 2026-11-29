@@ -18,5 +18,5 @@
 }
 <ng-template #content><ng-content /></ng-template>
 @if (popoverOpen()) {
-  <div class="hx-status-popover"><ng-content select="[hxStatusPopover]" /></div>
+  <div #panel class="hx-status-popover"><ng-content select="[hxStatusPopover]" /></div>
 }

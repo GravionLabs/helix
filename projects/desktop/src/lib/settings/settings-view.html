@@ -1,0 +1,68 @@
+<nav class="hx-settings-nav" aria-label="Settings categories">
+  <hx-field>
+    <input
+      #search
+      hx-input
+      fluid
+      size="small"
+      type="search"
+      class="hx-settings-search"
+      placeholder="Search settings"
+      aria-label="Search settings"
+      [value]="query()"
+      (input)="setQuery($event)"
+      (keydown)="onSearchKeydown($event)"
+    />
+  </hx-field>
+  @if (nodes().length) {
+    <hx-tree
+      #tree
+      class="hx-settings-tree"
+      selectionMode="single"
+      ariaLabel="Settings"
+      [value]="nodes()"
+      [selection]="selection()"
+      (selectionChange)="onSelect(tree, $event)"
+      (nodeExpand)="groupOpened($event.node.key)"
+      (nodeCollapse)="groupClosed(tree, $event.node.key)"
+    >
+      <ng-template hxTreeNode let-node>
+        <!-- hx-tree-node-label: the type-ahead of the tree reads the label from it -->
+        <span class="hx-tree-node-label" [class.hx-settings-group]="node.children">
+          {{ node.label }}
+        </span>
+      </ng-template>
+    </hx-tree>
+  }
+  <!-- always in the DOM: a live region announces only what changes inside it -->
+  <div class="hx-settings-empty" role="status">
+    @if (query().trim() && !visibleGroups().length) {
+      No settings match.
+    }
+  </div>
+</nav>
+
+<div class="hx-settings-main">
+  @if (current(); as shown) {
+    <header class="hx-settings-header">
+      <h1>
+        <span class="hx-settings-crumb-group">{{ shown.group.title }}</span>
+        <span class="hx-settings-crumb-separator"> › </span>
+        <span>{{ shown.page.title }}</span>
+      </h1>
+    </header>
+    <div class="hx-settings-scroll">
+      <div class="hx-settings-page" [class.hx-settings-page-wide]="shown.page.wide">
+        <!-- the page id is part of the key: another page starts with fresh sections, without old errors -->
+        @for (section of sections(); track sectionKey(section)) {
+          <hx-settings-section
+            [section]="section"
+            [headingId]="idPrefix + '-section-' + $index"
+            [hits]="hits(shown.group.title, shown.page.title, section)"
+            [itemTemplate]="itemTemplate()?.template"
+          />
+        }
+      </div>
+    </div>
+  }
+</div>

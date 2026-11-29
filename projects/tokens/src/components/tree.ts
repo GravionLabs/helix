@@ -19,6 +19,10 @@ export const tree = {
     color: '{text.color}',
     hoverColor: '{text.hover.color}',
     selectedColor: '{highlight.color}',
+    // `inherit` and `0px`: a selected row has no weight and no bar of its own until a theme or a host sets them
+    selectedFontWeight: 'inherit',
+    selectedIndicatorColor: '{primary.color}',
+    selectedIndicatorWidth: '0px',
     focusRing: {
       width: '{focus.ring.width}',
       style: '{focus.ring.style}',

@@ -1,16 +1,26 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
 import {
   HELIX_DESKTOP_VERSION,
   HxActivityBar,
   type HxActivityBarItem,
   HxAppShell,
   HxAppToolbar,
+  HxSettingsRegistry,
+  HxSettingsView,
   HxStatusBar,
   HxStatusItem,
   HxStatusVersion,
 } from '@gravionlabs/helix-desktop';
 import { HxInput, HxTabBar, type HxTabBarItem } from '@gravionlabs/helix-ui';
 import { SourceTabsComponent } from '../../../shared/source-tabs/source-tabs';
+import { registerDemoSettings } from './demo-settings';
 
 type PaneState = 'working' | 'blocked' | 'done' | 'idle';
 
@@ -134,7 +144,8 @@ const FILES = [
 
 /**
  * The poimen interface rebuilt on `@gravionlabs/helix-desktop` with sample data: toolbar, activity bar, the
- * spaces sidebar, editor tabs on `HxTabBar` with preview and pinned tabs, an output panel and the status bar.
+ * spaces sidebar, editor tabs on `HxTabBar` with preview and pinned tabs, the settings tab on
+ * `HxSettingsView`, an output panel and the status bar.
  */
 @Component({
   selector: 'app-desktop-overview-demo',
@@ -143,6 +154,7 @@ const FILES = [
     HxActivityBar,
     HxAppShell,
     HxAppToolbar,
+    HxSettingsView,
     HxStatusBar,
     HxStatusItem,
     HxStatusVersion,
@@ -162,6 +174,9 @@ export class DesktopOverviewDemo {
   protected readonly collapsed = signal(false);
   protected readonly sidebarWidth = signal(300);
   protected readonly outputOpen = signal(false);
+  /** The state of the settings view, kept while its tab is closed. */
+  protected readonly settingsPage = signal('appearance-demo');
+  protected readonly settingsCollapsed = signal<readonly string[]>([]);
   protected readonly filter = signal('');
   /** Spaces whose panes are hidden. */
   protected readonly folded = signal<ReadonlySet<string>>(new Set());
@@ -209,6 +224,10 @@ export class DesktopOverviewDemo {
 
   /** The pane of the active tab; null for the settings tab and when no tab is open. */
   protected readonly activePane = computed(() => this.panes.get(this.activeTab() ?? '') ?? null);
+
+  constructor() {
+    inject(DestroyRef).onDestroy(registerDemoSettings(inject(HxSettingsRegistry)));
+  }
 
   protected select(id: string, shell: HxAppShell): void {
     if (id === SETTINGS_TAB) this.openSettings();

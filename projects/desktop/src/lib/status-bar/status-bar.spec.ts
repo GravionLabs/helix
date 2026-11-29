@@ -153,6 +153,75 @@ describe('status bar', () => {
     expect(host.open()).toBe(false);
   });
 
+  describe('popover placement', () => {
+    const windowWidth = 1280;
+    afterEach(() => vi.restoreAllMocks());
+
+    /** jsdom has no layout: gives the popover the box the stylesheet would give it, plus the shift. */
+    const openAt = (left: number, width: number) => {
+      const box = { left, width };
+      vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(windowWidth);
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: Element,
+      ) {
+        const style = (this as HTMLElement).style.transform;
+        const shift = Number(/translateX\((-?[\d.]+)px\)/.exec(style)?.[1] ?? 0);
+        return new DOMRect(box.left + shift, 0, box.width, 100);
+      });
+      const result = setup();
+      result.q<HTMLButtonElement>('#upd button').click();
+      result.fixture.detectChanges();
+      const popover = () => result.q('.hx-status-popover');
+      return { ...result, box, popover };
+    };
+
+    it.each([
+      ['past the left edge', -48, 300, 'translateX(52px)'],
+      ['past the right edge', 1100, 300, 'translateX(-124px)'],
+      ['wider than the window, at its left edge', -100, 1400, 'translateX(104px)'],
+      ['wider than the window, at its right edge', 100, 1400, 'translateX(-96px)'],
+      ['inside the window', 500, 300, ''],
+      ['exactly at the gap on both sides', 4, 1272, ''],
+    ])('keeps a popover %s inside the window', (_case, left, width, transform) => {
+      const { popover } = openAt(left, width);
+      expect(popover().style.transform).toBe(transform);
+    });
+
+    it('places the popover again when the window resizes and when the app renders', () => {
+      const { fixture, box, popover } = openAt(-48, 300);
+      box.left = -10;
+      window.dispatchEvent(new Event('resize'));
+      expect(popover().style.transform).toBe('translateX(14px)');
+      box.left = 500;
+      fixture.componentInstance.channel.set('beta');
+      fixture.detectChanges();
+      expect(popover().style.transform).toBe('');
+    });
+
+    it('places the popover again when its size changes, until it closes', () => {
+      let resized: () => void = () => undefined;
+      const disconnect = vi.fn<() => void>();
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(callback: () => void) {
+            resized = callback;
+          }
+          observe = vi.fn<() => void>();
+          disconnect = disconnect;
+        },
+      );
+      const { fixture, box, popover, host } = openAt(500, 300);
+      box.left = -20;
+      resized();
+      expect(popover().style.transform).toBe('translateX(24px)');
+      host.open.set(false);
+      fixture.detectChanges();
+      expect(disconnect).toHaveBeenCalled();
+      vi.unstubAllGlobals();
+    });
+  });
+
   it('projects the label of an item that is created later inside a block', () => {
     @Component({
       imports: [HxStatusItem],

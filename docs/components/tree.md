@@ -41,4 +41,16 @@ the whole tree.
 
 The look comes from the design tokens `--h-tree-*` (see [Theming](../HELIX-UI.md#theming)); override them in your theme, never the component CSS.
 
+The selected row can carry a bar at its start and its own font weight. Both are off by default
+(`--h-tree-node-selected-indicator-width: 0px`, `--h-tree-node-selected-font-weight: inherit`). With a bar the start
+corners of the row are square. Write the width with a unit, also when it is zero.
+
+```css
+.navigation {
+  --h-tree-node-selected-indicator-width: 2px;
+  --h-tree-node-selected-indicator-color: var(--h-primary-color);
+  --h-tree-node-selected-font-weight: 600;
+}
+```
+
 Part of [`@gravionlabs/helix-ui`](../HELIX-UI.md); all components are listed in the [component reference](README.md).
