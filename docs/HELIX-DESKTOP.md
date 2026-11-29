@@ -196,7 +196,7 @@ The frame: a 240 px navigation with the search field and the tree of groups and 
 
 - Models: `page` (the id of the current page) and `collapsed` (the ids of the closed groups). The app persists both and sets `page` to open a deep link. The id is resolved with `resolve()`, so a retired or unknown id still shows a page; the view does not overwrite it.
 - Groups without pages are not listed. Each section of the page is a `<section>` with its title as `<h2>` and its description; a `wide` page raises the page width from 800 to 1200 px.
-- The tree is an [`hx-tree`](components/tree.md), so it has its keyboard support. Enter, Space or a click on a group opens or closes it, on a page selects it.
+- The tree is an [`hx-tree`](components/tree.md), so it has its keyboard support. Enter, Space or a click on a group opens or closes it, on a page selects it. The current page has the look of a current list row: grey background, bold text and a bar at its start.
 - Ctrl/Cmd+F inside the view focuses the search, Escape clears it. A search lists the matching pages with every group open and says "No settings match." when there is none; the current page stays.
 - Items: until the item controls exist, an item shows its label and, for `readonly`, its value. An `<ng-template hxSettingItem let-item>` inside the view renders every item instead.
 
