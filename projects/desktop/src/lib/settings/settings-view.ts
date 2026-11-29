@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from '@angular/common';
 import {
   afterRenderEffect,
   ChangeDetectionStrategy,
@@ -22,12 +21,14 @@ import {
   HxTreeNodeTemplate,
   type HxTreeSelection,
 } from '@gravionlabs/helix-ui';
-import type { HxSettingItem } from './settings-model';
+import { searchText, searchWords } from './settings-match';
+import type { HxSettingItem, HxSettingsSection } from './settings-model';
 import { hxFilterSettings, HxSettingsRegistry } from './settings-registry';
+import { HxSettingsSectionView } from './settings-section';
 
 /**
  * The content slot of `hx-settings-view`: the template renders one item of the current page. Without it the
- * view shows the label of the item and, for a `readonly` item, its value.
+ * view renders each item as an `hx-field` row with the control of its kind.
  *
  * ```html
  * <hx-settings-view [(page)]="page">
@@ -47,6 +48,8 @@ export class HxSettingItemTemplate {
   }
 }
 
+const NO_HITS: ReadonlySet<string> = new Set();
+
 let nextViewId = 0;
 
 /**
@@ -60,12 +63,17 @@ let nextViewId = 0;
  * ```
  *
  * The tree is an `hx-tree`, so it has its keyboard support; Enter, Space or a click on a group opens or closes
- * it. Ctrl/Cmd+F focuses the search, Escape clears it. A search lists the matching pages with every group open
- * and leaves `collapsed` as it is.
+ * it. Ctrl/Cmd+F focuses the search, Escape clears it. A search lists the matching pages with every group open,
+ * highlights the matching rows of the current page and leaves `collapsed` as it is.
+ *
+ * Each item is an `hx-field` row with the label, the description and the control of its kind. A change calls
+ * `set` (a text field on change or blur). A section with a `form` has a Save button, enabled while `dirty()`;
+ * there `set` only stages the value, and what `set` or `save` throw is shown in the section. Outside a form,
+ * what `set` throws goes to the `ErrorHandler`.
  */
 @Component({
   selector: 'hx-settings-view',
-  imports: [HxField, HxInput, HxTree, HxTreeNodeTemplate, NgTemplateOutlet],
+  imports: [HxField, HxInput, HxSettingsSectionView, HxTree, HxTreeNodeTemplate],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'hx-settings-view',
@@ -134,6 +142,28 @@ export class HxSettingsView {
         }
       });
     });
+  }
+
+  /**
+   * The ids of the items of a section to highlight during a search: every word is in the titles around the
+   * item or in its own texts, and at least one is in its own texts, so a matching title alone marks no row.
+   */
+  protected hits(group: string, page: string, section: HxSettingsSection): ReadonlySet<string> {
+    const words = searchWords(this.query());
+    if (words.length === 0) return NO_HITS;
+    const around = searchText([group, page, section.title]);
+    const matching = section.items.filter((item) => {
+      const own = searchText([item.label, item.description, ...(item.keywords ?? [])]);
+      return (
+        words.some((word) => own.includes(word)) &&
+        words.every((word) => own.includes(word) || around.includes(word))
+      );
+    });
+    return new Set(matching.map((item) => item.id));
+  }
+
+  protected sectionKey(section: HxSettingsSection): string {
+    return `${this.current()?.page.id}/${section.id}`;
   }
 
   protected setQuery(event: Event): void {

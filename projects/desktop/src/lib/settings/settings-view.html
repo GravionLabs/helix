@@ -53,30 +53,14 @@
     </header>
     <div class="hx-settings-scroll">
       <div class="hx-settings-page" [class.hx-settings-page-wide]="shown.page.wide">
-        @for (section of sections(); track section.id) {
-          <section [attr.aria-labelledby]="section.title ? idPrefix + '-section-' + $index : null">
-            @if (section.title) {
-              <h2 [id]="idPrefix + '-section-' + $index">{{ section.title }}</h2>
-            }
-            @if (section.description) {
-              <p class="hx-settings-description">{{ section.description }}</p>
-            }
-            @for (item of section.items; track item.id) {
-              <div class="hx-settings-item">
-                @if (itemTemplate(); as slot) {
-                  <ng-container
-                    [ngTemplateOutlet]="slot.template"
-                    [ngTemplateOutletContext]="{ $implicit: item }"
-                  />
-                } @else {
-                  <span>{{ item.label }}</span>
-                  @if (item.kind === 'readonly') {
-                    <span class="hx-settings-value">{{ item.value() }}</span>
-                  }
-                }
-              </div>
-            }
-          </section>
+        <!-- the page id is part of the key: another page starts with fresh sections, without old errors -->
+        @for (section of sections(); track sectionKey(section)) {
+          <hx-settings-section
+            [section]="section"
+            [headingId]="idPrefix + '-section-' + $index"
+            [hits]="hits(shown.group.title, shown.page.title, section)"
+            [itemTemplate]="itemTemplate()?.template"
+          />
         }
       </div>
     </div>

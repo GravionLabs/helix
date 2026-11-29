@@ -92,30 +92,3 @@
 .hx-settings-page-wide {
   max-width: 1200px;
 }
-
-.hx-settings-page h2 {
-  margin: var(--h-space-5) 0 var(--h-space-2);
-  font-size: var(--h-font-size-sm);
-  font-weight: 600;
-}
-
-.hx-settings-description {
-  max-width: 80ch;
-  margin: 0 0 var(--h-space-2);
-  font-size: var(--h-font-size-xs);
-  color: var(--h-text-muted-color);
-}
-
-.hx-settings-item {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--h-space-1) var(--h-space-4);
-  padding: var(--h-space-1) 0;
-  font-size: var(--h-font-size-sm);
-}
-
-.hx-settings-value {
-  color: var(--h-text-muted-color);
-  overflow-wrap: anywhere;
-}

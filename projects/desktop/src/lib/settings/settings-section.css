@@ -1,0 +1,51 @@
+/* One section of a settings page: heading, item rows and, for a form, the Save button with its error. */
+:host {
+  display: block;
+}
+
+h2 {
+  margin: var(--h-space-5) 0 var(--h-space-2);
+  font-size: var(--h-font-size-sm);
+  font-weight: 600;
+}
+
+.hx-settings-description {
+  max-width: 80ch;
+  margin: 0 0 var(--h-space-2);
+  font-size: var(--h-font-size-xs);
+  color: var(--h-text-muted-color);
+}
+
+.hx-settings-item {
+  padding: var(--h-space-1) 0;
+  font-size: var(--h-font-size-sm);
+}
+
+/*
+ * A row that matches the search: the tint of poimen's hits on the label, which keeps the text readable. The
+ * label belongs to the template of `hx-field`, hence `::ng-deep`.
+ */
+.hx-settings-hit > hx-field ::ng-deep > .hx-field-label {
+  justify-self: start;
+  border-radius: var(--h-border-radius-sm);
+  background: color-mix(in srgb, var(--h-text-color) 22%, transparent);
+}
+
+.hx-settings-value {
+  color: var(--h-text-muted-color);
+  overflow-wrap: anywhere;
+}
+
+.hx-settings-source {
+  color: var(--h-text-muted-color);
+  font-size: var(--h-font-size-xs);
+  overflow-wrap: anywhere;
+}
+
+.hx-settings-actions {
+  margin-top: var(--h-space-2);
+}
+
+.hx-settings-error {
+  margin-top: var(--h-space-2);
+}

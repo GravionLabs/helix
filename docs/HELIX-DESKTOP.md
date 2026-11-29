@@ -159,7 +159,7 @@ The phone layout: the same views, a different shell. A top bar with the menu but
 
 ## Settings
 
-The settings view ([ADR 0014](https://github.com/GravionLabs/helix/blob/main/docs/adr/0014-settings-view-in-helix-desktop.md)): the model, `HxSettingsRegistry`, the search and the frame `HxSettingsView`. The item controls follow.
+The settings view ([ADR 0014](https://github.com/GravionLabs/helix/blob/main/docs/adr/0014-settings-view-in-helix-desktop.md)): the model, `HxSettingsRegistry`, the search and the view `HxSettingsView`.
 
 ```ts
 const settings = inject(HxSettingsRegistry);
@@ -198,7 +198,9 @@ The frame: a 240 px navigation with the search field and the tree of groups and 
 - Groups without pages are not listed. Each section of the page is a `<section>` with its title as `<h2>` and its description; a `wide` page raises the page width from 800 to 1200 px.
 - The tree is an [`hx-tree`](components/tree.md), so it has its keyboard support. Enter, Space or a click on a group opens or closes it, on a page selects it. The current page has the look of a current list row: grey background, bold text and a bar at its start.
 - Ctrl/Cmd+F inside the view focuses the search, Escape clears it. A search lists the matching pages with every group open and says "No settings match." when there is none; the current page stays.
-- Items: until the item controls exist, an item shows its label and, for `readonly`, its value. An `<ng-template hxSettingItem let-item>` inside the view renders every item instead.
+- Items: each is an `hx-field` row with the label, the description as hint and the control of its kind: `toggle` a switch, `select` an `hx-select`, `segmented` an `hx-select-button`, `text` an input, `number` an `hx-input-number`, `action` a button, `readonly` the value and its source. The template of a `custom` item gets the item as `$implicit`. An `<ng-template hxSettingItem let-item>` inside the view renders every item instead of the rows.
+- A change calls `set`; a text field calls it on change or blur, not per keystroke. `disabled()` disables the control (a `custom` template applies it itself). During a search the labels of the matching rows are highlighted.
+- A section with a `form` has a Save button, enabled while `dirty()`, that calls `save()`. There `set` only stages the value, so `get` has to return the staged value. What `set` or `save` throw is shown as an error message in the section; outside a form, what `set` throws goes to Angular's `ErrorHandler`.
 
 ## The tauri entry
 
