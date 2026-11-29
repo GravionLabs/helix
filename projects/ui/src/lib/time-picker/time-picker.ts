@@ -24,6 +24,7 @@ import {
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import type { FormValueControl } from '@angular/forms/signals';
 import { clampTime, isValidDate, withTime } from '../internal/dates';
+import { HX_FIELD } from '../internal/field/context';
 import { parseDateTimeText } from '../internal/field/date-text';
 import { nextId } from '../internal/ids';
 import { HxTimeRow } from '../internal/time-row/time-row';
@@ -59,7 +60,7 @@ export type HxTimePickerValue = Date | null;
     class: 'hx-time-picker',
     '[class.hx-time-picker-inline]': 'inline()',
     '[class.hx-time-picker-disabled]': 'isDisabled()',
-    '[class.hx-time-picker-invalid]': 'invalid()',
+    '[class.hx-time-picker-invalid]': 'showsInvalid()',
     '[class.hx-time-picker-open]': 'open()',
     '[class.hx-time-picker-has-icon]': 'showIcon() && !inline()',
     '[class.hx-filled]': '!inline() && text() !== ""',
@@ -109,6 +110,8 @@ export class HxTimePicker implements ControlValueAccessor, FormValueControl<HxTi
   readonly locale = input<string>();
   readonly ariaLabel = input<string>();
   readonly ariaLabelledby = input<string>();
+  /** The `id` of a text that describes the field. */
+  readonly ariaDescribedby = input<string | null>();
 
   // The signal-forms contract (FormValueControl): value, disabled, invalid, touch.
   readonly value = model<HxTimePickerValue>(null);
@@ -116,13 +119,24 @@ export class HxTimePicker implements ControlValueAccessor, FormValueControl<HxTi
   readonly invalid = input(false, { transform: booleanAttribute });
   readonly touch = output<void>();
 
+  /** The surrounding `hx-field`, when this is the control it wires. */
+  readonly #field = inject(HX_FIELD, { optional: true });
+  protected readonly field = computed(() =>
+    this.#field?.control() === this.#host.nativeElement ? this.#field : null,
+  );
+  // inside a field the control shows as invalid with it (once touched), not as soon as the value is invalid
+  protected readonly showsInvalid = computed(() => this.field()?.invalid() ?? this.invalid());
+  protected readonly describedBy = computed(
+    () => [this.ariaDescribedby(), this.field()?.describedBy()].filter(Boolean).join(' ') || null,
+  );
+
   readonly open = signal(false);
   protected readonly popupId = nextId('hx-time-picker-popup');
   protected readonly positions: ConnectedPosition[] = [
     { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 2 },
     { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -2 },
   ];
-  private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
+  private readonly inputRef = viewChild<ElementRef<HTMLInputElement>>('inputRef');
   private readonly timeRow = viewChild(HxTimeRow);
   /** The text typed and not yet committed; `null` while the field shows the value. */
   readonly #typed = signal<string | null>(null);
@@ -180,7 +194,7 @@ export class HxTimePicker implements ControlValueAccessor, FormValueControl<HxTi
 
   /** Focuses the text field, or the first column of an inline time row (signal forms call this to focus the control). */
   focus(): void {
-    const field = this.field();
+    const field = this.inputRef();
     if (field) field.nativeElement.focus();
     else this.#focusRow();
   }
@@ -227,7 +241,7 @@ export class HxTimePicker implements ControlValueAccessor, FormValueControl<HxTi
   protected close(refocus = false): void {
     if (!this.open()) return;
     this.open.set(false);
-    if (refocus) this.field()?.nativeElement.focus();
+    if (refocus) this.inputRef()?.nativeElement.focus();
   }
 
   protected onAttach(): void {
@@ -276,7 +290,7 @@ export class HxTimePicker implements ControlValueAccessor, FormValueControl<HxTi
       if (parsed && !this.#outsideRange(parsed)) this.#commit(parsed);
     }
     // the binding does not change when the value stays: put the field's text back by hand
-    const field = this.field();
+    const field = this.inputRef();
     if (field) field.nativeElement.value = this.text();
   }
 
