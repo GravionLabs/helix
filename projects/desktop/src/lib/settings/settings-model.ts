@@ -43,6 +43,10 @@ export interface HxSettingsSection {
   readonly form?: HxSettingsForm;
 }
 
+/**
+ * Saves the dependent fields of a section together. The `set` of its items only stages a value, which `get`
+ * returns from then on; `save` stores the staged values.
+ */
 export interface HxSettingsForm {
   readonly dirty: () => boolean;
   readonly save: () => void | Promise<void>;
@@ -111,7 +115,10 @@ export interface HxReadonlySettingItem extends HxSettingItemBase {
   readonly source?: () => string;
 }
 
-/** A control the app renders itself. */
+/**
+ * A control the app renders itself, in the row of the item. The template gets the item as `$implicit`; it
+ * applies `disabled` itself.
+ */
 export interface HxCustomSettingItem extends HxSettingItemBase {
   readonly kind: 'custom';
   readonly template: TemplateRef<unknown>;

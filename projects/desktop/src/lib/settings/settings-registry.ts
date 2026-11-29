@@ -5,6 +5,7 @@ import type {
   HxSettingsPage,
   HxSettingsSection,
 } from './settings-model';
+import { searchText, searchWords } from './settings-match';
 
 /** The id of the shared group "Appearance & Behavior", listed first. */
 export const HX_SETTINGS_GROUP_APPEARANCE = 'appearance-behavior';
@@ -90,11 +91,11 @@ export function hxFilterSettings(
   groups: readonly HxSettingsGroupWithPages[],
   query: string,
 ): readonly HxSettingsGroupWithPages[] {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = searchWords(query);
   if (words.length === 0) return groups;
 
   const matches = (...texts: readonly (string | undefined)[]): boolean => {
-    const haystack = texts.join(' ').toLowerCase();
+    const haystack = searchText(texts);
     return words.every((word) => haystack.includes(word));
   };
 

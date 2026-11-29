@@ -1,0 +1,124 @@
+<section [attr.aria-labelledby]="section().title ? headingId() : null">
+  @if (section().title) {
+    <h2 [id]="headingId()">{{ section().title }}</h2>
+  }
+  @if (section().description) {
+    <p class="hx-settings-description">{{ section().description }}</p>
+  }
+  @for (item of section().items; track item.id) {
+    <div class="hx-settings-item" [class.hx-settings-hit]="hits().has(item.id)">
+      @if (itemTemplate(); as template) {
+        <ng-container
+          [ngTemplateOutlet]="template"
+          [ngTemplateOutletContext]="{ $implicit: item }"
+        />
+      } @else {
+        <hx-field [label]="item.label" [hint]="item.description">
+          @switch (item.kind) {
+            @case ('toggle') {
+              <input
+                #box
+                hx-switch
+                type="checkbox"
+                [checked]="item.get()"
+                [disabled]="item.disabled?.() ?? false"
+                (change)="toggle(item, box)"
+              />
+            }
+            @case ('select') {
+              <hx-select
+                #select
+                size="small"
+                [options]="item.options"
+                [value]="item.get()"
+                [disabled]="item.disabled?.() ?? false"
+                (valueChange)="pick(item, $event, select.value)"
+              />
+            }
+            @case ('segmented') {
+              <!-- a group of buttons takes no label[for]: it is named here -->
+              <hx-select-button
+                #segments
+                size="small"
+                [options]="item.options"
+                [allowEmpty]="false"
+                [ariaLabel]="item.label"
+                [attr.aria-description]="item.description"
+                [value]="item.get()"
+                [disabled]="item.disabled?.() ?? false"
+                (valueChange)="pick(item, $event, segments.value)"
+              />
+            }
+            @case ('text') {
+              <input
+                #field
+                hx-input
+                size="small"
+                type="text"
+                [value]="item.get()"
+                [placeholder]="item.placeholder ?? ''"
+                [disabled]="item.disabled?.() ?? false"
+                (change)="enter(item, field)"
+              />
+            }
+            @case ('number') {
+              <hx-input-number
+                #number
+                size="small"
+                [min]="item.min"
+                [max]="item.max"
+                [step]="item.step ?? 1"
+                [value]="item.get()"
+                [disabled]="item.disabled?.() ?? false"
+                (valueChange)="pick(item, $event, number.value)"
+              />
+            }
+            @case ('action') {
+              <button
+                hx-button
+                size="small"
+                type="button"
+                [severity]="item.severity ?? 'primary'"
+                [attr.aria-description]="item.label"
+                [disabled]="item.disabled?.() ?? false"
+                (click)="run(item)"
+              >
+                {{ item.buttonLabel }}
+              </button>
+            }
+            @case ('readonly') {
+              <span class="hx-settings-value">{{ item.value() }}</span>
+              @if (item.source) {
+                <span class="hx-settings-source">{{ item.source() }}</span>
+              }
+            }
+            @case ('custom') {
+              <ng-container
+                [ngTemplateOutlet]="item.template"
+                [ngTemplateOutletContext]="{ $implicit: item }"
+              />
+            }
+          }
+        </hx-field>
+      }
+    </div>
+  }
+  @if (failure(); as failed) {
+    <hx-message class="hx-settings-error" severity="error">{{ failed.message }}</hx-message>
+  }
+  @if (section().form; as form) {
+    <div class="hx-settings-actions">
+      <button
+        hx-button
+        size="small"
+        type="button"
+        class="hx-settings-save"
+        [loading]="saving()"
+        [disabled]="!form.dirty()"
+        (click)="save(form)"
+      >
+        Save
+      </button>
+    </div>
+  }
+</section>

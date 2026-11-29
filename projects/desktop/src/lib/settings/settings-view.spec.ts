@@ -1,6 +1,13 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ErrorHandler,
+  signal,
+  TemplateRef,
+  viewChild,
+} from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { HxSettingsPage } from './settings-model';
+import type { HxSettingItem, HxSettingsPage, HxSettingsSection } from './settings-model';
 import { HX_SETTINGS_GROUP_GENERAL, HxSettingsRegistry } from './settings-registry';
 import { HxSettingItemTemplate, HxSettingsView } from './settings-view';
 
@@ -349,7 +356,8 @@ describe('HxSettingsView', () => {
       expect(repo.textContent).toContain('1.0.0');
       expect(plain.querySelector('h2')).toBeNull();
       expect(plain.hasAttribute('aria-labelledby')).toBe(false);
-      expect(plain.textContent?.trim()).toBe('Fetch');
+      expect(plain.querySelector('label')!.textContent?.trim()).toBe('Fetch');
+      expect(plain.querySelector('button')!.textContent?.trim()).toBe('Go');
     });
 
     it('follows a readonly value', async () => {
@@ -388,5 +396,436 @@ describe('HxSettingsView', () => {
     expect(root.querySelector('[role="tree"]')).toBeNull();
     expect(root.querySelector('h1')).toBeNull();
     expect(status()).toBe('');
+  });
+});
+
+describe('HxSettingsView rows', () => {
+  let fixture: ComponentFixture<Host>;
+  let root: HTMLElement;
+  let errors: unknown[];
+  const off = signal(false);
+
+  const settle = () => fixture.whenStable();
+  const $ = <T extends HTMLElement = HTMLElement>(selector: string) =>
+    root.querySelector<T>(selector)!;
+  const input = () => $<HTMLInputElement>('.hx-settings-item input');
+  const disabled = () => off();
+
+  async function show(...sections: HxSettingsSection[]): Promise<void> {
+    TestBed.inject(HxSettingsRegistry).registerPage(
+      page('rows', HX_SETTINGS_GROUP_GENERAL, 'Rows', { sections: () => sections }),
+    );
+    fixture = TestBed.createComponent(Host);
+    root = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(root);
+    await settle();
+  }
+
+  const showItem = (item: HxSettingItem) => show({ id: 'one', items: [item] });
+
+  /** A value item over a signal, with a spy for `set`. */
+  function value<T>(initial: T) {
+    const state = signal(initial);
+    const set = vi.fn<(next: T) => void>((next) => state.set(next));
+    return { state, set, item: { id: 'v', label: 'Value', get: state, set, disabled } };
+  }
+
+  async function fire(target: HTMLInputElement, text: string, type: string) {
+    target.value = text;
+    target.dispatchEvent(new Event(type, { bubbles: true }));
+    await settle();
+  }
+
+  async function choose(label: string) {
+    $('.hx-select-trigger').click();
+    await settle();
+    [...document.querySelectorAll<HTMLElement>('.hx-select-option')]
+      .find((o) => o.textContent?.trim() === label)!
+      .click();
+    await settle();
+  }
+
+  const options = [
+    { value: 'a', label: 'Alpha' },
+    { value: 'b', label: 'Beta' },
+  ];
+
+  beforeEach(() => {
+    // jsdom has none; the listbox of `hx-select` calls it
+    Element.prototype.scrollIntoView = () => {};
+    off.set(false);
+    errors = [];
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ErrorHandler, useValue: { handleError: (e: unknown) => errors.push(e) } },
+      ],
+    });
+  });
+
+  afterEach(() => root.remove());
+
+  it('names the control by the label and describes it by the description', async () => {
+    const { item } = value(false);
+    await showItem({ ...item, kind: 'toggle', description: 'Wraps long lines' });
+
+    const label = $<HTMLLabelElement>('.hx-settings-item label');
+    expect(label.textContent?.trim()).toBe('Value');
+    expect(label.htmlFor).toBe(input().id);
+    const hint = document.getElementById(input().getAttribute('aria-describedby')!)!;
+    expect(hint.textContent?.trim()).toBe('Wraps long lines');
+  });
+
+  it('toggle: shows the value, calls set and can be disabled', async () => {
+    const { state, set, item } = value(true);
+    await showItem({ ...item, kind: 'toggle' });
+    expect(input().getAttribute('role')).toBe('switch');
+    expect(input().checked).toBe(true);
+
+    input().click();
+    await settle();
+    expect(set).toHaveBeenCalledExactlyOnceWith(false);
+
+    state.set(true);
+    await settle();
+    expect(input().checked).toBe(true);
+
+    off.set(true);
+    await settle();
+    expect(input().disabled).toBe(true);
+  });
+
+  it('toggle: goes back when set fails, and reports the error', async () => {
+    const error = new Error('read only');
+    await showItem({
+      id: 'v',
+      kind: 'toggle',
+      label: 'Value',
+      get: () => false,
+      set: () => Promise.reject(error),
+    });
+
+    input().click();
+    await settle();
+
+    expect(input().checked).toBe(false);
+    expect(errors).toEqual([error]);
+    expect(root.querySelector('hx-message')).toBeNull();
+  });
+
+  it('select: shows the value, calls set and can be disabled', async () => {
+    const { state, set, item } = value('a');
+    await showItem({ ...item, kind: 'select', options });
+    const trigger = () => $<HTMLButtonElement>('.hx-select-trigger');
+    expect(trigger().textContent?.trim()).toBe('Alpha');
+    expect($<HTMLLabelElement>('.hx-settings-item label').htmlFor).toBe(trigger().id);
+
+    await choose('Beta');
+    expect(set).toHaveBeenCalledExactlyOnceWith('b');
+
+    state.set('a');
+    await settle();
+    expect(trigger().textContent?.trim()).toBe('Alpha');
+
+    off.set(true);
+    await settle();
+    expect(trigger().disabled).toBe(true);
+  });
+
+  it('select: goes back to the value when set does not take the choice', async () => {
+    const set = vi.fn<(next: string) => void>();
+    await showItem({ id: 'v', kind: 'select', label: 'Value', options, get: () => 'a', set });
+
+    await choose('Beta');
+
+    expect(set).toHaveBeenCalledExactlyOnceWith('b');
+    expect($('.hx-select-trigger').textContent?.trim()).toBe('Alpha');
+  });
+
+  it('segmented: shows the value, calls set and can be disabled', async () => {
+    const { set, item } = value('a');
+    await showItem({ ...item, kind: 'segmented', options });
+    const buttons = () => [...root.querySelectorAll<HTMLButtonElement>('hx-select-button button')];
+    const pressed = () => buttons().map((b) => b.getAttribute('aria-pressed'));
+    expect($('hx-select-button').getAttribute('aria-label')).toBe('Value');
+    expect(pressed()).toEqual(['true', 'false']);
+
+    buttons()[0].click();
+    await settle();
+    expect(set).not.toHaveBeenCalled();
+
+    buttons()[1].click();
+    await settle();
+    expect(set).toHaveBeenCalledExactlyOnceWith('b');
+    expect(pressed()).toEqual(['false', 'true']);
+
+    off.set(true);
+    await settle();
+    expect(buttons().every((b) => b.disabled)).toBe(true);
+  });
+
+  it('text: saves on change, not per input event, and can be disabled', async () => {
+    const { state, set, item } = value('main');
+    await showItem({ ...item, kind: 'text', placeholder: 'Branch' });
+    expect(input().value).toBe('main');
+    expect(input().placeholder).toBe('Branch');
+    expect(input().classList).toContain('hx-input-sm');
+
+    await fire(input(), 'd', 'input');
+    await fire(input(), 'dev', 'input');
+    expect(set).not.toHaveBeenCalled();
+
+    await fire(input(), 'dev', 'change');
+    expect(set).toHaveBeenCalledExactlyOnceWith('dev');
+
+    state.set('next');
+    await settle();
+    expect(input().value).toBe('next');
+
+    off.set(true);
+    await settle();
+    expect(input().disabled).toBe(true);
+  });
+
+  it('number: shows the value, calls set within the limits and can be disabled', async () => {
+    const { state, set, item } = value(4);
+    await showItem({ ...item, kind: 'number', min: 2, max: 8, step: 2 });
+    expect(input().value).toBe('4');
+    expect(input().getAttribute('aria-valuemin')).toBe('2');
+    expect(input().getAttribute('aria-valuemax')).toBe('8');
+
+    input().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', cancelable: true }));
+    await settle();
+    expect(set).toHaveBeenCalledExactlyOnceWith(6);
+
+    await fire(input(), '', 'input');
+    expect(set).toHaveBeenCalledTimes(1);
+
+    state.set(8);
+    input().dispatchEvent(new Event('blur'));
+    await settle();
+    expect(input().value).toBe('8');
+
+    off.set(true);
+    await settle();
+    expect(input().disabled).toBe(true);
+  });
+
+  it('action: runs on a click and can be disabled', async () => {
+    const run = vi.fn<() => void>();
+    await showItem({
+      id: 'a',
+      kind: 'action',
+      label: 'Cache',
+      buttonLabel: 'Clear',
+      severity: 'danger',
+      run,
+      disabled,
+    });
+    const button = $<HTMLButtonElement>('.hx-settings-item button');
+    expect(button.textContent?.trim()).toBe('Clear');
+    expect(button.classList).toContain('hx-button-danger');
+
+    button.click();
+    await settle();
+    expect(run).toHaveBeenCalledTimes(1);
+
+    off.set(true);
+    await settle();
+    expect(button.disabled).toBe(true);
+  });
+
+  it('action: reports a failed run', async () => {
+    const error = new Error('busy');
+    await showItem({
+      id: 'a',
+      kind: 'action',
+      label: 'Cache',
+      buttonLabel: 'Clear',
+      run: () => Promise.reject(error),
+    });
+
+    $('.hx-settings-item button').click();
+    await settle();
+
+    expect(errors).toEqual([error]);
+  });
+
+  it('readonly: shows the value and its source', async () => {
+    const path = signal('a.json');
+    await showItem({
+      id: 'r',
+      kind: 'readonly',
+      label: 'Port',
+      value: () => '8080',
+      source: path,
+    });
+
+    expect($('.hx-settings-value').textContent).toBe('8080');
+    expect($('.hx-settings-source').textContent).toBe('a.json');
+  });
+
+  it('custom: renders the template with the item as context', async () => {
+    @Component({
+      changeDetection: ChangeDetectionStrategy.OnPush,
+      template: '<ng-template let-item><b>own {{ item.id }}</b></ng-template>',
+    })
+    class Templates {
+      readonly template = viewChild.required<TemplateRef<unknown>>(TemplateRef);
+    }
+    const templates = TestBed.createComponent(Templates);
+    await templates.whenStable();
+
+    await showItem({
+      id: 'keys',
+      kind: 'custom',
+      label: 'Keys',
+      keywords: [],
+      template: templates.componentInstance.template(),
+    });
+
+    expect($('.hx-settings-item b').textContent).toBe('own keys');
+  });
+
+  describe('form section', () => {
+    const dirty = signal(false);
+    const save = vi.fn<() => void | Promise<void>>();
+    const set = vi.fn<(next: string) => void>();
+    const saveButton = () => $<HTMLButtonElement>('.hx-settings-save');
+    const message = () => root.querySelector('hx-message');
+
+    beforeEach(async () => {
+      dirty.set(false);
+      save.mockReset();
+      set.mockReset().mockImplementation(() => dirty.set(true));
+      await show({
+        id: 'form',
+        form: { dirty, save },
+        items: [{ id: 'host', kind: 'text', label: 'Host', get: () => 'localhost', set }],
+      });
+    });
+
+    it('stages with set and saves with a button that is enabled once dirty', async () => {
+      expect(saveButton().disabled).toBe(true);
+
+      await fire(input(), 'localhost', 'change');
+      expect(saveButton().disabled).toBe(false);
+      expect(save).not.toHaveBeenCalled();
+
+      saveButton().click();
+      await settle();
+      expect(save).toHaveBeenCalledTimes(1);
+      expect(message()).toBeNull();
+    });
+
+    it.each([
+      [
+        'throws',
+        () => {
+          throw new Error('port in use');
+        },
+      ],
+      ['rejects', () => Promise.reject(new Error('port in use'))],
+    ])('shows the error when save %s, until a save succeeds', async (_, failing) => {
+      dirty.set(true);
+      save.mockImplementationOnce(failing);
+      await settle();
+
+      saveButton().click();
+      await settle();
+      expect(message()!.textContent?.trim()).toBe('port in use');
+      expect(message()!.classList).toContain('hx-message-error');
+      expect(errors).toEqual([]);
+
+      saveButton().click();
+      await settle();
+      expect(message()).toBeNull();
+    });
+
+    it('shows the error of set and keeps the typed text, until set succeeds', async () => {
+      set.mockImplementationOnce(() => {
+        throw 'no spaces';
+      });
+
+      await fire(input(), 'a b', 'change');
+      expect(message()!.textContent?.trim()).toBe('no spaces');
+      expect(input().value).toBe('a b');
+
+      await fire(input(), 'ab', 'change');
+      expect(message()).toBeNull();
+    });
+
+    it('does not save twice while a save runs', async () => {
+      let done!: () => void;
+      save.mockImplementation(() => new Promise<void>((resolve) => (done = resolve)));
+      dirty.set(true);
+      await settle();
+
+      saveButton().click();
+      saveButton().click();
+      await settle();
+
+      expect(save).toHaveBeenCalledTimes(1);
+      expect(saveButton().getAttribute('aria-busy')).toBe('true');
+      done();
+      // the save goes on after the promise: let it, then render
+      await new Promise((resolve) => setTimeout(resolve));
+      await settle();
+      expect(saveButton().hasAttribute('aria-busy')).toBe(false);
+    });
+  });
+
+  it('has no Save button without a form', async () => {
+    await showItem({ ...value('x').item, kind: 'text' });
+
+    expect(root.querySelector('.hx-settings-save')).toBeNull();
+  });
+
+  describe('search hits', () => {
+    const hits = () =>
+      [...root.querySelectorAll('.hx-settings-hit label')].map((l) => l.textContent?.trim());
+
+    async function search(text: string) {
+      await fire($<HTMLInputElement>('input[type="search"]'), text, 'input');
+    }
+
+    beforeEach(async () => {
+      await show({
+        id: 'text',
+        title: 'Editor',
+        items: [
+          { ...value(true).item, id: 'wrap', kind: 'toggle', label: 'Word wrap' },
+          {
+            ...value(true).item,
+            id: 'map',
+            kind: 'toggle',
+            label: 'Minimap',
+            description: 'An overview of the file',
+            keywords: ['preview'],
+          },
+        ],
+      });
+    });
+
+    it.each([
+      ['wrap', ['Word wrap']],
+      ['OVERVIEW', ['Minimap']],
+      ['preview', ['Minimap']],
+      ['editor wrap', ['Word wrap']],
+      ['rows', []],
+      ['editor', []],
+      ['zzz', []],
+      ['  ', []],
+    ])('marks the matching rows for "%s"', async (query, expected) => {
+      await search(query);
+
+      expect(hits()).toEqual(expected);
+    });
+
+    it('removes the marks with the search', async () => {
+      await search('wrap');
+      await search('');
+
+      expect(hits()).toEqual([]);
+    });
   });
 });
