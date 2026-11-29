@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import * as sass from 'sass';
 import { describe, expect, it } from 'vitest';
@@ -156,6 +156,49 @@ describe('helix-ui tokens', () => {
     for (let step = 1; step <= 8; step++) {
       expect(tokens).toContain(`--h-space-${step}:${step / 4}rem;`);
     }
+    expect(tokens).toContain(
+      '--h-font-family-sans:"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;',
+    );
+    expect(tokens).toContain(
+      '--h-font-family-mono:ui-monospace, "SF Mono", menlo, monaco, consolas, monospace;',
+    );
+  });
+});
+
+describe('font families of the Helix stylesheets (ADR 0018)', () => {
+  /** The `font-family` and `font` values of a stylesheet that name a family instead of a variable. */
+  const literalFamilies = (source: string) =>
+    [
+      ...source
+        .replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '')
+        .matchAll(/(?<![\w-])(font-family|font)\s*:\s*([^;{}]+)/g),
+    ]
+      .map(([, property, value]) => `${property}: ${value.trim()}`)
+      .filter((declaration) => !/: (inherit|var\(--[\w-]+\))$/.test(declaration));
+
+  it('finds a literal stack, also as a fallback of a variable and in the shorthand', () => {
+    expect(
+      literalFamilies(`a { font-family: monospace; }
+        b { font-family: var(--h-font-family-mono, ui-monospace, monospace); }
+        c { font: 12px sans-serif; }
+        d { font: inherit; font-family: var(--h-font-family-sans); font-size: 1rem; }`),
+    ).toEqual([
+      'font-family: monospace',
+      'font-family: var(--h-font-family-mono, ui-monospace, monospace)',
+      'font: 12px sans-serif',
+    ]);
+  });
+
+  it('leave no literal font stack in projects/*/styles/** or projects/*/src/**/*.scss', () => {
+    const files = globSync(['projects/*/styles/**/*.{css,scss}', 'projects/*/**/src/**/*.scss'], {
+      cwd: ROOT,
+    });
+    expect(files).toContain('projects/ui/styles/kbd.scss');
+    expect(files).toContain('projects/code/git/src/changed-files/changed-files.scss');
+    const found = files.flatMap((file) =>
+      literalFamilies(readFileSync(resolve(ROOT, file), 'utf8')).map((d) => `${file}: ${d}`),
+    );
+    expect(found).toEqual([]);
   });
 });
 

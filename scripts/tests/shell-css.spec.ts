@@ -80,6 +80,17 @@ describe('shell stylesheet build', () => {
     expect(stylesCss).toMatch(/\.dark\\:[^{]*\[data-theme="dark"\][^{]*\{/);
   });
 
+  it.each([
+    ['--helix-font-sans', 'var(--h-font-family-sans)'],
+    ['--helix-font-display', 'var(--helix-font-sans)'],
+    ['--helix-font-mono', 'var(--h-font-family-mono)'],
+  ])('keeps %s as an alias of the font family token', (name, value) => {
+    const values = [...stylesCss.matchAll(new RegExp(`${name}:\\s*([^;}]+)`, 'g'))].map(
+      (m) => m[1],
+    );
+    expect(values).toEqual([value]);
+  });
+
   it('carries the page rules in the opt-in globals.css', () => {
     expect(unlayeredSelectors(globalsCss)).toEqual(expect.arrayContaining(['html', 'body']));
     expect(globalsCss).toMatch(/font-size:\s*14px/);

@@ -8,7 +8,7 @@ pre {
   margin: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-family: var(--h-font-family-mono, ui-monospace, monospace);
+  font-family: var(--h-font-family-mono);
   font-size: 0.875rem;
 }
 
@@ -72,7 +72,7 @@ pre {
   textarea {
     width: 100%;
     box-sizing: border-box;
-    font-family: var(--h-font-family-mono, ui-monospace, monospace);
+    font-family: var(--h-font-family-mono);
     font-size: 0.875rem;
   }
 }

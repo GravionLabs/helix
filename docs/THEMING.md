@@ -38,9 +38,8 @@ The tokens are Aura's, adapted by Helix (decided in [ADR 0001](adr/0001-styling-
   mode `#dfdfd6` and the muted step `surface.400` (`#98989f`). See the [theme audit](migrations/theme-audit.md).
 - **Radius:** Aura's 6 px (`border.radius.md`), for panels and cards alike.
 - **Type:** Inter for text and headings (one family; headings are weight 700 with −0.02em tracking) and the
-  system monospace for code, declared as `--helix-font-sans`, `--helix-font-display` (an alias of sans, so an
-  application can give headings another face) and `--helix-font-mono` by `helix-shell`'s stylesheet. The font file
-  is the application's: the demo loads it from `@fontsource-variable/inter` (self-hosted, no font CDN).
+  system monospace for code: the [font family tokens](#font-families). The font file is the application's: the
+  demo loads it from `@fontsource-variable/inter` (self-hosted, no font CDN).
 
 ## Surface roles
 
@@ -109,6 +108,23 @@ root. The px columns assume the root sizes of `globals.css` and the density; wit
 A component token whose font size, padding, gap or indent equals a step references it (`'{fontSize.sm}'`,
 `'{space.2}'`), so overriding a step changes those components too. Values between the steps and shorthands of
 several lengths are written out, as are widths, heights and icon sizes, which are dimensions rather than spacing.
+
+## Font families
+
+Two tokens in the semantic layer, decided in [ADR 0018](adr/0018-font-family-tokens.md). `tokens.css` of helix-ui
+declares them, so an app without `helix-shell` has them too. They are the same in light and dark.
+
+| Token (`--h-*`)    | Used for | Value                                                             |
+| ------------------ | -------- | ----------------------------------------------------------------- |
+| `font-family-sans` | UI text  | `"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif` |
+| `font-family-mono` | code     | `ui-monospace, "SF Mono", menlo, monaco, consolas, monospace`     |
+
+The font file of Inter is a dependency of `helix-shell` only; without it the stack falls back to the system font.
+
+- The `globals.css` of helix-shell and the `styles.css` of helix-desktop give the `body` the sans family. In
+  helix-desktop the font chosen in the settings (`--hx-font-family`) wins over it.
+- `helix-shell` keeps `--helix-font-sans`, `--helix-font-display` (an alias of `--helix-font-sans`, so an application
+  can give headings another face) and `--helix-font-mono` as aliases of the tokens.
 
 ## In an application
 

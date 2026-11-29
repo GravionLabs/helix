@@ -5,7 +5,7 @@ import { EditorView } from '@codemirror/view';
  * The editor theme of Helix: surfaces, text, cursor, selection, active line, gutters, panels and
  * tooltips, all on `var(--h-*)` values, so the editor follows the light and dark theme and a
  * primary colour that changes at runtime without a rebuild. Font family and size come from
- * `--hx-code-font-family` and `--hx-code-font-size`, with defaults.
+ * `--hx-code-font-family` (default: the `--h-font-family-mono` token) and `--hx-code-font-size`.
  *
  * It needs no import from helix-ui: dark mode is the `.app-dark` class, through CSS only.
  * Pair it with `hxCodeHighlight()` for the syntax colours.
@@ -19,8 +19,7 @@ export function hxCodeTheme(): Extension {
     },
     '&.cm-focused': { outline: 'none' },
     '.cm-scroller': {
-      fontFamily:
-        'var(--hx-code-font-family, ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace)',
+      fontFamily: 'var(--hx-code-font-family, var(--h-font-family-mono, monospace))',
     },
     '.cm-content': { caretColor: 'var(--h-primary-color)' },
     '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--h-primary-color)' },

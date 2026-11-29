@@ -319,6 +319,8 @@
     "--h-font-size-xl": "1.25rem",
     "--h-font-size-2xl": "1.5rem",
     "--h-font-size-3xl": "2rem",
+    "--h-font-family-sans": "\"Inter Variable\", \"Inter\", ui-sans-serif, system-ui, sans-serif",
+    "--h-font-family-mono": "ui-monospace, \"SF Mono\", menlo, monaco, consolas, monospace",
     "--h-focus-ring-width": "1px",
     "--h-focus-ring-style": "solid",
     "--h-focus-ring-color": "var(--h-primary-color)",
