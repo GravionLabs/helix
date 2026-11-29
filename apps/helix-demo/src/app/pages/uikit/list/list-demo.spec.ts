@@ -28,9 +28,9 @@ describe('ListDemo: list rows', () => {
       (r) => r.querySelector('.hx-list-row-label')?.textContent?.trim() === label,
     )!;
 
-  it('shows selected buttons, navigation links with a current page and a listbox', async () => {
+  it('shows selected buttons, navigation links with a current page, row actions and a listbox', async () => {
     const el = (await create()).nativeElement as HTMLElement;
-    expect(el.querySelectorAll('hx-list')).toHaveLength(3);
+    expect(el.querySelectorAll('hx-list')).toHaveLength(4);
     expect(row(el, 'main').getAttribute('aria-pressed')).toBe('true');
     expect(row(el, 'List').getAttribute('aria-current')).toBe('page');
     expect(row(el, 'Theming').getAttribute('aria-selected')).toBe('true');
@@ -45,5 +45,17 @@ describe('ListDemo: list rows', () => {
     expect(row(el, 'release/next').getAttribute('aria-pressed')).toBe('true');
     expect(row(el, 'main').getAttribute('aria-pressed')).toBe('false');
     expect(row(el, 'archive').getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('removes a file with the trailing action of its row', async () => {
+    const fixture = await create();
+    const el = fixture.nativeElement as HTMLElement;
+    const remove = el.querySelector<HTMLElement>('[aria-label="Remove package.json"]')!;
+    expect(remove.tabIndex).toBe(-1);
+    expect(remove.parentElement!.hasAttribute('hxlistitem')).toBe(true);
+    remove.click();
+    await fixture.whenStable();
+    expect(row(el, 'package.json')).toBeUndefined();
+    expect(row(el, 'README.md')).toBeDefined();
   });
 });

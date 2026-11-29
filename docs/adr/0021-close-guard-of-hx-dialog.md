@@ -1,4 +1,4 @@
-# ADR 0020: Close guard of `hx-dialog`
+# ADR 0021: Close guard of `hx-dialog`
 
 - Status: Proposed
 - Date: 2026-11-29
