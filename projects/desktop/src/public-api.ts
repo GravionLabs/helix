@@ -13,6 +13,7 @@ export * from './lib/app-shell/app-toolbar';
 export * from './lib/mobile-shell/bottom-bar';
 export * from './lib/mobile-shell/mobile-shell';
 export * from './lib/platform';
+export * from './lib/settings/provide-settings';
 export * from './lib/settings/settings-model';
 export * from './lib/settings/settings-registry';
 export * from './lib/settings/settings-view';

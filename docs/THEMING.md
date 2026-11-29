@@ -210,6 +210,10 @@ When nothing is remembered, the mode is the `mode` option, else `dark` or `light
 `system`. The remembered state (`storageKey`) stores the mode, not what `system` showed; a state remembered before
 there was a mode, with `dark` only, loads as `dark` or `light`. On the server `system` is light.
 
+`HxTheme` merges its state into what is under `storageKey`, so other values kept there stay (the font settings of
+`helix-desktop`). `stopRemembering()` stops all writes, for an app that keeps the choices in a settings file of its own
+(`provideHxSettings` calls it when it gets a `store`).
+
 ### An app that owns its dark mode
 
 With `manageDark: false`, `HxTheme` never writes to `<html>`. `dark()` and `setDark()` still drive the colour

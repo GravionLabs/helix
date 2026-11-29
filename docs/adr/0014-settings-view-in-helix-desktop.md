@@ -68,6 +68,10 @@ that needs Tauri reaches it through the closures the app supplies.
 Helix registers the groups "Appearance & Behavior" (`appearance-behavior`, order 0) and "General" (`general`, order 1000) from the start. Apps register their own groups between
 the two by `order` and may add pages to both.
 
+`provideHxSettings` adds the page "Appearance". Its values are `HxTheme`'s and two font settings that are remembered
+in the browser; this is the one exception to "the view stores no settings". An app that keeps them itself supplies an
+`HxAppearanceStore`; then `HxTheme.stopRemembering()` keeps the theme from storing them a second time.
+
 ### Saving
 
 - A single value is saved when `set` is called; there is no page-wide Save button.

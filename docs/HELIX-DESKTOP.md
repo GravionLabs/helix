@@ -202,6 +202,63 @@ The frame: a 240 px navigation with the search field and the tree of groups and 
 - A change calls `set`; a text field calls it on change or blur, not per keystroke. `disabled()` disables the control (a `custom` template applies it itself). During a search the labels of the matching rows are highlighted.
 - A section with a `form` has a Save button, enabled while `dirty()`, that calls `save()`. There `set` only stages the value, so `get` has to return the staged value. What `set` or `save` throw is shown as an error message in the section; outside a form, what `set` throws goes to Angular's `ErrorHandler`.
 
+### Appearance settings
+
+`provideHxSettings(options?)` registers the shared page "Appearance" (id `appearance`,
+`HX_SETTINGS_PAGE_APPEARANCE`) in "Appearance & Behavior" and applies the remembered values at start-up. "General" gets
+no page from Helix; apps add pages to it. Add it next to `provideHxTheme`.
+
+```ts
+providers: [provideHxTheme({ storageKey: 'my-app-theme' }), provideHxSettings()];
+```
+
+- Section "Theme": `Light` / `Dark` / `System` (`HxTheme.mode`) and the density `Comfortable` / `Compact`
+  (`HxTheme.density`). `appearance.density: false` hides the density.
+- Section "Fonts": the UI font family (empty: the font of the app) and the root font size, 10 to 24 px. They are
+  written to `<html>` as `--hx-font-family` and `font-size`; the desktop `styles.css` gives the `body` that family. While no
+  size is chosen, nothing is written and the field shows the size of the density (14 or 13). A chosen size wins over the
+  13 px root of `compact`.
+- The fonts are remembered under the `storageKey` of `HxTheme`, or under `fontStorageKey`. Without either, they are not
+  remembered.
+- `appearance.extraSections` (`() => HxSettingsSection[]`) adds sections of the app after the built-in ones.
+
+An app that keeps these values in its own settings file passes `appearance.store`:
+
+```ts
+provideHxSettings({
+  appearance: {
+    store: {
+      mode, // signals
+      setMode: (value) => save({ mode: value }),
+      uiFontFamily,
+      setUiFontFamily: (value) => save({ uiFontFamily: value }),
+      uiFontSize,
+      setUiFontSize: (value) => save({ uiFontSize: value }),
+      density, // optional, together with setDensity
+      setDensity: (value) => save({ density: value }),
+    },
+  },
+});
+```
+
+- The page reads and writes only the store. Its values are applied to `HxTheme` and `<html>` in effects, so a settings
+  file that is loaded again updates both. `HxTheme` writes nothing to its `storageKey` (`stopRemembering()`), also not
+  primary colour, surface or preset: an app with a store keeps those itself too.
+- Without `density` and `setDensity` the page has no density item. `uiFontSize` is always applied, so it sets the root
+  size also in `compact`.
+- A color scheme that fixes light or dark calls `HxTheme.setDark()` and does not touch the stored mode: the page shows
+  the store's mode. The store's mode is applied again only when it changes, so the scheme keeps its choice with an effect
+  that reads `theme.mode()`:
+
+```ts
+effect(() => {
+  const fixed = scheme().dark; // undefined: the scheme leaves the mode to the settings
+  if (fixed !== undefined && theme.mode() !== (fixed ? 'dark' : 'light')) theme.setDark(fixed);
+});
+```
+
+When such a scheme is left, call `theme.setMode(store.mode())`.
+
 ## The tauri entry
 
 `@tauri-apps/plugin-updater`, `plugin-process` and `api` are optional peer dependencies, loaded on first use. The plugin calls sit behind `HxUpdateBackend` (`check`, `install`, `relaunch`); provide `HX_UPDATE_BACKEND` to replace it in tests. Outside Tauri the backend is `noopUpdateBackend`.

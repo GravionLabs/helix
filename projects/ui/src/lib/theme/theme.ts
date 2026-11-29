@@ -270,6 +270,7 @@ export class HxTheme {
   });
 
   #darkApplied = false;
+  #remembers = true;
   #write: ((css: string) => void) | null = null;
   #remove: (() => void) | null = null;
 
@@ -304,6 +305,14 @@ export class HxTheme {
     );
     // an instance that is not the root one (provided on a component) takes its overrides with it
     inject(DestroyRef).onDestroy(() => this.#remove?.());
+  }
+
+  /**
+   * Stops writing to `storageKey`, for an app that keeps the choices itself (a settings file). What was loaded at
+   * start-up stays in use; called before the first change detection, the key is never written.
+   */
+  stopRemembering(): void {
+    this.#remembers = false;
   }
 
   /** `system` follows `prefers-color-scheme`, also when it changes later. */
@@ -405,9 +414,12 @@ export class HxTheme {
 
   #save(state: Saved): void {
     const key = this.#options.storageKey;
-    if (!this.#browser || !key) return;
+    if (!this.#browser || !key || !this.#remembers) return;
+    // others may keep values under the same key (the font settings of helix-desktop): they stay
+    const stored: Saved = { ...this.#load(), ...state };
+    delete stored.dark;
     try {
-      this.#doc.defaultView?.localStorage.setItem(key, JSON.stringify(state));
+      this.#doc.defaultView?.localStorage.setItem(key, JSON.stringify(stored));
     } catch {
       // storage full or blocked: the choice just does not survive a reload
     }
