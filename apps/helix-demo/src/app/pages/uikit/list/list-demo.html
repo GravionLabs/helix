@@ -46,6 +46,39 @@
     </section>
 
     <section>
+      <h2 class="demo-title">Row actions</h2>
+      <hx-list aria-label="Recent files">
+        @for (file of files(); track file) {
+          <div hxListItem>
+            <button
+              hx-list-row
+              type="button"
+              [selected]="openFile() === file"
+              (click)="openFile.set(file)"
+            >
+              <span class="hx-list-row-icon pi pi-file" aria-hidden="true"></span>
+              <span class="hx-list-row-label">{{ file }}</span>
+            </button>
+            <button
+              hx-button
+              hxListRowAction
+              type="button"
+              iconOnly
+              size="small"
+              variant="text"
+              severity="danger"
+              [attr.aria-label]="'Remove ' + file"
+              [hx-tooltip]="'Remove ' + file"
+              (click)="removeFile(file)"
+            >
+              <span class="pi pi-times hx-button-icon" aria-hidden="true"></span>
+            </button>
+          </div>
+        }
+      </hx-list>
+    </section>
+
+    <section>
       <h2 class="demo-title">Listbox of results</h2>
       <hx-list role="listbox" aria-label="Results">
         @for (item of results; track item.title) {
