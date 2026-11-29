@@ -23,6 +23,8 @@ that status line and links to later records.
 | [0014](0014-settings-view-in-helix-desktop.md)                               | Settings view in helix-desktop                                                           | proposed |
 | [0015](0015-color-mode-in-hxtheme.md)                                        | Color mode in HxTheme                                                                    | proposed |
 | [0016](0016-component-test-harnesses-in-helix-ui-testing.md)                 | Component test harnesses in `@gravionlabs/helix-ui/testing`                              | proposed |
+| [0017](0017-platform-shortcuts-in-helix-ui.md)                               | Platform shortcuts in helix-ui                                                           | proposed |
+| [0019](0019-hx-field-single-input-composite-controls.md)                     | Single-input composite controls in `hx-field`                                            | proposed |
 
 Template:
 

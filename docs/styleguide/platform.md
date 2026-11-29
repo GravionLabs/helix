@@ -15,8 +15,8 @@ of [Helix Desktop](../HELIX-DESKTOP.md) ([ADR 0005](../adr/0005-helix-desktop-pa
 
 ## Ctrl and Cmd
 
-"Apple" below means `getHxPlatform()` returns `macos` or `ios`. A browser build returns `web` on every operating
-system, so the switch decides this for Tauri apps only.
+"Apple" below means `data-platform` is `macos` or `ios`, or, without `data-platform` or with `web` (a browser build),
+the browser names a Mac, iPhone or iPad.
 
 | Key     | Label in `keys` on Apple | Label elsewhere | `aria-keyshortcuts` |
 | ------- | ------------------------ | --------------- | ------------------- |
@@ -25,15 +25,19 @@ system, so the switch decides this for Tauri apps only.
 | Alt     | `⌥`                      | `Alt`           | `Alt`               |
 | Shift   | `⇧`                      | `Shift`         | `Shift`             |
 
-- The main modifier of an app shortcut is Command on Apple and Control elsewhere. The label, `aria-keyshortcuts` and
-  the key handler (`event.metaKey` or `event.ctrlKey`) of one shortcut take it from the same `getHxPlatform()` value.
-- `keys` lists the modifiers before the key; on Apple in the order `⌃`, `⌥`, `⇧`, `⌘`.
-- The app sets no `separator` on `hx-kbd`: the default is none on macOS and `+` elsewhere.
+- A shortcut is one `hxShortcut('Mod+…')`: its `keys` go to `hx-kbd` or `hxTooltipShortcut`, its `aria` to
+  `aria-keyshortcuts`, its `matches` into the key handler; no app tests `metaKey` or `ctrlKey` itself.
+- `Mod` is the main modifier of an app shortcut: Command on Apple and Control elsewhere.
+- The app sets no `separator` on `hx-kbd`: the default is none on Apple and `+` elsewhere.
 
 ```ts
-const apple = ['macos', 'ios'].includes(getHxPlatform());
-const searchKeys = [apple ? '⌘' : 'Ctrl', 'K'];
-const searchAria = apple ? 'Meta+K' : 'Control+K';
+protected readonly searchShortcut = hxShortcut('Mod+K');
+
+protected onKeydown(event: KeyboardEvent): void {
+  if (!this.searchShortcut.matches(event)) return;
+  event.preventDefault();
+  this.search();
+}
 ```
 
 ## Shortcut labels
@@ -49,8 +53,8 @@ const searchAria = apple ? 'Meta+K' : 'Control+K';
   iconOnly
   aria-label="Search"
   hx-tooltip="Search"
-  [hxTooltipShortcut]="searchKeys"
-  [attr.aria-keyshortcuts]="searchAria"
+  [hxTooltipShortcut]="searchShortcut.keys"
+  [attr.aria-keyshortcuts]="searchShortcut.aria"
   (click)="search()"
 >
   <span class="hx-button-icon pi pi-search" aria-hidden="true"></span>
@@ -109,8 +113,6 @@ Found in the Helix apps. They are notes, not rules.
 
 These have no Helix carrier and are therefore no rule yet:
 
-- Resolving Command or Control for labels, `aria-keyshortcuts` and handlers, also in a browser build:
-  [#1245](https://github.com/GravionLabs/helix/issues/1245).
 - A shortcut label on an `hx-menu` or `hx-menubar` item:
   [#1259](https://github.com/GravionLabs/helix/issues/1259).
 - The width and color of scrollbars: [#1260](https://github.com/GravionLabs/helix/issues/1260).

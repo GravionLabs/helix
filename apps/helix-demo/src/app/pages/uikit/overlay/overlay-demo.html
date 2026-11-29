@@ -88,6 +88,16 @@
           >
             Palette
           </button>
+          <button
+            hx-button
+            type="button"
+            hx-tooltip="Search"
+            [hxTooltipShortcut]="searchShortcut.keys"
+            [attr.aria-keyshortcuts]="searchShortcut.aria"
+            (click)="search()"
+          >
+            Search
+          </button>
         </div>
         <h2 class="demo-title mt-4 mb-2!">Kbd</h2>
         <div class="flex flex-wrap items-center gap-4">

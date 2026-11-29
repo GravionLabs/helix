@@ -20,6 +20,23 @@ import type { Subscription } from 'rxjs';
 import { HX_FIELD, type HxFieldContext } from '../internal/field/context';
 import { nextId } from '../internal/ids';
 
+/**
+ * The composite Helix controls: the field wires their host, matched before any `input` inside, and writes nothing
+ * into it. Each reads `HX_FIELD` and binds the attributes itself; the label points at its `target`.
+ */
+const COMPOSITE_CONTROLS: Readonly<Record<string, string>> = {
+  'hx-select': '.hx-select-trigger',
+  'hx-input-number': 'input',
+  'hx-password': 'input',
+  'hx-auto-complete': '.hx-auto-complete-input',
+  'hx-date-picker': '.hx-date-picker-input',
+  'hx-date-time-picker': '.hx-date-time-picker-input',
+  'hx-time-picker': '.hx-time-picker-input',
+};
+
+/** In document order a composite host comes before the elements in its template. */
+const CONTROL_SELECTOR = [...Object.keys(COMPOSITE_CONTROLS), 'input, textarea, select'].join(', ');
+
 interface ControlState {
   invalid: boolean;
   touched: boolean;
@@ -28,9 +45,11 @@ interface ControlState {
 }
 
 /**
- * A form field around one control (`hx-input`, `hx-checkbox`, `hx-radio`, `hx-switch` or `hx-select`): the label,
- * the hint, the error and the required marker, with `id`/`for`, `aria-describedby`, `aria-invalid` and
- * `aria-required` wired for it. The control stays what it is, in template-driven, reactive and signal forms.
+ * A form field around one control (`hx-input`, `hx-checkbox`, `hx-radio`, `hx-switch`, `hx-select`,
+ * `hx-input-number`, `hx-password`, `hx-auto-complete`, `hx-date-picker`, `hx-date-time-picker` or
+ * `hx-time-picker`): the label, the hint, the error and the required marker, with `id`/`for`, `aria-describedby`,
+ * `aria-invalid` and `aria-required` wired for it. The control stays what it is, in template-driven, reactive and
+ * signal forms.
  *
  * ```html
  * <hx-field label="Email" hint="We never share it">
@@ -156,7 +175,7 @@ export class HxField implements HxFieldContext, AfterContentChecked {
   }
 
   #wire(): void {
-    const control = this.box().nativeElement.querySelector('hx-select, input, textarea, select');
+    const control = this.box().nativeElement.querySelector(CONTROL_SELECTOR);
     if (control !== this.control()) {
       this.control.set(control);
       this.#written.clear();
@@ -166,9 +185,10 @@ export class HxField implements HxFieldContext, AfterContentChecked {
       this.labelFor.set(null);
       return;
     }
-    // a select binds the context itself: its focusable element is a button in its own template
-    if (control.localName === 'hx-select') {
-      this.labelFor.set(control.querySelector('.hx-select-trigger')?.id || null);
+    // a composite control binds the context itself: its focusable element is in its own template
+    const target = COMPOSITE_CONTROLS[control.localName];
+    if (target) {
+      this.labelFor.set(control.querySelector(target)?.id || null);
       return;
     }
     if (!control.id) control.id = this.controlId;
