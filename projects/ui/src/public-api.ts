@@ -256,7 +256,11 @@ export {
   type HxToastSeverity,
 } from './lib/toast/message-service';
 export { HxToast, HxToastItem, type HxToastPosition } from './lib/toast/toast';
-export { HxToggleButton, type HxToggleButtonSize } from './lib/toggle-button/toggle-button';
+export {
+  HxToggleButton,
+  HxToggleButtonIcon,
+  type HxToggleButtonSize,
+} from './lib/toggle-button/toggle-button';
 export { HxToolbar } from './lib/toolbar/toolbar';
 export { HxTooltip, type HxTooltipEvent, type HxTooltipPosition } from './lib/tooltip/tooltip';
 export {
