@@ -130,6 +130,9 @@ tokens. So a row has one size.
 - The list has an `aria-label` or `aria-labelledby`.
 - A row is a `button type="button"` for an action or an `a` for a destination. It holds no other button, link or
   field.
+- A second action on a row is an icon-only `hx-button` with `hxListRowAction` next to the row in an `hxListItem`, with
+  `aria-label` and `hx-tooltip`; it is reached with ArrowRight; never a button inside the row. See
+  [Row actions](../components/list-row.md#row-actions).
 - Its content sits in `.hx-list-row-icon`, `.hx-list-row-label` and `.hx-list-row-meta`.
 - The chosen row has `selected`, the open page or item has `current`. The app draws neither state itself.
 - `role="listbox"` is for a list whose rows are the options of a choice.
@@ -141,10 +144,3 @@ tokens. So a row has one size.
 | Rows with columns, small and static       | [`table[hx-table]`](../components/table.md)                                                     |
 | Columns with sorting, paging or selection | [`hx-data-table`](../components/data-table.md), or AG Grid through `@gravionlabs/helix-ag-grid` |
 | A hierarchy                               | [`hx-tree`](../components/tree.md)                                                              |
-
-## Not carried yet
-
-These have no Helix carrier and are therefore no rule yet:
-
-- A second action on a list row, such as a trailing remove button:
-  [#1256](https://github.com/GravionLabs/helix/issues/1256).
