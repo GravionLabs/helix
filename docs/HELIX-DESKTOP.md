@@ -46,6 +46,24 @@ A Tauri app on Helix needs this `app.security` block in `src-tauri/tauri.conf.js
 
 **Why it shows only in installers:** with `"devCsp": null`, `tauri dev` runs without any policy. Set `devCsp` to the same policy, plus what the dev server needs (for example `ws://localhost:<port>` in `connect-src` for live reload), so a CSP problem shows during development. Passing nonces through instead (Angular `CSP_NONCE`, AG Grid `styleNonce`) does not work, because Tauri does not hand its nonces to the app.
 
+## Window size
+
+`HX_WINDOW_MIN_WIDTH` (720) and `HX_WINDOW_MIN_HEIGHT` (480) are the smallest size of a desktop window in CSS px. From that size up `hx-app-shell`, with the sidebar at its default width, lays out without horizontal scroll: its main column shrinks, and only an inner scroll region (a table, a code view) scrolls sideways. A JSON file cannot import a constant, so a Tauri app writes the values into the main window of `src-tauri/tauri.conf.json`:
+
+```json
+"app": {
+  "windows": [
+    {
+      "label": "main",
+      "minWidth": 720,
+      "minHeight": 480
+    }
+  ]
+}
+```
+
+The rule for apps is in the [style guide](styleguide/platform.md#window-size).
+
 ## HxActivityBar
 
 The 48 px icon rail at the far left. It selects the sidebar view, opens tab views and holds actions.
