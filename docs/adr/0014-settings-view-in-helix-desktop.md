@@ -2,7 +2,7 @@
 
 - Status: Proposed
 - Date: 2026-11-29
-- Issues: #1276, #1275, #1274
+- Issues: #1276, #1275, #1274, #1278
 - Builds on: [ADR 0005](0005-helix-desktop-package.md), [ADR 0012](0012-list-row-roles-tab-stop-and-selected-state.md)
 
 ## Context
@@ -40,6 +40,9 @@ that needs Tauri reaches it through the closures the app supplies.
   `custom` items and add no item kind.
 - `order` sorts the registered entries.
 - Registration returns an unregister function, so a feature or plugin removes what it added.
+- `HxSettingsRegistry`, provided in the root, holds the groups and pages. An entry replaces one with the same id; an
+  entry without `order` counts as 100. A page of a group that is not registered is an error, so a mistyped group id does
+  not hide a page.
 
 ### Search
 
@@ -56,8 +59,8 @@ that needs Tauri reaches it through the closures the app supplies.
 
 ### Shared groups
 
-Helix registers the groups "Appearance & Behavior" (first) and "General" (last). Apps register their own groups between
-the two by `order`.
+Helix registers the groups "Appearance & Behavior" (`appearance-behavior`, order 0) and "General" (`general`, order 1000) from the start. Apps register their own groups between
+the two by `order` and may add pages to both.
 
 ### Saving
 
