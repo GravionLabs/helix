@@ -2,8 +2,8 @@
 // current: a few grouped pull requests a week against the default branch, gated by CI, merged by a person (no automerge).
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
-  // github>GravionLabs/ci: 7 days minimum release age (security fixes and GravionLabs/ci exempt), actions pinned to
-  // commit SHAs. No minimum release age is set here.
+  // github>GravionLabs/ci: 7 days minimum release age (security fixes and GravionLabs/ci exempt), external actions
+  // pinned to commit SHAs, GravionLabs/ci at @v1. No minimum release age is set here.
   extends: [
     'config:recommended',
     ':semanticCommits',
