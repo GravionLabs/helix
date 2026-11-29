@@ -195,6 +195,14 @@ describe('HelixNavRail', () => {
       expect(fixture.nativeElement.querySelector('.helix-nav-rail-list').hidden).toBe(true);
     });
 
+    it('leaves Ctrl+Shift+K and, outside Apple, Meta+K to others', () => {
+      for (const init of [{ ctrlKey: true, shiftKey: true }, { metaKey: true }]) {
+        const event = new KeyboardEvent('keydown', { key: 'k', cancelable: true, ...init });
+        document.dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(false);
+      }
+    });
+
     it('focuses the filter on Ctrl+K and expands a collapsed rail', async () => {
       const store = TestBed.inject(LayoutStore);
       store.toggleSidebar();

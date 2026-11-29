@@ -291,13 +291,23 @@ describe('HxSettingsView', () => {
       expect(crumb()).toBe('Tools › Git');
     });
 
-    it.each([{ ctrlKey: true }, { metaKey: true }])('is focused by %o + F', async (modifier) => {
+    it.each([
+      ['windows', { ctrlKey: true }, { metaKey: true }],
+      ['macos', { metaKey: true }, { ctrlKey: true }],
+    ])('on %s is focused by %o + F, not by %o + F', async (platform, modifier, other) => {
+      // The shortcut is resolved when the view is created.
+      document.documentElement.setAttribute('data-platform', platform);
+      root.remove();
+      await create();
       node('p:git').focus();
 
+      await press(node('p:git'), 'f', other);
+      expect(document.activeElement).toBe(node('p:git'));
       const event = await press(node('p:git'), 'f', modifier);
 
       expect(event.defaultPrevented).toBe(true);
       expect(document.activeElement).toBe(search());
+      document.documentElement.removeAttribute('data-platform');
     });
 
     it('leaves a plain F and Ctrl+Shift+F to others', async () => {

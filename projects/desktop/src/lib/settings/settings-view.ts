@@ -20,6 +20,7 @@ import {
   type HxTreeNode,
   HxTreeNodeTemplate,
   type HxTreeSelection,
+  hxShortcut,
 } from '@gravionlabs/helix-ui';
 import { searchText, searchWords } from './settings-match';
 import type { HxSettingItem, HxSettingsSection } from './settings-model';
@@ -63,7 +64,7 @@ let nextViewId = 0;
  * ```
  *
  * The tree is an `hx-tree`, so it has its keyboard support; Enter, Space or a click on a group opens or closes
- * it. Ctrl/Cmd+F focuses the search, Escape clears it. A search lists the matching pages with every group open,
+ * it. Ctrl+F (Command+F on Apple) focuses the search, Escape clears it. A search lists the matching pages with every group open,
  * highlights the matching rows of the current page and leaves `collapsed` as it is.
  *
  * Each item is an `hx-field` row with the label, the description and the control of its kind. A change calls
@@ -84,6 +85,7 @@ let nextViewId = 0;
 })
 export class HxSettingsView {
   private readonly registry = inject(HxSettingsRegistry);
+  private readonly searchShortcut = hxShortcut('Mod+F');
 
   /** The id of the current page. */
   readonly page = model('');
@@ -197,10 +199,9 @@ export class HxSettingsView {
     else if (!this.collapsed().includes(id)) this.collapsed.update((ids) => [...ids, id]);
   }
 
-  /** Ctrl/Cmd+F anywhere in the view moves to the search field. */
+  /** Ctrl+F (Command+F on Apple) anywhere in the view moves to the search field. */
   protected onKeydown(event: KeyboardEvent): void {
-    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
-    if (event.key.toLowerCase() !== 'f') return;
+    if (!this.searchShortcut.matches(event)) return;
     event.preventDefault();
     const search = this.search().nativeElement;
     search.focus();
