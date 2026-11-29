@@ -221,6 +221,7 @@ export { HxTable, type HxTableSize } from './lib/table/table';
 export { HxTab, HxTabContent, HxTabList, HxTabPanel, HxTabPanels, HxTabs } from './lib/tabs/tabs';
 export { HxTag, type HxTagSeverity } from './lib/tag/tag';
 export {
+  HX_COLOR_MODES,
   HX_DENSITIES,
   HX_PRIMARY_COLORS,
   HX_SURFACE_NAMES,
@@ -228,6 +229,7 @@ export {
   HX_THEME_OPTIONS,
   HX_THEME_PRESETS,
   type HxBundledPreset,
+  type HxColorMode,
   type HxDensity,
   type HxPrimaryColor,
   type HxPrimaryScale,
