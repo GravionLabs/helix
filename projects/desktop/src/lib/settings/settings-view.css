@@ -36,24 +36,9 @@
   /* the current page looks like a current list row (ADR 0012), not like a highlighted selection */
   --h-tree-node-selected-background: var(--h-list-row-current-background);
   --h-tree-node-selected-color: var(--h-list-row-current-color);
-}
-
-/* `hx-tree` has no token for a marker or a weight of the selected row, so the rule reaches into it. */
-.hx-settings-tree ::ng-deep .hx-tree-node-selected {
-  position: relative;
-  border-start-start-radius: 0;
-  border-end-start-radius: 0;
-  font-weight: var(--h-list-row-current-font-weight);
-}
-
-/* A straight bar: an element of its own, so it does not follow the corners of the row. */
-.hx-settings-tree ::ng-deep .hx-tree-node-selected::before {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  width: var(--h-list-row-current-indicator-width);
-  background: var(--h-list-row-current-indicator-color);
+  --h-tree-node-selected-font-weight: var(--h-list-row-current-font-weight);
+  --h-tree-node-selected-indicator-color: var(--h-list-row-current-indicator-color);
+  --h-tree-node-selected-indicator-width: var(--h-list-row-current-indicator-width);
 }
 
 .hx-settings-group {

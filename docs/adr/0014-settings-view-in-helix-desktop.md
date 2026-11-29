@@ -59,6 +59,9 @@ that needs Tauri reaches it through the closures the app supplies.
 - The frame is the component `HxSettingsView`; the host binds the two models `page` and `collapsed`.
 - An `<ng-template hxSettingItem>` (`HxSettingItemTemplate`) inside the view renders every item in place of the view's
   own rendering.
+- The current page in the tree looks like a current list row (ADR 0012). `hx-tree` gets the tokens
+  `--h-tree-node-selected-font-weight`, `-indicator-color` and `-indicator-width` for that, off by default; the view
+  sets them and does not style the inside of the tree.
 
 ### Shared groups
 
