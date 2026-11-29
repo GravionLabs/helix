@@ -47,8 +47,9 @@
 }
 
 .hx-settings-node:focus-visible {
-  outline: 2px solid var(--h-primary-color);
-  outline-offset: -2px;
+  outline: var(--h-focus-ring-width) var(--h-focus-ring-style) var(--h-focus-ring-color);
+  outline-offset: var(--h-focus-ring-offset);
+  box-shadow: var(--h-focus-ring-shadow);
 }
 
 .hx-settings-group {
@@ -85,7 +86,7 @@
   inset-block: var(--h-space-1);
   inset-inline-start: 0;
   width: 2px;
-  border-radius: 1px;
+  border-radius: var(--h-border-radius-xs);
   background: var(--h-primary-color);
 }
 
