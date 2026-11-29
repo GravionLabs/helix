@@ -177,7 +177,11 @@
     inset-block-end: 100%;
     inset-inline-end: 0;
     margin-block-end: 4px;
+    box-sizing: border-box;
     min-width: 200px;
+    max-width: calc(100vw - 8px);
+    max-height: calc(100vh - 34px);
+    overflow: auto;
     padding: 8px 12px;
     border: 1px solid var(--h-content-border-color);
     border-radius: 6px;
