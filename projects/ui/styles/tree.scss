@@ -71,6 +71,30 @@
   color: var(--h-tree-node-selected-color);
 }
 
+.hx-tree-node-selected {
+  position: relative;
+  font-weight: var(--h-tree-node-selected-font-weight);
+  // a bar of any width (from 1px on) squares the corners it stands at; without one they keep the radius of a row
+  border-start-start-radius: max(
+    0px,
+    var(--h-tree-node-border-radius) - var(--h-tree-node-selected-indicator-width) * 100
+  );
+  border-end-start-radius: max(
+    0px,
+    var(--h-tree-node-border-radius) - var(--h-tree-node-selected-indicator-width) * 100
+  );
+}
+
+// the bar at the start of the selected row: an element of its own, so it stays straight
+.hx-tree-node-selected::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--h-tree-node-selected-indicator-width);
+  background: var(--h-tree-node-selected-indicator-color);
+}
+
 .hx-tree-node-disabled {
   opacity: 0.5;
   cursor: default;

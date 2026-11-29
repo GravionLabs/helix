@@ -1,0 +1,187 @@
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  afterRenderEffect,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  contentChild,
+  Directive,
+  type ElementRef,
+  inject,
+  model,
+  signal,
+  TemplateRef,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import {
+  HxField,
+  HxInput,
+  HxTree,
+  type HxTreeNode,
+  HxTreeNodeTemplate,
+  type HxTreeSelection,
+} from '@gravionlabs/helix-ui';
+import type { HxSettingItem } from './settings-model';
+import { hxFilterSettings, HxSettingsRegistry } from './settings-registry';
+
+/**
+ * The content slot of `hx-settings-view`: the template renders one item of the current page. Without it the
+ * view shows the label of the item and, for a `readonly` item, its value.
+ *
+ * ```html
+ * <hx-settings-view [(page)]="page">
+ *   <ng-template hxSettingItem let-item>{{ item.label }}</ng-template>
+ * </hx-settings-view>
+ * ```
+ */
+@Directive({ selector: 'ng-template[hxSettingItem]' })
+export class HxSettingItemTemplate {
+  readonly template = inject<TemplateRef<{ $implicit: HxSettingItem }>>(TemplateRef);
+
+  static ngTemplateContextGuard(
+    _directive: HxSettingItemTemplate,
+    _context: unknown,
+  ): _context is { $implicit: HxSettingItem } {
+    return true;
+  }
+}
+
+let nextViewId = 0;
+
+/**
+ * The frame of the settings (ADR 0014): a search field and the tree of groups and pages beside the current
+ * page with its breadcrumb. It shows what `HxSettingsRegistry` holds; groups without pages are not listed.
+ * The app decides where it appears, and persists the two models: `page` (set it to open a deep link; a retired
+ * or unknown id is resolved by the registry) and `collapsed` (the ids of the closed groups).
+ *
+ * ```html
+ * <hx-settings-view [(page)]="pageId" [(collapsed)]="closedGroups" />
+ * ```
+ *
+ * The tree is an `hx-tree`, so it has its keyboard support; Enter, Space or a click on a group opens or closes
+ * it. Ctrl/Cmd+F focuses the search, Escape clears it. A search lists the matching pages with every group open
+ * and leaves `collapsed` as it is.
+ */
+@Component({
+  selector: 'hx-settings-view',
+  imports: [HxField, HxInput, HxTree, HxTreeNodeTemplate, NgTemplateOutlet],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'hx-settings-view',
+    '(keydown)': 'onKeydown($event)',
+  },
+  templateUrl: './settings-view.html',
+  styleUrl: './settings-view.css',
+})
+export class HxSettingsView {
+  private readonly registry = inject(HxSettingsRegistry);
+
+  /** The id of the current page. */
+  readonly page = model('');
+  /** The ids of the collapsed groups. */
+  readonly collapsed = model<readonly string[]>([]);
+
+  protected readonly itemTemplate = contentChild(HxSettingItemTemplate);
+  private readonly search = viewChild.required<ElementRef<HTMLInputElement>>('search');
+  private readonly tree = viewChild(HxTree);
+
+  protected readonly idPrefix = `hx-settings-view-${nextViewId++}`;
+  protected readonly query = signal('');
+  private readonly searching = computed(() => this.query().trim() !== '');
+
+  protected readonly visibleGroups = computed(() =>
+    hxFilterSettings(this.registry.groups(), this.query()).filter((g) => g.pages.length > 0),
+  );
+
+  /** The page shown, with its group; `undefined` while no page is registered. */
+  protected readonly current = computed(() => {
+    const page = this.registry.resolve(this.page());
+    const group = this.registry.groups().find((g) => g.id === page?.group);
+    return page && group ? { page, group } : undefined;
+  });
+
+  protected readonly sections = computed(() => this.current()?.page.sections() ?? []);
+
+  /** The groups as tree nodes with their pages as leaves; the keys are `g:<group id>` and `p:<page id>`. */
+  protected readonly nodes = computed(() =>
+    this.visibleGroups().map((group): HxTreeNode => ({
+      key: `g:${group.id}`,
+      label: group.title,
+      leaf: false,
+      children: group.pages.map((page) => ({ key: `p:${page.id}`, label: page.title })),
+    })),
+  );
+
+  /** The tree key of the current page. */
+  protected readonly selection = computed(() => {
+    const current = this.current();
+    return current ? `p:${current.page.id}` : null;
+  });
+
+  constructor() {
+    // the tree keeps its own expanded state: bring it in line with `collapsed`, or open all during a search
+    afterRenderEffect(() => {
+      const tree = this.tree();
+      const nodes = this.nodes();
+      const collapsed = this.collapsed();
+      const searching = this.searching();
+      if (!tree) return;
+      untracked(() => {
+        for (const { key } of nodes) {
+          if (searching || !collapsed.includes(key.slice(2))) tree.expand(key);
+          else tree.collapse(key);
+        }
+      });
+    });
+  }
+
+  protected setQuery(event: Event): void {
+    this.query.set((event.target as HTMLInputElement).value);
+  }
+
+  /** A page becomes the current one; a group opens or closes, and the current page stays selected. */
+  protected onSelect(tree: HxTree, selection: HxTreeSelection): void {
+    const current = this.selection();
+    if (selection === current) return;
+    if (typeof selection === 'string') {
+      if (selection.startsWith('p:')) {
+        this.page.set(selection.slice(2));
+        return;
+      }
+      if (!this.searching()) tree.toggle(selection);
+    }
+    tree.selection.set(current);
+  }
+
+  protected groupOpened(key: string): void {
+    const id = key.slice(2);
+    if (this.searching() || !this.collapsed().includes(id)) return;
+    this.collapsed.update((ids) => ids.filter((other) => other !== id));
+  }
+
+  /** During a search every group stays open. */
+  protected groupClosed(tree: HxTree, key: string): void {
+    const id = key.slice(2);
+    if (this.searching()) tree.expand(key);
+    else if (!this.collapsed().includes(id)) this.collapsed.update((ids) => [...ids, id]);
+  }
+
+  /** Ctrl/Cmd+F anywhere in the view moves to the search field. */
+  protected onKeydown(event: KeyboardEvent): void {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+    if (event.key.toLowerCase() !== 'f') return;
+    event.preventDefault();
+    const search = this.search().nativeElement;
+    search.focus();
+    search.select();
+  }
+
+  /** Escape in the search field clears it. */
+  protected onSearchKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Escape' || this.query() === '') return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.query.set('');
+  }
+}

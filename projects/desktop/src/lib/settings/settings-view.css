@@ -1,0 +1,121 @@
+/* The settings frame with poimen's proportions. Spacing and type read the `rem` tokens, so the density scales them. */
+:host {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--h-surface-panel);
+  color: var(--h-text-color);
+}
+
+.hx-settings-nav {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  box-sizing: border-box;
+  width: 240px;
+  min-height: 0;
+  padding: var(--h-space-3) var(--h-space-2);
+  gap: var(--h-space-2);
+  overflow-y: auto;
+  font-size: var(--h-font-size-sm);
+  border-inline-end: 1px solid var(--h-border-panel);
+}
+
+/* The compact tree of a settings navigation, through the tokens of `hx-tree`. */
+.hx-settings-tree {
+  --h-tree-background: transparent;
+  --h-tree-padding: 0;
+  --h-tree-indent: var(--h-space-2);
+  --h-tree-node-padding: var(--h-space-1);
+  --h-tree-node-gap: var(--h-space-1);
+  --h-tree-node-border-radius: var(--h-border-radius-sm);
+  --h-tree-node-toggle-button-size: var(--h-font-size-md);
+  /* the current page looks like a current list row (ADR 0012), not like a highlighted selection */
+  --h-tree-node-selected-background: var(--h-list-row-current-background);
+  --h-tree-node-selected-color: var(--h-list-row-current-color);
+  --h-tree-node-selected-font-weight: var(--h-list-row-current-font-weight);
+  --h-tree-node-selected-indicator-color: var(--h-list-row-current-indicator-color);
+  --h-tree-node-selected-indicator-width: var(--h-list-row-current-indicator-width);
+}
+
+.hx-settings-group {
+  font-weight: 600;
+}
+
+.hx-settings-empty:not(:empty) {
+  padding: var(--h-space-1) var(--h-space-2);
+  color: var(--h-text-muted-color);
+}
+
+.hx-settings-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.hx-settings-header {
+  flex: none;
+  padding: var(--h-space-3) var(--h-space-6);
+  border-bottom: 1px solid var(--h-border-panel);
+}
+
+.hx-settings-header h1 {
+  margin: 0;
+  font-size: var(--h-font-size-md);
+  font-weight: 600;
+}
+
+.hx-settings-crumb-group,
+.hx-settings-crumb-separator {
+  color: var(--h-text-muted-color);
+  font-weight: 400;
+}
+
+.hx-settings-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* One shared cap, left-aligned beside the navigation; the scrollbar stays at the edge of the view. */
+.hx-settings-page {
+  box-sizing: border-box;
+  max-width: 800px;
+  padding: var(--h-space-2) var(--h-space-6) var(--h-space-8);
+}
+
+.hx-settings-page-wide {
+  max-width: 1200px;
+}
+
+.hx-settings-page h2 {
+  margin: var(--h-space-5) 0 var(--h-space-2);
+  font-size: var(--h-font-size-sm);
+  font-weight: 600;
+}
+
+.hx-settings-description {
+  max-width: 80ch;
+  margin: 0 0 var(--h-space-2);
+  font-size: var(--h-font-size-xs);
+  color: var(--h-text-muted-color);
+}
+
+.hx-settings-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--h-space-1) var(--h-space-4);
+  padding: var(--h-space-1) 0;
+  font-size: var(--h-font-size-sm);
+}
+
+.hx-settings-value {
+  color: var(--h-text-muted-color);
+  overflow-wrap: anywhere;
+}

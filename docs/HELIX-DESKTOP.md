@@ -2,7 +2,7 @@
 
 `@gravionlabs/helix-desktop` is the desktop frame of Helix: an activity bar with views, a sidebar or tab area and a status bar, with the platform switch (`data-platform`). The decision is [ADR 0005](https://github.com/GravionLabs/helix/blob/main/docs/adr/0005-helix-desktop-package.md).
 
-The package builds, is tested and is published with the other packages. Components so far: `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxStatusBar`, the settings model with `HxSettingsRegistry`, and in the `/tauri` entry `HxStatusUpdate` with the update service.
+The package builds, is tested and is published with the other packages. Components so far: `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxStatusBar`, `HxSettingsView`, the settings model with `HxSettingsRegistry`, and in the `/tauri` entry `HxStatusUpdate` with the update service.
 
 ## Entry points
 
@@ -159,7 +159,7 @@ The phone layout: the same views, a different shell. A top bar with the menu but
 
 ## Settings
 
-The data layer of the settings view ([ADR 0014](https://github.com/GravionLabs/helix/blob/main/docs/adr/0014-settings-view-in-helix-desktop.md)): the model, `HxSettingsRegistry` and the search. The components that render it follow.
+The settings view ([ADR 0014](https://github.com/GravionLabs/helix/blob/main/docs/adr/0014-settings-view-in-helix-desktop.md)): the model, `HxSettingsRegistry`, the search and the frame `HxSettingsView`. The item controls follow.
 
 ```ts
 const settings = inject(HxSettingsRegistry);
@@ -185,6 +185,20 @@ const unregister = settings.registerPage({
 - `groups()` is a signal of the groups with their pages, including groups without pages.
 - `retire(oldId, newId)` maps a retired page id; `resolve(pageId)` follows it and falls back to the first page.
 - `hxFilterSettings(groups, query)`: every word must appear (ignoring case) in the group title, page title, section title, item label, description or keywords. Only matching groups, pages, sections and items are returned; a page whose title matches keeps all its items.
+
+### HxSettingsView
+
+The frame: a 240 px navigation with the search field and the tree of groups and pages, beside the current page with its breadcrumb (`Group › Page`). It fills its container, so it works in an editor tab or as a view or route.
+
+```html
+<hx-settings-view [(page)]="pageId" [(collapsed)]="closedGroups" />
+```
+
+- Models: `page` (the id of the current page) and `collapsed` (the ids of the closed groups). The app persists both and sets `page` to open a deep link. The id is resolved with `resolve()`, so a retired or unknown id still shows a page; the view does not overwrite it.
+- Groups without pages are not listed. Each section of the page is a `<section>` with its title as `<h2>` and its description; a `wide` page raises the page width from 800 to 1200 px.
+- The tree is an [`hx-tree`](components/tree.md), so it has its keyboard support. Enter, Space or a click on a group opens or closes it, on a page selects it. The current page has the look of a current list row: grey background, bold text and a bar at its start.
+- Ctrl/Cmd+F inside the view focuses the search, Escape clears it. A search lists the matching pages with every group open and says "No settings match." when there is none; the current page stays.
+- Items: until the item controls exist, an item shows its label and, for `readonly`, its value. An `<ng-template hxSettingItem let-item>` inside the view renders every item instead.
 
 ## The tauri entry
 

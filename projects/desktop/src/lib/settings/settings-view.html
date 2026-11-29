@@ -1,0 +1,84 @@
+<nav class="hx-settings-nav" aria-label="Settings categories">
+  <hx-field>
+    <input
+      #search
+      hx-input
+      fluid
+      size="small"
+      type="search"
+      class="hx-settings-search"
+      placeholder="Search settings"
+      aria-label="Search settings"
+      [value]="query()"
+      (input)="setQuery($event)"
+      (keydown)="onSearchKeydown($event)"
+    />
+  </hx-field>
+  @if (nodes().length) {
+    <hx-tree
+      #tree
+      class="hx-settings-tree"
+      selectionMode="single"
+      ariaLabel="Settings"
+      [value]="nodes()"
+      [selection]="selection()"
+      (selectionChange)="onSelect(tree, $event)"
+      (nodeExpand)="groupOpened($event.node.key)"
+      (nodeCollapse)="groupClosed(tree, $event.node.key)"
+    >
+      <ng-template hxTreeNode let-node>
+        <!-- hx-tree-node-label: the type-ahead of the tree reads the label from it -->
+        <span class="hx-tree-node-label" [class.hx-settings-group]="node.children">
+          {{ node.label }}
+        </span>
+      </ng-template>
+    </hx-tree>
+  }
+  <!-- always in the DOM: a live region announces only what changes inside it -->
+  <div class="hx-settings-empty" role="status">
+    @if (query().trim() && !visibleGroups().length) {
+      No settings match.
+    }
+  </div>
+</nav>
+
+<div class="hx-settings-main">
+  @if (current(); as shown) {
+    <header class="hx-settings-header">
+      <h1>
+        <span class="hx-settings-crumb-group">{{ shown.group.title }}</span>
+        <span class="hx-settings-crumb-separator"> › </span>
+        <span>{{ shown.page.title }}</span>
+      </h1>
+    </header>
+    <div class="hx-settings-scroll">
+      <div class="hx-settings-page" [class.hx-settings-page-wide]="shown.page.wide">
+        @for (section of sections(); track section.id) {
+          <section [attr.aria-labelledby]="section.title ? idPrefix + '-section-' + $index : null">
+            @if (section.title) {
+              <h2 [id]="idPrefix + '-section-' + $index">{{ section.title }}</h2>
+            }
+            @if (section.description) {
+              <p class="hx-settings-description">{{ section.description }}</p>
+            }
+            @for (item of section.items; track item.id) {
+              <div class="hx-settings-item">
+                @if (itemTemplate(); as slot) {
+                  <ng-container
+                    [ngTemplateOutlet]="slot.template"
+                    [ngTemplateOutletContext]="{ $implicit: item }"
+                  />
+                } @else {
+                  <span>{{ item.label }}</span>
+                  @if (item.kind === 'readonly') {
+                    <span class="hx-settings-value">{{ item.value() }}</span>
+                  }
+                }
+              </div>
+            }
+          </section>
+        }
+      </div>
+    </div>
+  }
+</div>

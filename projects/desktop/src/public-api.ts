@@ -15,6 +15,7 @@ export * from './lib/mobile-shell/mobile-shell';
 export * from './lib/platform';
 export * from './lib/settings/settings-model';
 export * from './lib/settings/settings-registry';
+export * from './lib/settings/settings-view';
 export * from './lib/status-bar/status-bar';
 export * from './lib/status-bar/status-item';
 export * from './lib/status-bar/status-version';

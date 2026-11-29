@@ -56,6 +56,12 @@ that needs Tauri reaches it through the closures the app supplies.
 - `hx-settings-view` takes the current page id and the collapsed group ids as two-way models. The host persists them
   (tab state, UI state) and sets them to open a deep link.
 - A retired page id maps to its replacement, so a persisted id or an old deep link still opens the right page.
+- The frame is the component `HxSettingsView`; the host binds the two models `page` and `collapsed`.
+- An `<ng-template hxSettingItem>` (`HxSettingItemTemplate`) inside the view renders every item in place of the view's
+  own rendering.
+- The current page in the tree looks like a current list row (ADR 0012). `hx-tree` gets the tokens
+  `--h-tree-node-selected-font-weight`, `-indicator-color` and `-indicator-width` for that, off by default; the view
+  sets them and does not style the inside of the tree.
 
 ### Shared groups
 
