@@ -12,6 +12,19 @@ The Helix desktop frame for Angular: activity bar, views, status bar and the pla
 
 `pnpm lint:no-tauri` fails on an `@tauri-apps/*` import outside the `tauri` entry.
 
+## Appearance settings
+
+`provideHxSettings(options?)` registers the page "Appearance" (theme Light/Dark/System, density, UI font family and
+size) in the shared group "Appearance & Behavior"; "General" is for pages of the app.
+
+```ts
+providers: [provideHxTheme({ storageKey: 'my-app-theme' }), provideHxSettings()];
+```
+
+An app with a settings file of its own passes `appearance.store` (`HxAppearanceStore`). A color scheme that fixes
+light or dark calls `HxTheme.setDark()` and leaves the stored mode alone, so the page shows the store's mode. Details:
+[Settings](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-DESKTOP.md#appearance-settings).
+
 ## Peer dependencies
 
 `@angular/core`, `@angular/common`, `@angular/cdk` (`>=22`) and `@gravionlabs/helix-ui`.

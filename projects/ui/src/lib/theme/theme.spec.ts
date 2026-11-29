@@ -314,6 +314,28 @@ describe('HxTheme', () => {
       expect(setup({ storageKey: 'old' }).mode()).toBe('light');
     });
 
+    it('keeps what others store under the same key and drops the old dark', () => {
+      localStorage.setItem('shared', '{"dark":true,"uiFontSize":16}');
+      setup({ storageKey: 'shared' }).setMode('light');
+      TestBed.tick();
+      const saved = JSON.parse(localStorage.getItem('shared') ?? '');
+      expect(saved).toMatchObject({ mode: 'light', uiFontSize: 16 });
+      expect(saved).not.toHaveProperty('dark');
+    });
+
+    it('writes nothing more after stopRemembering, and keeps what it loaded', () => {
+      localStorage.setItem('stop', '{"mode":"dark"}');
+      const theme = setup({ storageKey: 'stop' });
+      TestBed.tick();
+      const before = localStorage.getItem('stop');
+      theme.stopRemembering();
+      theme.setMode('light');
+      theme.setDensity('compact');
+      TestBed.tick();
+      expect(theme.mode()).toBe('light');
+      expect(localStorage.getItem('stop')).toBe(before);
+    });
+
     it('ignores a damaged saved mode', () => {
       localStorage.setItem('odd', '{"mode":"auto"}');
       expect(setup({ storageKey: 'odd', mode: 'dark' }).mode()).toBe('dark');

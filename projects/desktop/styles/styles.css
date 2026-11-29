@@ -468,3 +468,9 @@
     padding: 0;
   }
 }
+
+/* The UI font chosen in the settings (`provideHxSettings`). Unlayered and only while it is set, so it wins over
+   the font of the page and changes nothing otherwise. */
+html[style*="--hx-font-family"] body {
+  font-family: var(--hx-font-family);
+}
