@@ -15,7 +15,43 @@
 | `separator` | `'+' \| 'none'` | platform: `'none'` on macOS, `'+'` | `'+'` joins the caps, `'none'` puts them side by side. |
 
 The component does not translate or rename keys. The app passes the labels for the platform of the user (`'⌘'` on
-macOS, `'Ctrl'` on Windows and Linux) and, if it wants, in the language of the user.
+macOS, `'Ctrl'` on Windows and Linux) and, if it wants, in the language of the user. `hxShortcut` gives the labels
+(see [Platform shortcuts](#platform-shortcuts)).
+
+## Platform shortcuts
+
+`hxShortcut(spec)` writes a shortcut once for every platform. `spec` is the modifiers `Mod`, `Ctrl`, `Alt`, `Shift`
+and `Meta` and then one key (a `KeyboardEvent.key` value such as `K`, `,` or `Enter`, or `Space`), joined with `+`.
+An unknown modifier or a missing key throws.
+
+```ts
+protected readonly search = hxShortcut('Mod+K');
+
+protected onKeydown(event: KeyboardEvent): void {
+  if (!this.search.matches(event)) return;
+  event.preventDefault();
+  this.openSearch();
+}
+```
+
+```html
+<button hx-button hx-tooltip="Search" [hxTooltipShortcut]="search.keys" [attr.aria-keyshortcuts]="search.aria">…</button>
+<hx-kbd [keys]="search.keys" />
+```
+
+| `HxShortcut`     | On Apple     | Elsewhere       | Use                                              |
+| ---------------- | ------------ | --------------- | ------------------------------------------------ |
+| `keys`           | `['⌘', 'K']` | `['Ctrl', 'K']` | `hx-kbd` and `hxTooltipShortcut`.                |
+| `aria`           | `Meta+K`     | `Control+K`     | `aria-keyshortcuts` of the control that runs it. |
+| `matches(event)` | Command+K    | Ctrl+K          | The key handler.                                 |
+
+- `Mod` is Command on Apple and Control elsewhere. Apple means that `data-platform` of `<html>` (set by
+  `providePlatform()` of helix-desktop) is `macos` or `ios`; without it, or with `web`, that the browser names a Mac,
+  iPhone or iPad. `hx-kbd` picks its default separator the same way.
+- The platform is read when `hxShortcut` is called: call it in a component, not at the top of a module.
+- The modifiers are listed as `⌃ ⌥ ⇧ ⌘` on Apple and `Ctrl`, `Alt`, `Shift`, `Meta` elsewhere, then the key.
+- `matches` is exact: an extra or a missing modifier is no match. An event of an IME composition never matches.
+- Where Option, or Shift on a digit, types another character, the physical key of the letter or digit counts.
 
 ## In a tooltip
 

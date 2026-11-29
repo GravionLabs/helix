@@ -21,6 +21,7 @@ import {
 } from '@angular/core';
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import type { FormValueControl } from '@angular/forms/signals';
+import { HX_FIELD } from '../internal/field/context';
 import { nextId } from '../internal/ids';
 import { type Accessor, compareValues, type HxOption, resolveOptions } from '../internal/options';
 
@@ -61,7 +62,7 @@ export interface HxAutoCompleteEvent {
     '[class.hx-auto-complete-lg]': "size() === 'large'",
     '[class.hx-auto-complete-fluid]': 'fluid()',
     '[class.hx-auto-complete-disabled]': 'isDisabled()',
-    '[class.hx-auto-complete-invalid]': 'invalid()',
+    '[class.hx-auto-complete-invalid]': 'showsInvalid()',
     '[class.hx-auto-complete-has-dropdown]': 'dropdown()',
     '[class.hx-filled]': 'filled()',
   },
@@ -95,6 +96,8 @@ export class HxAutoComplete<V = unknown>
   readonly inputId = input<string>();
   readonly ariaLabel = input<string>();
   readonly ariaLabelledby = input<string>();
+  /** The `id` of a text that describes the field. */
+  readonly ariaDescribedby = input<string | null>();
   /** How values are compared to mark the chosen suggestions (default: `Object.is`). */
   readonly compareWith = input<(a: unknown, b: unknown) => boolean>(compareValues);
 
@@ -107,6 +110,17 @@ export class HxAutoComplete<V = unknown>
   readonly invalid = input(false, { transform: booleanAttribute });
   readonly touch = output<void>();
 
+  /** The surrounding `hx-field`, when this is the control it wires. */
+  readonly #field = inject(HX_FIELD, { optional: true });
+  protected readonly field = computed(() =>
+    this.#field?.control() === this.#host.nativeElement ? this.#field : null,
+  );
+  // inside a field the control shows as invalid with it (once touched), not as soon as the value is invalid
+  protected readonly showsInvalid = computed(() => this.field()?.invalid() ?? this.invalid());
+  protected readonly describedBy = computed(
+    () => [this.ariaDescribedby(), this.field()?.describedBy()].filter(Boolean).join(' ') || null,
+  );
+
   readonly open = signal(false);
   protected readonly active = signal(-1);
   protected readonly panelWidth = signal(0);
@@ -116,7 +130,7 @@ export class HxAutoComplete<V = unknown>
     { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -2 },
   ];
 
-  private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('field');
+  private readonly inputRef = viewChild.required<ElementRef<HTMLInputElement>>('inputRef');
   readonly #cvaDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.#cvaDisabled());
 
@@ -178,7 +192,7 @@ export class HxAutoComplete<V = unknown>
 
   /** Focuses the text field (signal forms call this to focus the control). */
   focus(options?: FocusOptions): void {
-    this.field().nativeElement.focus(options);
+    this.inputRef().nativeElement.focus(options);
   }
 
   #toOption(value: unknown): HxOption<V> {
@@ -218,7 +232,7 @@ export class HxAutoComplete<V = unknown>
 
   protected showAll(): void {
     if (this.isDisabled()) return;
-    this.field().nativeElement.focus();
+    this.inputRef().nativeElement.focus();
     this.#search('');
   }
 
@@ -285,12 +299,12 @@ export class HxAutoComplete<V = unknown>
           : [...current, item.value],
       );
       this.#typed.set('');
-      this.field().nativeElement.value = '';
+      this.inputRef().nativeElement.value = '';
     } else {
       this.#commit(item.value);
       this.open.set(false);
     }
-    this.field().nativeElement.focus();
+    this.inputRef().nativeElement.focus();
   }
 
   protected removeChip(index: number): void {
