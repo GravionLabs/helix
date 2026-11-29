@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   FormControl,
@@ -8,10 +8,16 @@ import {
   Validators,
 } from '@angular/forms';
 import { FormField, form, required } from '@angular/forms/signals';
+import { HxAutoComplete } from '../auto-complete/auto-complete';
 import { HxCheckbox } from '../checkbox/checkbox';
+import { HxDatePicker } from '../date-picker/date-picker';
+import { HxDateTimePicker } from '../date-time-picker/date-time-picker';
 import { HxInput } from '../input/input';
+import { HxInputNumber } from '../input-number/input-number';
+import { HxPassword } from '../password/password';
 import { HxSelect } from '../select/select';
 import { HxSwitch } from '../switch/switch';
+import { HxTimePicker } from '../time-picker/time-picker';
 import { HxField } from './field';
 
 async function render<T>(host: new () => T) {
@@ -138,6 +144,138 @@ class PlainHost {
   readonly error = signal<string | null>(null);
   readonly mandatory = signal(false);
 }
+
+const SINGLE_INPUT = ['number', 'password', 'complete', 'date', 'dateTime', 'time'] as const;
+
+const COMPOSITES = [
+  HxInputNumber,
+  HxPassword,
+  HxAutoComplete,
+  HxDatePicker,
+  HxDateTimePicker,
+  HxTimePicker,
+];
+
+@Component({
+  imports: [HxField, ...COMPOSITES, ReactiveFormsModule],
+  template: `
+    <form [formGroup]="form">
+      <hx-field data-test="number" label="Amount" hint="Help" error="Wrong">
+        <hx-input-number formControlName="number" showButtons />
+      </hx-field>
+      <hx-field data-test="password" label="Password" hint="Help" error="Wrong">
+        <hx-password formControlName="password" toggleMask />
+      </hx-field>
+      <hx-field data-test="complete" label="Country" hint="Help" error="Wrong">
+        <hx-auto-complete formControlName="complete" dropdown />
+      </hx-field>
+      <hx-field data-test="date" label="Day" hint="Help" error="Wrong">
+        <hx-date-picker formControlName="date" showIcon />
+      </hx-field>
+      <hx-field data-test="dateTime" label="Start" hint="Help" error="Wrong">
+        <hx-date-time-picker formControlName="dateTime" showIcon />
+      </hx-field>
+      <hx-field data-test="time" label="Alarm" hint="Help" error="Wrong">
+        <hx-time-picker formControlName="time" showIcon />
+      </hx-field>
+    </form>
+  `,
+})
+class CompositeHost {
+  readonly form = new FormGroup({
+    number: new FormControl<number | null>(null, Validators.required),
+    password: new FormControl('', Validators.required),
+    complete: new FormControl<string | null>(null, Validators.required),
+    date: new FormControl<Date | null>(null, Validators.required),
+    dateTime: new FormControl<Date | null>(null, Validators.required),
+    time: new FormControl<Date | null>(null, Validators.required),
+  });
+}
+
+@Component({
+  imports: [HxField, ...COMPOSITES],
+  template: `
+    <hx-field data-test="number" label="Amount">
+      <hx-input-number inputId="own-number" ariaDescribedby="elsewhere" [invalid]="true" />
+    </hx-field>
+    <hx-field data-test="password" label="Password">
+      <hx-password inputId="own-password" ariaDescribedby="elsewhere" [invalid]="true" />
+    </hx-field>
+    <hx-field data-test="complete" label="Country">
+      <hx-auto-complete inputId="own-complete" ariaDescribedby="elsewhere" [invalid]="true" />
+    </hx-field>
+    <hx-field data-test="date" label="Day">
+      <hx-date-picker inputId="own-date" ariaDescribedby="elsewhere" [invalid]="true" />
+    </hx-field>
+    <hx-field data-test="dateTime" label="Start">
+      <hx-date-time-picker inputId="own-dateTime" ariaDescribedby="elsewhere" [invalid]="true" />
+    </hx-field>
+    <hx-field data-test="time" label="Alarm">
+      <hx-time-picker inputId="own-time" ariaDescribedby="elsewhere" [invalid]="true" />
+    </hx-field>
+  `,
+})
+class OwnCompositeHost {}
+
+@Component({
+  imports: [HxField, ...COMPOSITES, FormField],
+  template: `
+    <hx-field data-test="number" label="Amount">
+      <hx-input-number [formField]="values.number" />
+    </hx-field>
+    <hx-field data-test="password" label="Password">
+      <hx-password [formField]="values.password" />
+    </hx-field>
+    <hx-field data-test="complete" label="Country">
+      <hx-auto-complete [formField]="values.complete" />
+    </hx-field>
+    <hx-field data-test="date" label="Day">
+      <hx-date-picker [formField]="values.date" />
+    </hx-field>
+    <hx-field data-test="dateTime" label="Start">
+      <hx-date-time-picker [formField]="values.dateTime" />
+    </hx-field>
+    <hx-field data-test="time" label="Alarm">
+      <hx-time-picker [formField]="values.time" />
+    </hx-field>
+  `,
+})
+class SignalCompositeHost {
+  readonly model = signal({
+    number: null as number | null,
+    password: '',
+    complete: null as string | null,
+    date: null as Date | null,
+    dateTime: null as Date | null,
+    time: null as Date | null,
+  });
+  readonly values = form(this.model, (path) => {
+    required(path.number, { message: 'Required' });
+    required(path.password, { message: 'Required' });
+    required(path.complete, { message: 'Required' });
+    required(path.date, { message: 'Required' });
+    required(path.dateTime, { message: 'Required' });
+    required(path.time, { message: 'Required' });
+  });
+}
+
+/** Composite hosts that do not read the field: whatever their inputs carry, the field wrote it. */
+@Component({
+  imports: [HxField],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <hx-field label="a" error="Wrong" required><hx-select><input /></hx-select></hx-field>
+    <hx-field label="b" error="Wrong" required><hx-input-number><input /></hx-input-number></hx-field>
+    <hx-field label="c" error="Wrong" required><hx-password><input /></hx-password></hx-field>
+    <hx-field label="d" error="Wrong" required><hx-auto-complete><input /></hx-auto-complete></hx-field>
+    <hx-field label="e" error="Wrong" required><hx-date-picker><input /></hx-date-picker></hx-field>
+    <hx-field label="f" error="Wrong" required>
+      <hx-date-time-picker><input /></hx-date-time-picker>
+    </hx-field>
+    <hx-field label="g" error="Wrong" required><hx-time-picker><input /></hx-time-picker></hx-field>
+  `,
+})
+class UnwiredCompositeHost {}
 
 describe('HxField', () => {
   afterEach(() => {
@@ -322,5 +460,93 @@ describe('HxField', () => {
     expect(bare.label).toBeNull();
     expect(bare.invalid()).toBe('true');
     expect(bare.describedBy()).toBeNull();
+  });
+
+  it.each(SINGLE_INPUT)(
+    'wires the input of the %s control in a reactive form, invalid once touched',
+    async (name) => {
+      const fixture = await render(CompositeHost);
+      const { label, control, hint, error, describedBy, invalid, required, field } = parts(
+        fixture,
+        name,
+      );
+      const host = field.querySelector('.hx-field-control')!.firstElementChild!;
+
+      expect(control.localName).toBe('input');
+      expect(control.id).toMatch(/^hx-field-control-\d+$/);
+      expect(label!.getAttribute('for')).toBe(control.id);
+      expect(required()).toBe('true');
+      expect(invalid()).toBeNull();
+      expect(describedBy()).toBe(hint!.id);
+      expect(host.getAttribute('aria-describedby')).toBeNull();
+
+      fixture.componentInstance.form.markAllAsTouched();
+      await fixture.whenStable();
+
+      expect(invalid()).toBe('true');
+      expect(describedBy()).toBe(`${hint!.id} ${error.id}`);
+
+      fixture.componentInstance.form.get(name)!.clearValidators();
+      fixture.componentInstance.form.get(name)!.updateValueAndValidity();
+      await fixture.whenStable();
+
+      expect(invalid()).toBeNull();
+      expect(required()).toBeNull();
+      expect(describedBy()).toBe(hint!.id);
+    },
+  );
+
+  it('points the step buttons of a number field at the id the field gave the input', async () => {
+    const { field, control } = parts(await render(CompositeHost), 'number');
+
+    const buttons = [...field.querySelectorAll('.hx-input-number-button')];
+
+    expect(buttons.map((b) => b.getAttribute('aria-controls'))).toEqual([control.id, control.id]);
+  });
+
+  it.each(SINGLE_INPUT)(
+    'keeps the id, the description and the own invalid state of the %s control without a form',
+    async (name) => {
+      const { label, control, describedBy, invalid, required } = parts(
+        await render(OwnCompositeHost),
+        name,
+      );
+
+      expect(control.id).toBe(`own-${name}`);
+      expect(label!.getAttribute('for')).toBe(`own-${name}`);
+      expect(describedBy()).toBe('elsewhere');
+      expect(invalid()).toBe('true');
+      expect(required()).toBeNull();
+    },
+  );
+
+  it.each(SINGLE_INPUT)(
+    'shows the %s control of a signal form as invalid only once it is touched',
+    async (name) => {
+      const fixture = await render(SignalCompositeHost);
+      const { field, invalid, required } = parts(fixture, name);
+      const shown = () => field.querySelector('[class*="-invalid"]:not(.hx-field-error)');
+
+      expect(required()).toBe('true');
+      expect(invalid()).toBeNull();
+      expect(shown()).toBeNull();
+
+      fixture.componentInstance.values[name]().markAsTouched();
+      await fixture.whenStable();
+
+      expect(invalid()).toBe('true');
+      expect(field.classList).toContain('hx-field-invalid');
+    },
+  );
+
+  it('writes no attribute into the template of a composite host', async () => {
+    const fixture = await render(UnwiredCompositeHost);
+    const root = fixture.nativeElement as HTMLElement;
+    const inputs = [...root.querySelectorAll('input')];
+
+    expect(inputs).toHaveLength(7);
+    for (const input of inputs) expect(input.getAttributeNames()).toEqual([]);
+    for (const control of root.querySelectorAll('.hx-field-control > *'))
+      expect(control.getAttributeNames().filter((n) => /^(id|aria-)/.test(n))).toEqual([]);
   });
 });

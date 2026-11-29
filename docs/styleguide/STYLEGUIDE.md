@@ -45,8 +45,8 @@ A deviation needs a reason in the PR. Names are those of `@gravionlabs/helix-ui`
 
 - Use the [Helix component](../components/README.md) before you build one.
 - No raw `<button>`, `<input>`, `<select>`, `<textarea>` or `<progress>` without its Helix directive or component.
-- A text input, checkbox, radio, switch or `hx-select` of a form sits in an [`hx-field`](../components/form-field.md)
-  with a `label`.
+- A text, number, password, date or time field, auto-complete, checkbox, radio, switch or `hx-select` of a form sits
+  in an [`hx-field`](../components/form-field.md) with a `label`.
 - Read [forms.md](forms.md) when you add or change a form.
 - Read [components.md](components.md) when you add or change a button, a list or any other control, or before you
   build a component.

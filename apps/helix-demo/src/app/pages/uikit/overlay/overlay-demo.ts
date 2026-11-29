@@ -15,6 +15,7 @@ import {
   HxTable,
   HxToast,
   HxTooltip,
+  hxShortcut,
 } from '@gravionlabs/helix-ui';
 import { type Product, ProductService } from '@/app/pages/service/product.service';
 import { SourceTabsComponent } from '../../../shared/source-tabs/source-tabs';
@@ -45,6 +46,7 @@ import { HxOverlaysSection } from '../sections/overlays/overlays-section';
   styleUrl: './overlay-demo.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
   providers: [ProductService],
+  host: { '(keydown)': 'onSearchShortcut($event)' },
 })
 export class OverlayDemo implements OnInit {
   readonly #productService = inject(ProductService);
@@ -55,6 +57,7 @@ export class OverlayDemo implements OnInit {
   readonly products = signal<Product[]>([]);
   readonly drawer = signal<'left' | 'right' | 'top' | 'bottom' | null>(null);
   full = false;
+  readonly searchShortcut = hxShortcut('Mod+K');
   readonly lorem =
     'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.';
 
@@ -76,6 +79,18 @@ export class OverlayDemo implements OnInit {
       reject: () =>
         this.#messages.add({ severity: 'error', summary: 'Rejected', detail: 'You have rejected' }),
     });
+  }
+
+  /** The shortcut works while the focus is on this page; elsewhere it filters the navigation. */
+  onSearchShortcut(event: KeyboardEvent) {
+    if (!this.searchShortcut.matches(event)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.search();
+  }
+
+  search() {
+    this.#messages.add({ severity: 'info', summary: 'Search', life: 3000 });
   }
 
   confirmDelete() {

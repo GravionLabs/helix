@@ -40,4 +40,10 @@ locale while the user types. It works with `ngModel`, reactive forms and signal 
 
 The look comes from the design tokens `--h-inputnumber-*`, `--h-inputtext-*` (see [Theming](../HELIX-UI.md#theming)); override them in your theme, never the component CSS.
 
+## In a form field
+
+In an [`hx-field`](form-field.md) the field labels the text field and gives it `aria-describedby`, `aria-invalid`
+and `aria-required`; the control shows as invalid once it is touched. The input `ariaDescribedby`
+(`string | null`) names a text of your own that describes the field; it stays beside the field's texts.
+
 Part of [`@gravionlabs/helix-ui`](../HELIX-UI.md); all components are listed in the [component reference](README.md).
