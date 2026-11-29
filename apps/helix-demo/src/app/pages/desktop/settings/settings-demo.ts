@@ -14,6 +14,7 @@ import {
   HxSettingsView,
   type HxSettingsSection,
 } from '@gravionlabs/helix-desktop';
+import { SourceTabsComponent } from '../../../shared/source-tabs/source-tabs';
 
 /** The id of the app group, and of the pages of it. */
 const WORKSPACE = 'workspace';
@@ -29,7 +30,7 @@ const RETIRED_PAGE = 'projects-legacy';
  */
 @Component({
   selector: 'app-settings-demo',
-  imports: [HxButton, HxSettingsView],
+  imports: [HxButton, HxSettingsView, SourceTabsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './settings-demo.html',
 })

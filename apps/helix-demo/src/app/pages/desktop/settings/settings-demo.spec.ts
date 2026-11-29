@@ -1,5 +1,8 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHxSettings } from '@gravionlabs/helix-desktop';
+import { provideHighlightOptions } from 'ngx-highlightjs';
 import { SettingsDemo } from './settings-demo';
 
 describe('SettingsDemo', () => {
@@ -12,7 +15,7 @@ describe('SettingsDemo', () => {
     fixture.detectChanges();
   };
   const button = (part: string) =>
-    [...root.querySelectorAll<HTMLButtonElement>(':scope > p button')].find((b) =>
+    [...root.querySelectorAll<HTMLButtonElement>('p button')].find((b) =>
       b.textContent?.includes(part),
     )!;
   const text = () => root.textContent ?? '';
@@ -22,7 +25,17 @@ describe('SettingsDemo', () => {
     );
 
   beforeEach(async () => {
-    TestBed.configureTestingModule({ providers: [provideHxSettings()] });
+    TestBed.configureTestingModule({
+      providers: [
+        provideHxSettings(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideHighlightOptions({
+          coreLibraryLoader: () => import('highlight.js/lib/core'),
+          languages: { xml: () => import('highlight.js/lib/languages/xml') },
+        }),
+      ],
+    });
     fixture = TestBed.createComponent(SettingsDemo);
     root = fixture.nativeElement as HTMLElement;
     await render();
