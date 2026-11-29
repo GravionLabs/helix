@@ -195,6 +195,28 @@ describe('HelixNavRail', () => {
       expect(fixture.nativeElement.querySelector('.helix-nav-rail-list').hidden).toBe(true);
     });
 
+    it('leaves Ctrl+Shift+K and, outside Apple, Meta+K to others', () => {
+      for (const init of [{ ctrlKey: true, shiftKey: true }, { metaKey: true }]) {
+        const event = new KeyboardEvent('keydown', { key: 'k', cancelable: true, ...init });
+        document.dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(false);
+      }
+    });
+
+    it.each([
+      ['windows', 'Ctrl K', 'Control+K'],
+      ['macos', '⌘ K', 'Meta+K'],
+    ])('names its shortcut for %s', (platform, label, aria) => {
+      document.documentElement.setAttribute('data-platform', platform);
+      const rail = TestBed.createComponent(HelixNavRail);
+      rail.detectChanges();
+      const search = rail.nativeElement.querySelector('.helix-nav-rail-search');
+      expect(search.querySelector('kbd').textContent).toBe(label);
+      expect(search.querySelector('input').getAttribute('aria-keyshortcuts')).toBe(aria);
+      rail.destroy();
+      document.documentElement.removeAttribute('data-platform');
+    });
+
     it('focuses the filter on Ctrl+K and expands a collapsed rail', async () => {
       const store = TestBed.inject(LayoutStore);
       store.toggleSidebar();
