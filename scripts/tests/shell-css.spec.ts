@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 const ROOT = resolve(__dirname, '../..');
 const tailwind = join(ROOT, 'node_modules/.bin/tailwindcss');
@@ -38,10 +38,17 @@ const unlayeredSelectors = (css: string): string[] => {
 };
 
 describe('shell stylesheet build', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'shell-css-'));
+  let dir = '';
+  const pkgDirs: string[] = [];
+  const makePkgDir = (): string => {
+    const pkgDir = mkdtempSync(join(tmpdir(), 'shell-pkg-'));
+    pkgDirs.push(pkgDir);
+    return pkgDir;
+  };
   let stylesCss = '';
   let globalsCss = '';
   beforeAll(() => {
+    dir = mkdtempSync(join(tmpdir(), 'shell-css-'));
     build(
       'projects/shell/styles-src.css',
       join(dir, 'styles.css'),
@@ -51,6 +58,12 @@ describe('shell stylesheet build', () => {
     stylesCss = readFileSync(join(dir, 'styles.css'), 'utf8');
     globalsCss = readFileSync(join(dir, 'globals.css'), 'utf8');
   }, 120_000);
+  afterEach(() => {
+    for (const pkgDir of pkgDirs.splice(0)) rmSync(pkgDir, { recursive: true, force: true });
+  });
+  afterAll(() => {
+    if (dir) rmSync(dir, { recursive: true, force: true });
+  });
   const pageSelector = (s: string) =>
     /(^|[\s,])(html|body)\s*$/.test(s) || /^(html|body)\b/.test(s);
 
@@ -73,7 +86,7 @@ describe('shell stylesheet build', () => {
   });
 
   it('exports globals.css next to styles.css from the package', () => {
-    const pkgDir = mkdtempSync(join(tmpdir(), 'shell-pkg-'));
+    const pkgDir = makePkgDir();
     writeFileSync(join(pkgDir, 'package.json'), '{"name":"x"}');
     writeFileSync(join(pkgDir, 'styles.css'), '');
     writeFileSync(join(pkgDir, 'globals.css'), '');
@@ -89,7 +102,7 @@ describe('shell stylesheet build', () => {
   });
 
   it('fails on a listed extra file that is missing and leaves package.json untouched', () => {
-    const pkgDir = mkdtempSync(join(tmpdir(), 'shell-pkg-'));
+    const pkgDir = makePkgDir();
     const original = '{"name":"x"}';
     writeFileSync(join(pkgDir, 'package.json'), original);
     writeFileSync(join(pkgDir, 'styles.css'), '');

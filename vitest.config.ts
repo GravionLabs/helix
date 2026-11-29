@@ -24,6 +24,8 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
+    // one temp root per run, removed afterwards (#1301); this config also picks up scripts/tests
+    globalSetup: ['./scripts/tests/helpers/temp-dir-global.ts'],
     include: ['**/*.spec.ts'],
   },
 });
