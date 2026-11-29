@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   buildCore,
   buildStyles,
@@ -16,9 +16,10 @@ const ROOT = resolve(__dirname, '../..');
 const LAYER_ORDER = '@layer theme, base, components, utilities;';
 
 describe('helix-ui core.css build (#925)', () => {
-  const out = mkdtempSync(join(tmpdir(), 'ui-css-'));
+  let out = '';
   let log = '';
   beforeAll(() => {
+    out = mkdtempSync(join(tmpdir(), 'ui-css-'));
     writeFileSync(join(out, 'package.json'), '{"name":"@gravionlabs/helix-ui","exports":{".":{}}}');
     log = execFileSync('node', [join(ROOT, 'scripts/build-ui-css.mjs')], {
       cwd: ROOT,
@@ -26,6 +27,9 @@ describe('helix-ui core.css build (#925)', () => {
       stdio: 'pipe',
     }).toString();
   }, 120_000);
+  afterAll(() => {
+    if (out) rmSync(out, { recursive: true, force: true });
+  });
   const read = (f: string) => readFileSync(join(out, f), 'utf8');
 
   it('emits core.css next to styles.css and tokens.css', () => {
