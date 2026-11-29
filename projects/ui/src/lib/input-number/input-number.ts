@@ -16,6 +16,7 @@ import {
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import type { FormValueControl } from '@angular/forms/signals';
 import { HxInput, type HxInputSize, type HxInputVariant } from '../input/input';
+import { HX_FIELD } from '../internal/field/context';
 import { nextId } from '../internal/ids';
 
 export type HxInputNumberMode = 'decimal' | 'currency';
@@ -89,6 +90,8 @@ export class HxInputNumber implements ControlValueAccessor, FormValueControl<num
   readonly inputId = input<string>();
   readonly ariaLabel = input<string>();
   readonly ariaLabelledby = input<string>();
+  /** The `id` of a text that describes the field. */
+  readonly ariaDescribedby = input<string | null>();
 
   // The signal-forms contract (FormValueControl): value, disabled, invalid, touch.
   readonly value = model<number | null>(null);
@@ -96,13 +99,28 @@ export class HxInputNumber implements ControlValueAccessor, FormValueControl<num
   readonly invalid = input(false, { transform: booleanAttribute });
   readonly touch = output<void>();
 
+  /** The surrounding `hx-field`, when this is the control it wires. */
+  readonly #field = inject(HX_FIELD, { optional: true });
+  protected readonly field = computed(() =>
+    this.#field?.control() === this.#host.nativeElement ? this.#field : null,
+  );
+  // inside a field the control shows as invalid with it (once touched), not as soon as the value is invalid
+  protected readonly showsInvalid = computed(() => this.field()?.invalid() ?? this.invalid());
+  /** The `id` of the text field: `inputId`, else the one of the field, else a generated one. */
+  protected readonly fieldId = computed(
+    () => this.inputId() ?? this.field()?.controlId ?? this.defaultId,
+  );
+  protected readonly describedBy = computed(
+    () => [this.ariaDescribedby(), this.field()?.describedBy()].filter(Boolean).join(' ') || null,
+  );
+
   protected readonly defaultId = nextId('hx-input-number');
   /** The text the user is typing; `null` while the field shows the formatted value. */
   protected readonly editing = signal<string | null>(null);
   readonly #cvaDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.#cvaDisabled());
 
-  private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('field');
+  private readonly inputRef = viewChild.required<ElementRef<HTMLInputElement>>('inputRef');
 
   readonly #formatter = computed(
     () =>
@@ -176,7 +194,7 @@ export class HxInputNumber implements ControlValueAccessor, FormValueControl<num
 
   /** Focuses the field (signal forms call this to focus the control). */
   focus(options?: FocusOptions): void {
-    this.field().nativeElement.focus(options);
+    this.inputRef().nativeElement.focus(options);
   }
 
   protected onInput(event: Event): void {

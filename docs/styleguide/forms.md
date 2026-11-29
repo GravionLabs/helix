@@ -5,8 +5,9 @@ built from Helix parts. Dialog layout is in [dialogs.md](dialogs.md).
 
 ## Field anatomy
 
-[`hx-field`](../components/form-field.md) holds one `hx-input` (input or textarea), `hx-checkbox`, `hx-radio`,
-`hx-switch` or `hx-select`.
+[`hx-field`](../components/form-field.md) holds one field control: `hx-input` (input or textarea), `hx-checkbox`,
+`hx-radio`, `hx-switch`, `hx-select`, `hx-input-number`, `hx-password`, `hx-auto-complete`, `hx-date-picker`,
+`hx-date-time-picker` or `hx-time-picker`.
 
 - Each of these controls sits in its own `hx-field` with a `label`. The label is visible; `aria-label` does not
   replace it.
@@ -27,16 +28,16 @@ built from Helix parts. Dialog layout is in [dialogs.md](dialogs.md).
 
 ### Controls outside `hx-field`
 
-`hx-field` does not wire other controls, such as `hx-input-number`, `hx-password`, `hx-multi-select`,
-`hx-auto-complete`, `hx-date-picker` or `hx-input-group`.
+`hx-field` does not wire other controls, such as `hx-multi-select`, `hx-date-time-range-picker`, `hx-slider` or
+`hx-input-group`.
 
 - Each has a visible `<label for>` that points at its `inputId` (a native `hx-input` in a group: at its `id`).
 - Its error is an `hx-message severity="error"` below it, shown while the control is invalid and touched.
 
 ```html
-<label for="retries">Retries</label>
-<hx-input-number inputId="retries" formControlName="retries" [min]="0" [max]="10" />
-@if (form.controls.retries.touched && form.controls.retries.errors; as errors) {
+<label for="scopes">Scopes</label>
+<hx-multi-select inputId="scopes" formControlName="scopes" [options]="scopes" />
+@if (form.controls.scopes.touched && form.controls.scopes.errors; as errors) {
   <hx-message severity="error" variant="simple" size="small">{{ errors['Required'] }}</hx-message>
 }
 ```

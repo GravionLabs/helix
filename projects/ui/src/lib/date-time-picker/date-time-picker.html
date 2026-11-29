@@ -3,12 +3,12 @@
 } @else {
   <div class="hx-date-time-picker-field" cdkOverlayOrigin #origin="cdkOverlayOrigin">
     <input
-      #field
+      #inputRef
       type="text"
       class="hx-date-time-picker-input"
       autocomplete="off"
       aria-haspopup="dialog"
-      [attr.id]="inputId() ?? null"
+      [attr.id]="inputId() ?? field()?.controlId ?? null"
       [placeholder]="placeholder()"
       [disabled]="isDisabled()"
       [value]="text()"
@@ -16,7 +16,9 @@
       [attr.aria-controls]="open() ? popupId : null"
       [attr.aria-label]="ariaLabel() ?? null"
       [attr.aria-labelledby]="ariaLabelledby() ?? null"
-      [attr.aria-invalid]="invalid() ? 'true' : null"
+      [attr.aria-describedby]="describedBy()"
+      [attr.aria-invalid]="showsInvalid() ? 'true' : null"
+      [attr.aria-required]="field()?.isRequired() ? 'true' : null"
       (input)="onTyping($event)"
       (change)="commitTyping()"
       (click)="show()"

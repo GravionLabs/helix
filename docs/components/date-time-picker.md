@@ -50,4 +50,10 @@ optionally second and AM/PM), or with `[inline]="true"` the calendar and the tim
 
 The look comes from the design tokens `--h-datepicker-*` and `--h-inputtext-*` (see [Theming](../HELIX-UI.md#theming)); override them in your theme, never the component CSS.
 
+## In a form field
+
+In an [`hx-field`](form-field.md) the field labels the text field and gives it `aria-describedby`, `aria-invalid`
+and `aria-required`; the control shows as invalid once it is touched. The input `ariaDescribedby`
+(`string | null`) names a text of your own that describes the field; it stays beside the field's texts. An inline picker has no text field: name it with `ariaLabel`.
+
 Part of [`@gravionlabs/helix-ui`](../HELIX-UI.md); all components are listed in the [component reference](README.md).

@@ -100,6 +100,32 @@
         <hx-select formControlName="city" placeholder="Select a city" [options]="cities" />
       </hx-field>
     </form>
+    <form class="fields" [formGroup]="booking">
+      <hx-field label="Guests" error="Enter the number of guests">
+        <hx-input-number formControlName="guests" showButtons [min]="1" [max]="9" />
+      </hx-field>
+      <hx-field label="Password" hint="At least one character" error="Enter a password">
+        <hx-password formControlName="password" autocomplete="new-password" toggleMask fluid />
+      </hx-field>
+      <hx-field label="Destination" error="Choose a destination">
+        <hx-auto-complete
+          formControlName="destination"
+          dropdown
+          forceSelection
+          [suggestions]="destinations()"
+          (complete)="search($event.query)"
+        />
+      </hx-field>
+      <hx-field label="Arrival" error="Choose a day">
+        <hx-date-picker formControlName="arrival" showIcon />
+      </hx-field>
+      <hx-field label="Check-in" error="Choose a day and time">
+        <hx-date-time-picker formControlName="checkIn" showIcon />
+      </hx-field>
+      <hx-field label="Wake-up call" error="Choose a time">
+        <hx-time-picker formControlName="wakeUp" showIcon />
+      </hx-field>
+    </form>
     <div class="fields">
       <hx-field label="Nickname" error="Enter a nickname">
         <input hx-input required name="nickname" [(ngModel)]="nickname" />
