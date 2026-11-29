@@ -134,8 +134,10 @@
       padding-top: var(--helix-layout-gap);
     }
 
-    // The overlay rail is flush with the window: no gap, radius or panel border.
-    .helix-nav-rail {
+    // The overlay rail is flush with the window: no gap, radius or panel border. The extra
+    // `helix-nav-rail` type selector outranks the rail's own (encapsulated) inset style, which
+    // has the same two-class specificity and loads later (#1272).
+    helix-nav-rail .helix-nav-rail {
       top: 0;
       bottom: 0;
       left: 0;
