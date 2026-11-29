@@ -30,7 +30,7 @@ export function registerDemoSettings(registry: HxSettingsRegistry): () => void {
     registry.registerGroup({ id: 'workspace', title: 'Workspace', order: 10 }),
     registry.registerGroup({ id: 'backend', title: 'Backend', order: 20 }),
     registry.registerPage({
-      id: 'appearance',
+      id: 'appearance-demo',
       group: HX_SETTINGS_GROUP_APPEARANCE,
       title: 'Appearance',
       sections: () => [
