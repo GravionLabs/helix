@@ -64,8 +64,8 @@ let nextViewId = 0;
  * ```
  *
  * The tree is an `hx-tree`, so it has its keyboard support; Enter, Space or a click on a group opens or closes
- * it. Ctrl+F (Command+F on Apple) focuses the search, Escape clears it. A search lists the matching pages with every group open,
- * highlights the matching rows of the current page and leaves `collapsed` as it is.
+ * it. Ctrl+F (Command+F on Apple) focuses the search, Escape clears it. A search lists the matching pages with
+ * every group open, highlights the matching rows of the current page and leaves `collapsed` as it is.
  *
  * Each item is an `hx-field` row with the label, the description and the control of its kind. A change calls
  * `set` (a text field on change or blur). A section with a `form` has a Save button, enabled while `dirty()`;

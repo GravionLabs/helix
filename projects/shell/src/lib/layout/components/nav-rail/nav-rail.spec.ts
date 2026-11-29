@@ -203,6 +203,20 @@ describe('HelixNavRail', () => {
       }
     });
 
+    it.each([
+      ['windows', 'Ctrl K', 'Control+K'],
+      ['macos', '⌘ K', 'Meta+K'],
+    ])('names its shortcut for %s', (platform, label, aria) => {
+      document.documentElement.setAttribute('data-platform', platform);
+      const rail = TestBed.createComponent(HelixNavRail);
+      rail.detectChanges();
+      const search = rail.nativeElement.querySelector('.helix-nav-rail-search');
+      expect(search.querySelector('kbd').textContent).toBe(label);
+      expect(search.querySelector('input').getAttribute('aria-keyshortcuts')).toBe(aria);
+      rail.destroy();
+      document.documentElement.removeAttribute('data-platform');
+    });
+
     it('focuses the filter on Ctrl+K and expands a collapsed rail', async () => {
       const store = TestBed.inject(LayoutStore);
       store.toggleSidebar();

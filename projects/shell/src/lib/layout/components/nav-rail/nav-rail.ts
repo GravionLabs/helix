@@ -56,7 +56,7 @@ function filterItems(items: HelixRouteMenuItem[], query: string): HelixRouteMenu
 })
 export class HelixNavRail implements OnInit, OnDestroy {
   /** Focuses the filter, from anywhere in the document. */
-  private readonly searchShortcut = hxShortcut('Mod+K');
+  protected readonly searchShortcut = hxShortcut('Mod+K');
   store = inject(LayoutStore);
   router = inject(Router);
   el = inject(ElementRef);
@@ -85,7 +85,7 @@ export class HelixNavRail implements OnInit, OnDestroy {
     return icon;
   });
 
-  /** The filter field; `Ctrl/Cmd+K` focuses it (and expands a collapsed rail). */
+  /** The filter field; `searchShortcut` focuses it (and expands a collapsed rail). */
   protected readonly searchField = viewChild<ElementRef<HTMLInputElement>>('search');
 
   protected readonly query = signal('');
