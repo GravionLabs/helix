@@ -8,13 +8,19 @@ import {
 } from '@angular/forms';
 import { email, FormField, form, minLength, required, submit } from '@angular/forms/signals';
 import {
+  HxAutoComplete,
   HxButton,
   HxCheckbox,
+  HxDatePicker,
+  HxDateTimePicker,
   HxField,
   HxInput,
+  HxInputNumber,
+  HxPassword,
   HxRadio,
   HxSelect,
   HxSwitch,
+  HxTimePicker,
 } from '@gravionlabs/helix-ui';
 
 interface Signup {
@@ -40,6 +46,12 @@ interface Signup {
     HxRadio,
     HxSwitch,
     HxButton,
+    HxInputNumber,
+    HxPassword,
+    HxAutoComplete,
+    HxDatePicker,
+    HxDateTimePicker,
+    HxTimePicker,
   ],
   templateUrl: './form-section.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -62,7 +74,22 @@ export class HxFormSection {
     fullName: new FormControl('', Validators.required),
     city: new FormControl<string | null>(null, Validators.required),
   });
+  readonly booking = new FormGroup({
+    guests: new FormControl<number | null>(null, Validators.required),
+    password: new FormControl('', Validators.required),
+    destination: new FormControl<string | null>(null, Validators.required),
+    arrival: new FormControl<Date | null>(null, Validators.required),
+    checkIn: new FormControl<Date | null>(null, Validators.required),
+    wakeUp: new FormControl<Date | null>(null, Validators.required),
+  });
   /* oxlint-enable typescript/unbound-method */
+
+  readonly destinations = signal<string[]>([]);
+
+  search(query: string): void {
+    const text = query.toLowerCase();
+    this.destinations.set(this.cities.filter((city) => city.toLowerCase().includes(text)));
+  }
 
   // the signal form
   readonly model = signal<Signup>({
