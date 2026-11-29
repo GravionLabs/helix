@@ -14,8 +14,7 @@
     size="md"
     [visible]="open()"
     (visibleChange)="open.set($event)"
-    [closable]="!form.dirty"
-    [closeOnEscape]="!form.dirty"
+    [canClose]="confirmDiscard"
   >
     <form id="clone-vault-form" class="form" [formGroup]="form" (ngSubmit)="clone()">
       <hx-field
@@ -71,6 +70,41 @@
     <button hxDialogFooter hx-button type="submit" form="clone-vault-form" [loading]="saving()">
       Clone
     </button>
+  </hx-dialog>
+
+  <div class="card">
+    <h2 class="demo-title">Ask before closing</h2>
+    <p class="intro">
+      Change the name, then press Escape or the close button: the dialog asks before it discards the
+      change.
+    </p>
+    <button hx-button type="button" (click)="editProfile()">Edit profile…</button>
+  </div>
+
+  <hx-dialog
+    header="Edit profile"
+    size="sm"
+    [visible]="profileOpen()"
+    (visibleChange)="profileOpen.set($event)"
+    [canClose]="confirmDiscardProfile"
+  >
+    <form id="edit-profile-form" [formGroup]="profile" (ngSubmit)="saveProfile()">
+      <hx-field label="Name" [error]="profile.controls.name.errors?.['Required']" required>
+        <input hx-input formControlName="name" autocomplete="off" />
+      </hx-field>
+    </form>
+
+    <button
+      hxDialogFooter
+      hx-button
+      type="button"
+      variant="text"
+      severity="secondary"
+      (click)="cancelProfile()"
+    >
+      Cancel
+    </button>
+    <button hxDialogFooter hx-button type="submit" form="edit-profile-form">Save</button>
   </hx-dialog>
 
   <hx-confirm-dialog />

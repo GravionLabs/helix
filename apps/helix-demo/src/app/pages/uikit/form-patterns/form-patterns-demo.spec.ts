@@ -5,7 +5,12 @@ import { provideRouter } from '@angular/router';
 import { provideHighlightOptions } from 'ngx-highlightjs';
 import { UIKIT_MENU_ITEMS } from '../uikit-menu-items';
 import routes from '../uikit.routes';
-import { CLONE_DURATION_MS, FormPatternsDemo, PICKED_FOLDER } from './form-patterns-demo';
+import {
+  CLONE_DURATION_MS,
+  FormPatternsDemo,
+  PICKED_FOLDER,
+  PROFILE_NAME,
+} from './form-patterns-demo';
 
 describe('FormPatternsDemo', () => {
   let fixture: ComponentFixture<FormPatternsDemo>;
@@ -173,30 +178,97 @@ describe('FormPatternsDemo', () => {
     expect(dialog()).toBeNull();
   });
 
-  it('keeps unsaved changes on Escape and asks before Cancel discards them', async () => {
+  const closeButton = () => inDialog<HTMLButtonElement>('.hx-dialog-close');
+
+  it.each([
+    ['Escape', () => pressEscape()],
+    ['the close button', () => closeButton().click()],
+    ['Cancel', () => button('Cancel', dialog()!).click()],
+  ])('asks before %s discards unsaved changes', async (_name, close) => {
     await open();
     type(url(), 'https://example.com/notes.git');
     await settle();
-    pressEscape();
-    await settle();
-    expect(demo.open()).toBe(true);
-    expect(inDialog('.hx-dialog').querySelector('.hx-dialog-close')).toBeNull();
-
-    button('Cancel', dialog()!).click();
+    close();
     await settle();
     button('Keep editing').click();
     await settle();
     expect(demo.open()).toBe(true);
     expect(url().value).toBe('https://example.com/notes.git');
 
-    button('Cancel', dialog()!).click();
+    close();
     await settle();
     button('Discard').click();
     await settle();
     expect(demo.open()).toBe(false);
+    expect(dialog()).toBeNull();
 
     await open();
     expect(url().value).toBe('');
     expect(url().hasAttribute('aria-invalid')).toBe(false);
+  });
+
+  it('stays open on Escape and the close button while it clones', async () => {
+    await open();
+    type(url(), 'git@example.com:ada/notes.git');
+    button('Browse…', dialog()!).click();
+    await settle();
+    submit().click();
+    pressEscape();
+    closeButton().click();
+    await settle();
+    expect(demo.saving()).toBe(true);
+    expect(demo.open()).toBe(true);
+    expect(document.querySelectorAll('.cdk-dialog-container')).toHaveLength(1);
+  });
+
+  describe('Edit profile', () => {
+    const name = () => inDialog<HTMLInputElement>('input[formcontrolname="name"]');
+    const edit = async () => {
+      button('Edit profile…', fixture.nativeElement).click();
+      await settle();
+    };
+
+    it('closes without a question while nothing changed', async () => {
+      await edit();
+      pressEscape();
+      await settle();
+      expect(dialog()).toBeNull();
+    });
+
+    it('asks before it discards a change', async () => {
+      await edit();
+      type(name(), 'Grace');
+      pressEscape();
+      await settle();
+      button('Keep editing').click();
+      await settle();
+      expect(name().value).toBe('Grace');
+
+      button('Cancel', dialog()!).click();
+      await settle();
+      button('Discard').click();
+      await settle();
+      expect(dialog()).toBeNull();
+
+      await edit();
+      expect(name().value).toBe(PROFILE_NAME);
+    });
+
+    it('saves without a question', async () => {
+      await edit();
+      type(name(), 'Grace');
+      submit().click();
+      await settle();
+      expect(dialog()).toBeNull();
+      expect(document.body.textContent).toContain('Profile saved');
+    });
+
+    it('stays open without a name', async () => {
+      await edit();
+      type(name(), '');
+      submit().click();
+      await settle();
+      expect(name().getAttribute('aria-invalid')).toBe('true');
+    });
   });
 });
