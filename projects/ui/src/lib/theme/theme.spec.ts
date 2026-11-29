@@ -7,6 +7,7 @@ import {
 import { TestBed } from '@angular/core/testing';
 import { HX_SURFACES } from './surfaces';
 import {
+  HX_COLOR_MODES,
   HX_PRIMARY_COLORS,
   HX_SURFACE_NAMES,
   HX_THEME_OPTIONS,
@@ -30,6 +31,35 @@ const sheet = (): string | null => {
   return document.querySelector('style[data-hx-theme]')?.textContent ?? null;
 };
 
+/** A `prefers-color-scheme` query the test can change: jsdom has no matchMedia. */
+function mockSystem(dark: boolean) {
+  const listeners = new Set<(event: MediaQueryListEvent) => void>();
+  const queries: string[] = [];
+  const media = {
+    matches: dark,
+    addEventListener: (_: string, listener: (event: MediaQueryListEvent) => void) =>
+      listeners.add(listener),
+    removeEventListener: (_: string, listener: (event: MediaQueryListEvent) => void) =>
+      listeners.delete(listener),
+  };
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    value: (query: string) => {
+      queries.push(query);
+      return media;
+    },
+  });
+  return {
+    listeners,
+    queries,
+    change(matches: boolean) {
+      media.matches = matches;
+      for (const listener of listeners) listener({ matches } as MediaQueryListEvent);
+      TestBed.tick();
+    },
+  };
+}
+
 function setup(options: HxThemeOptions = {}, platform: 'browser' | 'server' = 'browser') {
   TestBed.configureTestingModule({
     providers: [
@@ -50,6 +80,7 @@ describe('HxTheme', () => {
       el.remove();
     });
     localStorage.clear();
+    Reflect.deleteProperty(window, 'matchMedia');
     vi.restoreAllMocks();
   });
 
@@ -160,18 +191,152 @@ describe('HxTheme', () => {
     });
 
     it('follows the system setting when nothing says otherwise, and the option when given', () => {
-      // jsdom has no matchMedia: the test provides one and removes it again
-      Object.defineProperty(window, 'matchMedia', {
-        configurable: true,
-        value: () => ({ matches: true }) as MediaQueryList,
-      });
-      try {
-        expect(setup().dark()).toBe(true);
+      mockSystem(true);
+      expect(setup().dark()).toBe(true);
+      TestBed.resetTestingModule();
+      expect(setup({ dark: false }).dark()).toBe(false);
+    });
+  });
+
+  describe('color mode', () => {
+    it('offers light, dark and system', () => {
+      expect(HX_COLOR_MODES).toEqual(['light', 'dark', 'system']);
+    });
+
+    it('is system by default, light where the browser has no media queries', () => {
+      const theme = setup();
+      expect(theme.mode()).toBe('system');
+      expect(theme.dark()).toBe(false);
+    });
+
+    it('system follows the media query, also when it changes later', () => {
+      const system = mockSystem(true);
+      const theme = setup({ mode: 'light' });
+      expect(theme.dark()).toBe(false);
+      theme.setMode('system');
+      TestBed.tick();
+      expect(system.queries).toContain('(prefers-color-scheme: dark)');
+      expect(theme.dark()).toBe(true);
+      expect(html.classList).toContain('app-dark');
+      system.change(false);
+      expect(theme.dark()).toBe(false);
+      expect(html.classList).not.toContain('app-dark');
+      system.change(true);
+      expect(theme.dark()).toBe(true);
+      expect(html.classList).toContain('app-dark');
+      expect(theme.mode()).toBe('system');
+    });
+
+    it('a fixed mode ignores the system, and system picks up what changed meanwhile', () => {
+      const system = mockSystem(false);
+      const theme = setup({ mode: 'dark' });
+      system.change(true);
+      system.change(false);
+      expect(theme.dark()).toBe(true);
+      theme.setMode('light');
+      system.change(true);
+      expect(theme.dark()).toBe(false);
+      theme.setMode('system');
+      expect(theme.dark()).toBe(true);
+    });
+
+    it('setDark sets a fixed mode', () => {
+      const system = mockSystem(false);
+      const theme = setup();
+      theme.setDark(true);
+      expect(theme.mode()).toBe('dark');
+      theme.setDark(false);
+      expect(theme.mode()).toBe('light');
+      system.change(true);
+      expect(theme.dark()).toBe(false);
+    });
+
+    it('toggleDark in system switches to the opposite of what is shown', () => {
+      mockSystem(true);
+      const theme = setup();
+      theme.toggleDark();
+      expect(theme.mode()).toBe('light');
+      expect(theme.dark()).toBe(false);
+    });
+
+    it('starts from the option, and mode wins over dark', () => {
+      expect(setup({ mode: 'dark' }).mode()).toBe('dark');
+      TestBed.resetTestingModule();
+      expect(setup({ dark: true }).mode()).toBe('dark');
+      TestBed.resetTestingModule();
+      expect(setup({ dark: false }).mode()).toBe('light');
+      TestBed.resetTestingModule();
+      expect(setup({ mode: 'system', dark: true }).mode()).toBe('system');
+    });
+
+    it('refuses an unknown mode', () => {
+      expect(() => setup({ mode: 'auto' as never })).toThrow(/unknown color mode "auto"/);
+      TestBed.resetTestingModule();
+      const theme = setup({ mode: 'dark' });
+      expect(() => theme.setMode('auto' as never)).toThrow(/unknown color mode/);
+      expect(theme.mode()).toBe('dark');
+    });
+
+    it('remembers the mode, and the saved one wins over the option', () => {
+      const system = mockSystem(false);
+      for (const mode of HX_COLOR_MODES) {
         TestBed.resetTestingModule();
-        expect(setup({ dark: false }).dark()).toBe(false);
-      } finally {
-        Reflect.deleteProperty(window, 'matchMedia');
+        localStorage.clear();
+        setup({ storageKey: 'mode' }).setMode(mode);
+        TestBed.tick();
+        expect(JSON.parse(localStorage.getItem('mode') ?? '').mode).toBe(mode);
+        TestBed.resetTestingModule();
+        const other = mode === 'light' ? 'dark' : 'light';
+        expect(setup({ storageKey: 'mode', mode: other }).mode()).toBe(mode);
       }
+      // the last one is system: it is the mode that is remembered, not what it showed
+      system.change(true);
+      expect(TestBed.inject(HxTheme).dark()).toBe(true);
+    });
+
+    it('setDark(true) is remembered as the mode dark', () => {
+      setup({ storageKey: 'set' }).setDark(true);
+      TestBed.tick();
+      expect(JSON.parse(localStorage.getItem('set') ?? '').mode).toBe('dark');
+      TestBed.resetTestingModule();
+      expect(setup({ storageKey: 'set' }).mode()).toBe('dark');
+    });
+
+    it('loads a state remembered before there was a mode', () => {
+      localStorage.setItem('old', '{"dark":true}');
+      const theme = setup({ storageKey: 'old', mode: 'light' });
+      expect(theme.mode()).toBe('dark');
+      expect(theme.dark()).toBe(true);
+      expect(JSON.parse(localStorage.getItem('old') ?? '').mode).toBe('dark');
+      TestBed.resetTestingModule();
+      mockSystem(true);
+      localStorage.setItem('old', '{"dark":false}');
+      expect(setup({ storageKey: 'old' }).mode()).toBe('light');
+    });
+
+    it('ignores a damaged saved mode', () => {
+      localStorage.setItem('odd', '{"mode":"auto"}');
+      expect(setup({ storageKey: 'odd', mode: 'dark' }).mode()).toBe('dark');
+    });
+
+    it('stops listening to the system when it is destroyed', () => {
+      const system = mockSystem(false);
+      TestBed.configureTestingModule({});
+      const child = createEnvironmentInjector(
+        [HxTheme, { provide: HX_THEME_OPTIONS, useValue: {} }],
+        TestBed.inject(EnvironmentInjector),
+      );
+      child.get(HxTheme);
+      expect(system.listeners.size).toBe(1);
+      child.destroy();
+      expect(system.listeners.size).toBe(0);
+    });
+
+    it('does not ask the system on the server', () => {
+      const system = mockSystem(true);
+      const theme = setup({}, 'server');
+      expect(theme.dark()).toBe(false);
+      expect(system.queries).toEqual([]);
     });
   });
 
@@ -456,7 +621,7 @@ describe('HxTheme', () => {
       theme.setSurface('ocean');
       TestBed.tick();
       expect(JSON.parse(localStorage.getItem('my-theme') ?? '')).toEqual({
-        dark: true,
+        mode: 'dark',
         preset: 'helix',
         primary: 'violet',
         surface: 'ocean',

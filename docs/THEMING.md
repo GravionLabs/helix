@@ -174,8 +174,8 @@ export const appConfig: ApplicationConfig = {
 ## Dark mode
 
 Tokens of `colorScheme.dark` are emitted under the dark selector: the class `app-dark` on `<html>`. `HxTheme`
-sets it (`setDark`, `toggleDark`, and the system setting as the first value when nothing is remembered); the layout
-store of `helix-shell` and its top-bar button go through it, with a view transition when `viewTransition` is on.
+sets it from its [color mode](#color-mode); the layout store of `helix-shell` and its top-bar button go through it,
+with a view transition when `viewTransition` is on.
 An attribute (`[data-theme="dark"]`) works too: pass it as `darkSelector` to `provideHxTheme`, and build the tokens
 with it (`pnpm tokens:export --dark='[data-theme="dark"]'`).
 
@@ -190,10 +190,31 @@ Who matches what:
 So the shell follows either marker, but the published helix-ui tokens follow the class only: an app that marks dark
 mode with `data-theme` alone needs `tokens.css` built with `--dark='[data-theme="dark"]'`, or must set the class too.
 
+### Color mode
+
+`HxTheme.mode()` is `light`, `dark` or `system` (`HxColorMode`), set with `setMode()`; `HX_COLOR_MODES` lists the
+three, for the options of a select. In `system`, `dark()` follows `matchMedia('(prefers-color-scheme: dark)')` and
+changes with it while the app runs, so an app needs no media query watcher of its own. `setDark(on)` sets the mode
+`dark` or `light`, and `toggleDark()` the opposite of what is shown: both leave `system`.
+
+```ts
+provideHxTheme({ mode: 'system', storageKey: 'my-app-theme' });
+
+const theme = inject(HxTheme);
+theme.setMode('system');
+theme.mode(); // 'system'
+theme.dark(); // what the system asks for
+```
+
+When nothing is remembered, the mode is the `mode` option, else `dark` or `light` from the `dark` option, else
+`system`. The remembered state (`storageKey`) stores the mode, not what `system` showed; a state remembered before
+there was a mode, with `dark` only, loads as `dark` or `light`. On the server `system` is light.
+
 ### An app that owns its dark mode
 
 With `manageDark: false`, `HxTheme` never writes to `<html>`. `dark()` and `setDark()` still drive the colour
-overrides, so the app sets the marker itself and tells the service:
+overrides, so an app with its own source for the choice (here `data-theme`) sets the marker itself and tells the
+service (`setDark` makes the mode `dark` or `light`):
 
 ```ts
 // app.config.ts
