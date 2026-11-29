@@ -8,6 +8,7 @@ import {
   viewChild,
   type TemplateRef,
 } from '@angular/core';
+import { HxButton } from '@gravionlabs/helix-ui';
 import {
   HxSettingsRegistry,
   HxSettingsView,
@@ -28,7 +29,7 @@ const RETIRED_PAGE = 'projects-legacy';
  */
 @Component({
   selector: 'app-settings-demo',
-  imports: [HxSettingsView],
+  imports: [HxButton, HxSettingsView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './settings-demo.html',
 })
