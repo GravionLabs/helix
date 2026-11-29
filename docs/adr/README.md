@@ -22,6 +22,7 @@ that status line and links to later records.
 | [0013](0013-size-classes-for-hx-dialog.md)                                   | Size classes for `hx-dialog`                                                             | accepted |
 | [0014](0014-settings-view-in-helix-desktop.md)                               | Settings view in helix-desktop                                                           | proposed |
 | [0015](0015-color-mode-in-hxtheme.md)                                        | Color mode in HxTheme                                                                    | proposed |
+| [0016](0016-component-test-harnesses-in-helix-ui-testing.md)                 | Component test harnesses in `@gravionlabs/helix-ui/testing`                              | proposed |
 
 Template:
 
