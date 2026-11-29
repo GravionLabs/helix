@@ -14,51 +14,25 @@
       (keydown)="onSearchKeydown($event)"
     />
   </hx-field>
-  @if (visibleGroups().length) {
-    <ul class="hx-settings-tree" role="tree" aria-label="Settings">
-      @for (group of visibleGroups(); track group.id) {
-        <li role="none">
-          <div
-            #node
-            class="hx-settings-node hx-settings-group"
-            role="treeitem"
-            [attr.data-node]="'g:' + group.id"
-            [attr.aria-expanded]="expanded(group.id)"
-            aria-selected="false"
-            [attr.tabindex]="tabStop() === 'g:' + group.id ? 0 : -1"
-            (click)="toggleGroup(group.id)"
-            (focus)="focused('g:' + group.id)"
-            (keydown)="onTreeKeydown($event, 'g:' + group.id)"
-          >
-            <svg class="hx-settings-chevron" viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M6 4l4 4-4 4" />
-            </svg>
-            {{ group.title }}
-          </div>
-          @if (expanded(group.id)) {
-            <ul class="hx-settings-pages" role="group">
-              @for (entry of group.pages; track entry.id) {
-                <li role="none">
-                  <div
-                    #node
-                    class="hx-settings-node hx-settings-page-node"
-                    role="treeitem"
-                    [attr.data-node]="'p:' + entry.id"
-                    [attr.aria-selected]="current()?.page?.id === entry.id"
-                    [attr.tabindex]="tabStop() === 'p:' + entry.id ? 0 : -1"
-                    (click)="selectPage(entry.id)"
-                    (focus)="focused('p:' + entry.id)"
-                    (keydown)="onTreeKeydown($event, 'p:' + entry.id)"
-                  >
-                    {{ entry.title }}
-                  </div>
-                </li>
-              }
-            </ul>
-          }
-        </li>
-      }
-    </ul>
+  @if (nodes().length) {
+    <hx-tree
+      #tree
+      class="hx-settings-tree"
+      selectionMode="single"
+      ariaLabel="Settings"
+      [value]="nodes()"
+      [selection]="selection()"
+      (selectionChange)="onSelect(tree, $event)"
+      (nodeExpand)="groupOpened($event.node.key)"
+      (nodeCollapse)="groupClosed(tree, $event.node.key)"
+    >
+      <ng-template hxTreeNode let-node>
+        <!-- hx-tree-node-label: the type-ahead of the tree reads the label from it -->
+        <span class="hx-tree-node-label" [class.hx-settings-group]="node.children">
+          {{ node.label }}
+        </span>
+      </ng-template>
+    </hx-tree>
   }
   <!-- always in the DOM: a live region announces only what changes inside it -->
   <div class="hx-settings-empty" role="status">

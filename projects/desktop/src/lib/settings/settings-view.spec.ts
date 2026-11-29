@@ -60,12 +60,14 @@ describe('HxSettingsView', () => {
 
   const settle = () => fixture.whenStable();
   const nodes = () => [...root.querySelectorAll<HTMLElement>('[role="treeitem"]')];
-  const keys = () => nodes().map((n) => n.dataset['node']);
-  const node = (key: string) => root.querySelector<HTMLElement>(`[data-node="${key}"]`)!;
+  const keys = () => nodes().map((n) => n.dataset['key']);
+  const node = (key: string) => root.querySelector<HTMLElement>(`[data-key="${key}"]`)!;
+  const click = (key: string) =>
+    node(key).querySelector<HTMLElement>('.hx-tree-node-content')!.click();
   const tabStops = () =>
     nodes()
       .filter((n) => n.tabIndex === 0)
-      .map((n) => n.dataset['node']);
+      .map((n) => n.dataset['key']);
   const search = () => root.querySelector<HTMLInputElement>('input[type="search"]')!;
   const crumb = () => root.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim();
   const status = () => root.querySelector('[role="status"]')!.textContent?.trim();
@@ -80,7 +82,7 @@ describe('HxSettingsView', () => {
   /** Presses `key` on the focused node and returns the key of the node focused afterwards. */
   async function move(key: string) {
     await press(document.activeElement as HTMLElement, key);
-    return (document.activeElement as HTMLElement).dataset['node'];
+    return (document.activeElement as HTMLElement).dataset['key'];
   }
 
   async function type(text: string) {
@@ -138,7 +140,7 @@ describe('HxSettingsView', () => {
     });
 
     it('selects a page with a click', async () => {
-      node('p:network').click();
+      click('p:network');
       await settle();
 
       expect(host.page()).toBe('network');
@@ -186,21 +188,43 @@ describe('HxSettingsView', () => {
       host.collapsed.set(['unknown']);
       await settle();
 
-      node('g:general').click();
+      click('g:general');
       await settle();
       expect(host.collapsed()).toEqual(['unknown', 'general']);
+      expect(node('p:network')).toBeNull();
+      expect(node('p:git').getAttribute('aria-selected')).toBe('true');
+      expect(node('g:general').getAttribute('aria-selected')).toBe('false');
 
-      node('g:general').click();
+      click('g:general');
       await settle();
       expect(host.collapsed()).toEqual(['unknown']);
     });
 
-    it('keeps one tab stop, the group of the current page, when that group is closed', async () => {
+    it('keeps one tab stop when the group of the current page is closed', async () => {
       host.page.set('network');
       host.collapsed.set(['general']);
       await settle();
 
-      expect(tabStops()).toEqual(['g:general']);
+      expect(tabStops()).toEqual(['g:tools']);
+    });
+
+    it.each(['Enter', ' '])('toggles a group with "%s", keeping the page', async (key) => {
+      node('g:tools').focus();
+      await press(node('g:tools'), key);
+      expect(host.collapsed()).toEqual(['tools']);
+      expect(node('g:tools').getAttribute('aria-expanded')).toBe('false');
+      expect(host.page()).toBe('');
+
+      await press(node('g:tools'), key);
+      expect(host.collapsed()).toEqual([]);
+      expect(node('p:git').getAttribute('aria-selected')).toBe('true');
+    });
+
+    it('reports the toggle icon of a group', async () => {
+      node('g:tools').querySelector<HTMLElement>('.hx-tree-node-toggle')!.click();
+      await settle();
+
+      expect(host.collapsed()).toEqual(['tools']);
     });
   });
 
@@ -218,6 +242,27 @@ describe('HxSettingsView', () => {
 
       await type('');
       expect(keys()).toEqual(['g:tools', 'g:general']);
+    });
+
+    it('keeps the current page selected on a Ctrl+click on it', async () => {
+      node('p:git')
+        .querySelector('.hx-tree-node-content')!
+        .dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: true }));
+      await settle();
+
+      expect(node('p:git').getAttribute('aria-selected')).toBe('true');
+      expect(host.page()).toBe('');
+    });
+
+    it('does not change the model by a click on a group while searching', async () => {
+      host.collapsed.set(['general']);
+      await type('network');
+
+      click('g:general');
+      await settle();
+
+      expect(host.collapsed()).toEqual(['general']);
+      expect(keys()).toEqual(['g:general', 'p:network']);
     });
 
     it('cannot close a group with Left while searching', async () => {
@@ -290,6 +335,7 @@ describe('HxSettingsView', () => {
 
       expect(crumb()).toBe('General › Network');
       expect(host.page()).toBe('proxy');
+      expect(node('p:network').getAttribute('aria-selected')).toBe('true');
     });
 
     it('shows each section with its heading, description and items', () => {

@@ -20,79 +20,27 @@
   padding: var(--h-space-3) var(--h-space-2);
   gap: var(--h-space-2);
   overflow-y: auto;
+  font-size: var(--h-font-size-sm);
   border-inline-end: 1px solid var(--h-border-panel);
 }
 
-.hx-settings-tree,
-.hx-settings-pages {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.hx-settings-node {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--h-space-1);
-  padding: var(--h-space-1) var(--h-space-2);
-  border-radius: var(--h-border-radius-sm);
-  font-size: var(--h-font-size-sm);
-  cursor: pointer;
-  user-select: none;
-}
-
-.hx-settings-node:hover {
-  background: var(--h-surface-hover);
-}
-
-.hx-settings-node:focus-visible {
-  outline: var(--h-focus-ring-width) var(--h-focus-ring-style) var(--h-focus-ring-color);
-  outline-offset: var(--h-focus-ring-offset);
-  box-shadow: var(--h-focus-ring-shadow);
+/* The compact tree of a settings navigation, through the tokens of `hx-tree`. */
+.hx-settings-tree {
+  --h-tree-background: transparent;
+  --h-tree-padding: 0;
+  --h-tree-indent: var(--h-space-2);
+  --h-tree-node-padding: var(--h-space-1);
+  --h-tree-node-gap: var(--h-space-1);
+  --h-tree-node-border-radius: var(--h-border-radius-sm);
+  --h-tree-node-toggle-button-size: var(--h-font-size-md);
 }
 
 .hx-settings-group {
   font-weight: 600;
 }
 
-.hx-settings-chevron {
-  flex: none;
-  width: var(--h-font-size-sm);
-  height: var(--h-font-size-sm);
-  fill: none;
-  stroke: var(--h-text-muted-color);
-  stroke-width: 1.5;
-}
-
-.hx-settings-group[aria-expanded="true"] .hx-settings-chevron {
-  transform: rotate(90deg);
-}
-
-.hx-settings-page-node {
-  padding-inline-start: var(--h-space-7);
-}
-
-.hx-settings-page-node[aria-selected="true"] {
-  background: var(--h-highlight-background);
-  color: var(--h-highlight-color);
-  font-weight: 600;
-}
-
-/* The marker of the current page: a pill of its own, so it does not follow the corners of the row. */
-.hx-settings-page-node[aria-selected="true"]::before {
-  content: "";
-  position: absolute;
-  inset-block: var(--h-space-1);
-  inset-inline-start: 0;
-  width: 2px;
-  border-radius: var(--h-border-radius-xs);
-  background: var(--h-primary-color);
-}
-
 .hx-settings-empty:not(:empty) {
   padding: var(--h-space-1) var(--h-space-2);
-  font-size: var(--h-font-size-sm);
   color: var(--h-text-muted-color);
 }
 

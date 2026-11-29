@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -10,10 +11,17 @@ import {
   model,
   signal,
   TemplateRef,
+  untracked,
   viewChild,
-  viewChildren,
 } from '@angular/core';
-import { HxField, HxInput } from '@gravionlabs/helix-ui';
+import {
+  HxField,
+  HxInput,
+  HxTree,
+  type HxTreeNode,
+  HxTreeNodeTemplate,
+  type HxTreeSelection,
+} from '@gravionlabs/helix-ui';
 import type { HxSettingItem } from './settings-model';
 import { hxFilterSettings, HxSettingsRegistry } from './settings-registry';
 
@@ -41,9 +49,6 @@ export class HxSettingItemTemplate {
 
 let nextViewId = 0;
 
-/** The key of a tree node: `g:<group id>` or `p:<page id>`. */
-type NodeKey = string;
-
 /**
  * The frame of the settings (ADR 0014): a search field and the tree of groups and pages beside the current
  * page with its breadcrumb. It shows what `HxSettingsRegistry` holds; groups without pages are not listed.
@@ -54,13 +59,13 @@ type NodeKey = string;
  * <hx-settings-view [(page)]="pageId" [(collapsed)]="closedGroups" />
  * ```
  *
- * The tree is one tab stop: Up, Down, Home and End move the focus, Right and Left open and close a group or
- * move between a group and its pages, Enter and Space select. Ctrl/Cmd+F focuses the search, Escape clears it.
- * A search lists the matching pages with every group open.
+ * The tree is an `hx-tree`, so it has its keyboard support; Enter, Space or a click on a group opens or closes
+ * it. Ctrl/Cmd+F focuses the search, Escape clears it. A search lists the matching pages with every group open
+ * and leaves `collapsed` as it is.
  */
 @Component({
   selector: 'hx-settings-view',
-  imports: [HxField, HxInput, NgTemplateOutlet],
+  imports: [HxField, HxInput, HxTree, HxTreeNodeTemplate, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'hx-settings-view',
@@ -79,7 +84,7 @@ export class HxSettingsView {
 
   protected readonly itemTemplate = contentChild(HxSettingItemTemplate);
   private readonly search = viewChild.required<ElementRef<HTMLInputElement>>('search');
-  private readonly nodeElements = viewChildren<ElementRef<HTMLElement>>('node');
+  private readonly tree = viewChild(HxTree);
 
   protected readonly idPrefix = `hx-settings-view-${nextViewId++}`;
   protected readonly query = signal('');
@@ -98,51 +103,68 @@ export class HxSettingsView {
 
   protected readonly sections = computed(() => this.current()?.page.sections() ?? []);
 
-  /** The visible tree nodes in their order. */
-  private readonly nodes = computed(() =>
-    this.visibleGroups().flatMap((g): NodeKey[] => [
-      `g:${g.id}`,
-      ...(this.expanded(g.id) ? g.pages.map((p): NodeKey => `p:${p.id}`) : []),
-    ]),
+  /** The groups as tree nodes with their pages as leaves; the keys are `g:<group id>` and `p:<page id>`. */
+  protected readonly nodes = computed(() =>
+    this.visibleGroups().map((group): HxTreeNode => ({
+      key: `g:${group.id}`,
+      label: group.title,
+      leaf: false,
+      children: group.pages.map((page) => ({ key: `p:${page.id}`, label: page.title })),
+    })),
   );
 
-  private readonly focusedNode = signal<NodeKey | null>(null);
-
-  /** The one node in the tab order: the one focused last, else the current page, else its group. */
-  protected readonly tabStop = computed(() => {
-    const nodes = this.nodes();
+  /** The tree key of the current page. */
+  protected readonly selection = computed(() => {
     const current = this.current();
-    const candidates: (NodeKey | null | undefined)[] = [
-      this.focusedNode(),
-      current && `p:${current.page.id}`,
-      current && `g:${current.group.id}`,
-    ];
-    return candidates.find((key) => !!key && nodes.includes(key)) ?? nodes[0];
+    return current ? `p:${current.page.id}` : null;
   });
 
-  protected expanded(groupId: string): boolean {
-    return this.searching() || !this.collapsed().includes(groupId);
+  constructor() {
+    // the tree keeps its own expanded state: bring it in line with `collapsed`, or open all during a search
+    afterRenderEffect(() => {
+      const tree = this.tree();
+      const nodes = this.nodes();
+      const collapsed = this.collapsed();
+      const searching = this.searching();
+      if (!tree) return;
+      untracked(() => {
+        for (const { key } of nodes) {
+          if (searching || !collapsed.includes(key.slice(2))) tree.expand(key);
+          else tree.collapse(key);
+        }
+      });
+    });
   }
 
   protected setQuery(event: Event): void {
     this.query.set((event.target as HTMLInputElement).value);
   }
 
-  protected focused(key: NodeKey): void {
-    this.focusedNode.set(key);
-  }
-
-  protected selectPage(id: string): void {
-    this.page.set(id);
-  }
-
-  /** Opens or closes a group. During a search every group is open, so this only forgets that it was closed. */
-  protected toggleGroup(id: string): void {
-    const close = !this.searching() && this.expanded(id);
-    if (close) this.collapsed.update((ids) => [...ids, id]);
-    else if (this.collapsed().includes(id)) {
-      this.collapsed.update((ids) => ids.filter((other) => other !== id));
+  /** A page becomes the current one; a group opens or closes, and the current page stays selected. */
+  protected onSelect(tree: HxTree, selection: HxTreeSelection): void {
+    const current = this.selection();
+    if (selection === current) return;
+    if (typeof selection === 'string') {
+      if (selection.startsWith('p:')) {
+        this.page.set(selection.slice(2));
+        return;
+      }
+      if (!this.searching()) tree.toggle(selection);
     }
+    tree.selection.set(current);
+  }
+
+  protected groupOpened(key: string): void {
+    const id = key.slice(2);
+    if (this.searching() || !this.collapsed().includes(id)) return;
+    this.collapsed.update((ids) => ids.filter((other) => other !== id));
+  }
+
+  /** During a search every group stays open. */
+  protected groupClosed(tree: HxTree, key: string): void {
+    const id = key.slice(2);
+    if (this.searching()) tree.expand(key);
+    else if (!this.collapsed().includes(id)) this.collapsed.update((ids) => [...ids, id]);
   }
 
   /** Ctrl/Cmd+F anywhere in the view moves to the search field. */
@@ -161,57 +183,5 @@ export class HxSettingsView {
     event.preventDefault();
     event.stopPropagation();
     this.query.set('');
-  }
-
-  protected onTreeKeydown(event: KeyboardEvent, key: NodeKey): void {
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
-    const nodes = this.nodes();
-    const at = nodes.indexOf(key);
-    const isGroup = key.startsWith('g:');
-    const id = key.slice(2);
-    switch (event.key) {
-      case 'ArrowDown':
-        this.focusNode(nodes[at + 1] ?? key);
-        break;
-      case 'ArrowUp':
-        this.focusNode(nodes[at - 1] ?? key);
-        break;
-      case 'Home':
-        this.focusNode(nodes[0]);
-        break;
-      case 'End':
-        this.focusNode(nodes[nodes.length - 1]);
-        break;
-      case 'ArrowRight':
-        if (!isGroup) return;
-        if (!this.expanded(id)) this.toggleGroup(id);
-        else if (nodes[at + 1]?.startsWith('p:')) this.focusNode(nodes[at + 1]);
-        break;
-      case 'ArrowLeft':
-        if (!isGroup) {
-          // the group of a page is the closest group node above it
-          const group = nodes
-            .slice(0, at)
-            .reverse()
-            .find((node) => node.startsWith('g:'));
-          if (group) this.focusNode(group);
-        } else if (this.expanded(id) && !this.searching()) this.toggleGroup(id);
-        break;
-      case 'Enter':
-      case ' ':
-        if (isGroup) this.toggleGroup(id);
-        else this.selectPage(id);
-        break;
-      default:
-        return;
-    }
-    event.preventDefault();
-  }
-
-  private focusNode(key: NodeKey): void {
-    this.focusedNode.set(key);
-    this.nodeElements()
-      .find((node) => node.nativeElement.dataset['node'] === key)
-      ?.nativeElement.focus();
   }
 }

@@ -124,10 +124,10 @@ describe('DesktopOverviewDemo', () => {
   });
 
   it('keeps the chosen settings page while the tab is closed', async () => {
-    const node = (key: string) => root.querySelector<HTMLElement>(`[data-node="${key}"]`)!;
+    const node = (key: string) => root.querySelector<HTMLElement>(`[data-key="${key}"]`)!;
     activity('Settings').click();
     await render();
-    node('p:server').click();
+    node('p:server').querySelector<HTMLElement>('.hx-tree-node-content')!.click();
     await render();
     root.querySelector<HTMLButtonElement>('button[aria-label="Close Settings"]')!.click();
     await render();
