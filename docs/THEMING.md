@@ -216,6 +216,9 @@ With `manageDark: false`, `HxTheme` never writes to `<html>`. `dark()` and `setD
 overrides, so an app with its own source for the choice (here `data-theme`) sets the marker itself and tells the
 service (`setDark` makes the mode `dark` or `light`):
 
+Leave `storageKey` out here: `HxTheme` would remember that fixed mode, while the choice belongs to the app. An app
+that only follows the system needs none of this: use the [color mode](#color-mode) `system`.
+
 ```ts
 // app.config.ts
 import { provideHxTheme } from '@gravionlabs/helix-ui';
