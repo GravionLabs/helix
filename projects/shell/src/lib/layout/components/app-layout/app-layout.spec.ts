@@ -444,3 +444,99 @@ describe('HelixAppLayout content gaps', () => {
     ]);
   });
 });
+
+// jsdom evaluates neither media queries nor `var()`, so the cascade is resolved here: the real
+// component stylesheets, the media queries for the given width, specificity, then source order.
+describe('HelixAppLayout overlay nav rail below 992px', () => {
+  let fixture: ComponentFixture<HelixAppLayout>;
+
+  beforeEach(async () => {
+    localStorage.clear();
+    await TestBed.configureTestingModule({
+      imports: [HelixAppLayout],
+      providers: [provideRouter([])],
+    }).compileComponents();
+    fixture = TestBed.createComponent(HelixAppLayout);
+    await fixture.whenStable();
+  });
+
+  function matchesWidth(media: string, width: number): boolean {
+    const range = media.match(/width\s*(<=|>=)\s*(\d+)px/);
+    if (!range) return false;
+    return range[1] === '<=' ? width <= Number(range[2]) : width >= Number(range[2]);
+  }
+
+  // Classes, attributes and pseudo-classes, then types; no ids or `:where()` in these sheets.
+  function specificity(selector: string): number {
+    const classes = selector.match(/\.[\w-]+|\[[^\]]*\]|(?<!:):[\w-]+/g)?.length ?? 0;
+    const types = selector.match(/(?:^|[\s>+~])[a-z][\w-]*/g)?.length ?? 0;
+    return classes * 1000 + types;
+  }
+
+  function cascade(element: Element, width: number): Record<string, string> {
+    const matched: { weight: number; style: CSSStyleDeclaration }[] = [];
+    const visit = (rules: CSSRuleList): void => {
+      for (const rule of Array.from(rules)) {
+        if (rule instanceof CSSMediaRule) {
+          if (matchesWidth(rule.media.mediaText, width)) visit(rule.cssRules);
+        } else if (rule instanceof CSSStyleRule) {
+          const weights = rule.selectorText
+            .split(/,(?![^(]*\))/)
+            .map((selector) => selector.trim())
+            .filter((selector) => !selector.includes('::') && element.matches(selector))
+            .map(specificity);
+          if (weights.length) matched.push({ weight: Math.max(...weights), style: rule.style });
+        }
+      }
+    };
+    for (const sheet of Array.from(document.styleSheets)) visit(sheet.cssRules);
+    const result: Record<string, string> = {};
+    // Stable sort: equal specificity keeps the source order.
+    for (const { style } of matched.sort((a, b) => a.weight - b.weight)) {
+      for (const property of Array.from(style)) {
+        result[property] = style.getPropertyValue(property);
+      }
+    }
+    return result;
+  }
+
+  const rail = (): Element => fixture.nativeElement.querySelector('aside.helix-nav-rail');
+
+  // jsdom stores shorthands as their longhands.
+  function expectFlush(style: Record<string, string>): void {
+    expect([style['top'], style['bottom'], style['left']]).toEqual(['0px', '0px', '0px']);
+    for (const corner of ['top-left', 'top-right', 'bottom-right', 'bottom-left']) {
+      expect(style[`border-${corner}-radius`]).toBe('0px');
+    }
+    expect(['top', 'right', 'bottom', 'left'].map((side) => style[`border-${side}-width`])).toEqual(
+      ['0px', '1px', '0px', '0px'],
+    );
+  }
+
+  it('moves the closed rail fully off screen, flush with the window', () => {
+    const style = cascade(rail(), 991);
+    expectFlush(style);
+    expect(style['transform']).toBe('translateX(-100%)');
+    expect(style['transition-property']).toContain('transform');
+  });
+
+  it('shows the open rail flush with the window', async () => {
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 500 });
+    TestBed.inject(LayoutStore).onMenuToggle();
+    await fixture.whenStable();
+    const style = cascade(rail(), 500);
+    Object.defineProperty(window, 'innerWidth', {
+      writable: true,
+      configurable: true,
+      value: 1024,
+    });
+    expectFlush(style);
+    expect(style['transform']).toMatch(/^translateX\(0(px)?\)$/);
+  });
+
+  it('keeps the inset rail from 992px on', () => {
+    const style = cascade(rail(), 992);
+    expect(style['top']).toBe('var(--helix-panel-gap)');
+    expect(style['left']).toBe('var(--helix-panel-gap)');
+  });
+});
