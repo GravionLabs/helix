@@ -23,7 +23,8 @@ that status line and links to later records.
 | [0014](0014-settings-view-in-helix-desktop.md)                               | Settings view in helix-desktop                                                           | proposed |
 | [0015](0015-color-mode-in-hxtheme.md)                                        | Color mode in HxTheme                                                                    | proposed |
 | [0017](0017-platform-shortcuts-in-helix-ui.md)                               | Platform shortcuts in helix-ui                                                           | proposed |
-| [0019](0019-close-guard-of-hx-dialog.md)                                     | Close guard of `hx-dialog`                                                               | proposed |
+| [0019](0019-hx-field-single-input-composite-controls.md)                     | Single-input composite controls in `hx-field`                                            | proposed |
+| [0020](0020-close-guard-of-hx-dialog.md)                                     | Close guard of `hx-dialog`                                                               | proposed |
 
 Template:
 
