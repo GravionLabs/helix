@@ -2,7 +2,7 @@
 
 `@gravionlabs/helix-desktop` is the desktop frame of Helix: an activity bar with views, a sidebar or tab area and a status bar, with the platform switch (`data-platform`). The decision is [ADR 0005](https://github.com/GravionLabs/helix/blob/main/docs/adr/0005-helix-desktop-package.md).
 
-The package builds, is tested and is published with the other packages. Components so far: `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxStatusBar`, and in the `/tauri` entry `HxStatusUpdate` with the update service.
+The package builds, is tested and is published with the other packages. Components so far: `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxStatusBar`, the settings model with `HxSettingsRegistry`, and in the `/tauri` entry `HxStatusUpdate` with the update service.
 
 ## Entry points
 
@@ -156,6 +156,35 @@ The phone layout: the same views, a different shell. A top bar with the menu but
 ```html
 @if (platform === 'mobile') { <hx-mobile-shell ...> } @else { <hx-app-shell ...> }
 ```
+
+## Settings
+
+The data layer of the settings view ([ADR 0014](https://github.com/GravionLabs/helix/blob/main/docs/adr/0014-settings-view-in-helix-desktop.md)): the model, `HxSettingsRegistry` and the search. The components that render it follow.
+
+```ts
+const settings = inject(HxSettingsRegistry);
+
+const unregister = settings.registerPage({
+  id: 'editor',
+  group: HX_SETTINGS_GROUP_GENERAL,
+  title: 'Editor',
+  sections: () => [
+    {
+      id: 'text',
+      title: 'Text',
+      items: [{ id: 'wrap', kind: 'toggle', label: 'Word wrap', get: wrap, set: (v) => wrap.set(v) }],
+    },
+  ],
+});
+```
+
+- Hierarchy: `HxSettingsGroup` → `HxSettingsPage` (`group`, `title`, `order`, `wide`, `sections()`) → `HxSettingsSection` (`title`, `description`, `items`, optional `form` with `dirty()` and `save()`) → `HxSettingItem`.
+- Item kinds: `toggle`, `select` and `segmented` (`options`), `text` (`placeholder`), `number` (`min`, `max`, `step`), `action` (`buttonLabel`, `run`, `severity`), `readonly` (`value()`, optional `source()` as a secondary line) and `custom` (`template`, `keywords` required). Every item has `id`, `label` and optionally `description`, `keywords` and `disabled()`. The value kinds read and write through `get()` and `set(value)`; the app owns the storage.
+- Shared groups: `HX_SETTINGS_GROUP_APPEARANCE` ("Appearance & Behavior", order 0) and `HX_SETTINGS_GROUP_GENERAL` ("General", order 1000) are registered from the start; apps add pages to them and register own groups in between. Without `order` an entry has order 100; equal orders sort by title.
+- `registerGroup` and `registerPage` replace an entry with the same id and return an unregister function. `registerPage` throws for a group that is not registered. The pages of a removed group are not listed.
+- `groups()` is a signal of the groups with their pages, including groups without pages.
+- `retire(oldId, newId)` maps a retired page id; `resolve(pageId)` follows it and falls back to the first page.
+- `hxFilterSettings(groups, query)`: every word must appear (ignoring case) in the group title, page title, section title, item label, description or keywords. Only matching groups, pages, sections and items are returned; a page whose title matches keeps all its items.
 
 ## The tauri entry
 
