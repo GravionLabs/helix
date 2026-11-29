@@ -26,10 +26,14 @@ eslint "**/*.html"
 | `color-no-hex`                            | no hex colors                                               |
 | `function-disallowed-list`                | no `rgb()`, `rgba()`, `hsl()` or `hsla()`                   |
 | `declaration-property-value-allowed-list` | `font-size` only from the type scale, a keyword or a `calc` |
+| `selector-disallowed-list`                | no `button`, `input`, `select`, `textarea`, `progress`      |
 
 Allowed as `font-size`: `var(--h-font-size-*)`, `inherit`, `initial`, `unset`, `revert`, `smaller`, `larger`, and
 `calc()` or `clamp()` over `--h-font-size-*` tokens and unitless numbers. Every other `var()`, component tokens
 included, is reported.
+
+A raw control type selector (`button`, `.x button`) is reported; the message names the Helix primitive to use. An app
+can remove its local rule for these selectors; a local `selector-disallowed-list` would replace the preset's.
 
 The preset sets no `extends` and no formatting rules; add it next to your base config. `helixAllow` writes an
 exception as an `overrides` entry. It throws without `files`, `rules` or a `reason`.

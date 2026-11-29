@@ -4,6 +4,7 @@
 import preset, { helixAllow } from './projects/lint/stylelint.mjs';
 
 const FONT_SIZE = 'declaration-property-value-allowed-list';
+const CONTROL_SELECTOR = 'selector-disallowed-list';
 
 /** @type {import('stylelint').Config} */
 export default {
@@ -18,7 +19,7 @@ export default {
     'apps/site/.vitepress/dist/**',
   ],
   rules: {
-    // token rules of the preset: no hex colors, no raw color functions, font sizes from the type scale
+    // rules of the preset: no hex colors, no raw color functions, font sizes from the type scale, no control selectors
     ...preset.rules,
     // switched off: helix classes are `helix-x__y--z` / `hx-` BEM, not kebab-case
     'selector-class-pattern': null,
@@ -88,6 +89,21 @@ export default {
       rules: [FONT_SIZE],
       reason:
         'Sizes off the type scale (px and odd rem values): snapping them changes the rendered output, so they stay until a design review picks scale steps',
+    }),
+    helixAllow({
+      files: ['projects/**/*.{css,scss}'],
+      rules: [CONTROL_SELECTOR],
+      reason:
+        'Helix builds the primitives: its own component and library styles have to style the raw controls they render',
+    }),
+    helixAllow({
+      files: [
+        'apps/helix-demo/src/app/pages/desktop/overview/desktop-overview-demo.scss',
+        'apps/helix-demo/src/app/pages/uikit/sections/form/form-section.scss',
+      ],
+      rules: [CONTROL_SELECTOR],
+      reason:
+        'Demo layout that resets the font of raw buttons and the width of raw fields: stays until these pages move to the Helix primitives',
     }),
     helixAllow({
       files: ['projects/shell/globals-src.css'],

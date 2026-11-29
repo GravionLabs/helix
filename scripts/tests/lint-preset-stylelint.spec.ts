@@ -23,14 +23,16 @@ const lintFixture = (file: string, overrides: Config['overrides'] = []) =>
 const lintFontSize = (value: string) => lint({ code: `a { font-size: ${value}; }` });
 
 const FONT_SIZE = 'declaration-property-value-allowed-list';
+const CONTROL_SELECTOR = 'selector-disallowed-list';
 
 describe('helix-lint Stylelint preset', () => {
-  it('sets only its three rules, without extends or formatting rules', () => {
+  it('sets only its four rules, without extends or formatting rules', () => {
     expect(Object.keys(config)).toEqual(['rules']);
     expect(Object.keys(config.rules ?? {}).sort()).toEqual([
       'color-no-hex',
       FONT_SIZE,
       'function-disallowed-list',
+      CONTROL_SELECTOR,
     ]);
   });
 
@@ -41,6 +43,7 @@ describe('helix-lint Stylelint preset', () => {
     'font-size-keyword-pass.css',
     'font-size-calc-pass.css',
     'font-size-clamp-pass.css',
+    'control-selector-pass.css',
   ])('passes %s', async (file) => {
     expect(await lintFixture(file)).toEqual([]);
   });
@@ -55,8 +58,37 @@ describe('helix-lint Stylelint preset', () => {
     ['font-size-rem-fail.css', FONT_SIZE],
     ['font-size-component-token-fail.css', FONT_SIZE],
     ['font-size-calc-rem-fail.css', FONT_SIZE],
+    ['control-selector-fail.css', CONTROL_SELECTOR],
+    ['control-selector-descendant-fail.css', CONTROL_SELECTOR],
   ])('reports %s', async (file, rule) => {
     expect(await lintFixture(file)).toEqual([rule]);
+  });
+
+  it.each([
+    ['button', '`hx-button` or `hx-list-row`'],
+    ['input', '`hx-input` or `hx-checkbox` or `hx-radio` or `hx-switch`'],
+    ['select', '`hx-select`'],
+    ['textarea', '`hx-input`'],
+    ['progress', '`hx-progress-bar`'],
+  ])('names the Helix primitive for a %s selector', async (element, primitive) => {
+    const { results } = await stylelint.lint({ config, code: `${element} { margin: 0; }` });
+    expect(results[0].warnings.map((warning) => warning.text)).toEqual([
+      expect.stringContaining(`use ${primitive}`),
+    ]);
+  });
+
+  it.each([
+    '.x > input[type="text"]',
+    '.x:hover,\ntextarea',
+    ':host select',
+    '.x:has(> progress)',
+    'BUTTON.primary',
+  ])('reports the selector %j', async (selector) => {
+    expect(await lint({ code: `${selector} { margin: 0; }` })).toEqual([CONTROL_SELECTOR]);
+  });
+
+  it('reports a nested control selector', async () => {
+    expect(await lint({ code: '.x { button { margin: 0; } }' })).toEqual([CONTROL_SELECTOR]);
   });
 
   it.each([
@@ -103,6 +135,11 @@ describe('helixAllow (Stylelint)', () => {
     const overrides = [helixAllow(entry)];
     expect(await lintFixture('hex-fail.css', overrides)).toEqual([]);
     expect(await lintFixture('rgb-fail.css', overrides)).toEqual(['function-disallowed-list']);
+  });
+
+  it('lets a file of an entry select a raw control', async () => {
+    const entry = { files: ['**/control-selector-*.css'], rules: [CONTROL_SELECTOR], reason };
+    expect(await lintFixture('control-selector-fail.css', [helixAllow(entry)])).toEqual([]);
   });
 
   it('keeps the rules it does not name', async () => {
