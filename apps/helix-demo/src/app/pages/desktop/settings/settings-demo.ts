@@ -18,8 +18,8 @@ import {
 const WORKSPACE = 'workspace';
 const PROJECTS = 'projects';
 const EDITOR = 'editor';
-/** A page id that was renamed to `PROJECTS`; an old deep link to it still opens that page. */
-const RETIRED_PAGE = 'explorer';
+/** A page id that was renamed to `PROJECTS`; an old deep link to it still opens that page. No other demo uses it. */
+const RETIRED_PAGE = 'projects-legacy';
 
 /**
  * The settings view of `@gravionlabs/helix-desktop` with sample pages: an app group "Workspace" with the pages

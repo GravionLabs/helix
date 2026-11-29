@@ -70,8 +70,38 @@ Persistence and deep links are the app's: keep `page` and `collapsed` in the app
 - Set `page` to open a deep link. A retired page id, registered with `settings.retire(oldId, newId)`, still opens its
   page, and an unknown id shows the first page; the view does not overwrite the id.
 - Opening in a tab: keep the view in an editor tab and its `page` and `collapsed` in the tab state, as the desktop
-  overview demo does. Opening as a view or route: put the view in a route, and provide what it needs in the route with
-  `providers: [provideHxSettings()]`, so the Appearance page is registered only while the route is open.
+  overview demo does. Opening as a view or route: put the view in a route and provide the registry there with
+  `providers: [provideHxSettings()]`, so the shared Appearance page is available in it. Angular keeps a route's injector
+  after navigation unless route auto cleanup is enabled, so the registrations stay until then. Do not register a page
+  with an id the shared pages use: the later `remove()` of one removes the other.
+
+```ts
+// A custom item renders its own template; the search cannot read its texts, so give it keywords.
+{
+  id: 'status-line',
+  kind: 'custom',
+  label: 'Status',
+  keywords: ['badge', 'state'],
+  template: this.badge(), // a TemplateRef<unknown>, e.g. from viewChild.required
+}
+```
+
+```ts
+// A form groups dependent fields under one Save button: set() only stages the value.
+{
+  id: 'form',
+  title: 'Editor form',
+  description: 'Changes are staged until Save.',
+  form: {
+    dirty: () => this.dirty(),                    // enables Save
+    save: () => this.saved.set(this.staged()),    // stores the staged values
+  },
+  items: [
+    { id: 'tab-size', kind: 'number', label: 'Tab size', min: 1, max: 8,
+      get: () => this.staged(), set: (v) => this.staged.set(v) },
+  ],
+}
+```
 
 The demo page `apps/helix-demo` (route `/desktop/settings`) shows every item kind, a form and a deep link. See
 [Settings](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-DESKTOP.md#settings) for the full reference.
