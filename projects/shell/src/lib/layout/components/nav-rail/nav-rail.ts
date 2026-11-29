@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
-import { HxTooltip } from '@gravionlabs/helix-ui';
+import { HxTooltip, hxShortcut } from '@gravionlabs/helix-ui';
 import { filter, Subject, takeUntil } from 'rxjs';
 import type { HelixRouteMenuItem } from '../../route-menu.model';
 import { LayoutStore } from '../../store/layout.store';
@@ -55,6 +55,8 @@ function filterItems(items: HelixRouteMenuItem[], query: string): HelixRouteMenu
   host: { '(document:keydown)': 'onDocumentKeydown($event)' },
 })
 export class HelixNavRail implements OnInit, OnDestroy {
+  /** Focuses the filter, from anywhere in the document. */
+  protected readonly searchShortcut = hxShortcut('Mod+K');
   store = inject(LayoutStore);
   router = inject(Router);
   el = inject(ElementRef);
@@ -83,7 +85,7 @@ export class HelixNavRail implements OnInit, OnDestroy {
     return icon;
   });
 
-  /** The filter field; `Ctrl/Cmd+K` focuses it (and expands a collapsed rail). */
+  /** The filter field; `searchShortcut` focuses it (and expands a collapsed rail). */
   protected readonly searchField = viewChild<ElementRef<HTMLInputElement>>('search');
 
   protected readonly query = signal('');
@@ -138,7 +140,7 @@ export class HelixNavRail implements OnInit, OnDestroy {
   }
 
   protected onDocumentKeydown(event: KeyboardEvent): void {
-    if (event.key.toLowerCase() !== 'k' || !(event.ctrlKey || event.metaKey)) return;
+    if (!this.searchShortcut.matches(event)) return;
     event.preventDefault();
     if (!this.store.isDesktop() && !this.store.mobileMenuActive()) this.store.onMenuToggle();
     if (this.store.isCollapsed()) this.store.toggleSidebar();

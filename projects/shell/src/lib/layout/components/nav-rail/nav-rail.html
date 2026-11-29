@@ -49,11 +49,12 @@
         autocomplete="off"
         placeholder="Search"
         aria-label="Filter navigation"
+        [attr.aria-keyshortcuts]="searchShortcut.aria"
         [value]="query()"
         (input)="onSearchInput($event)"
         (keydown)="onSearchKeydown($event)"
       />
-      <kbd aria-hidden="true">Ctrl K</kbd>
+      <kbd aria-hidden="true">{{ searchShortcut.keys.join(' ') }}</kbd>
     </div>
   }
 

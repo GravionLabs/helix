@@ -22,6 +22,7 @@ that status line and links to later records.
 | [0013](0013-size-classes-for-hx-dialog.md)                                   | Size classes for `hx-dialog`                                                             | accepted |
 | [0014](0014-settings-view-in-helix-desktop.md)                               | Settings view in helix-desktop                                                           | proposed |
 | [0015](0015-color-mode-in-hxtheme.md)                                        | Color mode in HxTheme                                                                    | proposed |
+| [0017](0017-platform-shortcuts-in-helix-ui.md)                               | Platform shortcuts in helix-ui                                                           | proposed |
 | [0018](0018-font-family-tokens.md)                                           | Font family tokens in helix-ui                                                           | proposed |
 
 Template:
