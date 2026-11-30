@@ -1,6 +1,12 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { componentGroups, componentPagesOf, sidebarOf } from '../.vitepress/sidebar';
+import { posix, resolve } from 'node:path';
+import { resolveConfig } from 'vitepress';
+import {
+  componentGroups,
+  componentPagesOf,
+  type SidebarGroup,
+  sidebarOf,
+} from '../.vitepress/sidebar';
 
 const docs = resolve(__dirname, '../../../docs');
 const index = readFileSync(resolve(docs, 'components/README.md'), 'utf8');
@@ -34,12 +40,126 @@ describe('componentGroups', () => {
   });
 });
 
+/** The address of a page of the site (`components/index.md` is `/components/`). */
+const linkOf = (page: string) => `/${page.replace(/\.md$/, '').replace(/(^|\/)index$/, '$1')}`;
+
+/** Where a page that only redirects sends its reader, relative to itself; null for any other page. */
+function redirectOf(markdown: string): string | null {
+  const frontmatter = /^---\n([\s\S]*?)\n---\n/.exec(markdown)?.[1] ?? '';
+  if (!/http-equiv:\s*refresh/.test(frontmatter)) return null;
+  return /content:\s*'0;\s*url=([^'#?]+)'/.exec(frontmatter)?.[1] ?? null;
+}
+
+/** The pages no sidebar entry links. */
+function unlinkedPages(pages: string[], sidebar: SidebarGroup[]): string[] {
+  const links = new Set(sidebar.flatMap((group) => group.items.map((item) => item.link)));
+  return pages.filter((page) => !links.has(linkOf(page)));
+}
+
+describe('unlinkedPages', () => {
+  const sidebar = [
+    {
+      text: 'Guides',
+      items: [
+        { text: 'Overview', link: '/' },
+        { text: 'Components', link: '/components/' },
+        { text: 'Theming', link: '/THEMING' },
+      ],
+    },
+  ];
+
+  it('accepts linked pages, the home pages of the site and of a folder included', () => {
+    expect(unlinkedPages(['index.md', 'components/index.md', 'THEMING.md'], sidebar)).toEqual([]);
+  });
+
+  it('names a page that no entry links', () => {
+    expect(unlinkedPages(['THEMING.md', 'ORPHAN.md', 'components/orphan.md'], sidebar)).toEqual([
+      'ORPHAN.md',
+      'components/orphan.md',
+    ]);
+  });
+});
+
+describe('redirectOf', () => {
+  const page = (frontmatter: string) => `---\n${frontmatter}\n---\n\nMoved.\n`;
+
+  it('reads the target of a meta refresh in the frontmatter', () => {
+    const frontmatter = [
+      'head:',
+      '  - - meta',
+      '    - http-equiv: refresh',
+      "      content: '0; url=./styleguide/ux-rules'",
+    ].join('\n');
+    expect(redirectOf(page(frontmatter))).toBe('./styleguide/ux-rules');
+  });
+
+  it('is null for a page that does not redirect', () => {
+    expect(redirectOf('# Title\n')).toBeNull();
+    expect(redirectOf(page('layout: home'))).toBeNull();
+    expect(redirectOf("# Title\n\nhttp-equiv: refresh content: '0; url=./a'\n")).toBeNull();
+  });
+});
+
+describe('the published pages', () => {
+  let pages: string[] = [];
+  let sidebar: SidebarGroup[] = [];
+  const redirects = new Map<string, string>();
+
+  beforeAll(async () => {
+    // VitePress's own answer to "which pages does the build publish", with the sidebar it shows.
+    const config = await resolveConfig(resolve(__dirname, '..'), 'build', 'production');
+    pages = config.pages.map((page) => config.rewrites.map[page] ?? page);
+    sidebar = config.site.themeConfig.sidebar;
+    for (const page of config.pages) {
+      const target = redirectOf(readFileSync(resolve(docs, page), 'utf8'));
+      if (target) redirects.set(page, target);
+    }
+  });
+
+  it('are the files of docs, without the ones the config leaves out', () => {
+    expect(pages).toContain('index.md');
+    expect(pages).toContain('components/index.md');
+    expect(pages.filter((p) => /^(adr|migrations)\/|^CONTRIBUTING-/.test(p))).toEqual([]);
+  });
+
+  it('are all in the sidebar, unless they only redirect', () => {
+    expect(
+      unlinkedPages(
+        pages.filter((p) => !redirects.has(p)),
+        sidebar,
+      ),
+    ).toEqual([]);
+  });
+
+  it('redirect only to pages the sidebar links', () => {
+    const links = new Set(sidebar.flatMap((group) => group.items.map((item) => item.link)));
+    const dead = [...redirects].filter(
+      ([page, target]) => !links.has(posix.join('/', posix.dirname(page), target)),
+    );
+    expect(dead).toEqual([]);
+  });
+
+  it('keep the old address of the UX rules as a redirect, and have no component stub', () => {
+    expect(redirects.get('UX-RULES.md')).toBe('./styleguide/ux-rules');
+    expect(pages).not.toContain('COMPONENTS.md');
+  });
+
+  it('have a sidebar entry for the release and migration guides', () => {
+    const guides = sidebar[0].items;
+    expect(guides).toContainEqual({ text: 'Releasing', link: '/RELEASING' });
+    expect(guides).toContainEqual({
+      text: 'Inset shell migration',
+      link: '/MIGRATION-inset-shell',
+    });
+  });
+});
+
 describe('the sidebar of the real docs', () => {
   const pages = componentPagesOf(sidebarOf(index));
 
   it('lists every page under docs/components', () => {
     const files = readdirSync(resolve(docs, 'components'))
-      .filter((f) => f.endsWith('.md') && f !== 'README.md' && !f.startsWith('_'))
+      .filter((f) => f.endsWith('.md') && f !== 'README.md')
       .map((f) => f.replace(/\.md$/, ''));
     expect(files.filter((f) => !pages.includes(f))).toEqual([]);
   });
