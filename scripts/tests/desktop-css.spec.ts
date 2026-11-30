@@ -39,6 +39,19 @@ describe('desktop stylesheet: UI font (#1247)', () => {
   });
 });
 
+describe('settings stylesheet: line length (#1243)', () => {
+  const section = readFileSync(
+    resolve(__dirname, '../../projects/desktop/src/lib/settings/settings-section.css'),
+    'utf8',
+  );
+
+  it('keeps the section description at the measure token', () => {
+    const rule = /\.hx-settings-description \{([^}]*)\}/.exec(section)?.[1];
+    expect(rule).toContain('max-inline-size: var(--h-measure-text);');
+    expect(rule).not.toMatch(/\dch/);
+  });
+});
+
 describe('desktop stylesheet: inset layout of HxAppShell', () => {
   it('takes gap and radius from the helix-shell tokens, with fallbacks', () => {
     const shell = declarations('.hx-app-shell');

@@ -16,3 +16,6 @@ export type SpaceScale = Record<SpaceStep, string>;
 
 /** The font families (`--h-font-family-*`, ADR 0018): one for the UI, one for code. */
 export type FontFamilyTokens = Record<'sans' | 'mono', string>;
+
+/** The line lengths (`--h-measure-*`, ADR 0025): `text` is the widest running text. */
+export type MeasureTokens = Record<'text', string>;

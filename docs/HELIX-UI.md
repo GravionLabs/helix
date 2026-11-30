@@ -43,8 +43,8 @@ For comparison, `@gravionlabs/helix-shell/styles.css` is about 47 kB and `primei
 
 - **In `core.css`:** accordion, avatar, badge, button, button-group, card, checkbox, chip, confirm, dialog, divider,
   drawer, fieldset, float-label, icon-field, input, input-group, input-number, kbd, listbox, menu, message, panel,
-  password, popover, progress, radio, select, skeleton, split-button, switch, tab-bar, tabs, tag, toast, toolbar, tooltip, and
-  the CDK overlay styles.
+  password, popover, progress, radio, select, skeleton, split-button, switch, tab-bar, tabs, tag, toast, toolbar, tooltip, the
+  `.hx-measure` utility ([line length](THEMING.md#line-length)), and the CDK overlay styles.
 - **Only in `styles.css`:** chart; galleria, carousel, image; table, data-table, tree, timeline, paginator;
   date-picker, time-picker, date-time-picker, date-time-range-picker, date-range-quick-select; menubar, breadcrumb, stepper, list; auto-complete,
   multi-select, file-upload, rating, slider, select-button, toggle-button.
