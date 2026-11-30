@@ -1,4 +1,4 @@
-# ADR 0029: Popup-list composite controls in `hx-field`
+# ADR 0030: Popup-list composite controls in `hx-field`
 
 - Status: Proposed
 - Date: 2026-11-30

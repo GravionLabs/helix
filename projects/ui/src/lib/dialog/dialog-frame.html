@@ -2,7 +2,10 @@
   {{ header() }}<ng-content select="[hxDialogHeader]" />
 </h2>
 <div class="hx-dialog-content"><ng-content /></div>
-<div class="hx-dialog-footer"><ng-content select="[hxDialogFooter]" /></div>
+<div class="hx-dialog-footer">
+  <div class="hx-dialog-footer-start"><ng-content select="[hxDialogFooterStart]" /></div>
+  <ng-content select="[hxDialogFooter]" />
+</div>
 @if (closable()) {
   <button
     type="button"
