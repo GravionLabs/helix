@@ -10,7 +10,8 @@
 
 Options, `optionLabel`, `optionValue` and `optionDisabled` work as in the Select. `allowEmpty` (default `true`)
 decides whether a chosen option can be switched off again; `size` and `fluid` as usual. It works with `ngModel`,
-reactive forms and signal forms. Give the group a name with `ariaLabel` or `ariaLabelledby`.
+reactive forms and signal forms. Give the group a name with `ariaLabel` or `ariaLabelledby`, or put it in an [`hx-field` with `group`](form-field.md#groups);
+`ariaDescribedby` holds the id of a text that describes the buttons.
 
 ## Option template and tooltips
 

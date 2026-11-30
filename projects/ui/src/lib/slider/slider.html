@@ -10,9 +10,10 @@
     [value]="start()"
     [disabled]="isDisabled()"
     [attr.aria-label]="ariaLabelStart()"
-    [attr.aria-labelledby]="ariaLabelledby()"
+    [attr.aria-labelledby]="labelledBy(ariaLabelStart())"
     [attr.aria-orientation]="orientation()"
-    [attr.aria-invalid]="invalid() ? 'true' : null"
+    [attr.aria-describedby]="describedBy()"
+    [attr.aria-invalid]="showsInvalid() ? 'true' : null"
     (input)="onInput($event, 0)"
   />
   <input
@@ -25,9 +26,10 @@
     [value]="end()"
     [disabled]="isDisabled()"
     [attr.aria-label]="ariaLabelEnd()"
-    [attr.aria-labelledby]="ariaLabelledby()"
+    [attr.aria-labelledby]="labelledBy(ariaLabelEnd())"
     [attr.aria-orientation]="orientation()"
-    [attr.aria-invalid]="invalid() ? 'true' : null"
+    [attr.aria-describedby]="describedBy()"
+    [attr.aria-invalid]="showsInvalid() ? 'true' : null"
     (input)="onInput($event, 1)"
   />
 } @else {
@@ -41,9 +43,10 @@
     [value]="end()"
     [disabled]="isDisabled()"
     [attr.aria-label]="ariaLabel()"
-    [attr.aria-labelledby]="ariaLabelledby()"
+    [attr.aria-labelledby]="labelledBy(ariaLabel() ?? inputId())"
     [attr.aria-orientation]="orientation()"
-    [attr.aria-invalid]="invalid() ? 'true' : null"
+    [attr.aria-describedby]="describedBy()"
+    [attr.aria-invalid]="showsInvalid() ? 'true' : null"
     (input)="onInput($event, 1)"
   />
 }

@@ -33,10 +33,13 @@ export class HxFieldHarness extends ComponentHarness {
   private readonly hint = this.locatorForOptional('.hx-field-hint');
   private readonly shownError = this.locatorForOptional('.hx-field-error.hx-field-error-shown');
   private readonly control = this.locatorForOptional('.hx-field-control > *');
+  // a `group` field carries the attributes on the control box itself
   private readonly ariaRequired = this.locatorForOptional(
-    '.hx-field-control [aria-required="true"]',
+    '.hx-field-control[aria-required="true"], .hx-field-control [aria-required="true"]',
   );
-  private readonly ariaInvalid = this.locatorForOptional('.hx-field-control [aria-invalid="true"]');
+  private readonly ariaInvalid = this.locatorForOptional(
+    '.hx-field-control[aria-invalid="true"], .hx-field-control [aria-invalid="true"]',
+  );
 
   /** The text of the label without the required marker; `null` without a label. */
   async getLabel(): Promise<string | null> {

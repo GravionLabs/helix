@@ -137,6 +137,20 @@
       <hx-field label="Stay" error="Choose a range">
         <hx-date-time-range-picker formControlName="stay" />
       </hx-field>
+      <hx-field label="Theme" group error="Pick a theme">
+        <label class="cell"
+          ><input type="radio" hx-radio formControlName="theme" value="light" /> Light</label
+        >
+        <label class="cell"
+          ><input type="radio" hx-radio formControlName="theme" value="dark" /> Dark</label
+        >
+      </hx-field>
+      <hx-field label="Volume" group hint="In percent">
+        <hx-slider formControlName="volume" />
+      </hx-field>
+      <hx-field label="Seat" group error="Pick a seat">
+        <hx-select-button formControlName="seat" [options]="seats" />
+      </hx-field>
     </form>
     <div class="fields">
       <hx-field label="Nickname" error="Enter a nickname">

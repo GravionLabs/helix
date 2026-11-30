@@ -49,7 +49,7 @@ const OPPOSITE: Record<HxTooltipPosition, HxTooltipPosition> = {
 
 /**
  * A short text that explains an element, shown on hover and/or keyboard focus (CDK overlay, `role="tooltip"`,
- * `aria-describedby` on the host). Escape closes it. It is a hint, not a place for essential information.
+ * `aria-describedby` on the host, next to the ids the host has). Escape closes it. It is a hint, not a place for essential information.
  *
  * ```html
  * <button hx-button iconOnly aria-label="Add" hx-tooltip="Add item" hxTooltipPosition="right">+</button>
@@ -60,7 +60,6 @@ const OPPOSITE: Record<HxTooltipPosition, HxTooltipPosition> = {
 @Directive({
   selector: '[hx-tooltip]',
   host: {
-    '[attr.aria-describedby]': 'shown() ? bubbleId : null',
     '(mouseenter)': 'onEnter("hover")',
     '(mouseleave)': 'onLeave("hover")',
     '(focusin)': 'onEnter("focus")',
@@ -97,7 +96,6 @@ export class HxTooltip {
   /* oxlint-enable @angular-eslint/no-input-rename */
 
   protected readonly bubbleId = nextId('hx-tooltip');
-  protected readonly shown = signal(false);
   #ref: OverlayRef | null = null;
   #bubble: HxTooltipBubble | null = null;
   #timer: ReturnType<typeof setTimeout> | undefined;
@@ -171,7 +169,7 @@ export class HxTooltip {
     bubble.instance.text.set(text);
     bubble.instance.shortcut.set(this.shortcut() ?? []);
     this.#bubble = bubble.instance;
-    this.shown.set(true);
+    this.#describe(true);
   }
 
   hide(): void {
@@ -184,6 +182,17 @@ export class HxTooltip {
     this.#ref?.dispose();
     this.#ref = null;
     this.#bubble = null;
-    this.shown.set(false);
+    this.#describe(false);
+  }
+
+  /** Adds or removes the bubble in `aria-describedby` and keeps the other ids of the host. */
+  #describe(shown: boolean): void {
+    const host = this.#host.nativeElement;
+    const ids = (host.getAttribute('aria-describedby') ?? '')
+      .split(/\s+/)
+      .filter((id) => id && id !== this.bubbleId);
+    if (shown) ids.push(this.bubbleId);
+    if (ids.length) host.setAttribute('aria-describedby', ids.join(' '));
+    else host.removeAttribute('aria-describedby');
   }
 }

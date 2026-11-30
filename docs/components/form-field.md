@@ -27,10 +27,11 @@ and does the wiring between them, so a form writes no `<label for>`, no message 
 | `hint`     | `string`         |         | Help text below the control.                                                |
 | `error`    | `string \| null` |         | The error text; it replaces the message of the form's error.                |
 | `required` | `boolean`        | `false` | Marks the field as required; the control's validator or attribute does too. |
+| `group`    | `boolean`        | `false` | The label names a group around the controls ([Groups](#groups)).            |
 
 ## The control
 
-Put exactly one control in the field: `hx-input` (input or textarea), `hx-checkbox`, `hx-radio`, `hx-switch`,
+Without [`group`](#groups), put exactly one control in the field: `hx-input` (input or textarea), `hx-checkbox`, `hx-radio`, `hx-switch`,
 `hx-select`, `hx-input-number`, `hx-password`, `hx-auto-complete`, `hx-date-picker`, `hx-date-time-picker`,
 `hx-time-picker`, `hx-multi-select` or `hx-date-time-range-picker`. A checkbox, radio or switch stands before the
 label on one line. Float label and input group are not supported inside a field.
@@ -57,6 +58,37 @@ or time row with `ariaLabel`.
 - **Error text:** `error`, else with signal forms the `message` of the first error. Reactive and template-driven
   errors carry no message, so set `error`. Without a form, a set `error` shows at once.
 - The error sits in a polite live region.
+
+## Groups
+
+Radios of one question, an `hx-slider` and an `hx-select-button` have no single element a `<label for>` can name.
+Put them in a field with `group`:
+
+```html
+<hx-field label="Theme" group error="Pick a theme">
+  <label><input type="radio" hx-radio value="light" formControlName="theme" /> Light</label>
+  <label><input type="radio" hx-radio value="dark" formControlName="theme" /> Dark</label>
+</hx-field>
+
+<hx-field label="Price" group hint="In euros">
+  <hx-slider range formControlName="price" ariaLabelStart="Lowest price" ariaLabelEnd="Highest price" />
+</hx-field>
+
+<hx-field label="Alignment" group>
+  <hx-select-button formControlName="align" [options]="['Left', 'Right']" />
+</hx-field>
+```
+
+- The box around the controls is the group: `role="radiogroup"` when it holds `input[hx-radio]` elements,
+  `role="group"` otherwise. The label names it with `aria-labelledby`; a click on the label focuses nothing.
+- The group carries `aria-describedby` (hint, error), `aria-invalid` and `aria-required`, on the same conditions as
+  in [Wiring](#wiring). The field writes nothing into the controls.
+- Put the controls of one question in the group, each radio with its own `<label>`. Template-driven radios count as
+  touched as soon as the user leaves one of them.
+- `hx-slider` and `hx-select-button` also carry the hint and error as `aria-describedby` of their thumbs or buttons,
+  next to the ids of their `ariaDescribedby` input, and show their invalid look with the field. One of them per field.
+- The field's label also names a slider thumb you gave no name (`ariaLabel`, `ariaLabelStart`, `ariaLabelEnd`,
+  `ariaLabelledby`, or for a single slider `inputId`).
 
 ## Tokens
 

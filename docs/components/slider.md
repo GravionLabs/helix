@@ -17,12 +17,14 @@ with the `--h-slider-*` tokens. It works with `ngModel`, reactive forms (includi
 | `orientation`                            | `'horizontal' \| 'vertical'` | `'horizontal'`  | A vertical slider has its minimum at the bottom. |
 | `inputId`, `ariaLabel`, `ariaLabelledby` | `string`                     |                 | `id` and name of the thumb of a single slider.   |
 | `ariaLabelStart`, `ariaLabelEnd`         | `string`                     |                 | Names of the two thumbs of a range.              |
+| `ariaDescribedby`                        | `string`                     |                 | `id` of a text that describes the thumbs.        |
 
 - **Behaviour:** in a range the start thumb never passes the end thumb. Only the thumbs take the pointer in a
   range.
 - **Keyboard:** the native range keys: arrows, Page Up/Down, Home, End.
 - **Accessibility:** every thumb is an `input type="range"` with `aria-orientation`; give it a name with
-  `ariaLabel` (`ariaLabelStart` and `ariaLabelEnd` for a range) or a `<label for>` with `inputId`.
+  `ariaLabel` (`ariaLabelStart` and `ariaLabelEnd` for a range), a `<label for>` with `inputId`,
+  or an [`hx-field` with `group`](form-field.md#groups).
 
 ## Tokens
 

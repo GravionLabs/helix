@@ -6,6 +6,7 @@ import {
   computed,
   contentChild,
   Directive,
+  ElementRef,
   forwardRef,
   inject,
   input,
@@ -16,6 +17,7 @@ import {
 } from '@angular/core';
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import type { FormValueControl } from '@angular/forms/signals';
+import { HX_FIELD } from '../internal/field/context';
 import { type Accessor, type HxOption, resolveOptions } from '../internal/options';
 import { HxTooltip } from '../tooltip/tooltip';
 
@@ -48,6 +50,9 @@ export class HxSelectButtonOption {
  *
  * An `ng-template[hxSelectButtonOption]` replaces the label, for example with an SVG icon; each button then
  * takes the option label as its `aria-label`.
+ *
+ * In an `<hx-field group>` the field names the group, and the buttons carry its hint and error as their
+ * description.
  */
 @Component({
   selector: 'hx-select-button',
@@ -64,7 +69,7 @@ export class HxSelectButtonOption {
     '[class.hx-select-button-sm]': "size() === 'small'",
     '[class.hx-select-button-lg]': "size() === 'large'",
     '[class.hx-select-button-fluid]': 'fluid()',
-    '[class.hx-select-button-invalid]': 'invalid()',
+    '[class.hx-select-button-invalid]': 'showsInvalid()',
     '[class.hx-select-button-disabled]': 'isDisabled()',
   },
   templateUrl: './select-button.html',
@@ -82,6 +87,8 @@ export class HxSelectButton implements ControlValueAccessor, FormValueControl<un
   readonly fluid = input(false, { transform: booleanAttribute });
   readonly ariaLabel = input<string>();
   readonly ariaLabelledby = input<string>();
+  /** The `id` of a text that describes the buttons. */
+  readonly ariaDescribedby = input<string | null>();
   /** Each option shows its label in a tooltip on hover and keyboard focus. */
   readonly optionTooltip = input(false, { transform: booleanAttribute });
 
@@ -93,6 +100,18 @@ export class HxSelectButton implements ControlValueAccessor, FormValueControl<un
 
   readonly #cvaDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.#cvaDisabled());
+
+  /** The surrounding `hx-field`, when this is the control it wires. */
+  readonly #field = inject(HX_FIELD, { optional: true });
+  readonly #host = inject<ElementRef<HTMLElement>>(ElementRef);
+  protected readonly field = computed(() =>
+    this.#field?.control() === this.#host.nativeElement ? this.#field : null,
+  );
+  // inside a field the buttons show as invalid with it (once touched), not as soon as the value is invalid
+  protected readonly showsInvalid = computed(() => this.field()?.invalid() ?? this.invalid());
+  protected readonly describedBy = computed(
+    () => [this.ariaDescribedby(), this.field()?.describedBy()].filter(Boolean).join(' ') || null,
+  );
 
   protected readonly optionTemplate = contentChild(HxSelectButtonOption);
 
