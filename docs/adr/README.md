@@ -30,6 +30,7 @@ that status line and links to later records.
 | [0021](0021-shortcut-on-a-menu-item.md)                                      | A shortcut on a menu item                                                                | proposed |
 | [0022](0022-close-guard-of-hx-dialog.md)                                     | Close guard of `hx-dialog`                                                               | proposed |
 | [0023](0023-minimum-window-size-of-a-desktop-app.md)                         | Minimum window size of a desktop app                                                     | proposed |
+| [0024](0024-component-test-harnesses-in-helix-ui-testing.md)                 | Component test harnesses in `@gravionlabs/helix-ui/testing`                              | proposed |
 
 Template:
 

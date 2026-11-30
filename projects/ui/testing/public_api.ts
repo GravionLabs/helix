@@ -1,0 +1,8 @@
+/*
+ * Public API Surface of @gravionlabs/helix-ui/testing
+ *
+ * Component test harnesses on the Angular CDK (`@angular/cdk/testing`). A secondary entry point so that apps load
+ * the harnesses in their tests only; the harnesses read the DOM and import no component of `@gravionlabs/helix-ui`.
+ */
+
+export { HxFieldHarness, type HxFieldHarnessFilters } from './field-harness';

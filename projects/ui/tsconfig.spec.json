@@ -4,7 +4,13 @@
     "outDir": "../../out-tsc/helix-ui-spec",
     "types": ["vitest/globals"]
   },
-  "include": ["src/**/*.d.ts", "src/**/*.spec.ts", "validators/**/*.spec.ts", "chart/**/*.spec.ts"],
+  "include": [
+    "src/**/*.d.ts",
+    "src/**/*.spec.ts",
+    "validators/**/*.spec.ts",
+    "chart/**/*.spec.ts",
+    "testing/**/*.spec.ts"
+  ],
   "angularCompilerOptions": {
     "extendedDiagnostics": {
       "checks": {
