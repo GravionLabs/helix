@@ -27,6 +27,7 @@ that status line and links to later records.
 | [0018](0018-font-family-tokens.md)                                           | Font family tokens in helix-ui                                                           | proposed |
 | [0019](0019-hx-field-single-input-composite-controls.md)                     | Single-input composite controls in `hx-field`                                            | proposed |
 | [0020](0020-second-action-on-a-list-row.md)                                  | A second action on a list row                                                            | proposed |
+| [0021](0021-shortcut-on-a-menu-item.md)                                      | A shortcut on a menu item                                                                | proposed |
 
 Template:
 

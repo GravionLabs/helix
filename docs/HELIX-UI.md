@@ -147,6 +147,7 @@ const items: HxMenuItem[] = [
 | `command`                                         | `(event: { originalEvent: Event; item: HxMenuItem }) => void` | Called when the entry is activated.                                                    |
 | `items`                                           | `HxMenuItem[]`                                                | Submenu, or a group when the entry has no action.                                      |
 | `disabled`, `visible`, `separator`, `id`, `badge` |                                                               | State, a hidden entry, a divider line, the element id, a short text next to the label. |
+| `shortcut`                                        | `string`                                                      | An `hxShortcut` spec shown by [menu](components/menu.md#shortcuts) and menubar.        |
 
 `HxBreadcrumbItem` is the same type.
 
