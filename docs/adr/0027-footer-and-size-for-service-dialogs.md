@@ -1,4 +1,4 @@
-# ADR 0026: Footer and size for dialogs of `HxDialogService`
+# ADR 0027: Footer and size for dialogs of `HxDialogService`
 
 - Status: Proposed
 - Date: 2026-11-30

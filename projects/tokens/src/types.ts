@@ -19,3 +19,6 @@ export type FontFamilyTokens = Record<'sans' | 'mono', string>;
 
 /** The line lengths (`--h-measure-*`, ADR 0025): `text` is the widest running text. */
 export type MeasureTokens = Record<'text', string>;
+
+/** The target sizes (`--h-target-size-*`, ADR 0026): `min` is the smallest height and width of an interactive target. */
+export type TargetSizeTokens = Record<'min', string>;

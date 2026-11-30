@@ -123,6 +123,20 @@ Running text (a paragraph, a description) takes the class `.hx-measure` of `styl
 every font size and density. The text of `hx-message` and the section description of `hx-settings-view` use it.
 Tables, code views and data grids are not limited.
 
+## Target size
+
+One token in the semantic layer, decided in [ADR 0026](adr/0026-minimum-target-size-token.md). `tokens.css` of
+helix-ui declares it; it is the same in light and dark.
+
+| Token (`--h-*`)   | Used for                                           | Value |
+| ----------------- | -------------------------------------------------- | ----- |
+| `target-size-min` | smallest height and width of an interactive target | 24px  |
+
+`hx-button` is at least that high in every size, and that wide with `iconOnly`; `[hx-list-row]` is at least that high.
+The value is in px, so the [density](#density) does not shrink it. The stylesheet of helix-desktop sets it to 44px
+inside `hx-mobile-shell`, its drawer and `hx-bottom-bar`. An element the app draws as a target takes
+`min-block-size: var(--h-target-size-min)` and `min-inline-size: var(--h-target-size-min)`.
+
 ## Font families
 
 Two tokens in the semantic layer, decided in [ADR 0018](adr/0018-font-family-tokens.md). `tokens.css` of helix-ui

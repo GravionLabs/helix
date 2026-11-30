@@ -19,6 +19,7 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
+  min-block-size: var(--h-target-size-min);
   margin: 0;
   padding: var(--h-list-row-padding-y) var(--h-list-row-padding-x);
   border: 0 none;

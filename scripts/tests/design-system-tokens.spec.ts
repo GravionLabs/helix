@@ -88,6 +88,12 @@ describe('type scale and spacing groups', () => {
     ).toBe('80ch');
   });
 
+  it('lists the minimum target size', () => {
+    expect(
+      tokens.spacing.tokens.find((t: { name: string }) => t.name === 'target-size-min')?.value,
+    ).toBe('24px');
+  });
+
   it('lists the type scale', () => {
     const scale = tokens.type.groups.find((g: { name: string }) => g.name === 'Type scale');
     expect(

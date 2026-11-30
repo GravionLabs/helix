@@ -41,6 +41,43 @@ describe('helix-ui styles', () => {
     expect(message).toMatch(/\.hx-message-text \{[^}]*max-inline-size: var\(--h-measure-text\)/);
   });
 
+  describe('minimum target size (#1246)', () => {
+    /** The declarations of the rule with exactly this selector. */
+    const rule = (name: string, selector: string) => {
+      const source = styles.find((s) => s.name === name)?.css ?? '';
+      const escaped = selector.replace(/[.[\]]/g, '\\$&');
+      return new RegExp(`(?:^|\\})\\s*${escaped} \\{([^}]*)\\}`, 'm').exec(source)?.[1] ?? '';
+    };
+
+    it('makes every button at least as high as the token', () => {
+      expect(rule('button', '.hx-button')).toContain('min-block-size: var(--h-target-size-min);');
+    });
+
+    it('makes an icon-only button at least as wide as the token too', () => {
+      expect(rule('button', '.hx-button-icon-only')).toContain(
+        'min-inline-size: var(--h-target-size-min);',
+      );
+    });
+
+    it('lets no size of the button lower the minimum', () => {
+      const button = styles.find((s) => s.name === 'button')?.css ?? '';
+      expect(button.match(/min-(block|inline)-size:[^;]*;/g)).toHaveLength(2);
+      expect(button).not.toMatch(/min-(height|width):/);
+    });
+
+    it('keeps the default button above the minimum: padding and type are unchanged', () => {
+      expect(rule('button', '.hx-button')).toContain(
+        'padding: var(--h-button-padding-y) var(--h-button-padding-x);',
+      );
+      expect(rule('button', '.hx-button')).toContain('font-size: 1rem;');
+      expect(rule('button', '.hx-button')).not.toMatch(/(?<!-)(height|block-size):/);
+    });
+
+    it('makes every list row at least as high as the token', () => {
+      expect(rule('list', '.hx-list-row')).toContain('min-block-size: var(--h-target-size-min);');
+    });
+  });
+
   it('lets the select panel fill the overlay pane, which is a flex row', () => {
     const select = styles.find((s) => s.name === 'select')?.css ?? '';
     expect(select).toMatch(/\.hx-select-panel \{[^}]*flex: 1 1 auto/);
@@ -175,6 +212,7 @@ describe('helix-ui tokens', () => {
       '--h-font-family-mono:ui-monospace, "SF Mono", menlo, monaco, consolas, monospace;',
     );
     expect(tokens).toContain('--h-measure-text:80ch;');
+    expect(tokens).toContain('--h-target-size-min:24px;');
   });
 });
 
