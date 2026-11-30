@@ -25,6 +25,7 @@ that status line and links to later records.
 | [0016](0016-component-test-harnesses-in-helix-ui-testing.md)                 | Component test harnesses in `@gravionlabs/helix-ui/testing`                              | proposed |
 | [0017](0017-platform-shortcuts-in-helix-ui.md)                               | Platform shortcuts in helix-ui                                                           | proposed |
 | [0019](0019-hx-field-single-input-composite-controls.md)                     | Single-input composite controls in `hx-field`                                            | proposed |
+| [0020](0020-second-action-on-a-list-row.md)                                  | A second action on a list row                                                            | proposed |
 
 Template:
 

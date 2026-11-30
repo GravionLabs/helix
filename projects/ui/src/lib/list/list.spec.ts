@@ -1,9 +1,38 @@
 import { Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, RouterLink } from '@angular/router';
-import { HxList, type HxListRole, HxListRow, type HxListRowCurrent } from './list';
+import {
+  HxList,
+  HxListItem,
+  type HxListRole,
+  HxListRow,
+  HxListRowAction,
+  type HxListRowCurrent,
+} from './list';
 
-const KEY_CODES = { ArrowDown: 40, ArrowUp: 38, Home: 36, End: 35, Tab: 9, a: 65 };
+const KEY_CODES = {
+  ArrowDown: 40,
+  ArrowUp: 38,
+  ArrowRight: 39,
+  ArrowLeft: 37,
+  Escape: 27,
+  Home: 36,
+  End: 35,
+  Tab: 9,
+  a: 65,
+};
+
+function press(
+  key: keyof typeof KEY_CODES,
+  target = document.activeElement as HTMLElement,
+  init: KeyboardEventInit = {},
+) {
+  const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
+  // the CDK key manager reads `keyCode`, which jsdom does not derive from `key`
+  Object.defineProperty(event, 'keyCode', { get: () => KEY_CODES[key] });
+  target.dispatchEvent(event);
+  return event;
+}
 
 @Component({
   imports: [HxList, HxListRow, RouterLink],
@@ -68,14 +97,6 @@ describe('HxList', () => {
   const row = (name: string) => rows().find((r) => r.textContent!.trim() === name)!;
   const tabStops = () => rows().filter((r) => r.tabIndex === 0);
   const focused = () => document.activeElement?.textContent?.trim();
-
-  function press(key: keyof typeof KEY_CODES, target = document.activeElement as HTMLElement) {
-    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
-    // the CDK key manager reads `keyCode`, which jsdom does not derive from `key`
-    Object.defineProperty(event, 'keyCode', { get: () => KEY_CODES[key] });
-    target.dispatchEvent(event);
-    return event;
-  }
 
   beforeEach(async () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
@@ -307,5 +328,167 @@ describe('HxList', () => {
       expect(part('bare').classList).toContain('hx-list-row-selected');
       expect(part('bare').classList).toContain('hx-list-row-current');
     });
+  });
+});
+
+@Component({
+  imports: [HxList, HxListItem, HxListRow, HxListRowAction],
+  template: `
+    <div (keydown.escape)="escaped = escaped + 1">
+      <hx-list [role]="role()" aria-label="Files">
+        @for (name of ['a', 'b']; track name) {
+          <div hxListItem [hidden]="hidden() === name">
+            <button hx-list-row type="button" [attr.data-test]="name">{{ name }}</button>
+            @for (action of ['pin', 'copy', 'remove']; track action) {
+              <button
+                hxListRowAction
+                type="button"
+                [attr.data-test]="name + '-' + action"
+                [disabled]="disabled().includes(name + '-' + action)"
+              >
+                {{ action }}
+              </button>
+            }
+          </div>
+        }
+        <button hx-list-row type="button" data-test="plain">plain</button>
+      </hx-list>
+    </div>
+  `,
+})
+class Actions {
+  role = signal<HxListRole>('list');
+  disabled = signal<string[]>([]);
+  hidden = signal('');
+  escaped = 0;
+}
+
+describe('HxList row actions', () => {
+  let fixture: ComponentFixture<Actions>;
+
+  const el = () => fixture.nativeElement as HTMLElement;
+  const part = (id: string) => el().querySelector<HTMLElement>(`[data-test="${id}"]`)!;
+  const focused = () => document.activeElement?.getAttribute('data-test');
+  const tabStops = () =>
+    [...el().querySelectorAll<HTMLElement>('button')]
+      .filter((b) => b.tabIndex === 0)
+      .map((b) => b.getAttribute('data-test'));
+
+  async function create(role: HxListRole = 'list') {
+    fixture = TestBed.createComponent(Actions);
+    fixture.componentInstance.role.set(role);
+    document.body.appendChild(fixture.nativeElement);
+    await fixture.whenStable();
+  }
+
+  afterEach(() => {
+    el().remove();
+    vi.restoreAllMocks();
+  });
+
+  describe('keyboard', () => {
+    beforeEach(() => create());
+
+    it('keeps one tab stop: no action is in the tab order', async () => {
+      expect(tabStops()).toEqual(['a']);
+      expect(el().querySelectorAll('[hxListRowAction][tabindex="-1"]')).toHaveLength(6);
+      part('b-copy').focus();
+      await fixture.whenStable();
+      expect(tabStops()).toEqual(['b']);
+    });
+
+    it('moves from the row through its actions with Arrow Right, without wrapping', () => {
+      part('a').focus();
+      expect(press('ArrowRight').defaultPrevented).toBe(true);
+      expect(focused()).toBe('a-pin');
+      press('ArrowRight');
+      press('ArrowRight');
+      expect(focused()).toBe('a-remove');
+      press('ArrowRight');
+      expect(focused()).toBe('a-remove');
+    });
+
+    it('moves back with Arrow Left, from the first action to the row', () => {
+      part('a-copy').focus();
+      press('ArrowLeft');
+      expect(focused()).toBe('a-pin');
+      expect(press('ArrowLeft').defaultPrevented).toBe(true);
+      expect(focused()).toBe('a');
+    });
+
+    it('goes back to the row with Escape and uses the key up', () => {
+      part('b-remove').focus();
+      expect(press('Escape').defaultPrevented).toBe(true);
+      expect(focused()).toBe('b');
+      expect(fixture.componentInstance.escaped).toBe(0);
+      expect(press('Escape').defaultPrevented).toBe(false);
+      expect(fixture.componentInstance.escaped).toBe(1);
+    });
+
+    it('moves to the previous and next row with Arrow Up and Down from an action', () => {
+      part('a-copy').focus();
+      press('ArrowDown');
+      expect(focused()).toBe('b');
+      expect(tabStops()).toEqual(['b']);
+      part('b-pin').focus();
+      press('ArrowUp');
+      expect(focused()).toBe('a');
+      part('a-pin').focus();
+      press('ArrowUp');
+      expect(focused()).toBe('a-pin');
+    });
+
+    it('skips disabled actions', async () => {
+      fixture.componentInstance.disabled.set(['a-pin', 'a-copy', 'b-copy']);
+      await fixture.whenStable();
+      part('a').focus();
+      press('ArrowRight');
+      expect(focused()).toBe('a-remove');
+      press('ArrowLeft');
+      expect(focused()).toBe('a');
+      part('b-pin').focus();
+      press('ArrowRight');
+      expect(focused()).toBe('b-remove');
+    });
+
+    it('leaves Arrow Right alone on a row without a reachable action', async () => {
+      part('plain').focus();
+      expect(press('ArrowRight').defaultPrevented).toBe(false);
+      expect(focused()).toBe('plain');
+      fixture.componentInstance.disabled.set(['a-pin', 'a-copy', 'a-remove']);
+      await fixture.whenStable();
+      part('a').focus();
+      expect(press('ArrowRight').defaultPrevented).toBe(false);
+      expect(focused()).toBe('a');
+    });
+
+    it('leaves keys with a modifier to the browser', () => {
+      part('a').focus();
+      expect(press('ArrowRight', part('a'), { altKey: true }).defaultPrevented).toBe(false);
+      expect(focused()).toBe('a');
+      part('a-pin').focus();
+      expect(press('ArrowLeft', part('a-pin'), { altKey: true }).defaultPrevented).toBe(false);
+      expect(focused()).toBe('a-pin');
+    });
+
+    it('skips the row of a hidden item', async () => {
+      fixture.componentInstance.hidden.set('b');
+      await fixture.whenStable();
+      part('a').focus();
+      press('ArrowDown');
+      expect(focused()).toBe('plain');
+    });
+  });
+
+  it('logs no error in a list', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await create();
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it('is a dev-mode error in a listbox', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await create('listbox');
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('an option cannot hold a button'));
   });
 });
