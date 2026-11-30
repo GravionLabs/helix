@@ -38,7 +38,7 @@ jobs:
           fetch-depth: 0
       - name: Determine version
         id: version
-        uses: GravionLabs/ci/versioning/determine-version@511932d4b5d0d7c77149bb705cfc2b6bae5f2df1 # v1.15.0
+        uses: GravionLabs/ci/versioning/determine-version@v1
 
   build:
     name: Build the site
@@ -50,7 +50,7 @@ jobs:
       PAGES_BASE: /${{ github.event.repository.name }}/
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: GravionLabs/ci/node/setup@511932d4b5d0d7c77149bb705cfc2b6bae5f2df1 # v1.15.0
+      - uses: GravionLabs/ci/node/setup@v1
         with:
           node-version: '26' # node/setup has no node-version-file input
           package-manager: pnpm

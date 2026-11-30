@@ -1,0 +1,8 @@
+# zizmor policy: our own reusable workflows and actions of GravionLabs/ci may be pinned to a ref (@v1, the moving
+# major tag); every other action must be pinned to a commit SHA.
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        'GravionLabs/ci/*': ref-pin
+        '*': hash-pin
