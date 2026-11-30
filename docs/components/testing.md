@@ -125,3 +125,68 @@ await city.selectOption('Berlin');
 expect(await city.getValueText()).toBe('Berlin');
 expect(await city.isOpen()).toBe(false);
 ```
+
+## HxSwitchHarness
+
+The harness of [`input[hx-switch]`](form-controls.md). Host selector: `input[hx-switch]`.
+
+| Filter     | Type               | Description                                                                                       |
+| ---------- | ------------------ | ------------------------------------------------------------------------------------------------- |
+| `label`    | `string \| RegExp` | The accessible name: `aria-label`, else the text of `label[for=<id>]` or of a wrapping `<label>`. |
+| `checked`  | `boolean`          | Whether the switch is on.                                                                         |
+| `disabled` | `boolean`          | Whether the switch is disabled.                                                                   |
+
+| Method                 | Returns          | Description                                                                                   |
+| ---------------------- | ---------------- | --------------------------------------------------------------------------------------------- |
+| `getLabel()`           | `string \| null` | The accessible name as for the `label` filter (without `*`); `null` without one.              |
+| `isChecked()`          | `boolean`        | The `checked` state of the input.                                                             |
+| `isDisabled()`         | `boolean`        | Whether the input is disabled, by itself or by a disabled `<fieldset>`.                       |
+| `isRequired()`         | `boolean`        | Whether the input has `required` or `aria-required="true"` (set by a surrounding `hx-field`). |
+| `isInvalid()`          | `boolean`        | Whether the input carries `aria-invalid="true"`.                                              |
+| `toggle()`             | `void`           | Clicks the input; nothing happens when it is disabled.                                        |
+| `check()`, `uncheck()` | `void`           | Click only when the state differs; nothing happens when it is disabled.                       |
+| `focus()`, `blur()`    | `void`           | Focus or blur the input.                                                                      |
+
+```ts
+const darkMode = await loader.getHarness(HxSwitchHarness.with({ label: 'Dark mode' }));
+expect(await darkMode.isChecked()).toBe(false);
+
+await darkMode.check();
+expect(await darkMode.isChecked()).toBe(true);
+```
+
+The text of a wrapping `<label>` is read from the `labels` of the input, so it needs an environment that returns DOM
+nodes from `getProperty`, as `TestbedHarnessEnvironment` does.
+
+## HxCheckboxHarness
+
+The harness of [`input[hx-checkbox]`](form-controls.md). Host selector: `input[hx-checkbox]`.
+
+| Filter     | Type               | Description                                                                                       |
+| ---------- | ------------------ | ------------------------------------------------------------------------------------------------- |
+| `label`    | `string \| RegExp` | The accessible name: `aria-label`, else the text of `label[for=<id>]` or of a wrapping `<label>`. |
+| `checked`  | `boolean`          | Whether the checkbox is checked.                                                                  |
+| `disabled` | `boolean`          | Whether the checkbox is disabled.                                                                 |
+
+| Method                 | Returns          | Description                                                                                   |
+| ---------------------- | ---------------- | --------------------------------------------------------------------------------------------- |
+| `getLabel()`           | `string \| null` | The accessible name as for the `label` filter (without `*`); `null` without one.              |
+| `isChecked()`          | `boolean`        | The `checked` state of the input.                                                             |
+| `isDisabled()`         | `boolean`        | Whether the input is disabled, by itself or by a disabled `<fieldset>`.                       |
+| `isRequired()`         | `boolean`        | Whether the input has `required` or `aria-required="true"` (set by a surrounding `hx-field`). |
+| `isInvalid()`          | `boolean`        | Whether the input carries `aria-invalid="true"`.                                              |
+| `isIndeterminate()`    | `boolean`        | The `indeterminate` state of the input.                                                       |
+| `toggle()`             | `void`           | Clicks the input; nothing happens when it is disabled.                                        |
+| `check()`, `uncheck()` | `void`           | Click only when the state differs; nothing happens when it is disabled.                       |
+| `focus()`, `blur()`    | `void`           | Focus or blur the input.                                                                      |
+
+```ts
+const all = await loader.getHarness(HxCheckboxHarness.with({ label: 'Select all' }));
+expect(await all.isIndeterminate()).toBe(true);
+
+await all.toggle();
+expect(await all.isIndeterminate()).toBe(false);
+```
+
+The text of a wrapping `<label>` is read from the `labels` of the input, so it needs an environment that returns DOM
+nodes from `getProperty`, as `TestbedHarnessEnvironment` does.
