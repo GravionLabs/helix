@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { buildSystem, coverOf, markOf } from '../design-system/build.mjs';
+import { buildSystem, coverOf, inkMarkOf, markOf } from '../design-system/build.mjs';
 
 const ROOT = resolve(__dirname, '../..');
 // needs the exported tokens (`pnpm tokens:export`), nothing else
@@ -41,6 +41,17 @@ describe('markOf', () => {
   });
 });
 
+describe('inkMarkOf', () => {
+  it('is the default mark of the nav rail: one ink, no script or style', () => {
+    const svg = inkMarkOf();
+    expect(svg).toBe(
+      `${readFileSync(resolve(ROOT, 'projects/shell/src/lib/layout/components/nav-rail/helix-mark.svg'), 'utf8').trim()}\n`,
+    );
+    expect(svg).toMatch(/^<svg[^>]*viewBox="0 0 24 24"[^>]*stroke="currentColor"/);
+    expect(svg).not.toMatch(/#[0-9a-f]{3,6}\b|<style|<script|href=/i);
+  });
+});
+
 describe.skipIf(!built)('buildSystem (built library)', () => {
   it('writes the files the type needs, within its caps, and the same bytes twice', async () => {
     const a = await buildSystem();
@@ -56,6 +67,7 @@ describe.skipIf(!built)('buildSystem (built library)', () => {
       'components/Cover/preview.html',
       'fonts/inter-latin-wght-normal.woff2',
       'assets/Logos/helix-icon.svg',
+      'assets/Logos/helix-mark.svg',
     ]) {
       expect(a).toHaveProperty([required]);
     }
