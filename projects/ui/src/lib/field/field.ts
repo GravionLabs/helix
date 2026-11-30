@@ -8,16 +8,18 @@ import {
   contentChild,
   contentChildren,
   DestroyRef,
-  type ElementRef,
+  ElementRef,
   forwardRef,
   inject,
   input,
+  isDevMode,
   signal,
   viewChild,
 } from '@angular/core';
 import { type AbstractControl, NgControl, Validators } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 import { merge, type Subscription } from 'rxjs';
+import { HxInputGroup } from '../input-group/input-group';
 import { HX_FIELD, type HxFieldContext } from '../internal/field/context';
 import { nextId } from '../internal/ids';
 
@@ -40,8 +42,18 @@ const COMPOSITE_CONTROLS: Readonly<Record<string, string>> = {
 /** The composite controls that take a `group` field as their group; each reads `HX_FIELD` like the ones above. */
 const GROUP_CONTROL_SELECTOR = 'hx-slider, hx-select-button';
 
-/** In document order a composite host comes before the elements in its template. */
-const CONTROL_SELECTOR = [...Object.keys(COMPOSITE_CONTROLS), 'input, textarea, select'].join(', ');
+const COMPOSITE_SELECTOR = Object.keys(COMPOSITE_CONTROLS).join(', ');
+
+/** In document order a composite host or an input group comes before the elements inside it. */
+const CONTROL_SELECTOR = ['hx-input-group', COMPOSITE_SELECTOR, 'input, textarea, select'].join(
+  ', ',
+);
+
+/** The input a field wires in an input group: the first of the app, not one in a composite control's template. */
+function groupedInput(group: Element): Element | null {
+  const inputs = Array.from(group.querySelectorAll('input[hx-input]'));
+  return inputs.find((input) => !input.closest(COMPOSITE_SELECTOR)) ?? null;
+}
 
 interface ControlState {
   invalid: boolean;
@@ -55,7 +67,7 @@ interface ControlState {
  * `hx-input-number`, `hx-password`, `hx-auto-complete`, `hx-date-picker`, `hx-date-time-picker`,
  * `hx-time-picker`, `hx-multi-select` or `hx-date-time-range-picker`): the label, the hint, the error and the required marker, with `id`/`for`, `aria-describedby`,
  * `aria-invalid` and `aria-required` wired for it. The control stays what it is, in template-driven, reactive and
- * signal forms.
+ * signal forms. In an `hx-input-group` the field wires the first `input[hx-input]`; buttons and addons get nothing.
  *
  * ```html
  * <hx-field label="Email" hint="We never share it">
@@ -112,8 +124,22 @@ export class HxField implements HxFieldContext, AfterContentChecked {
   protected readonly hintId = nextId('hx-field-hint');
   protected readonly errorId = nextId('hx-field-error');
 
-  private readonly formField = contentChild(FormField);
+  private readonly inputGroup = contentChild<HxInputGroup, ElementRef<HTMLElement>>(HxInputGroup, {
+    read: ElementRef,
+  });
+  private readonly formFields = contentChildren(FormField, { descendants: true });
+  private readonly formFieldHosts = contentChildren<FormField<unknown>, ElementRef<Element>>(
+    FormField,
+    { descendants: true, read: ElementRef },
+  );
   private readonly ngControls = contentChildren(NgControl, { descendants: true });
+  private readonly ngControlHosts = contentChildren<NgControl, ElementRef<Element>>(NgControl, {
+    descendants: true,
+    read: ElementRef,
+  });
+  private readonly formField = computed(
+    () => this.#ofWiredControl(this.formFields(), this.formFieldHosts())[0],
+  );
   private readonly box = viewChild.required<ElementRef<HTMLElement>>('box');
 
   /** The host element of the control. */
@@ -168,6 +194,7 @@ export class HxField implements HxFieldContext, AfterContentChecked {
 
   #watched: readonly AbstractControl[] = [];
   #subscription?: Subscription;
+  #reportedEmptyInputGroup = false;
   /** The attributes the field itself put on a native control: only those are taken away again. */
   readonly #written = new Set<string>();
 
@@ -198,8 +225,24 @@ export class HxField implements HxFieldContext, AfterContentChecked {
    * has a control of its own and only the one the user leaves is touched.
    */
   #boundControls(): AbstractControl[] {
-    const directives = this.group() ? this.ngControls() : this.ngControls().slice(0, 1);
+    const directives = this.group()
+      ? this.ngControls()
+      : this.#ofWiredControl(this.ngControls(), this.ngControlHosts()).slice(0, 1);
     return directives.map((directive) => directive.control).filter((control) => !!control);
+  }
+
+  /**
+   * The form directives that can belong to the wired control: with an input group only those on its input, as an
+   * addon or a button of the group may be bound to a form too.
+   */
+  #ofWiredControl<T>(
+    directives: readonly T[],
+    hosts: readonly ElementRef<Element>[],
+  ): readonly T[] {
+    const group = this.group() ? undefined : this.inputGroup();
+    if (!group) return directives;
+    const input = groupedInput(group.nativeElement);
+    return directives.filter((_, i) => hosts[i]?.nativeElement === input);
   }
 
   #read(controls: readonly AbstractControl[]): void {
@@ -220,7 +263,11 @@ export class HxField implements HxFieldContext, AfterContentChecked {
   #wire(): void {
     const box = this.box().nativeElement;
     const group = this.group();
-    const control = box.querySelector(group ? GROUP_CONTROL_SELECTOR : CONTROL_SELECTOR);
+    let control = box.querySelector(group ? GROUP_CONTROL_SELECTOR : CONTROL_SELECTOR);
+    if (control?.localName === 'hx-input-group') {
+      control = groupedInput(control);
+      if (!control) this.#reportEmptyInputGroup();
+    }
     if (control !== this.control()) {
       this.control.set(control);
       this.#written.clear();
@@ -245,6 +292,14 @@ export class HxField implements HxFieldContext, AfterContentChecked {
     this.#describe(control);
     this.#flag(control, 'aria-invalid', this.invalid() === true);
     this.#flag(control, 'aria-required', this.isRequired());
+  }
+
+  #reportEmptyInputGroup(): void {
+    if (this.#reportedEmptyInputGroup || !isDevMode()) return;
+    this.#reportedEmptyInputGroup = true;
+    console.error(
+      `hx-field "${this.label() ?? ''}": its hx-input-group has no input[hx-input] to wire.`,
+    );
   }
 
   /** Keeps the ids the app put in `aria-describedby` and adds those of the shown texts. */

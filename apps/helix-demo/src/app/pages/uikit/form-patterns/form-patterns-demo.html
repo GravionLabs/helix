@@ -26,18 +26,9 @@
         <input hx-input formControlName="url" autocomplete="off" spellcheck="false" />
       </hx-field>
 
-      <div class="path-picker">
-        <label for="clone-vault-folder">Target folder</label>
+      <hx-field label="Target folder" [error]="form.controls.folder.errors?.['Required']" required>
         <hx-input-group>
-          <input
-            hx-input
-            id="clone-vault-folder"
-            formControlName="folder"
-            readonly
-            aria-required="true"
-            [attr.aria-invalid]="folderError() ? 'true' : null"
-            [attr.aria-describedby]="folderError() ? 'clone-vault-folder-error' : null"
-          />
+          <input hx-input formControlName="folder" readonly />
           <button
             hx-button
             type="button"
@@ -48,12 +39,7 @@
             Browse…
           </button>
         </hx-input-group>
-        @if (folderError(); as error) {
-          <hx-message id="clone-vault-folder-error" severity="error" variant="simple" size="small">
-            {{ error }}
-          </hx-message>
-        }
-      </div>
+      </hx-field>
     </form>
 
     <button

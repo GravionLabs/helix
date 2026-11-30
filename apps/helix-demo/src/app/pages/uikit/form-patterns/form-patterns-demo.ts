@@ -8,7 +8,6 @@ import {
   HxField,
   HxInput,
   HxInputGroup,
-  HxMessage,
   HxMessageService,
   HxToast,
 } from '@gravionlabs/helix-ui';
@@ -39,7 +38,6 @@ export const PICKED_FOLDER = '/home/ada/Vaults';
     HxField,
     HxInput,
     HxInputGroup,
-    HxMessage,
     HxToast,
   ],
   templateUrl: './form-patterns-demo.html',
@@ -66,12 +64,6 @@ export class FormPatternsDemo {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.#timer));
-  }
-
-  /** The path picker is outside `hx-field`, so it shows its error itself: once invalid and touched. */
-  folderError(): string | null {
-    const folder = this.form.controls.folder;
-    return folder.touched ? (folder.errors?.['Required'] ?? null) : null;
   }
 
   show(): void {

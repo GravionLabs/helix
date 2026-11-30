@@ -11,9 +11,8 @@ that follows the rules of [forms.md](forms.md) and [dialogs.md](dialogs.md); the
 | `header` and `size="md"`, no CSS width                                     | [Header and size](dialogs.md#header-and-size)                       |
 | `hx-field` with `label`, `hint` and `error` around the URL                 | [Field anatomy](forms.md#field-anatomy)                             |
 | "HTTPS or SSH" as `hint`, no example value as placeholder                  | [Placeholders](forms.md#placeholders)                               |
-| `hx-input-group` with a read-only input and a "Browse…" button             | [Path pickers](forms.md#path-pickers)                               |
-| `<label for>` and `hx-message` of the folder, `aria-required` on its input | [Controls outside `hx-field`](forms.md#controls-outside-hx-field)   |
-| `.form` and `.path-picker` gaps from `--h-space-*`                         | [Vertical rhythm](forms.md#vertical-rhythm)                         |
+| `hx-field` around an `hx-input-group` with a read-only input and "Browse…" | [Path pickers](forms.md#path-pickers)                               |
+| `.form` gap from `--h-space-*`                                             | [Vertical rhythm](forms.md#vertical-rhythm)                         |
 | Validators of `@gravionlabs/helix-ui/validators` with their messages       | [Validators](forms.md#validators)                                   |
 | "Clone" is never disabled for an invalid form; `markAllAsTouched()`        | [Validation](forms.md#validation)                                   |
 | `[loading]` on "Clone", the other buttons disabled while it runs           | [Feedback by duration](ux-rules.md#feedback-by-duration)            |
@@ -46,18 +45,9 @@ The button that opens the dialog is `<button hx-button type="button" (click)="sh
       <input hx-input formControlName="url" autocomplete="off" spellcheck="false" />
     </hx-field>
 
-    <div class="path-picker">
-      <label for="clone-vault-folder">Target folder</label>
+    <hx-field label="Target folder" [error]="form.controls.folder.errors?.['Required']" required>
       <hx-input-group>
-        <input
-          hx-input
-          id="clone-vault-folder"
-          formControlName="folder"
-          readonly
-          aria-required="true"
-          [attr.aria-invalid]="folderError() ? 'true' : null"
-          [attr.aria-describedby]="folderError() ? 'clone-vault-folder-error' : null"
-        />
+        <input hx-input formControlName="folder" readonly />
         <button
           hx-button
           type="button"
@@ -68,12 +58,7 @@ The button that opens the dialog is `<button hx-button type="button" (click)="sh
           Browse…
         </button>
       </hx-input-group>
-      @if (folderError(); as error) {
-        <hx-message id="clone-vault-folder-error" severity="error" variant="simple" size="small">
-          {{ error }}
-        </hx-message>
-      }
-    </div>
+    </hx-field>
   </form>
 
   <button
@@ -99,7 +84,7 @@ The button that opens the dialog is `<button hx-button type="button" (click)="sh
 ## Component
 
 The imports are `ReactiveFormsModule`, `HxButton`, `HxConfirmDialog`, `HxDialog`, `HxField`, `HxInput`,
-`HxInputGroup`, `HxMessage` and `HxToast`; `Validators` comes from `@gravionlabs/helix-ui/validators`. The `timeout`
+`HxInputGroup` and `HxToast`; `Validators` comes from `@gravionlabs/helix-ui/validators`. The `timeout`
 stands for the request, and `browse()` for the file dialog of the platform.
 
 ```ts
@@ -124,12 +109,6 @@ export class FormPatternsDemo {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.#timer));
-  }
-
-  /** The path picker is outside `hx-field`, so it shows its error itself: once invalid and touched. */
-  folderError(): string | null {
-    const folder = this.form.controls.folder;
-    return folder.touched ? (folder.errors?.['Required'] ?? null) : null;
   }
 
   show(): void {
@@ -192,11 +171,5 @@ export class FormPatternsDemo {
   display: flex;
   flex-direction: column;
   gap: var(--h-space-4);
-}
-
-.path-picker {
-  display: flex;
-  flex-direction: column;
-  gap: var(--h-space-1);
 }
 ```

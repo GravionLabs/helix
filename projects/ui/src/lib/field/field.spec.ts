@@ -17,6 +17,7 @@ import {
   type HxDateTimeRangeValue,
 } from '../date-time-range-picker/date-time-range-picker';
 import { HxInput } from '../input/input';
+import { HxInputGroup, HxInputGroupAddon } from '../input-group/input-group';
 import { HxInputNumber } from '../input-number/input-number';
 import { HxMultiSelect } from '../multi-select/multi-select';
 import { HxPassword } from '../password/password';
@@ -876,5 +877,157 @@ describe('HxField with group', () => {
 
     expect(group.getAttributeNames().filter((n) => /^(role|aria-)/.test(n))).toEqual([]);
     expect(controls[0].getAttribute('aria-describedby')).toBe(hint.id);
+  });
+});
+
+@Component({
+  imports: [HxField, HxInput, HxInputGroup, HxInputGroupAddon, ReactiveFormsModule],
+  template: `
+    <form [formGroup]="form">
+      <hx-field data-test="folder" label="Folder" hint="Where to clone" error="Choose a folder">
+        <hx-input-group>
+          <hx-input-group-addon>/</hx-input-group-addon>
+          <input hx-input formControlName="folder" />
+          <button type="button">Browse</button>
+        </hx-input-group>
+      </hx-field>
+    </form>
+  `,
+})
+class PathPickerHost {
+  readonly form = new FormGroup({ folder: new FormControl('', Validators.required) });
+}
+
+@Component({
+  imports: [
+    HxField,
+    HxInput,
+    HxInputGroup,
+    HxInputGroupAddon,
+    HxInputNumber,
+    HxSelect,
+    ReactiveFormsModule,
+    FormField,
+  ],
+  template: `
+    <hx-field data-test="amount" label="Amount" error="Enter an amount">
+      <hx-input-group>
+        <hx-input-group-addon>
+          <input type="checkbox" [formControl]="other" />
+        </hx-input-group-addon>
+        <hx-select [formControl]="other" [options]="['EUR']" />
+        <hx-input-number [formControl]="other" />
+        <input hx-input [formControl]="amount" />
+      </hx-input-group>
+    </hx-field>
+    <hx-field data-test="signal" label="Folder">
+      <hx-input-group>
+        <hx-select [formField]="signup.currency" [options]="['EUR']" />
+        <input hx-input [formField]="signup.folder" />
+      </hx-input-group>
+    </hx-field>
+  `,
+})
+class MixedInputGroupHost {
+  readonly other = new FormControl(false);
+  readonly amount = new FormControl('', Validators.required);
+  readonly model = signal({ currency: '', folder: '' });
+  readonly signup = form(this.model, (path) => {
+    required(path.folder, { message: 'Folder is required' });
+  });
+}
+
+@Component({
+  imports: [HxField, HxInput, HxInputGroup, HxInputNumber],
+  template: `
+    <hx-field data-test="folder" label="Folder">
+      <hx-input-group>
+        <hx-input-number />
+        @if (ready()) {
+          <input hx-input />
+        }
+        <button type="button">Browse</button>
+      </hx-input-group>
+    </hx-field>
+  `,
+})
+class LateInputGroupHost {
+  readonly ready = signal(false);
+}
+
+describe('HxField with an input group', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.body.innerHTML = '';
+  });
+
+  it('wires the input of a path picker: label, description, required and invalid once touched', async () => {
+    const fixture = await render(PathPickerHost);
+    const { field, label, hint, error, message } = parts(fixture, 'folder');
+    const input = field.querySelector('input')!;
+    const others = [...field.querySelectorAll('hx-input-group, hx-input-group-addon, button')];
+
+    expect(input.id).toMatch(/^hx-field-control-\d+$/);
+    expect(label!.getAttribute('for')).toBe(input.id);
+    expect(input.getAttribute('aria-describedby')).toBe(hint!.id);
+    expect(input.getAttribute('aria-required')).toBe('true');
+    expect(input.getAttribute('aria-invalid')).toBeNull();
+    expect(message()).toBe('');
+
+    fixture.componentInstance.form.controls.folder.markAsTouched();
+    await fixture.whenStable();
+
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(input.getAttribute('aria-describedby')).toBe(`${hint!.id} ${error.id}`);
+    expect(message()).toBe('Choose a folder');
+    for (const other of others)
+      expect(other.getAttributeNames().filter((n) => /^(id$|aria-)/.test(n))).toEqual([]);
+
+    fixture.componentInstance.form.setValue({ folder: '/tmp' });
+    await fixture.whenStable();
+
+    expect(input.getAttribute('aria-invalid')).toBeNull();
+    expect(input.getAttribute('aria-describedby')).toBe(hint!.id);
+  });
+
+  it('follows the form of the input, not of another control of the group', async () => {
+    const fixture = await render(MixedInputGroupHost);
+    const field = (name: string) => parts(fixture, name).field;
+    const input = (name: string) =>
+      field(name).querySelector<HTMLInputElement>('hx-input-group > input[hx-input]')!;
+
+    for (const name of ['amount', 'signal']) {
+      expect(parts(fixture, name).label!.getAttribute('for')).toBe(input(name).id);
+      expect(input(name).getAttribute('aria-required')).toBe('true');
+      expect(input(name).getAttribute('aria-invalid')).toBeNull();
+    }
+    for (const other of field('amount').querySelectorAll('[type="checkbox"], .hx-select-trigger'))
+      expect(other.hasAttribute('aria-required')).toBe(false);
+
+    fixture.componentInstance.amount.markAsTouched();
+    fixture.componentInstance.signup.folder().markAsTouched();
+    await fixture.whenStable();
+
+    expect(input('amount').getAttribute('aria-invalid')).toBe('true');
+    expect(input('signal').getAttribute('aria-invalid')).toBe('true');
+    expect(parts(fixture, 'signal').message()).toBe('Folder is required');
+  });
+
+  it('reports a group without an input[hx-input] once, and wires one that appears later', async () => {
+    const report = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const fixture = await render(LateInputGroupHost);
+    const { field, label } = parts(fixture, 'folder');
+
+    expect(label!.hasAttribute('for')).toBe(false);
+    expect(report).toHaveBeenCalledExactlyOnceWith(
+      'hx-field "Folder": its hx-input-group has no input[hx-input] to wire.',
+    );
+
+    fixture.componentInstance.ready.set(true);
+    await fixture.whenStable();
+
+    const input = field.querySelector('hx-input-group > input')!;
+    expect(label!.getAttribute('for')).toBe(input.id);
+    expect(report).toHaveBeenCalledOnce();
   });
 });

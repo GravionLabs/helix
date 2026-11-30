@@ -38,6 +38,7 @@ that status line and links to later records.
 | [0029](0029-start-group-in-the-dialog-footer.md)                             | Start group in the dialog footer                                                         | proposed |
 | [0030](0030-hx-field-popup-list-composite-controls.md)                       | Popup-list composite controls in `hx-field`                                              | proposed |
 | [0031](0031-hx-field-group-mode.md)                                          | Group mode of `hx-field`                                                                 | proposed |
+| [0032](0032-hx-field-input-group.md)                                         | `hx-field` wires the input of an input group                                             | proposed |
 
 Template:
 
