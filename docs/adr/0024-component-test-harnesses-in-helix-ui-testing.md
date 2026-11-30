@@ -45,3 +45,5 @@ dependency of every app and gives no type per component.
 - The documented `hx-*` classes and ARIA attributes a harness reads become part of the contract of a component:
   renaming one needs the harness changed in the same pull request.
 - The harness specs run with `ng test ui`, next to the component specs.
+- The spec of the form patterns demo (`apps/helix-demo`, `form-patterns-demo.spec.ts`) is the reference use of the
+  harnesses, the one apps copy from.

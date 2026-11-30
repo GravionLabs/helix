@@ -1,18 +1,34 @@
 # Testing
 
+## Use in an app
+
 `@gravionlabs/helix-ui/testing` is a secondary entry point with **component test harnesses** on the Angular CDK
 (`@angular/cdk/testing`): classes that find a Helix component in a test and read or drive it the way a user does,
-so that a test does not depend on the component's DOM. `@angular/cdk` is already a peer dependency of
-`@gravionlabs/helix-ui`; the harnesses need no other package. They work with `TestbedHarnessEnvironment` and with
+so that a test does not depend on the component's DOM. They work with `TestbedHarnessEnvironment` and with
 the other CDK harness environments. The decision is [ADR 0024](../adr/0024-component-test-harnesses-in-helix-ui-testing.md).
+
+The harnesses come with `@gravionlabs/helix-ui`; its peer dependency `@angular/cdk` brings the harness environment, so
+an app installs nothing else:
+
+```bash
+npm install @gravionlabs/helix-ui @angular/cdk
+```
+
+Import them in tests only. A loader of the fixture finds what is inside the component; a dialog and other overlays
+live outside it, so load them with `documentRootLoader`:
 
 ```ts
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { HxFieldHarness } from '@gravionlabs/helix-ui/testing';
+import { HxDialogHarness, HxFieldHarness } from '@gravionlabs/helix-ui/testing';
 
-const loader = TestbedHarnessEnvironment.loader(fixture);
-const email = await loader.getHarness(HxFieldHarness.with({ label: 'Email' }));
+const root = TestbedHarnessEnvironment.documentRootLoader(fixture);
+const dialog = await root.getHarness(HxDialogHarness.with({ title: 'Clone vault' }));
+const url = await dialog.getHarness(HxFieldHarness.with({ label: 'Repository URL' }));
 ```
+
+The spec of the reference form dialog,
+[`form-patterns-demo.spec.ts`](https://github.com/GravionLabs/helix/blob/main/apps/helix-demo/src/app/pages/uikit/form-patterns/form-patterns-demo.spec.ts),
+uses them throughout.
 
 ## Conventions
 
