@@ -1,4 +1,4 @@
-# ADR 0028: Start group in the dialog footer
+# ADR 0029: Start group in the dialog footer
 
 - Status: Proposed
 - Date: 2026-11-30

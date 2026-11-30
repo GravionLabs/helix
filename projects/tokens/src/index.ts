@@ -10,6 +10,8 @@ export type {
   FontSizeScale,
   FontSizeStep,
   MeasureTokens,
+  ScrollbarColorTokens,
+  ScrollbarTokens,
   SpaceScale,
   SpaceStep,
   TargetSizeTokens,

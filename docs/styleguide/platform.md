@@ -86,10 +86,13 @@ a shortcut can look right in one and wrong in another.
 
 ### Scrollbars and native controls
 
-- `tokens.css` sets `color-scheme` for light and dark, so the scrollbars the web view draws follow the theme. App CSS
-  sets no `color-scheme`.
+- `tokens.css` sets `color-scheme` for light and dark, so the native controls the web view draws follow the theme. App
+  CSS sets no `color-scheme`.
+- A desktop app gets its scrollbars from the `@gravionlabs/helix-desktop` stylesheet; app CSS sets no `scrollbar-*`
+  property and no `::-webkit-scrollbar` rule; a different look overrides the
+  [`--h-scrollbar-*` tokens](../THEMING.md#scrollbars).
 
-Whether a scrollbar takes layout space differs between the web views and the system settings.
+Without that stylesheet, whether a scrollbar takes layout space differs between the web views and the system settings.
 
 ### Focus
 
@@ -119,9 +122,3 @@ Found in the Helix apps. They are notes, not rules.
 | WebView2  | Printing lays out the CSS `@page` size on the paper of the print settings.                                                                                | nixe                  |
 | WebView2  | A Mermaid flowchart exported from the command line was laid out far too wide on a CI runner.                                                              | nixe                  |
 | WKWebView | The native menu owns the Command shortcuts; a key handler of the page that also takes them runs the action twice.                                         | poimen                |
-
-## Not carried yet
-
-These have no Helix carrier and are therefore no rule yet:
-
-- The width and color of scrollbars: [#1260](https://github.com/GravionLabs/helix/issues/1260).

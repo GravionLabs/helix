@@ -94,6 +94,16 @@ describe('type scale and spacing groups', () => {
     ).toBe('24px');
   });
 
+  it('lists the scrollbar colors with a value per theme', () => {
+    const colors = tokens.color.tokens.filter((t: { name: string }) =>
+      t.name.startsWith('scrollbar-'),
+    );
+    expect(colors.map((t: { name: string; value: unknown }) => [t.name, t.value])).toEqual([
+      ['scrollbar-thumb', { light: '{surface-400}', dark: '{surface-500}' }],
+      ['scrollbar-track', { light: '{surface-50}', dark: '{surface-900}' }],
+    ]);
+  });
+
   it('lists the type scale', () => {
     const scale = tokens.type.groups.find((g: { name: string }) => g.name === 'Type scale');
     expect(

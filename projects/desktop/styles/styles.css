@@ -2,6 +2,9 @@
  * @gravionlabs/helix-desktop: the frame of the desktop shell. Reads only `--h-*` tokens (from
  * `@gravionlabs/helix-ui/tokens.css`), so light and dark follow HxTheme with no rule of their own.
  */
+/* The layer order Tailwind uses, stated here so it holds whichever stylesheet loads first. */
+@layer theme, base, components, utilities;
+
 @layer components {
   [data-platform="desktop"] .hx-desktop-frame {
     display: flex;
@@ -487,4 +490,33 @@
    the font of the page and changes nothing otherwise. */
 html[style*="--hx-font-family"] body {
   font-family: var(--hx-font-family);
+}
+
+/* The scrollbars of a desktop app (#1260). In the base layer, so a class of a component (`.hx-tab-scroller`)
+   still hides its bar. */
+@layer base {
+  /* WebView2. Only where `scrollbar-color` works: a web view that knows `scrollbar-width` alone would drop the
+     `::-webkit-scrollbar` rules below, and the colors with them. `scrollbar-width` is not inherited. */
+  @supports (scrollbar-color: auto) {
+    :root {
+      scrollbar-color: var(--h-scrollbar-thumb-color) var(--h-scrollbar-track-color);
+    }
+    :root,
+    :where(*) {
+      scrollbar-width: var(--h-scrollbar-width);
+    }
+  }
+
+  /* WebKitGTK and WKWebView */
+  ::-webkit-scrollbar {
+    width: var(--h-space-2);
+    height: var(--h-space-2);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--h-scrollbar-thumb-color);
+    border-radius: var(--h-border-radius-md);
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--h-scrollbar-track-color);
+  }
 }

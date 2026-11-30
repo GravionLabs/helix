@@ -82,6 +82,45 @@ describe('desktop stylesheet: touch targets of the mobile shell (#1246)', () => 
   });
 });
 
+describe('desktop stylesheet: scrollbars (#1260)', () => {
+  /** The `@supports` block of the standard properties, and its content. */
+  const [block = '', standard] =
+    /@supports \(scrollbar-color: auto\) \{((?:[^{}]*\{[^{}]*\})*)\s*\}/.exec(css) ?? [];
+
+  it('sets the standard color on the root and the width on every element', () => {
+    expect(standard).toMatch(
+      /:root \{\s*scrollbar-color: var\(--h-scrollbar-thumb-color\) var\(--h-scrollbar-track-color\);/,
+    );
+    expect(standard).toMatch(
+      /:root,\s*:where\(\*\) \{\s*scrollbar-width: var\(--h-scrollbar-width\);/,
+    );
+  });
+
+  it('sets the standard properties nowhere else, so WebKit keeps its own rules', () => {
+    expect(css.replace(block, '')).not.toMatch(/scrollbar-(width|color)\s*:/);
+  });
+
+  it('gives the webkit scrollbar a token length in both directions', () => {
+    const rules = declarations('::-webkit-scrollbar');
+    expect(rules).toContain('width: var(--h-space-2)');
+    expect(rules).toContain('height: var(--h-space-2)');
+    expect(rules).not.toMatch(/\d(px|rem|em)\b/);
+  });
+
+  it('colors the webkit thumb and track with the tokens', () => {
+    expect(declarations('::-webkit-scrollbar-thumb')).toContain(
+      'background: var(--h-scrollbar-thumb-color)',
+    );
+    expect(declarations('::-webkit-scrollbar-track')).toContain(
+      'background: var(--h-scrollbar-track-color)',
+    );
+  });
+
+  it('states the layer order, so the component classes of helix-ui win', () => {
+    expect(css).toContain('@layer theme, base, components, utilities;');
+  });
+});
+
 describe('desktop stylesheet: inset layout of HxAppShell', () => {
   it('takes gap and radius from the helix-shell tokens, with fallbacks', () => {
     const shell = declarations('.hx-app-shell');
