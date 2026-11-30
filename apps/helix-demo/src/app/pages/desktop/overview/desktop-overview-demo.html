@@ -11,6 +11,11 @@
       previews it in a tab, a double click pins it. The activity bar switches the sidebar view; a
       click on the active view collapses the sidebar. Version {{ version }}.
     </p>
+    <p class="m-0 window-size">
+      The minimum window size is <code>HX_WINDOW_MIN_WIDTH</code> = {{ minWindowWidth }} by
+      <code>HX_WINDOW_MIN_HEIGHT</code> = {{ minWindowHeight }} CSS px. Resize the window to
+      {{ minWindowWidth }} px: the shell does not scroll horizontally.
+    </p>
     <div class="frame">
       <hx-app-shell
         #shell

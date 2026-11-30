@@ -17,6 +17,8 @@ import {
   HxStatusBar,
   HxStatusItem,
   HxStatusVersion,
+  HX_WINDOW_MIN_HEIGHT,
+  HX_WINDOW_MIN_WIDTH,
 } from '@gravionlabs/helix-desktop';
 import { HxInput, HxTabBar, type HxTabBarItem } from '@gravionlabs/helix-ui';
 import { SourceTabsComponent } from '../../../shared/source-tabs/source-tabs';
@@ -169,6 +171,8 @@ const FILES = [
 export class DesktopOverviewDemo {
   protected readonly version = HELIX_DESKTOP_VERSION;
   protected readonly files = FILES;
+  protected readonly minWindowWidth = HX_WINDOW_MIN_WIDTH;
+  protected readonly minWindowHeight = HX_WINDOW_MIN_HEIGHT;
 
   protected readonly view = signal<string | null>('spaces');
   protected readonly collapsed = signal(false);

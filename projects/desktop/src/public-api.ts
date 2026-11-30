@@ -22,3 +22,4 @@ export * from './lib/status-bar/status-item';
 export * from './lib/status-bar/status-version';
 export * from './lib/status-bar/status-zoom';
 export * from './lib/view';
+export * from './lib/window';
