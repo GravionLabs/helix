@@ -4,7 +4,7 @@ import {
   HarnessPredicate,
   type TestElement,
 } from '@angular/cdk/testing';
-import { accessibleName } from './accessible-name';
+import { accessibleName } from './internal/accessible-name';
 
 /** The filters of {@link HxSelectButtonHarness.with}. */
 export interface HxSelectButtonHarnessFilters extends BaseHarnessFilters {

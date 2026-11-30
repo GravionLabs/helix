@@ -6,6 +6,7 @@
  */
 
 export { HxButtonHarness, type HxButtonHarnessFilters } from './button-harness';
+export { HxCheckboxHarness, type HxCheckboxHarnessFilters } from './checkbox-harness';
 export { HxFieldHarness, type HxFieldHarnessFilters } from './field-harness';
 export {
   HxSelectHarness,
@@ -14,4 +15,5 @@ export {
   type HxSelectOptionHarnessFilters,
 } from './select-harness';
 export { HxSelectButtonHarness, type HxSelectButtonHarnessFilters } from './select-button-harness';
+export { HxSwitchHarness, type HxSwitchHarnessFilters } from './switch-harness';
 export { HxToggleButtonHarness, type HxToggleButtonHarnessFilters } from './toggle-button-harness';

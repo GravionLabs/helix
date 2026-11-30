@@ -1,5 +1,5 @@
 import { type BaseHarnessFilters, ComponentHarness, HarnessPredicate } from '@angular/cdk/testing';
-import { accessibleName } from './accessible-name';
+import { accessibleName } from './internal/accessible-name';
 
 /** The filters of {@link HxToggleButtonHarness.with}. */
 export interface HxToggleButtonHarnessFilters extends BaseHarnessFilters {
