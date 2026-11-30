@@ -109,6 +109,20 @@ A component token whose font size, padding, gap or indent equals a step referenc
 `'{space.2}'`), so overriding a step changes those components too. Values between the steps and shorthands of
 several lengths are written out, as are widths, heights and icon sizes, which are dimensions rather than spacing.
 
+## Line length
+
+One token in the semantic layer, decided in [ADR 0025](adr/0025-measure-token-for-running-text.md). `tokens.css` of
+helix-ui declares it; it is the same in light and dark.
+
+| Token (`--h-*`) | Used for     | Value |
+| --------------- | ------------ | ----- |
+| `measure-text`  | running text | 80ch  |
+
+Running text (a paragraph, a description) takes the class `.hx-measure` of `styles.css` and `core.css`, or
+`max-inline-size: var(--h-measure-text)`. `ch` follows the font of the element, so the limit stays 80 characters at
+every font size and density. The text of `hx-message` and the section description of `hx-settings-view` use it.
+Tables, code views and data grids are not limited.
+
 ## Font families
 
 Two tokens in the semantic layer, decided in [ADR 0018](adr/0018-font-family-tokens.md). `tokens.css` of helix-ui

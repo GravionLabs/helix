@@ -33,7 +33,8 @@ A deviation needs a reason in the PR. Names are those of `@gravionlabs/helix-ui`
 
 - UI text is `--h-font-family-sans`, code `--h-font-family-mono`; no app sets another `font-family`.
 - Every `font-size` is a `--h-font-size-*` step; a screen uses at most four of them.
-- Body text is `--h-font-size-sm` or larger; `--h-font-size-xs` is for secondary text such as row meta.
+- Body text is `--h-font-size-sm` or larger; `--h-font-size-xs` is for secondary text such as row meta. Running text
+  (a paragraph, a description) is at most 80 characters wide: `.hx-measure` or `max-inline-size: var(--h-measure-text)`.
 - Gaps, padding and margins are `--h-space-*` steps.
 - Toolbar actions sit in [`hx-toolbar`](../components/toolbar.md), list rows are
   [`hx-list-row`](../components/list-row.md) in an `hx-list`. Their gap, padding and font size stay those of the

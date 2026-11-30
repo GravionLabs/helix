@@ -9,6 +9,7 @@ export type {
   FontFamilyTokens,
   FontSizeScale,
   FontSizeStep,
+  MeasureTokens,
   SpaceScale,
   SpaceStep,
   TokenTree,
