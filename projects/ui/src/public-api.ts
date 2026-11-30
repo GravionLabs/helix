@@ -110,6 +110,7 @@ export {
   HxDialogService,
   type HxDialogSize,
 } from './lib/dialog/dialog';
+export { HxDialogFooter } from './lib/dialog/dialog-footer';
 export {
   HxDivider,
   type HxDividerAlign,

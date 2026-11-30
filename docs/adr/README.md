@@ -31,6 +31,7 @@ that status line and links to later records.
 | [0022](0022-close-guard-of-hx-dialog.md)                                     | Close guard of `hx-dialog`                                                               | proposed |
 | [0023](0023-minimum-window-size-of-a-desktop-app.md)                         | Minimum window size of a desktop app                                                     | proposed |
 | [0024](0024-component-test-harnesses-in-helix-ui-testing.md)                 | Component test harnesses in `@gravionlabs/helix-ui/testing`                              | proposed |
+| [0025](0025-footer-and-size-for-service-dialogs.md)                          | Footer and size for dialogs of `HxDialogService`                                         | proposed |
 
 Template:
 

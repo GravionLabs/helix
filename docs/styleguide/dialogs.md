@@ -115,9 +115,11 @@ async cancel(): Promise<void> {
 
 ## Service dialogs
 
-`HxDialogService` opens a component in a dialog. It has no `size`, its component cannot fill the footer, and its
-`closeOnEscape` and `closable` are fixed when it opens. A dialog with actions, a form or a size class is therefore an
-`hx-dialog` in a template. Its config takes `canClose` too; `HxDialogRef.close()` does not ask it.
+[`HxDialogService`](../components/dialog.md#dialog-service) opens a component in a dialog. A dialog of
+`HxDialogService` follows the same footer and size rules: its component marks its buttons `hxDialogFooter` and the
+caller sets `size`. The component imports `HxDialogFooter`. Its `closeOnEscape` and `closable` are fixed when it
+opens: a dialog that changes them while open is an `hx-dialog` in a template. Its config takes `canClose` too;
+`HxDialogRef.close()` does not ask it.
 
 ## Not carried yet
 
@@ -125,4 +127,3 @@ ADR 0008, decision 3: what Helix does not carry is no rule here.
 
 - The footer has no separate place at its start for a destructive action:
   [#1255](https://github.com/GravionLabs/helix/issues/1255).
-- `HxDialogService` has no footer and no `size`: [#1254](https://github.com/GravionLabs/helix/issues/1254).

@@ -10,6 +10,7 @@ import {
   HxDialogService,
   type HxDialogSize,
 } from './dialog';
+import { HxDialogFooter } from './dialog-footer';
 
 const REASONS: HxDialogCloseReason[] = ['escape', 'close-button', 'backdrop'];
 type Guard = NonNullable<HxDialogConfig['canClose']>;
@@ -81,6 +82,25 @@ class Host {
 class Dyn {
   data = inject(HX_DIALOG_DATA) as { who: string };
   ref = inject(HxDialogRef);
+}
+
+@Component({
+  imports: [HxDialog, HxDialogFooter],
+  template: `
+    <input id="field" />
+    @if (extra()) {
+      <button hxDialogFooter id="delete" type="button">Delete</button>
+    }
+    <button hxDialogFooter id="cancel" type="button">Cancel</button>
+    <button hxDialogFooter id="ok" type="button">OK</button>
+    <hx-dialog [visible]="nested()" header="Nested">
+      <button hxDialogFooter id="inner" type="button">Inner</button>
+    </hx-dialog>
+  `,
+})
+class WithFooter {
+  extra = signal(false);
+  nested = signal(false);
 }
 
 describe('HxDialog', () => {
@@ -436,6 +456,77 @@ describe('HxDialogService', () => {
     );
     await wait();
     expect(frame()).toBeNull();
+  });
+
+  describe('footer', () => {
+    const ids = (parent: Element) => Array.from(parent.children, (child) => child.id);
+    const open = async () => {
+      const ref = service.open(WithFooter);
+      await wait();
+      const footer = document.querySelector('.hx-dialog-footer') as HTMLElement;
+      return { ref, footer, component: ref.componentInstance as WithFooter };
+    };
+
+    it('moves the hxDialogFooter buttons into the footer, in DOM order', async () => {
+      // jsdom has no layout, so the CDK would find nothing visible to focus
+      vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([
+        {},
+      ] as unknown as DOMRectList);
+      const { ref, footer } = await open();
+      expect(ids(footer)).toEqual(['cancel', 'ok']);
+      expect(document.querySelector('.hx-dialog-content button')).toBeNull();
+      const tabbable = Array.from(frame()?.querySelectorAll('input, button') ?? [], (e) => e.id);
+      expect(tabbable.slice(0, 3)).toEqual(['field', 'cancel', 'ok']);
+      expect(document.activeElement?.id).toBe('field');
+      ref.close();
+    });
+
+    it('keeps the template order for a button created later and removes it again', async () => {
+      const { ref, footer, component } = await open();
+      for (const shown of [true, false, true]) {
+        component.extra.set(shown);
+        await wait();
+        expect(ids(footer)).toEqual(shown ? ['delete', 'cancel', 'ok'] : ['cancel', 'ok']);
+        expect(document.querySelectorAll('#delete')).toHaveLength(shown ? 1 : 0);
+      }
+      ref.close();
+      await wait();
+      expect(document.querySelector('#cancel')).toBeNull();
+    });
+
+    it('leaves the footer of an hx-dialog inside the component alone', async () => {
+      const { ref, footer, component } = await open();
+      component.nested.set(true);
+      await wait();
+      expect(ids(footer)).toEqual(['cancel', 'ok']);
+      const inner = document.querySelector('#inner') as HTMLElement;
+      expect(inner.closest('.hx-dialog-footer')).toBeTruthy();
+      expect(inner.closest('.hx-dialog-footer')).not.toBe(footer);
+      ref.close();
+    });
+  });
+
+  describe('size', () => {
+    const pane = () => document.querySelector('.hx-dialog-panel') as HTMLElement;
+
+    it('sets no size class without size', async () => {
+      service.open(Dyn, { data: { who: 's' } });
+      await wait();
+      expect(pane().className).not.toContain('hx-dialog-size-');
+    });
+
+    it.each(['sm', 'md', 'lg'] as const)('sets the class of size %s', async (size) => {
+      service.open(Dyn, { data: { who: 's' }, size });
+      await wait();
+      expect(pane().classList).toContain(`hx-dialog-size-${size}`);
+    });
+
+    it('lets width win over size', async () => {
+      service.open(Dyn, { data: { who: 's' }, size: 'lg', width: '20rem' });
+      await wait();
+      expect(pane().classList).toContain('hx-dialog-size-lg');
+      expect(pane().style.width).toBe('20rem');
+    });
   });
 
   describe('canClose', () => {
