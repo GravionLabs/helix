@@ -31,7 +31,7 @@ A deviation needs a reason in the PR. Names are those of `@gravionlabs/helix-ui`
 
 ## Typography and spacing
 
-- UI text is `--helix-font-sans`, code `--helix-font-mono` (apps with the `helix-shell` stylesheet).
+- UI text is `--h-font-family-sans`, code `--h-font-family-mono`; no app sets another `font-family`.
 - Every `font-size` is a `--h-font-size-*` step; a screen uses at most four of them.
 - Body text is `--h-font-size-sm` or larger; `--h-font-size-xs` is for secondary text such as row meta.
 - Gaps, padding and margins are `--h-space-*` steps.

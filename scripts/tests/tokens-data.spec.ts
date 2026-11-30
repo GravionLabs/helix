@@ -167,6 +167,15 @@ describe('type scale and spacing (ADR 0009)', () => {
   });
 });
 
+describe('font families (ADR 0018)', () => {
+  it('are in the semantic layer: one stack for the UI, one for code', () => {
+    expect((helixTokens.semantic as Tree).fontFamily).toEqual({
+      sans: '"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif',
+      mono: 'ui-monospace, "SF Mono", menlo, monaco, consolas, monospace',
+    });
+  });
+});
+
 describe('palettes', () => {
   it('mutes the Tailwind scales of tailwind.ts exactly as palettes.ts holds them', () => {
     const tailwind = auraPrimitive(readFileSync(join(SRC, 'tailwind.ts'), 'utf8'));

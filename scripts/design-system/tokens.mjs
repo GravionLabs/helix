@@ -244,8 +244,8 @@ export function buildType(tokens) {
   return {
     fonts: FONTS.map((f) => ({ family: f.family, file: `fonts/${f.file}`, weight: f.weight, style: 'normal' })),
     families: {
-      sans: '"Inter", ui-sans-serif, system-ui, sans-serif',
-      mono: 'ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace',
+      sans: literal('--h-font-family-sans', 'light'),
+      mono: literal('--h-font-family-mono', 'light'),
     },
     groups: [
       {

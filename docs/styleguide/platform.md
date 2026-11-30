@@ -68,8 +68,8 @@ a shortcut can look right in one and wrong in another.
 
 ### Font rendering
 
-- An app with the `helix-shell` stylesheet loads the Inter font file (`@fontsource-variable/inter`) that
-  `--helix-font-sans` names first. Without it each system draws another fallback font.
+- `--h-font-family-sans` of `tokens.css` names Inter first. An app with the `helix-shell` stylesheet loads the font
+  file (`@fontsource-variable/inter`); without it each system draws another fallback font.
 - Font smoothing is set by the `globals.css` of `helix-shell`; app CSS sets no `-webkit-font-smoothing` and no
   `text-rendering`. `-webkit-font-smoothing` changes nothing on Linux and Windows.
 
@@ -116,5 +116,3 @@ These have no Helix carrier and are therefore no rule yet:
 - A shortcut label on an `hx-menu` or `hx-menubar` item:
   [#1259](https://github.com/GravionLabs/helix/issues/1259).
 - The width and color of scrollbars: [#1260](https://github.com/GravionLabs/helix/issues/1260).
-- A UI font for apps without the `helix-shell` stylesheet:
-  [#1247](https://github.com/GravionLabs/helix/issues/1247).
