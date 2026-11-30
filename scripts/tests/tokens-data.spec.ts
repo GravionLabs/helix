@@ -176,6 +176,12 @@ describe('font families (ADR 0018)', () => {
   });
 });
 
+describe('line length (ADR 0025)', () => {
+  it('is one semantic token for running text', () => {
+    expect((helixTokens.semantic as Tree).measure).toEqual({ text: '80ch' });
+  });
+});
+
 describe('palettes', () => {
   it('mutes the Tailwind scales of tailwind.ts exactly as palettes.ts holds them', () => {
     const tailwind = auraPrimitive(readFileSync(join(SRC, 'tailwind.ts'), 'utf8'));

@@ -304,6 +304,7 @@
     "--h-primary-800": "var(--h-indigo-800)",
     "--h-primary-900": "var(--h-indigo-900)",
     "--h-primary-950": "var(--h-indigo-950)",
+    "--h-measure-text": "80ch",
     "--h-space-1": "0.25rem",
     "--h-space-2": "0.5rem",
     "--h-space-3": "0.75rem",

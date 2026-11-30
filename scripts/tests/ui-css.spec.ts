@@ -36,6 +36,11 @@ describe('helix-ui styles', () => {
     }
   });
 
+  it('keeps the text of a message at a readable line length (#1243)', () => {
+    const message = styles.find((s) => s.name === 'message')?.css ?? '';
+    expect(message).toMatch(/\.hx-message-text \{[^}]*max-inline-size: var\(--h-measure-text\)/);
+  });
+
   it('lets the select panel fill the overlay pane, which is a flex row', () => {
     const select = styles.find((s) => s.name === 'select')?.css ?? '';
     expect(select).toMatch(/\.hx-select-panel \{[^}]*flex: 1 1 auto/);
@@ -169,6 +174,7 @@ describe('helix-ui tokens', () => {
     expect(tokens).toContain(
       '--h-font-family-mono:ui-monospace, "SF Mono", menlo, monaco, consolas, monospace;',
     );
+    expect(tokens).toContain('--h-measure-text:80ch;');
   });
 });
 

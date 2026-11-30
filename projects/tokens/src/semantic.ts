@@ -1,6 +1,12 @@
 // Semantic tokens: what the primitives mean (primary, surface, text, form field, overlay …), with the light and dark colour schemes.
 // Originally extracted from the Helix preset of the former helix-core; this file is the source now.
-import type { FontFamilyTokens, FontSizeScale, SpaceScale, TokenTree } from './types.ts';
+import type {
+  FontFamilyTokens,
+  FontSizeScale,
+  MeasureTokens,
+  SpaceScale,
+  TokenTree,
+} from './types.ts';
 
 export const semantic = {
   transitionDuration: '0.2s',
@@ -39,6 +45,10 @@ export const semantic = {
     7: '1.75rem',
     8: '2rem',
   } satisfies SpaceScale,
+  // the widest running text (ADR 0025): `ch`, so it follows the font size of the element that uses it
+  measure: {
+    text: '80ch',
+  } satisfies MeasureTokens,
   primary: {
     50: '{indigo.50}',
     100: '{indigo.100}',

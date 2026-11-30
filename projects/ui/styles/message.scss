@@ -125,6 +125,7 @@
 .hx-message-text {
   flex: 1 1 auto;
   min-width: 0;
+  max-inline-size: var(--h-measure-text);
   font-size: var(--h-message-text-font-size);
   font-weight: var(--h-message-text-font-weight);
 }

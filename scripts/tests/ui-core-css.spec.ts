@@ -117,8 +117,13 @@ describe('helix-ui core.css content', () => {
     expect(undefinedVariables(core, buildTokens(styles))).toEqual([]);
   });
 
+  it('limits the line length of running text with .hx-measure (#1243)', () => {
+    expect(core).toMatch(/\.hx-measure \{\s*max-inline-size: var\(--h-measure-text\);\s*\}/);
+  });
+
   // a core component must not depend on a class only an excluded stylesheet styles (split-button on menu, …)
-  it.each(CORE_COMPONENTS.filter((n) => n !== 'cdk-overlay'))(
+  // `cdk-overlay` and the utility class stylesheet `measure` have no component sources
+  it.each(CORE_COMPONENTS.filter((n) => !['cdk-overlay', 'measure'].includes(n)))(
     'styles every hx- class the %s sources use that styles.css styles',
     (name) => {
       const dir = resolve(ROOT, 'projects/ui/src/lib', name);

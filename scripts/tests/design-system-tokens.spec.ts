@@ -82,6 +82,12 @@ describe('type scale and spacing groups', () => {
     ]);
   });
 
+  it('lists the line length of running text, in characters', () => {
+    expect(
+      tokens.spacing.tokens.find((t: { name: string }) => t.name === 'measure-text')?.value,
+    ).toBe('80ch');
+  });
+
   it('lists the type scale', () => {
     const scale = tokens.type.groups.find((g: { name: string }) => g.name === 'Type scale');
     expect(
