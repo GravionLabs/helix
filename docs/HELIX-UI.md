@@ -176,6 +176,11 @@ email.errors; // { Required: 'Email is required' } while the field is empty
   `MinLength`, `MaxLength`, `Pattern`, `Date`, `OneOf`, `AllOf`), so templates and error resolvers can switch on it.
 - `helix-zod` and the shell use this entry point.
 
+## Testing harnesses
+
+`@gravionlabs/helix-ui/testing` (a secondary entry point) holds component test harnesses on the Angular CDK, so that
+a test of an app does not depend on the DOM of a component. See [Testing](components/testing.md).
+
 ## Icons
 
 Components draw the few icons they need themselves, as CSS masks in the colour of the element, so an app needs no
