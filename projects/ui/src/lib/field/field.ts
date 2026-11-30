@@ -103,6 +103,8 @@ interface ControlState {
     class: 'hx-field',
     '[class.hx-field-invalid]': 'invalid() === true',
     '[class.hx-field-group]': 'group()',
+    // the stylesheets of the controls drop their `ng-invalid ng-touched` look below this class
+    '[class.hx-field-unsubmitted]': 'unsubmitted()',
   },
 })
 export class HxField implements HxFieldContext, AfterContentChecked {
@@ -173,6 +175,9 @@ export class HxField implements HxFieldContext, AfterContentChecked {
   });
 
   readonly labelId = computed(() => (this.label() ? this.labelElementId : null));
+
+  /** Inside an `hxForm` that was not submitted yet. */
+  protected readonly unsubmitted = computed(() => !!this.#form && !this.#form.submitted());
 
   readonly invalid = computed(() => {
     const state = this.#state();

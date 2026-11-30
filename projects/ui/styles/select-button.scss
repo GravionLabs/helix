@@ -124,7 +124,7 @@
 }
 
 .hx-select-button-invalid,
-.hx-select-button.ng-invalid.ng-touched {
+.hx-select-button.ng-invalid.ng-touched:not(:where(.hx-field-unsubmitted *)) {
   outline: 1px solid var(--h-selectbutton-invalid-border-color);
   outline-offset: 0;
 }

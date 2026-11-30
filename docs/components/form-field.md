@@ -86,8 +86,8 @@ Put `hxForm` on the `<form>` so that its fields show no error while the user fil
 </form>
 ```
 
-- Before the first submit a field shows no error and its control gets no `aria-invalid`, also after the user leaves
-  it.
+- Before the first submit a field shows no error, and its control gets no `aria-invalid` and no invalid look, also
+  after the user leaves it. The field has the class `hx-field-unsubmitted` then.
 - The submit shows the error of every invalid field. After it, a field shows its error whenever its control is
   invalid, so also when the user leaves it.
 - `HxForm` listens to the native `submit` and `reset` events, so it works with reactive, template-driven and signal

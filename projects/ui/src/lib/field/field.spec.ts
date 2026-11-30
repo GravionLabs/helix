@@ -1156,6 +1156,7 @@ describe('HxField inside form[hxForm]', () => {
 
       expect(name.invalid()).toBeNull();
       expectHidden(name);
+      expect(name.field.classList).toContain('hx-field-unsubmitted');
       expect(fixture.componentInstance.hxForm().submitted()).toBe(false);
     });
 
@@ -1169,6 +1170,7 @@ describe('HxField inside form[hxForm]', () => {
       expect(fixture.componentInstance.hxForm().submitted()).toBe(true);
       expectShown(name, 'Enter your name');
       expectShown(city, 'Enter your city');
+      expect(name.field.classList).not.toContain('hx-field-unsubmitted');
     });
 
     it('shows the error of a field that turns invalid after the submit once it is left', async () => {
@@ -1208,6 +1210,7 @@ describe('HxField inside form[hxForm]', () => {
 
     expect(outside.invalid()).toBe('true');
     expect(outside.message()).toBe('Enter it');
+    expect(outside.field.classList).not.toContain('hx-field-unsubmitted');
     expect(fixture.componentInstance.hxForm().submitted()).toBe(false);
   });
 });

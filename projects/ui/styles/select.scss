@@ -106,12 +106,12 @@
 }
 
 .hx-select-invalid,
-.hx-select.ng-invalid.ng-touched {
+.hx-select.ng-invalid.ng-touched:not(:where(.hx-field-unsubmitted *)) {
   border-color: var(--h-select-invalid-border-color);
 }
 
 .hx-select-invalid .hx-select-placeholder,
-.hx-select.ng-invalid.ng-touched .hx-select-placeholder {
+.hx-select.ng-invalid.ng-touched:not(:where(.hx-field-unsubmitted *)) .hx-select-placeholder {
   color: var(--h-select-invalid-placeholder-color);
 }
 

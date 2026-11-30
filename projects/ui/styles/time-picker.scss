@@ -78,13 +78,13 @@
 }
 
 .hx-time-picker-invalid .hx-time-picker-input,
-.hx-time-picker.ng-invalid.ng-touched .hx-time-picker-input,
+.hx-time-picker.ng-invalid.ng-touched:not(:where(.hx-field-unsubmitted *)) .hx-time-picker-input,
 .hx-time-picker-input[aria-invalid='true'] {
   border-color: var(--h-inputtext-invalid-border-color);
 }
 
 .hx-time-picker-invalid .hx-time-picker-panel,
-.hx-time-picker.ng-invalid.ng-touched .hx-time-picker-panel {
+.hx-time-picker.ng-invalid.ng-touched:not(:where(.hx-field-unsubmitted *)) .hx-time-picker-panel {
   border-color: var(--h-form-field-invalid-border-color);
 }
 

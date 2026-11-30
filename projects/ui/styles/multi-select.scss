@@ -106,12 +106,13 @@
 }
 
 .hx-multi-select-invalid,
-.hx-multi-select.ng-invalid.ng-touched {
+.hx-multi-select.ng-invalid.ng-touched:not(:where(.hx-field-unsubmitted *)) {
   border-color: var(--h-multiselect-invalid-border-color);
 }
 
 .hx-multi-select-invalid .hx-multi-select-placeholder,
-.hx-multi-select.ng-invalid.ng-touched .hx-multi-select-placeholder {
+.hx-multi-select.ng-invalid.ng-touched:not(:where(.hx-field-unsubmitted *))
+  .hx-multi-select-placeholder {
   color: var(--h-multiselect-invalid-placeholder-color);
 }
 

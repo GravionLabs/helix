@@ -79,13 +79,15 @@
 }
 
 .hx-date-time-picker-invalid .hx-date-time-picker-input,
-.hx-date-time-picker.ng-invalid.ng-touched .hx-date-time-picker-input,
+.hx-date-time-picker.ng-invalid.ng-touched:not(:where(.hx-field-unsubmitted *))
+  .hx-date-time-picker-input,
 .hx-date-time-picker-input[aria-invalid='true'] {
   border-color: var(--h-inputtext-invalid-border-color);
 }
 
 .hx-date-time-picker-invalid .hx-date-time-picker-panel,
-.hx-date-time-picker.ng-invalid.ng-touched .hx-date-time-picker-panel {
+.hx-date-time-picker.ng-invalid.ng-touched:not(:where(.hx-field-unsubmitted *))
+  .hx-date-time-picker-panel {
   border-color: var(--h-form-field-invalid-border-color);
 }
 
