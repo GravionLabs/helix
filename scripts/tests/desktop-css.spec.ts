@@ -70,6 +70,10 @@ describe('desktop stylesheet: inset layout of HxAppShell', () => {
     expect(declarations('.hx-app-shell-resizer::before')).toContain('inset-inline: -3px');
   });
 
+  it('lets the main column shrink, so a wide child does not widen the window (#1244)', () => {
+    expect(declarations('.hx-app-shell-main')).toContain('min-inline-size: 0');
+  });
+
   it('lays the status bar flat on the frame inside the shell', () => {
     expect(declarations('.hx-app-shell > .hx-status-bar')).toContain('border-block-start: 0');
   });

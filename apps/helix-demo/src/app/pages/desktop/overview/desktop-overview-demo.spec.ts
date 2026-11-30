@@ -51,6 +51,12 @@ describe('DesktopOverviewDemo', () => {
     expect(root.querySelector('.empty')?.textContent).toContain('Pick a pane on the left.');
   });
 
+  it('names the minimum window size and asks to resize to it', () => {
+    const note = root.querySelector('.window-size')?.textContent?.replace(/\s+/g, ' ');
+    expect(note).toContain('HX_WINDOW_MIN_WIDTH = 720 by HX_WINDOW_MIN_HEIGHT = 480 CSS px');
+    expect(note).toContain('Resize the window to 720 px');
+  });
+
   it('shows poimen in the status bar, not herdr', async () => {
     pane('web-app', 'claude').click();
     await render();

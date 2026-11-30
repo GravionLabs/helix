@@ -1,8 +1,8 @@
 # Platform
 
 Deep dive of the [UX style guide](STYLEGUIDE.md): read it when you show or handle a keyboard shortcut, write CSS for a
-desktop app, or change a Tauri app that runs on Linux (WebKitGTK) or Windows (WebView2). The platform switch is that
-of [Helix Desktop](../HELIX-DESKTOP.md) ([ADR 0005](../adr/0005-helix-desktop-package.md)), key caps are
+desktop app, set its window size, or change a Tauri app that runs on Linux (WebKitGTK) or Windows (WebView2). The
+platform switch is that of [Helix Desktop](../HELIX-DESKTOP.md) ([ADR 0005](../adr/0005-helix-desktop-package.md)), key caps are
 [`hx-kbd`](../components/kbd.md) ([ADR 0006](../adr/0006-key-cap-component-and-tooltip-shortcut.md)).
 
 ## Platform switch
@@ -12,6 +12,15 @@ of [Helix Desktop](../HELIX-DESKTOP.md) ([ADR 0005](../adr/0005-helix-desktop-pa
 - TypeScript branches on the platform with `getHxPlatform()`, CSS with `:root[data-platform='…']`. The app reads no
   `navigator.userAgent` or `navigator.platform` for this.
 - The shell is picked as in [HxMobileShell](../HELIX-DESKTOP.md#hxmobileshell-and-hxbottombar), never by window width.
+
+## Window size
+
+A Tauri app sets `minWidth` and `minHeight` of its main window to at least `HX_WINDOW_MIN_WIDTH` and
+`HX_WINDOW_MIN_HEIGHT`. From that size up no view scrolls horizontally; a wide table or code view scrolls inside its
+own region.
+
+The constants (720 and 480 CSS px) are exports of `@gravionlabs/helix-desktop`; the `tauri.conf.json` snippet is in
+[Helix Desktop](../HELIX-DESKTOP.md#window-size).
 
 ## Ctrl and Cmd
 
