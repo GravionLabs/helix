@@ -103,6 +103,91 @@ class WithFooter {
   nested = signal(false);
 }
 
+@Component({
+  imports: [HxDialog],
+  template: `
+    <hx-dialog [visible]="true" header="Edit">
+      <input id="field" />
+      <button hxDialogFooter id="cancel" type="button">Cancel</button>
+      <button hxDialogFooter id="ok" type="button">OK</button>
+      @if (destructive()) {
+        <button hxDialogFooterStart id="delete" type="button">Delete</button>
+      }
+    </hx-dialog>
+  `,
+})
+class WithFooterStart {
+  destructive = signal(true);
+}
+
+@Component({
+  imports: [HxDialogFooter],
+  template: `
+    <input id="field" />
+    <button hxDialogFooter id="cancel" type="button">Cancel</button>
+    <button hxDialogFooter id="ok" type="button">OK</button>
+    @if (destructive()) {
+      <button hxDialogFooterStart id="delete" type="button">Delete</button>
+    }
+  `,
+})
+class ServiceWithFooterStart {
+  destructive = signal(true);
+}
+
+/** The ids of the end-aligned actions of a footer: its children without the start group. */
+const endIds = (footer: Element) =>
+  Array.from(footer.querySelectorAll(':scope > :not(.hx-dialog-footer-start)'), (e) => e.id);
+
+/** The ids in the start group of a footer. */
+const startIds = (footer: Element) =>
+  Array.from(footer.querySelectorAll(':scope > .hx-dialog-footer-start > *'), (e) => e.id);
+
+/** The ids of the controls of the open dialog, in DOM order, which is the tab order. */
+const controlIds = () =>
+  Array.from(document.querySelectorAll('.hx-dialog :is(input, button[id])'), (e) => e.id);
+
+describe('HxDialog footer start group', () => {
+  const settle = async (fixture: ComponentFixture<unknown>) => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    fixture.detectChanges();
+  };
+
+  afterEach(() => {
+    document.querySelectorAll('.cdk-overlay-container').forEach((c) => {
+      c.innerHTML = '';
+    });
+  });
+
+  it('puts hxDialogFooterStart in the start group, which comes first in DOM and tab order', async () => {
+    const fixture = TestBed.createComponent(WithFooterStart);
+    await settle(fixture);
+    const footer = document.querySelector('.hx-dialog-footer') as HTMLElement;
+    expect(footer.firstElementChild?.className).toBe('hx-dialog-footer-start');
+    expect(startIds(footer)).toEqual(['delete']);
+    expect(endIds(footer)).toEqual(['cancel', 'ok']);
+    expect(controlIds()).toEqual(['field', 'delete', 'cancel', 'ok']);
+    expect(footer.querySelectorAll('[tabindex]')).toHaveLength(0);
+  });
+
+  it('leaves the start group empty, so not rendered, without a start element', async () => {
+    const fixture = TestBed.createComponent(WithFooterStart);
+    fixture.componentInstance.destructive.set(false);
+    await settle(fixture);
+    const footer = document.querySelector('.hx-dialog-footer') as HTMLElement;
+    const group = footer.querySelector('.hx-dialog-footer-start') as HTMLElement;
+    // `:empty` is what the style hides: no element and no text, not even white space
+    expect(group.matches(':empty')).toBe(true);
+    expect(endIds(footer)).toEqual(['cancel', 'ok']);
+
+    fixture.componentInstance.destructive.set(true);
+    await settle(fixture);
+    expect(startIds(footer)).toEqual(['delete']);
+  });
+});
+
 describe('HxDialog', () => {
   let fixture: ComponentFixture<Host>;
   let host: Host;
@@ -459,7 +544,6 @@ describe('HxDialogService', () => {
   });
 
   describe('footer', () => {
-    const ids = (parent: Element) => Array.from(parent.children, (child) => child.id);
     const open = async () => {
       const ref = service.open(WithFooter);
       await wait();
@@ -473,7 +557,7 @@ describe('HxDialogService', () => {
         {},
       ] as unknown as DOMRectList);
       const { ref, footer } = await open();
-      expect(ids(footer)).toEqual(['cancel', 'ok']);
+      expect(endIds(footer)).toEqual(['cancel', 'ok']);
       expect(document.querySelector('.hx-dialog-content button')).toBeNull();
       const tabbable = Array.from(frame()?.querySelectorAll('input, button') ?? [], (e) => e.id);
       expect(tabbable.slice(0, 3)).toEqual(['field', 'cancel', 'ok']);
@@ -486,7 +570,7 @@ describe('HxDialogService', () => {
       for (const shown of [true, false, true]) {
         component.extra.set(shown);
         await wait();
-        expect(ids(footer)).toEqual(shown ? ['delete', 'cancel', 'ok'] : ['cancel', 'ok']);
+        expect(endIds(footer)).toEqual(shown ? ['delete', 'cancel', 'ok'] : ['cancel', 'ok']);
         expect(document.querySelectorAll('#delete')).toHaveLength(shown ? 1 : 0);
       }
       ref.close();
@@ -498,10 +582,48 @@ describe('HxDialogService', () => {
       const { ref, footer, component } = await open();
       component.nested.set(true);
       await wait();
-      expect(ids(footer)).toEqual(['cancel', 'ok']);
+      expect(endIds(footer)).toEqual(['cancel', 'ok']);
       const inner = document.querySelector('#inner') as HTMLElement;
       expect(inner.closest('.hx-dialog-footer')).toBeTruthy();
       expect(inner.closest('.hx-dialog-footer')).not.toBe(footer);
+      ref.close();
+    });
+  });
+
+  describe('footer start group', () => {
+    const open = async () => {
+      const ref = service.open(ServiceWithFooterStart);
+      await wait();
+      const footer = document.querySelector('.hx-dialog-footer') as HTMLElement;
+      return { ref, footer, component: ref.componentInstance as ServiceWithFooterStart };
+    };
+
+    it('moves hxDialogFooterStart into the start group, first in DOM and tab order', async () => {
+      const { ref, footer } = await open();
+      expect(startIds(footer)).toEqual(['delete']);
+      expect(endIds(footer)).toEqual(['cancel', 'ok']);
+      expect(controlIds()).toEqual(['field', 'delete', 'cancel', 'ok']);
+      expect(document.querySelector('.hx-dialog-content button')).toBeNull();
+      ref.close();
+    });
+
+    it('empties the group again when the start element is destroyed', async () => {
+      const { ref, footer, component } = await open();
+      const group = footer.querySelector('.hx-dialog-footer-start') as HTMLElement;
+      for (const shown of [false, true, false]) {
+        component.destructive.set(shown);
+        await wait();
+        expect(startIds(footer)).toEqual(shown ? ['delete'] : []);
+        expect(group.matches(':empty')).toBe(!shown);
+        expect(endIds(footer)).toEqual(['cancel', 'ok']);
+      }
+      ref.close();
+    });
+
+    it('has an empty group in a dialog without a start element', async () => {
+      const ref = service.open(WithFooter);
+      await wait();
+      expect(document.querySelector('.hx-dialog-footer-start')?.matches(':empty')).toBe(true);
       ref.close();
     });
   });

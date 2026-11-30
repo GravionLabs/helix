@@ -34,6 +34,22 @@ ref.closed.subscribe((result) => console.log(result));
 | `ariaLabel`           | `string`                                                                                                             |            | Name of the dialog when there is no `header`.                          |
 | `(shown)`, `(hidden)` | `void`                                                                                                               |            | Opened, closed (by whatever means).                                    |
 
+## Footer
+
+Elements marked `hxDialogFooter` are at the end of the footer. An element marked `hxDialogFooterStart` sits apart at
+its start, for a destructive action next to a primary one
+([footer rules](../styleguide/dialogs.md#footer)). The start group comes first in the DOM, so also in the tab order,
+wherever the element stands in the template. `hx-drawer` has no start group.
+
+```html
+<hx-dialog [(visible)]="open" header="Edit profile" size="sm">
+  <input hx-input [(ngModel)]="name" aria-label="Name" />
+  <button hxDialogFooterStart hx-button type="button" severity="danger" variant="outlined" (click)="remove()">Delete</button>
+  <button hxDialogFooter hx-button type="button" variant="text" severity="secondary" (click)="open = false">Cancel</button>
+  <button hxDialogFooter hx-button type="button" (click)="save()">Save</button>
+</hx-dialog>
+```
+
 ## Sizes
 
 The default is `md`: an `hx-dialog` without `size` and `width` is `32rem` wide, not the width of its content. Apps
@@ -57,8 +73,8 @@ read when the dialog opens.
 `data`. It returns an `HxDialogRef` with `close(result)`, `closed` (emits the result, or `undefined` when closed some
 other way) and `componentInstance`.
 
-The component marks its buttons `hxDialogFooter`, as in a template, and imports the `HxDialogFooter` directive, which
-moves them into the footer of the dialog:
+The component marks its buttons `hxDialogFooter` or `hxDialogFooterStart`, as in a template, and imports the
+`HxDialogFooter` directive (it handles both), which moves them into the footer of the dialog:
 
 ```ts
 @Component({
