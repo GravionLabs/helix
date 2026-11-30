@@ -111,7 +111,7 @@
   border-end-end-radius: var(--h-inputnumber-button-border-radius);
 }
 
-.hx-input-number.ng-invalid.ng-touched .hx-input {
+.hx-input-number.ng-invalid.ng-touched:not(:where(.hx-field-unsubmitted *)) .hx-input {
   border-color: var(--h-inputtext-invalid-border-color);
 }
 

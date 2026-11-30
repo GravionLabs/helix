@@ -132,12 +132,14 @@
 
 /* states */
 .hx-auto-complete-invalid .hx-auto-complete-field,
-.hx-auto-complete.ng-invalid.ng-touched .hx-auto-complete-field {
+.hx-auto-complete.ng-invalid.ng-touched:not(:where(.hx-field-unsubmitted *))
+  .hx-auto-complete-field {
   border-color: var(--h-autocomplete-invalid-border-color);
 }
 
 .hx-auto-complete-invalid .hx-auto-complete-input::placeholder,
-.hx-auto-complete.ng-invalid.ng-touched .hx-auto-complete-input::placeholder {
+.hx-auto-complete.ng-invalid.ng-touched:not(:where(.hx-field-unsubmitted *))
+  .hx-auto-complete-input::placeholder {
   color: var(--h-autocomplete-invalid-placeholder-color);
 }
 

@@ -16,7 +16,14 @@
     (visibleChange)="open.set($event)"
     [canClose]="confirmDiscard"
   >
-    <form id="clone-vault-form" class="form" [formGroup]="form" (ngSubmit)="clone()">
+    <form
+      hxForm
+      #cloneForm="hxForm"
+      id="clone-vault-form"
+      class="form"
+      [formGroup]="form"
+      (ngSubmit)="clone()"
+    >
       <hx-field
         label="Repository URL"
         hint="HTTPS or SSH"
@@ -74,7 +81,13 @@
     (visibleChange)="profileOpen.set($event)"
     [canClose]="confirmDiscardProfile"
   >
-    <form id="edit-profile-form" [formGroup]="profile" (ngSubmit)="saveProfile()">
+    <form
+      hxForm
+      #profileForm="hxForm"
+      id="edit-profile-form"
+      [formGroup]="profile"
+      (ngSubmit)="saveProfile()"
+    >
       <hx-field label="Name" [error]="profile.controls.name.errors?.['Required']" required>
         <input hx-input formControlName="name" autocomplete="off" />
       </hx-field>

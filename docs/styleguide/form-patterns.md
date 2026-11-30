@@ -13,6 +13,7 @@ that follows the rules of [forms.md](forms.md) and [dialogs.md](dialogs.md); the
 | "HTTPS or SSH" as `hint`, no example value as placeholder                  | [Placeholders](forms.md#placeholders)                               |
 | `hx-field` around an `hx-input-group` with a read-only input and "Browse…" | [Path pickers](forms.md#path-pickers)                               |
 | `.form` gap from `--h-space-*`                                             | [Vertical rhythm](forms.md#vertical-rhythm)                         |
+| `<form hxForm>`: errors show after the first submit, then also on blur     | [Validation](forms.md#validation)                                   |
 | Validators of `@gravionlabs/helix-ui/validators` with their messages       | [Validators](forms.md#validators)                                   |
 | "Clone" is never disabled for an invalid form; `markAllAsTouched()`        | [Validation](forms.md#validation)                                   |
 | `[loading]` on "Clone", the other buttons disabled while it runs           | [Feedback by duration](ux-rules.md#feedback-by-duration)            |
@@ -35,7 +36,14 @@ The button that opens the dialog is `<button hx-button type="button" (click)="sh
   (visibleChange)="open.set($event)"
   [canClose]="confirmDiscard"
 >
-  <form id="clone-vault-form" class="form" [formGroup]="form" (ngSubmit)="clone()">
+  <form
+    hxForm
+    #cloneForm="hxForm"
+    id="clone-vault-form"
+    class="form"
+    [formGroup]="form"
+    (ngSubmit)="clone()"
+  >
     <hx-field
       label="Repository URL"
       hint="HTTPS or SSH"
@@ -83,8 +91,8 @@ The button that opens the dialog is `<button hx-button type="button" (click)="sh
 
 ## Component
 
-The imports are `ReactiveFormsModule`, `HxButton`, `HxConfirmDialog`, `HxDialog`, `HxField`, `HxInput`,
-`HxInputGroup` and `HxToast`; `Validators` comes from `@gravionlabs/helix-ui/validators`. The `timeout`
+The imports are `ReactiveFormsModule`, `HxButton`, `HxConfirmDialog`, `HxDialog`, `HxField`, `HxForm`,
+`HxInput`, `HxInputGroup` and `HxToast`; `Validators` comes from `@gravionlabs/helix-ui/validators`. The `timeout`
 stands for the request, and `browse()` for the file dialog of the platform.
 
 ```ts
@@ -105,6 +113,8 @@ export class FormPatternsDemo {
     folder: ['', Validators.required('Choose a target folder')],
   });
 
+  private readonly cloneForm = viewChild.required<HxForm>('cloneForm');
+
   #timer?: ReturnType<typeof setTimeout>;
 
   constructor() {
@@ -112,7 +122,7 @@ export class FormPatternsDemo {
   }
 
   show(): void {
-    this.form.reset();
+    this.#resetClone();
     this.open.set(true);
   }
 
@@ -134,7 +144,7 @@ export class FormPatternsDemo {
     this.saving.set(true);
     this.#timer = setTimeout(() => {
       this.saving.set(false);
-      this.form.reset();
+      this.#resetClone();
       this.open.set(false);
       this.#messages.add({ severity: 'success', summary: 'Vault cloned', detail: folder });
     }, CLONE_DURATION_MS);
@@ -158,8 +168,14 @@ export class FormPatternsDemo {
 
   async cancel(): Promise<void> {
     if (!(await this.confirmDiscard())) return;
-    this.form.reset();
+    this.#resetClone();
     this.open.set(false);
+  }
+
+  /** The form stays alive while the dialog is closed: its submit is forgotten with its values. */
+  #resetClone(): void {
+    this.form.reset();
+    this.cloneForm().reset();
   }
 }
 ```

@@ -97,7 +97,7 @@
 }
 
 .hx-checkbox[aria-invalid='true'],
-.hx-checkbox.ng-invalid.ng-touched {
+.hx-checkbox.ng-invalid.ng-touched:not(:where(.hx-field-unsubmitted *)) {
   border-color: var(--h-checkbox-invalid-border-color);
 }
 

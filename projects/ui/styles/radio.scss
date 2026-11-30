@@ -82,7 +82,7 @@
 }
 
 .hx-radio[aria-invalid='true'],
-.hx-radio.ng-invalid.ng-touched {
+.hx-radio.ng-invalid.ng-touched:not(:where(.hx-field-unsubmitted *)) {
   border-color: var(--h-radiobutton-invalid-border-color);
 }
 

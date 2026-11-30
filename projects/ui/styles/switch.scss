@@ -88,7 +88,7 @@
 }
 
 .hx-switch[aria-invalid='true'],
-.hx-switch.ng-invalid.ng-touched {
+.hx-switch.ng-invalid.ng-touched:not(:where(.hx-field-unsubmitted *)) {
   border-color: var(--h-toggleswitch-invalid-border-color);
 }
 

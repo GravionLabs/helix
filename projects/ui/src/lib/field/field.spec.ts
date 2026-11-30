@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, viewChild } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   FormControl,
@@ -28,6 +28,7 @@ import { HxSlider } from '../slider/slider';
 import { HxSwitch } from '../switch/switch';
 import { HxTimePicker } from '../time-picker/time-picker';
 import { HxField } from './field';
+import { HxForm } from './form';
 
 async function render<T>(host: new () => T) {
   const fixture = TestBed.createComponent(host);
@@ -1029,5 +1030,187 @@ describe('HxField with an input group', () => {
     const input = field.querySelector('hx-input-group > input')!;
     expect(label!.getAttribute('for')).toBe(input.id);
     expect(report).toHaveBeenCalledOnce();
+  });
+});
+
+@Component({
+  imports: [HxField, HxForm, HxInput, ReactiveFormsModule],
+  template: `
+    <form hxForm [formGroup]="form">
+      <hx-field data-test="name" label="Name" error="Enter your name">
+        <input hx-input formControlName="name" />
+      </hx-field>
+      <hx-field data-test="city" label="City" error="Enter your city">
+        <input hx-input formControlName="city" />
+      </hx-field>
+      <button type="reset">Reset</button>
+    </form>
+    <hx-field data-test="outside" label="Outside" error="Enter it">
+      <input hx-input [formControl]="outside" />
+    </hx-field>
+  `,
+})
+class SubmitReactiveHost {
+  readonly hxForm = viewChild.required(HxForm);
+  readonly form = new FormGroup({
+    name: new FormControl('', Validators.required),
+    city: new FormControl('Rome', Validators.required),
+  });
+  readonly outside = new FormControl('', Validators.required);
+}
+
+@Component({
+  imports: [HxField, HxForm, HxInput, FormsModule],
+  template: `
+    <form hxForm>
+      <hx-field data-test="name" label="Name" error="Enter your name">
+        <input hx-input name="name" required [(ngModel)]="name" />
+      </hx-field>
+      <hx-field data-test="city" label="City" error="Enter your city">
+        <input hx-input name="city" required [(ngModel)]="city" />
+      </hx-field>
+      <button type="reset">Reset</button>
+    </form>
+  `,
+})
+class SubmitTemplateHost {
+  readonly hxForm = viewChild.required(HxForm);
+  name = '';
+  city = 'Rome';
+}
+
+@Component({
+  imports: [HxField, HxForm, HxInput, FormField],
+  template: `
+    <form hxForm (submit)="$event.preventDefault()">
+      <hx-field data-test="name" label="Name">
+        <input hx-input [formField]="signup.name" />
+      </hx-field>
+      <hx-field data-test="city" label="City">
+        <input hx-input [formField]="signup.city" />
+      </hx-field>
+      <button type="reset">Reset</button>
+    </form>
+  `,
+})
+class SubmitSignalHost {
+  readonly hxForm = viewChild.required(HxForm);
+  readonly model = signal({ name: '', city: 'Rome' });
+  readonly signup = form(this.model, (path) => {
+    required(path.name, { message: 'Enter your name' });
+    required(path.city, { message: 'Enter your city' });
+  });
+}
+
+describe('HxField inside form[hxForm]', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  describe.each([
+    ['reactive', SubmitReactiveHost],
+    ['template-driven', SubmitTemplateHost],
+    ['signal', SubmitSignalHost],
+  ] as const)('with %s forms', (_kind, host) => {
+    async function setup() {
+      const fixture = await render<InstanceType<typeof host>>(host);
+      const element = fixture.nativeElement as HTMLElement;
+      const settle = () => fixture.whenStable();
+      const submit = async () => {
+        element
+          .querySelector('form')!
+          .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        await settle();
+      };
+      const leave = async (control: HTMLElement) => {
+        blur(control);
+        await settle();
+      };
+      const type = async (control: HTMLElement, value: string) => {
+        (control as HTMLInputElement).value = value;
+        control.dispatchEvent(new Event('input'));
+        await settle();
+      };
+      const name = parts(fixture, 'name');
+      const city = parts(fixture, 'city');
+      return { fixture, element, settle, submit, leave, type, name, city };
+    }
+
+    const expectHidden = (field: ReturnType<typeof parts>) => {
+      expect(field.invalid()).toBeNull();
+      expect(field.message()).toBe('');
+      expect(field.describedBy()).toBeNull();
+      expect(field.field.classList).not.toContain('hx-field-invalid');
+    };
+
+    const expectShown = (field: ReturnType<typeof parts>, message: string) => {
+      expect(field.invalid()).toBe('true');
+      expect(field.message()).toBe(message);
+      expect(field.describedBy()).toBe(field.error.id);
+    };
+
+    it('shows no error on a blur before the first submit', async () => {
+      const { leave, name, fixture } = await setup();
+
+      await leave(name.control);
+
+      expect(name.invalid()).toBeNull();
+      expectHidden(name);
+      expect(name.field.classList).toContain('hx-field-unsubmitted');
+      expect(fixture.componentInstance.hxForm().submitted()).toBe(false);
+    });
+
+    it('shows the error of every invalid field on submit', async () => {
+      const { submit, type, name, city, fixture } = await setup();
+      await type(city.control, '');
+      expectHidden(city);
+
+      await submit();
+
+      expect(fixture.componentInstance.hxForm().submitted()).toBe(true);
+      expectShown(name, 'Enter your name');
+      expectShown(city, 'Enter your city');
+      expect(name.field.classList).not.toContain('hx-field-unsubmitted');
+    });
+
+    it('shows the error of a field that turns invalid after the submit once it is left', async () => {
+      const { submit, type, leave, city } = await setup();
+      await submit();
+      expectHidden(city);
+
+      await type(city.control, '');
+      await leave(city.control);
+
+      expect(city.invalid()).toBe('true');
+      expectShown(city, 'Enter your city');
+    });
+
+    it.each(['reset()', 'the reset event'])('hides the errors again after %s', async (way) => {
+      const { submit, leave, settle, element, name, fixture } = await setup();
+      await leave(name.control);
+      await submit();
+      expectShown(name, 'Enter your name');
+
+      if (way === 'reset()') fixture.componentInstance.hxForm().reset();
+      else element.querySelector<HTMLButtonElement>('button[type="reset"]')!.click();
+      await settle();
+
+      expect(fixture.componentInstance.hxForm().submitted()).toBe(false);
+      expectHidden(name);
+    });
+  });
+
+  it('leaves a field outside the form as before: the error shows once it is touched', async () => {
+    const fixture = await render(SubmitReactiveHost);
+    const outside = parts(fixture, 'outside');
+    expect(outside.invalid()).toBeNull();
+
+    blur(outside.control);
+    await fixture.whenStable();
+
+    expect(outside.invalid()).toBe('true');
+    expect(outside.message()).toBe('Enter it');
+    expect(outside.field.classList).not.toContain('hx-field-unsubmitted');
+    expect(fixture.componentInstance.hxForm().submitted()).toBe(false);
   });
 });
