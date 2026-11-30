@@ -10,9 +10,9 @@ export interface SidebarGroup {
 }
 
 /**
- * One group per `## Heading` of `docs/components/README.md` ("Components (89)", "Directives (9)", …),
- * with the rows of its table (`| [Button](button.md) | … |`) as pages. A new component page is added in
- * one place: its row in that index.
+ * One group per `## Heading (count)` of `docs/components/README.md`, without the count, with the rows of
+ * its table (`| [Button](button.md) | … |`) as pages. A new component page is added in one place: its row
+ * in that index.
  */
 export function componentGroups(index: string): SidebarGroup[] {
   const groups: SidebarGroup[] = [];
@@ -53,6 +53,8 @@ export function sidebarOf(componentIndex: string): SidebarGroup[] {
         { text: 'UX review rubric', link: '/styleguide/ux-review-rubric' },
         { text: 'Lint preset', link: '/LINT' },
         { text: 'Roadmap', link: '/ROADMAP' },
+        { text: 'Releasing', link: '/RELEASING' },
+        { text: 'Inset shell migration', link: '/MIGRATION-inset-shell' },
       ],
     },
     ...componentGroups(componentIndex),

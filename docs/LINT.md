@@ -13,13 +13,15 @@ pnpm add -D @gravionlabs/helix-lint stylelint eslint @angular-eslint/template-pa
 
 `stylelint` (18), `eslint` (10) and `@angular-eslint/template-parser` (22) are peer dependencies.
 
-| Name                                | What it is                   |
-| ----------------------------------- | ---------------------------- |
-| `@gravionlabs/helix-lint`           | The package                  |
-| `@gravionlabs/helix-lint/stylelint` | The Stylelint config         |
-| `@gravionlabs/helix-lint/eslint`    | The ESLint flat config       |
-| `helix/no-raw-control`              | The template rule            |
-| `helixAllow`                        | The allowlist helper of both |
+The package has no root entry: import one of its two subpaths.
+
+| Name                                | What it is                                                                  |
+| ----------------------------------- | --------------------------------------------------------------------------- |
+| `@gravionlabs/helix-lint/stylelint` | The Stylelint config (default export)                                       |
+| `@gravionlabs/helix-lint/eslint`    | The ESLint flat config (default export)                                     |
+| `plugin`                            | Named export of `/eslint`: the ESLint plugin with the `helix/*` rules       |
+| `helixAllow`                        | Named export of `/stylelint` and of `/eslint`: the allowlist helper of each |
+| `helix/no-raw-control`              | The template rule                                                           |
 
 ## Commands
 
@@ -85,6 +87,23 @@ no other rule; keep your angular-eslint template configs next to it.
 | `<progress>` | always reported, use `hx-progress-bar`                     |
 
 `<input type="hidden">`, and `<input type="file">` inside `hx-file-upload`, are not reported.
+
+To set the rule up in your own config object, for example for other files than the preset's, register `plugin` as
+`helix` and set the template parser:
+
+```js
+// eslint.config.mjs
+import * as templateParser from '@angular-eslint/template-parser';
+import { plugin } from '@gravionlabs/helix-lint/eslint';
+import { defineConfig } from 'eslint/config';
+
+export default defineConfig({
+  files: ['src/app/**/*.html'],
+  languageOptions: { parser: templateParser },
+  plugins: { helix: plugin },
+  rules: { 'helix/no-raw-control': 'warn' },
+});
+```
 
 ## Allowlist
 
