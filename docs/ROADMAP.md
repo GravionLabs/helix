@@ -1,136 +1,69 @@
 # Helix – Roadmap
 
-Angular 22 UI ecosystem: vanilla components (`@gravionlabs/helix-ui`), an application shell with NgRx Signal
-Store state, Zod forms and AG Grid helpers. Until October 2026 the components were a vendored fork of
-[PrimeNG](https://github.com/primefaces/primeng) 21.1.9 (`@gravionlabs/helix-core`, retired by
-[ADR 0002](adr/0002-retire-helix-core.md)); the shell was scaffolded from
-[sakai-ng](https://github.com/primefaces/sakai-ng).
+Angular 22 UI ecosystem: vanilla components (`@gravionlabs/helix-ui`), an application shell for web and desktop
+apps, code and Git views, Zod forms, AG Grid helpers and a lint preset, all on the Helix design tokens. Every package
+is released together with one version that follows Angular's major (`22.x`); the current release is `v22.12.0`
+(2026-11-29). The decisions behind each package are in the [ADR index](adr/README.md); what changed per release is in
+the [changelog](https://github.com/GravionLabs/helix/blob/main/CHANGELOG.md).
 
----
+## Released
 
-## ✅ Phase 1 – Workspace & Library Setup
+| Package                      | Source             | What it is                                                                                   | Docs                                                                                        | Issues and ADRs                                            |
+| ---------------------------- | ------------------ | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `@gravionlabs/helix-ui`      | `projects/ui`      | Vanilla components on the Helix tokens, `tokens.css`, `provideHxTheme`, the UX style guide   | [HELIX-UI](HELIX-UI.md)                                                                     | #523, #872, #1205, #1242; ADRs 0001, 0002, 0004, 0008–0013 |
+| `@gravionlabs/helix-shell`   | `projects/shell`   | App shell (inset layout, nav rail, topbar, status bar), auth and landing pages, layout store | [HELIX-SHELL](HELIX-SHELL.md)                                                               | #1030; ADR 0003                                            |
+| `@gravionlabs/helix-desktop` | `projects/desktop` | Application shell for Tauri apps on desktop and mobile, update flow, settings view           | [HELIX-DESKTOP](HELIX-DESKTOP.md)                                                           | #1072, #1111, #1165, #1275; ADRs 0005, 0014, 0023          |
+| `@gravionlabs/helix-code`    | `projects/code`    | CodeMirror 6 editor host with the Helix theme, diff view, review, conflicts, commit graph    | [HELIX-CODE](HELIX-CODE.md)                                                                 | #1133–#1137; ADR 0007                                      |
+| `@gravionlabs/helix-zod`     | `projects/zod`     | Zod v4 validator bridge for reactive forms and dynamic forms from Zod schemas                | [package README](https://github.com/GravionLabs/helix/blob/main/projects/zod/README.md)     | #199                                                       |
+| `@gravionlabs/helix-ag-grid` | `projects/ag-grid` | AG Grid theme on the Helix tokens, formatters and cell helpers, the choice for large grids   | [package README](https://github.com/GravionLabs/helix/blob/main/projects/ag-grid/README.md) | #170                                                       |
+| `@gravionlabs/helix-lint`    | `projects/lint`    | ESLint and Stylelint preset that keeps apps on the Helix tokens and components               | [LINT](LINT.md)                                                                             | #1206; ADR 0009                                            |
 
-- [x] Angular workspace `helix` (Angular 21 initially, upgraded to 22 in epic #233)
-- [x] Library `@gravionlabs/helix-core` (vendored PrimeNG fork, `h-` selectors; retired, see Phase 7)
-- [x] Demo app `apps/helix-demo`
-- [x] Dependencies: `@ngrx/signals`, `@primeuix/*`, `tailwindcss@^4`
-- [x] GitHub Actions CI/CD workflow (build + test; publish via manual `workflow_dispatch`)
-- [x] Public npm registry publishing under the `@gravionlabs` scope (moved off GitHub Packages,
-      which has no anonymous read; `@gravionlabs` matches the repo owner so GitHub Packages
-      would also work, but npmjs is the target so installs don't need an authenticated `.npmrc`)
+Not published, part of the workspace:
 
----
+| Part            | Source                  | What it is                                                                                           | Issues       |
+| --------------- | ----------------------- | ---------------------------------------------------------------------------------------------------- | ------------ |
+| `@helix/tokens` | `projects/tokens`       | Token data (private), resolved to `tokens.css` of helix-ui                                           | #583         |
+| UX style guide  | `docs/styleguide`       | The base guide that app guides extend, shipped in helix-ui as `styleguide/`                          | #1205, #1242 |
+| Demo app        | `apps/helix-demo`       | Showcase of every package, grouped by sub-module                                                     | #951         |
+| Docs site       | `apps/site`             | This site (VitePress on the Helix tokens), deployed to GitHub Pages                                  | #451         |
+| Design System   | `scripts/design-system` | Tokens, brand book and component previews for Claude Design ([guide](CONTRIBUTING-design-system.md)) | #522         |
 
-## ✅ Phase 2 – Layout Components
+Publishing runs in [`.github/workflows/ci.yml`](https://github.com/GravionLabs/helix/blob/main/.github/workflows/ci.yml)
+on every push to `main` (a release), to the public npm registry under the `@gravionlabs` scope; see
+[RELEASING](RELEASING.md).
 
-NgRx Signal Store-backed layout, in `@gravionlabs/helix-shell`. All components use separate
-`.ts` / `.html` / `.scss` files, no `.component` postfix.
+## In work
 
-### Store
+- #1352 – Documentation and Design System match the rebuilt Helix: docs that say what Helix is today (#1353), guides
+  for adopting Helix (#1361), a complete component reference (#1367), a Design System that covers the whole look
+  (#1370).
+- #1226 – Component test harnesses in `@gravionlabs/helix-ui/testing` ([ADR 0024](adr/0024-component-test-harnesses-in-helix-ui-testing.md)):
+  the harnesses exist; #1320 publishes the entry point, #1319 moves the demo spec and the app guide onto it.
+- #1132 – helix-code: the package is released; the adoption in nixe and poimen follows in those repositories.
+- #1290 – Delivery: CI, releases and dependencies; workflows follow GravionLabs/ci at `@v1` (#1291).
 
-- [x] `layout.models.ts` – `LayoutConfig`, `LayoutState`, `MenuMode`
-- [x] `layout.store.ts` – `LayoutStore` with `signalStore()`
-- [x] Dark mode via `withHooks().onInit` effect (View Transitions API)
-- [x] `[menu]` input binding for the nav model
+## Planned
 
-### Components
+- #1311 – Apps build icon controls and component tests from Helix alone.
+- #1312 – Every rule of the UX style guide has a Helix carrier.
+- #1274 – Settings look and work the same in every GravionLabs desktop app.
+- #895 – Future extensions: requests that do not belong to a topic epic yet land here.
 
-- [x] `HelixAppLayout` – Application shell with topbar, nav-rail, footer, router outlet
-- [x] `HelixTopbar` – Navigation bar with breadcrumbs and action buttons
-- [x] `HelixNavRail` – Collapsible side-navigation rail with brand icon
-- [x] `HelixNavRailItem` – Recursive item renderer for nav rail
-- [x] `HelixFooter` – Footer bar
-- [x] `HelixConfigurator` – Theme configurator (preset, primary, surface, dark mode)
-- [x] `HelixFloatingConfigurator` – Floating theme toggle button
-- [x] `HelixStatusBar` – Status bar with environment badge
+## History
 
----
-
-## ✅ Phase 3 – Pages
-
-Generic, reusable page templates in `@gravionlabs/helix-shell`.
-
-#### Auth Pages
-
-- [x] `HelixLogin`, `HelixError`, `HelixAccess`, `authRoutes`
-
-#### Utility Pages
-
-- [x] `HelixNotfound`, `HelixEmpty`
-
-#### Landing Page
-
-- [x] `HelixLanding`, `HelixHeroWidget`, `HelixFeaturesWidget`, `HelixHighlightsWidget`,
-      `HelixPricingWidget`, `HelixFooterWidget`, `HelixTopbarWidget`
-
-### Demo stays (not in the library)
-
-- `dashboard/` – Demo-specific charts and fake data
-- `uikit/` – Helix component showcase
-- `crud/` – Demo CRUD table
-- `service/` – Fake data services
-- `documentation/` – Project-specific developer documentation
-
----
-
-## ✅ Phase 4 – Enhancements
-
-- [x] `@Input()` customization for all page components (titles, logos, links)
-- [x] Unit tests for `LayoutStore`
-- [ ] Secondary entry points beyond the existing per-component ones (e.g. a combined
-      `@gravionlabs/helix-core/pages` barrel)
-- [ ] Storybook integration
-- [ ] `CHANGELOG.md` + semantic versioning via GitVersion
-
----
-
-## 🚧 Phase 5 – Cleanup & Rebrand (epic #358, in progress)
-
-Post-merge cleanup ahead of the first real (re-)publish. All GitHub releases/tags before this
-epic were deleted, so every API break here was free — no external consumers existed yet.
-
-- [x] #359 – Finish the signal migration (remaining manual `@Input`/`@Output`/`@HostListener`
-      decorators converted to `input()`/`output()`/host bindings)
-- [x] #374 – Rename remaining `Prime*` symbols to `Helix*` (`PrimeTemplate` → `HelixTemplate`,
-      `PrimeIcons` → `HelixIcons`, `providePrimeNG` → `provideHelix`, …)
-- [x] #378 – Move framework-only form utilities (`Validators`, `FirstErrorPipe`,
-      `HelixFormArrayWithFactory`, `helixFormErrorMap`) from `@gravionlabs/helix-shell` into
-      `@gravionlabs/helix-core`
-- [x] #381 – Package restructure: `core`/`shell`/`zod`/`ag-grid` naming, release cleanup. The
-      npm scope moved twice — first to `@helix-ui/*` (#384), then back to `@gravionlabs/*` with
-      `helix-` prefixed names (#418) once `@helix-ui` turned out to be unclaimable on npmjs
-      (parent issue still open pending closeout)
-- [ ] #385 – Documentation refresh: committed component-docs generator
-      (`scripts/generate-component-docs.mjs`) + regenerated `docs/components/*`, manual docs swept
-      for stale symbol names / import paths
-
----
-
-## 🚧 Phase 6 – Visual identity & styling foundation (epics #519, #523)
-
-Decided 2026-10-07 in [ADR 0001](adr/0001-styling-foundation.md): Helix's own look as design tokens on
-the vendored fork _now_, a vanilla Angular library replacing PrimeNG as the _long-term target_.
-
-- [x] #520 – ADR 0001; `helixPreset` (`themes/helix`, extends Aura, values pending the mockups);
-      `pnpm tokens:export` → `dist/tokens/<preset>.{css,json}` (static `--h-*` variables, light + dark)
-- [ ] #521 – Design mockups in Claude Design; Helix look for docs site, demo and components.
-      Done: mockup rounds 1–2 (hybrid chosen: muted indigo primary; surfaces then settled on the sibling sites' VitePress neutrals, #532), type settled on
-      Inter (as on the sibling Gravion Labs sites) after a comparison of six pairings, `helixPreset` values, shell font stacks, demo and shell default to
-      `helixPreset`. VitePress theme on the same tokens (`apps/site/.vitepress/theme`), theming guide (`docs/THEMING.md`)
-- [x] #522 – Design System sync: `pnpm design-system:build` (tokens.json, brand book, 12 component previews, cover, Inter
-      font, Helix mark), published as the "Helix Design System" artifact; `docs/CONTRIBUTING-design-system.md`
-- [x] #523 – `@gravionlabs/helix-ui`: vanilla library on the Helix tokens (52 components); `helix-shell`,
-      `helix-zod`, the demo and the docs migrated. `hx-paginator` and `hx-data-table` (sorting, paging, selection, filters, row expansion) followed; AG Grid stays the choice for large grids
-
----
-
-## ✅ Phase 7 – helix-core retired (epics #584, #585)
-
-- [x] #584 – every consumer (shell, zod, ag-grid, demo, docs, Design System) runs on `helix-ui`
-- [x] #585 – `projects/core` removed from the workspace, CI and publishing without it,
-      [ADR 0002](adr/0002-retire-helix-core.md); `npm deprecate` of `@gravionlabs/helix-core` is a manual step
-
----
+- **PrimeNG fork (2026-06 to 2026-09).** The components started as a vendored fork of
+  [PrimeNG](https://github.com/primefaces/primeng) 21.1.9 (`@gravionlabs/helix-core`, epics #201, #421), the shell
+  was scaffolded from [sakai-ng](https://github.com/primefaces/sakai-ng). The workspace moved to Angular 22 with
+  signals first (#233, #297) and the fork was cleaned up and renamed into the `@gravionlabs/helix-*` packages (#358).
+- **Visual identity (2026-10).** [ADR 0001](adr/0001-styling-foundation.md) chose Helix's own tokens and a vanilla
+  library as the target (#519).
+- **helix-ui and the end of helix-core (2026-10).** `@gravionlabs/helix-ui` replaced the fork (#523), every consumer
+  moved to it (#583, #584) and helix-core left the workspace (#585,
+  [ADR 0002](adr/0002-retire-helix-core.md)).
+- **Inset shell (2026-11).** The shell got the inset layout and refined themes (#1030, migration notes in
+  [MIGRATION-inset-shell](MIGRATION-inset-shell.md)).
+- **Desktop, code and lint (2026-11).** helix-desktop (#1072), helix-code (#1133–#1137) and the lint preset (#1206) joined
+  the release, together with the base UX style guide (#1205).
 
 ## Architecture
 
@@ -140,21 +73,18 @@ helix/
 │   ├── ui/                    # @gravionlabs/helix-ui — vanilla components on the Helix tokens
 │   ├── tokens/                # token data (private; resolved to tokens.css)
 │   ├── shell/                 # @gravionlabs/helix-shell — app shell, auth/landing pages, layout store
-│   ├── zod/                   # @gravionlabs/helix-zod — Zod v4 reactive-forms adapter
-│   └── ag-grid/               # @gravionlabs/helix-ag-grid — AG Grid helpers
+│   ├── desktop/               # @gravionlabs/helix-desktop — shell for Tauri desktop and mobile apps
+│   ├── code/                  # @gravionlabs/helix-code — CodeMirror 6 editor, diff and Git views
+│   ├── zod/                   # @gravionlabs/helix-zod — Zod v4 dynamic forms
+│   ├── ag-grid/               # @gravionlabs/helix-ag-grid — AG Grid helpers
+│   └── lint/                  # @gravionlabs/helix-lint — ESLint and Stylelint preset
 ├── apps/
-│   └── helix-demo/            # Showcase app (dashboard, uikit, crud, docs)
+│   ├── helix-demo/            # Showcase app
+│   └── site/                  # Docs site (VitePress)
+├── scripts/                   # Build, token export, Design System and publish scripts
 └── docs/
     ├── adr/                   # Architecture decision records
-    ├── ROADMAP.md
-    ├── COMPONENTS.md
-    ├── HELIX-SHELL.md
-    └── components/            # One page per @gravionlabs/helix-ui component
+    ├── components/            # One page per component
+    ├── styleguide/            # UX style guide, shipped in helix-ui
+    └── migrations/            # Migration notes
 ```
-
-## Published to
-
-The public npm registry, under the `@gravionlabs` scope (`@gravionlabs/helix-ui`,
-`@gravionlabs/helix-shell`, `@gravionlabs/helix-zod`, `@gravionlabs/helix-ag-grid`, `@gravionlabs/helix-desktop`, `@gravionlabs/helix-code`). Publishing is currently manual
-(`workflow_dispatch` with `force-publish`) until #381's rename has settled — see
-[`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
