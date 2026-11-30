@@ -14,9 +14,6 @@ const loader = TestbedHarnessEnvironment.loader(fixture);
 const email = await loader.getHarness(HxFieldHarness.with({ label: 'Email' }));
 ```
 
-> The entry point is not yet in the `exports` of the published package (#1320). Until then the import path resolves
-> only inside this repository.
-
 ## Conventions
 
 - A harness extends `ComponentHarness` of `@angular/cdk/testing`. Its `static hostSelector` is the selector of the
