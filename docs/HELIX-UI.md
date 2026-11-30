@@ -1,8 +1,7 @@
 # @gravionlabs/helix-ui
 
 Vanilla Angular components on the Helix design tokens: standalone, signal-based, plain CSS, no runtime
-styling engine. It replaced the vendored PrimeNG fork
-`@gravionlabs/helix-core` ([ADR 0001](adr/0001-styling-foundation.md), [ADR 0002](adr/0002-retire-helix-core.md)).
+styling engine.
 
 ## Install and styles
 
@@ -30,23 +29,25 @@ npm install @gravionlabs/helix-ui
 ### Component-only CSS
 
 `@gravionlabs/helix-ui/core.css` has the same header (layer order statement) and the same single `components` layer as
-`styles.css`, but only 36 stylesheets. Load **either** `styles.css` **or** `core.css`, plus `tokens.css`.
+`styles.css`, but only 40 stylesheets. Load **either** `styles.css` **or** `core.css`, plus `tokens.css`.
 
-| Output of `pnpm build:lib:css:ui` | Raw size |
-| --------------------------------- | -------- |
-| `styles.css` (60 components)      | 266.1 kB |
-| `core.css` (36 stylesheets, 48 %) | 128.3 kB |
-| `tokens.css`                      | 129.0 kB |
+| File in `dist/ui` after `pnpm build:lib` | Raw size |
+| ---------------------------------------- | -------- |
+| `styles.css` (66 stylesheets)            | 300.0 kB |
+| `core.css` (40 stylesheets, 48 %)        | 145.2 kB |
+| `tokens.css`                             | 139.1 kB |
 
-For comparison, `@gravionlabs/helix-shell/styles.css` is about 47 kB and `primeicons.css` about 19 kB, all raw.
+For comparison, `@gravionlabs/helix-shell/styles.css` is about 49 kB and `primeicons.css` about 19 kB, all raw
+(1 kB = 1000 bytes).
 `tokens.css` stays whole in both cases, so it is the larger share of a component-only setup.
 
 - **In `core.css`:** accordion, avatar, badge, button, button-group, card, checkbox, chip, confirm, dialog, divider,
-  drawer, fieldset, float-label, icon-field, input, input-group, input-number, kbd, listbox, menu, message, panel,
+  drawer, field, fieldset, float-label, icon-field, input, input-group, input-number, kbd, listbox, menu, message, panel,
   password, popover, progress, radio, select, skeleton, split-button, switch, tab-bar, tabs, tag, toast, toolbar, tooltip, the
   `.hx-measure` utility ([line length](THEMING.md#line-length)), and the CDK overlay styles.
 - **Only in `styles.css`:** chart; galleria, carousel, image; table, data-table, tree, timeline, paginator;
-  date-picker, time-picker, date-time-picker, date-time-range-picker, date-range-quick-select; menubar, breadcrumb, stepper, list; auto-complete,
+  date-picker, time-picker, date-time-picker, date-time-range-picker, date-range-quick-select (and time-row, the time
+  fields they share); menubar, breadcrumb, stepper, list; auto-complete,
   multi-select, file-upload, rating, slider, select-button, toggle-button.
 
 A component outside the list renders unstyled with `core.css`; use `styles.css` then.
@@ -72,7 +73,7 @@ node_modules/@gravionlabs/helix-ui/styleguide/STYLEGUIDE.md
 One page per component (usage, inputs and outputs, accessibility, tokens): see the [component reference](components/README.md).
 
 - **Buttons and actions:** [Button](components/button.md), [Button group](components/button-group.md), [Split button](components/split-button.md), [Toggle button](components/toggle-button.md), [Select button](components/select-button.md)
-- **Form controls:** [Form controls](components/form-controls.md), [Float label](components/float-label.md), [Icon field](components/icon-field.md), [Input group](components/input-group.md), [Input number](components/input-number.md), [Password](components/password.md), [Select](components/select.md), [Auto complete](components/auto-complete.md), [Multi select](components/multi-select.md), [Listbox](components/listbox.md), [Date picker](components/date-picker.md), [Date time picker](components/date-time-picker.md), [Date time range picker](components/date-time-range-picker.md), [Date range quick select](components/date-range-quick-select.md), [Time picker](components/time-picker.md), [File upload](components/file-upload.md), [Rating](components/rating.md), [Slider](components/slider.md)
+- **Form controls:** [Form controls](components/form-controls.md), [Form field](components/form-field.md), [Float label](components/float-label.md), [Icon field](components/icon-field.md), [Input group](components/input-group.md), [Input number](components/input-number.md), [Password](components/password.md), [Select](components/select.md), [Auto complete](components/auto-complete.md), [Multi select](components/multi-select.md), [Listbox](components/listbox.md), [Date picker](components/date-picker.md), [Date time picker](components/date-time-picker.md), [Date time range picker](components/date-time-range-picker.md), [Date range quick select](components/date-range-quick-select.md), [Time picker](components/time-picker.md), [File upload](components/file-upload.md), [Rating](components/rating.md), [Slider](components/slider.md)
 - **Containers:** [Card](components/card.md), [Panel](components/panel.md), [Fieldset](components/fieldset.md), [Accordion](components/accordion.md), [Toolbar](components/toolbar.md), [Divider](components/divider.md)
 - **Overlays and messages:** [Dialog](components/dialog.md), [Drawer](components/drawer.md), [Popover](components/popover.md), [Confirm](components/confirm.md), [Toast](components/toast.md), [Message](components/message.md), [Tooltip](components/tooltip.md)
 - **Navigation:** [List row](components/list-row.md), [Menu](components/menu.md), [Menubar](components/menubar.md), [Tabs](components/tabs.md), [Tab bar](components/tab-bar.md), [Stepper](components/stepper.md), [Paginator](components/paginator.md), [Breadcrumb](components/breadcrumb.md)
@@ -125,7 +126,8 @@ removes it when it is destroyed. Nothing touches the DOM on the server.
 
 ## Menu item model
 
-`HxMenuItem` is the entry of every menu-like component (breadcrumb now; menu, menubar and split button follow):
+`HxMenuItem` is the entry of every menu-like component ([breadcrumb](components/breadcrumb.md),
+[menu](components/menu.md), [menubar](components/menubar.md) and [split button](components/split-button.md)):
 
 ```ts
 import type { HxMenuItem } from '@gravionlabs/helix-ui';
@@ -204,10 +206,6 @@ items; helix-ui components that take an icon (`icon="pi pi-home"`) accept the cl
 `@gravionlabs/helix-lint` is the Stylelint and ESLint preset for apps that use helix-ui: colors and font sizes from
 the tokens, no raw controls without a Helix directive. See [Lint preset](LINT.md).
 
-## Relation to helix-core
-
-`helix-ui` replaced the components of the vendored PrimeNG fork `@gravionlabs/helix-core` ([ADR 0001](adr/0001-styling-foundation.md), [ADR 0002](adr/0002-retire-helix-core.md)). The fork is removed from the workspace; `helix-shell`, `helix-zod`, `helix-ag-grid` and the demo use `helix-ui` only, and `pnpm lint:no-core` fails when anything imports `helix-core`.
-
 ## Rules of the package
 
 - Nothing in `helix-shell`, `helix-zod`, `helix-ag-grid` or the demo app imports `@gravionlabs/helix-core` (`pnpm lint:no-core`).
@@ -218,3 +216,8 @@ the tokens, no raw controls without a Helix directive. See [Lint preset](LINT.md
   plain CSS: loops and mixins keep repetitive parts, such as the button severities, in one place, and the
   package ships and needs no SCSS. Components still read only `--h-*` tokens.
 - Every component has unit tests, a page in [`docs/components`](components/README.md) and a section in the demo app.
+
+## History
+
+`helix-ui` replaced the vendored PrimeNG fork `@gravionlabs/helix-core`, which is no longer part of the workspace
+([ADR 0002](adr/0002-retire-helix-core.md)).

@@ -200,14 +200,14 @@ The shell's `styles.css` no longer sets rules on `html` and `body`. They moved t
 ### Component styles only
 
 An app that does not use `helix-shell` and only needs everyday components can load `core.css` instead of
-`styles.css`. Raw sizes, measured from `pnpm build:lib:css:ui`:
+`styles.css`. Raw sizes (1 kB = 1000 bytes), measured after `pnpm build:lib`:
 
 | File                                  | Raw size |                                                         |
 | ------------------------------------- | -------- | ------------------------------------------------------- |
-| `@gravionlabs/helix-ui/styles.css`    | 266.1 kB | all 60 components                                       |
-| `@gravionlabs/helix-ui/core.css`      | 128.3 kB | 36 stylesheets, same `components` layer and layer order |
-| `@gravionlabs/helix-ui/tokens.css`    | 129.0 kB | tokens of all components; load it with either           |
-| `@gravionlabs/helix-shell/styles.css` | 47.1 kB  | shell layout and Tailwind utilities                     |
+| `@gravionlabs/helix-ui/styles.css`    | 300.0 kB | all 66 stylesheets                                      |
+| `@gravionlabs/helix-ui/core.css`      | 145.2 kB | 40 stylesheets, same `components` layer and layer order |
+| `@gravionlabs/helix-ui/tokens.css`    | 139.1 kB | tokens of all components; load it with either           |
+| `@gravionlabs/helix-shell/styles.css` | 48.8 kB  | shell layout and Tailwind utilities                     |
 | `primeicons/primeicons.css`           | 19.0 kB  | icon font classes (`pi pi-*`)                           |
 
 ```json

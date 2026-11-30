@@ -1,6 +1,6 @@
 # @gravionlabs/helix-ui: component reference
 
-One page per component of `@gravionlabs/helix-ui`: usage, inputs and outputs, accessibility and tokens. Selectors use the `hx-` prefix. The overview, install, theming and rules are in [HELIX-UI](../HELIX-UI.md).
+One page per component: usage, inputs and outputs, accessibility and tokens. The pages are those of `@gravionlabs/helix-ui`, except the group Code (`@gravionlabs/helix-code`); [Testing](testing.md) describes the test harnesses. Selectors use the `hx-` prefix. The helix-ui overview, install, theming and rules are in [HELIX-UI](../HELIX-UI.md).
 
 ## Buttons and actions (5)
 
@@ -12,7 +12,7 @@ One page per component of `@gravionlabs/helix-ui`: usage, inputs and outputs, ac
 | [Toggle button](toggle-button.md) | `hx-toggle-button` is a two-state button with its own labels, the look of one Select button segment.                                                    |
 | [Select button](select-button.md) | `hx-select-button` is a choice among a few options as a joined group of toggle buttons: native buttons with `aria-pressed` in a `role="group"`.         |
 
-## Form controls (17)
+## Form controls (19)
 
 | Component                                             | Description                                                                                                                                                                                                                                                                                                |
 | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
