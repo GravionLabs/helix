@@ -22,6 +22,7 @@ that status line and links to later records.
 | [0013](0013-size-classes-for-hx-dialog.md)                                   | Size classes for `hx-dialog`                                                             | accepted |
 | [0014](0014-settings-view-in-helix-desktop.md)                               | Settings view in helix-desktop                                                           | proposed |
 | [0015](0015-color-mode-in-hxtheme.md)                                        | Color mode in HxTheme                                                                    | proposed |
+| [0016](0016-svg-icons-in-toggle-and-select-buttons.md)                       | SVG icons in toggle and select buttons                                                   | proposed |
 | [0017](0017-platform-shortcuts-in-helix-ui.md)                               | Platform shortcuts in helix-ui                                                           | proposed |
 | [0019](0019-hx-field-single-input-composite-controls.md)                     | Single-input composite controls in `hx-field`                                            | proposed |
 | [0020](0020-second-action-on-a-list-row.md)                                  | A second action on a list row                                                            | proposed |

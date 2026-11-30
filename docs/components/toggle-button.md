@@ -21,6 +21,30 @@ a `boolean`; it works with `ngModel`, reactive forms (including `disable()`) and
   on keyboard focus. Icons are `aria-hidden`; an icon-only toggle needs `ariaLabel`. When the labels differ per
   state, an `ariaLabel` keeps the name stable, since `aria-pressed` already announces the state.
 
+## SVG icons
+
+An app without an icon font projects its own icon and marks it with `hxIcon` (`HxToggleButtonIcon`, import it next
+to `HxToggleButton`). For an icon-only button set `onLabel=""`, `offLabel=""` and `ariaLabel`. A different icon per
+state is an `@if` / `@else` around the elements:
+
+```html
+<hx-toggle-button ariaLabel="Mute" onLabel="" offLabel="" [(value)]="muted">
+  @if (muted()) {
+    <svg hxIcon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M11 5 6 9H3v6h3l5 4zM16 9l6 6M22 9l-6 6" />
+    </svg>
+  } @else {
+    <svg hxIcon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M11 5 6 9H3v6h3l5 4zM16 9a4 4 0 0 1 0 6" />
+    </svg>
+  }
+</hx-toggle-button>
+```
+
+An SVG that draws with `currentColor` takes the icon color of the rest, hover, checked and disabled state. It is
+`1em` wide and high, so it follows `size`; a CSS rule of the app overrides that. Use either `onIcon` / `offIcon` or
+a projected icon: with both, both show, the class icon first.
+
 ## Tokens
 
 The look comes from the design tokens `--h-togglebutton-*` (see [Theming](../HELIX-UI.md#theming)); override them in your theme, never the component CSS.
