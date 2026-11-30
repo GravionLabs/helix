@@ -52,6 +52,7 @@ $severities: primary, secondary, success, info, warn, help, danger, contrast;
   gap: var(--h-button-gap);
   overflow: hidden;
   box-sizing: border-box;
+  min-block-size: var(--h-target-size-min);
   padding: var(--h-button-padding-y) var(--h-button-padding-x);
   border: 1px solid var(--hx-bd);
   border-radius: var(--h-button-border-radius);
@@ -106,6 +107,7 @@ $severities: primary, secondary, success, info, warn, help, danger, contrast;
 
 .hx-button-icon-only {
   width: var(--h-button-icon-only-width);
+  min-inline-size: var(--h-target-size-min);
   padding-inline: 0;
   gap: 0;
 }

@@ -202,6 +202,7 @@ export function buildSpacing(tokens, shell = shellConstants()) {
         return { name: `space-${step}`, value: rem && toPx(rem), usage: `Spacing step ${step}: --h-space-${step} (${rem}), for padding, gaps and margins.` };
       }),
       { name: 'measure-text', value: L('--h-measure-text'), usage: 'Widest running text (--h-measure-text), a line length in characters.' },
+      { name: 'target-size-min', value: L('--h-target-size-min'), usage: 'Smallest height and width of an interactive target (--h-target-size-min).' },
       { name: 'field-padding-x', value: toPx(L('--h-form-field-padding-x')), usage: 'Horizontal padding of inputs and buttons.' },
       { name: 'field-padding-y', value: toPx(L('--h-form-field-padding-y')), usage: 'Vertical padding of inputs and buttons.' },
       { name: 'list-gap', value: L('--h-list-gap'), usage: 'Gap between options in lists and menus.' },

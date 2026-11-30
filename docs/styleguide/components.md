@@ -144,3 +144,17 @@ tokens. So a row has one size.
 | Rows with columns, small and static       | [`table[hx-table]`](../components/table.md)                                                     |
 | Columns with sorting, paging or selection | [`hx-data-table`](../components/data-table.md), or AG Grid through `@gravionlabs/helix-ag-grid` |
 | A hierarchy                               | [`hx-tree`](../components/tree.md)                                                              |
+
+## Targets
+
+- Every target the app draws itself (a clickable element that is no Helix control) is at least `--h-target-size-min`
+  high and wide; Helix controls meet it. The exceptions are under [Not carried yet](#not-carried-yet).
+- Set it with `min-block-size` and `min-inline-size`, never as a px literal: the token is 24px, and 44px inside
+  `hx-mobile-shell` ([Theming](../THEMING.md#target-size)).
+
+## Not carried yet
+
+These have no Helix carrier and are therefore no rule yet:
+
+- The target size of `hx-checkbox`, `hx-radio` and `hx-switch`: their target is the label row of `hx-field`, which is
+  lower than `--h-target-size-min` (the boxes are 14px to 21px high). No Helix issue tracks it yet.

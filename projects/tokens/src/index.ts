@@ -12,6 +12,7 @@ export type {
   MeasureTokens,
   SpaceScale,
   SpaceStep,
+  TargetSizeTokens,
   TokenTree,
 } from './types.ts';
 export { palettes };
