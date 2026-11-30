@@ -3,7 +3,7 @@
   [titleId]="data.titleId"
   [closable]="data.config.closable ?? true"
   [closeLabel]="data.config.closeLabel ?? 'Close'"
-  (closeClick)="data.ref.close()"
+  (closeClick)="data.requestClose('close-button')"
 >
   <ng-container [ngComponentOutlet]="data.component" [ngComponentOutletInjector]="injector" />
 </hx-dialog-frame>

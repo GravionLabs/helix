@@ -18,6 +18,9 @@ import { SourceTabsComponent } from '../../../shared/source-tabs/source-tabs';
 /** How long the pretended clone takes. */
 export const CLONE_DURATION_MS = 1500;
 
+/** The name the profile dialog starts with. */
+export const PROFILE_NAME = 'Ada Lovelace';
+
 /** What the file dialog of the platform would answer: a browser app cannot ask for a folder path. */
 export const PICKED_FOLDER = '/home/ada/Vaults';
 
@@ -52,6 +55,11 @@ export class FormPatternsDemo {
   readonly form = inject(FormBuilder).nonNullable.group({
     url: ['', Validators.required('Enter a repository URL')],
     folder: ['', Validators.required('Choose a target folder')],
+  });
+
+  readonly profileOpen = signal(false);
+  readonly profile = inject(FormBuilder).nonNullable.group({
+    name: [PROFILE_NAME, Validators.required('Enter a name')],
   });
 
   #timer?: ReturnType<typeof setTimeout>;
@@ -95,18 +103,48 @@ export class FormPatternsDemo {
     }, CLONE_DURATION_MS);
   }
 
+  /** The `canClose` guard of the clone dialog: Escape, the close button and Cancel all ask it. */
+  readonly confirmDiscard = (): boolean | Promise<boolean> => {
+    // a running clone cannot be discarded
+    if (this.saving()) return false;
+    return !this.form.dirty || this.#askDiscard('The vault is not cloned yet.');
+  };
+
   async cancel(): Promise<void> {
-    const discard =
-      !this.form.dirty ||
-      (await this.#confirmation.confirmAsync({
-        header: 'Discard changes',
-        message: 'The vault is not cloned yet.',
-        acceptLabel: 'Discard',
-        rejectLabel: 'Keep editing',
-        acceptSeverity: 'danger',
-      }));
-    if (!discard) return;
+    if (!(await this.confirmDiscard())) return;
     this.form.reset();
     this.open.set(false);
+  }
+
+  editProfile(): void {
+    this.profile.reset();
+    this.profileOpen.set(true);
+  }
+
+  saveProfile(): void {
+    if (this.profile.invalid) {
+      this.profile.markAllAsTouched();
+      return;
+    }
+    // setting `visible` in code does not ask the guard
+    this.profileOpen.set(false);
+    this.#messages.add({ severity: 'success', summary: 'Profile saved' });
+  }
+
+  readonly confirmDiscardProfile = (): boolean | Promise<boolean> =>
+    !this.profile.dirty || this.#askDiscard('Your changes are not saved.');
+
+  async cancelProfile(): Promise<void> {
+    if (await this.confirmDiscardProfile()) this.profileOpen.set(false);
+  }
+
+  #askDiscard(message: string): Promise<boolean> {
+    return this.#confirmation.confirmAsync({
+      header: 'Discard changes',
+      message,
+      acceptLabel: 'Discard',
+      rejectLabel: 'Keep editing',
+      acceptSeverity: 'danger',
+    });
   }
 }

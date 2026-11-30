@@ -4,7 +4,7 @@
     [titleId]="titleId"
     [closable]="closable()"
     [closeLabel]="closeLabel()"
-    (closeClick)="visible.set(false)"
+    (closeClick)="requestClose('close-button')"
   >
     <ng-container ngProjectAs="[hxDialogHeader]"
       ><ng-content select="[hxDialogHeader]"

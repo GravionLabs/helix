@@ -103,6 +103,7 @@ export {
 export {
   HX_DIALOG_DATA,
   HxDialog,
+  type HxDialogCloseReason,
   type HxDialogConfig,
   type HxDialogPosition,
   HxDialogRef,
