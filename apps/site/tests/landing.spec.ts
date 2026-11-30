@@ -1,11 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { componentGroups } from '../.vitepress/sidebar';
 
 // The Angular demo lives at /demo/, next to the site but outside the VitePress app. A link to it without a
 // `target` is intercepted by VitePress's client router, which finds no page and shows the site's 404 until
 // the visitor reloads (#535).
 const index = readFileSync(resolve(__dirname, '../../../docs/index.md'), 'utf8');
+const componentIndex = readFileSync(
+  resolve(__dirname, '../../../docs/components/README.md'),
+  'utf8',
+);
 const frontMatter = /^---\n([\s\S]*?)\n---/.exec(index)?.[1] ?? '';
 
 /** The `- theme: …` blocks of `hero.actions`, as `{ link, target }`. */
@@ -22,6 +27,15 @@ function heroActions(): { text: string; link: string; target?: string }[] {
 }
 
 describe('landing page', () => {
+  it('states the number of helix-ui pages in the component index', () => {
+    // Code and Testing are pages of other packages and entry points, not helix-ui components.
+    const rows = componentGroups(componentIndex)
+      .filter((g) => g.text !== 'Code' && g.text !== 'Testing')
+      .flatMap((g) => g.items).length;
+    const feature = /title: '@gravionlabs\/helix-ui'\n\s+details: (.+)/.exec(frontMatter)?.[1];
+    expect(feature).toContain(`${rows} component pages`);
+  });
+
   it('has the hero actions the test reads', () => {
     expect(heroActions().map((a) => a.text)).toContain('Live demo');
   });

@@ -54,6 +54,14 @@ describe('the sidebar of the real docs', () => {
   it('has no page twice', () => {
     expect(new Set(pages).size).toBe(pages.length);
   });
+
+  it('counts the rows of each group in its heading', () => {
+    const headings = [...index.matchAll(/^## (.+) \((\d+)\)$/gm)];
+    const rows = new Map(componentGroups(index).map((g) => [g.text, g.items.length]));
+    expect(headings.map(([, name, count]) => `${name}: ${count}`)).toEqual(
+      headings.map(([, name]) => `${name}: ${rows.get(name) ?? 0}`),
+    );
+  });
 });
 
 describe('the guides of the sidebar', () => {
