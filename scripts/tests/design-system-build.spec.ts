@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildSystem, coverOf, markOf } from '../design-system/build.mjs';
@@ -31,10 +31,13 @@ describe('coverOf', () => {
 });
 
 describe('markOf', () => {
-  it('is a single-ink svg in the given colour', () => {
-    const svg = markOf('#555dad');
-    expect(svg).toContain('stroke="#555dad"');
-    expect(svg).not.toMatch(/currentColor|<style|<script/);
+  it('is the twisted H of the demo, a self-contained svg', () => {
+    const svg = markOf();
+    expect(svg).toBe(
+      `${readFileSync(resolve(ROOT, 'apps/helix-demo/public/favicon.svg'), 'utf8').trim()}\n`,
+    );
+    expect(svg).toMatch(/^<svg[^>]*viewBox="0 0 512 512"/);
+    expect(svg).not.toMatch(/currentColor|<style|<script|href=/);
   });
 });
 
@@ -52,7 +55,7 @@ describe.skipIf(!built)('buildSystem (built library)', () => {
       'components/bundle.css',
       'components/Cover/preview.html',
       'fonts/inter-latin-wght-normal.woff2',
-      'assets/Logos/helix-mark-light.svg',
+      'assets/Logos/helix-icon.svg',
     ]) {
       expect(a).toHaveProperty([required]);
     }

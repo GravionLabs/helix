@@ -6,7 +6,7 @@
 //   components/<Name>/…              README.md + preview.html per component (previews.mjs)
 //   components/Cover/preview.html    the cover, built from the tokens
 //   fonts/*.woff2                    Inter (latin, variable) from @fontsource-variable
-//   assets/Logos/…                   the Helix mark, one file per theme, and its usage note
+//   assets/Logos/…                   the Helix mark (the twisted H of the demo and the site) and its usage note
 //
 // Everything is derived from the repository, nothing from the clock: a second run writes the same bytes.
 // The index (design-system.json) is written when the system is published, because it records the ids of
@@ -58,7 +58,7 @@ rect{rx:var(--radius-md)}
 <svg width="960" height="320" viewBox="0 0 960 320" role="img" aria-label="Helix">
 <!-- blocks: primary 240×192, contrast 240×120, primary-200 120×96, success/warn/danger at spacing steps.
      arrangement: flush modular grid on a 24px unit from x=480, bleeding off the top and right edges.
-     pattern: double helix, 38 dots at a 24px pitch (the mark of the nav rail): strands in primary and contrast.
+     pattern: double helix, 38 dots at a 24px pitch (the helix of the mark): strands in primary and contrast.
      steps and radii: 24px unit, radius-md on the blocks. -->
 <rect class="p" x="480" y="0" width="240" height="192"/>
 <rect class="k" x="720" y="0" width="240" height="120"/>
@@ -77,11 +77,11 @@ ${dots.join('\n')}
 
 // ---------------------------------------------------------------------------------------- the logo
 
-const HELIX_MARK = `<path d="m10 16 1.5 1.5"/><path d="m14 8-1.5-1.5"/><path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993"/><path d="m16.5 10.5 1 1"/><path d="m17 6-2.891-2.891"/><path d="M2 15c6.667-6 13.333 0 20-6"/><path d="m20 9 .891.891"/><path d="M3.109 14.109 4 15"/><path d="m6.5 12.5 1 1"/><path d="m7 18 2.891 2.891"/><path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993"/>`;
+/** The one source of the Helix mark: the twisted H (#1157), the icon of the demo and the site. */
+const MARK_FILE = path.join(ROOT, 'apps/helix-demo/public/favicon.svg');
 
-/** The mark of the shell's nav rail (Lucide `dna`, ISC) in the primary colour of a theme. */
-export const markOf = (ink) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${HELIX_MARK}</svg>\n`;
+/** The Helix mark as a file of the system: the SVG of the repository, unchanged but for a final newline. */
+export const markOf = () => `${fs.readFileSync(MARK_FILE, 'utf8').trim()}\n`;
 
 // ---------------------------------------------------------------------------------------- the folder
 
@@ -97,14 +97,12 @@ export async function buildSystem() {
     'README.md': fs.readFileSync(path.join(import.meta.dirname, 'content/README.md'), 'utf8'),
     ...(await buildComponents()),
     'components/Cover/preview.html': coverOf(),
-    'assets/Logos/helix-mark-light.svg': markOf(ink.light),
-    'assets/Logos/helix-mark-dark.svg': markOf(ink.dark),
-    'assets/Logos/README.md': `The Helix mark: the double helix of the application shell's navigation rail (Lucide \`dna\`, ISC licence), a single-ink glyph drawn with a 2px round stroke on a 24px grid.
+    'assets/Logos/helix-icon.svg': markOf(),
+    'assets/Logos/README.md': `The Helix mark: a twisted H, an H whose crossbar is one turn of a double helix. Two white stems, a cyan strand in front of a pink one, on a deep indigo tile with rounded corners. It is the icon of the demo and the documentation site.
 
-- \`helix-mark-light.svg\`: ink \`${ink.light}\` (\`primary\` on light), for light grounds.
-- \`helix-mark-dark.svg\`: ink \`${ink.dark}\` (\`primary\` on dark), for dark grounds.
+- \`helix-icon.svg\`: the full-colour tile, 512 × 512. It carries its own ground, so it works on light and on dark surfaces.
 
-Use it at 24px or larger with clear space of one quarter of its size; do not recolour it, outline it or put it on a \`primary\` fill.
+Use it at 16px or larger with clear space of one quarter of its size; do not recolour it, crop the tile or set the strands in \`primary\`. The colours of the tile are the mark's own and are not tokens of the system.
 `,
   };
   for (const f of FONTS) {
