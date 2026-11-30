@@ -200,7 +200,12 @@ export {
   type HxSelectSize,
   type HxSelectVariant,
 } from './lib/select/select';
-export { HxSelectButton, type HxSelectButtonSize } from './lib/select-button/select-button';
+export {
+  HxSelectButton,
+  HxSelectButtonOption,
+  type HxSelectButtonOptionContext,
+  type HxSelectButtonSize,
+} from './lib/select-button/select-button';
 export {
   HxSkeleton,
   type HxSkeletonAnimation,

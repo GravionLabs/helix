@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { FormField, form } from '@angular/forms/signals';
-import { HxSelectButton } from './select-button';
+import { HxSelectButton, HxSelectButtonOption, type HxSelectButtonSize } from './select-button';
 
 const MODES = [
   { label: 'Static', value: 'static' },
@@ -111,5 +111,151 @@ describe('HxSelectButton', () => {
     buttons('signal')[1].click();
     await settle();
     expect(fixture.componentInstance.state().pick).toBe('q');
+  });
+});
+
+const ALIGNMENTS = [
+  { name: 'Left', id: 'l', icon: 'M1 1h8' },
+  { name: 'Right', id: 'r', icon: 'M15 1h8' },
+];
+
+@Component({
+  imports: [HxSelectButton, HxSelectButtonOption, FormsModule],
+  template: `
+    <hx-select-button
+      id="icons"
+      optionLabel="name"
+      optionValue="id"
+      [options]="options"
+      [size]="size()"
+      [multiple]="multiple()"
+      [optionTooltip]="tooltip()"
+      [(ngModel)]="picked"
+    >
+      <ng-template
+        hxSelectButtonOption
+        let-option
+        let-label="label"
+        let-value="value"
+        let-checked="checked"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          [attr.data-label]="label"
+          [attr.data-value]="value"
+          [attr.data-checked]="checked"
+        >
+          <path [attr.d]="option.icon" />
+        </svg>
+      </ng-template>
+    </hx-select-button>
+    <hx-select-button id="text" [options]="['A']" [optionTooltip]="tooltip()" />
+  `,
+})
+class IconHost {
+  options = ALIGNMENTS;
+  size = signal<HxSelectButtonSize>('medium');
+  multiple = signal(false);
+  tooltip = signal(false);
+  picked: unknown = null;
+}
+
+describe('HxSelectButton with an option template', () => {
+  let fixture: ComponentFixture<IconHost>;
+  const buttons = (id = 'icons') =>
+    [...fixture.nativeElement.querySelectorAll(`#${id} button`)] as HTMLButtonElement[];
+  const svgs = () => buttons().map((b) => b.querySelector('.hx-select-button-content > svg')!);
+  const bubble = () => document.querySelector('.hx-tooltip') as HTMLElement | null;
+  const settle = async () => {
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+
+  beforeEach(async () => {
+    fixture = TestBed.createComponent(IconHost);
+    await settle();
+  });
+
+  afterEach(() => {
+    document.querySelectorAll('.cdk-overlay-container').forEach((c) => {
+      c.innerHTML = '';
+    });
+  });
+
+  it('replaces the label with the template and passes the option, label and value', () => {
+    expect(buttons().map((b) => b.textContent?.trim())).toEqual(['', '']);
+    expect(svgs().map((s) => s.querySelector('path')?.getAttribute('d'))).toEqual([
+      'M1 1h8',
+      'M15 1h8',
+    ]);
+    expect(svgs().map((s) => s.getAttribute('data-label'))).toEqual(['Left', 'Right']);
+    expect(svgs().map((s) => s.getAttribute('data-value'))).toEqual(['l', 'r']);
+  });
+
+  it('names each option button with its label, and none without a template', () => {
+    expect(buttons().map((b) => b.getAttribute('aria-label'))).toEqual(['Left', 'Right']);
+    expect(buttons('text')[0].hasAttribute('aria-label')).toBe(false);
+    expect(buttons('text')[0].textContent?.trim()).toBe('A');
+  });
+
+  it.each(['small', 'medium', 'large'] as const)(
+    'renders one SVG per option and selects a single value in size %s',
+    async (size) => {
+      fixture.componentInstance.size.set(size);
+      await settle();
+      expect(svgs().every(Boolean)).toBe(true);
+      buttons()[1].click();
+      await settle();
+      expect(fixture.componentInstance.picked).toBe('r');
+      expect(svgs().map((s) => s.getAttribute('data-checked'))).toEqual(['false', 'true']);
+    },
+  );
+
+  it.each(['small', 'medium', 'large'] as const)(
+    'collects several values with multiple in size %s',
+    async (size) => {
+      fixture.componentInstance.size.set(size);
+      fixture.componentInstance.multiple.set(true);
+      await settle();
+      expect(svgs().every(Boolean)).toBe(true);
+      buttons()[0].click();
+      buttons()[1].click();
+      await settle();
+      expect(fixture.componentInstance.picked).toEqual(['l', 'r']);
+      expect(svgs().map((s) => s.getAttribute('data-checked'))).toEqual(['true', 'true']);
+    },
+  );
+
+  it('shows no tooltip by default', async () => {
+    buttons()[0].dispatchEvent(new Event('mouseenter'));
+    buttons()[0].dispatchEvent(new Event('focusin', { bubbles: true }));
+    await settle();
+    expect(bubble()).toBeNull();
+  });
+
+  it.each([
+    ['mouseenter', 'mouseleave'],
+    ['focusin', 'focusout'],
+  ])('with optionTooltip shows the label on %s', async (enter, leave) => {
+    fixture.componentInstance.tooltip.set(true);
+    await settle();
+    // `focus()` raises `focusin`, which is what the tooltip listens to
+    if (enter === 'focusin') buttons()[1].focus();
+    else buttons()[1].dispatchEvent(new Event(enter));
+    await settle();
+    expect(bubble()?.textContent?.trim()).toBe('Right');
+    if (leave === 'focusout') buttons()[1].blur();
+    else buttons()[1].dispatchEvent(new Event(leave));
+    await settle();
+    expect(bubble()).toBeNull();
+  });
+
+  it('with optionTooltip works without a template too', async () => {
+    fixture.componentInstance.tooltip.set(true);
+    await settle();
+    buttons('text')[0].dispatchEvent(new Event('mouseenter'));
+    await settle();
+    expect(bubble()?.textContent?.trim()).toBe('A');
+    expect(buttons('text')[0].hasAttribute('aria-label')).toBe(false);
   });
 });

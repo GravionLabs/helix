@@ -28,12 +28,24 @@ For `hx-toggle-button`:
 - A different icon per state is an `@if` / `@else` in the app template; the component does not track it.
 - `onIcon` / `offIcon` stay. With a class icon and a projected icon both render, the class icon first.
 
-`hx-select-button` (#1306) is the follow-up that extends this record.
+For `hx-select-button` (#1306):
+
+- A template `ng-template[hxSelectButtonOption]` (`HxSelectButtonOption`) replaces the content of every option,
+  following the `ng-template[hx<Component><Part>]` pattern of the library. The options come from data, so one
+  projected element per option is not possible. Context: the entry of `options`, `label`, `value`, `checked`.
+- With a template each button gets `aria-label` = option label. Without a template none is added, so the DOM of
+  existing apps is unchanged.
+- One boolean input `optionTooltip` puts `HxTooltip` with the label on every option. A different tooltip text per
+  option and an icon slot without a template are out of scope.
+- An `svg` inside the option content is `1em` wide and high, set without specificity; it takes the text color of
+  the option through `currentColor`.
+- `[hxIcon]` stays with the toggle button; the select button does not use it.
 
 ## Consequences
 
 - Apps without an icon font build icon-only toggle buttons.
 - The app imports the directive next to the component; without it the `svg[hxIcon]` is projected but has neither
   the class nor `aria-hidden`.
-- The selector `[hxIcon]` is generic and the class name belongs to the toggle button; #1306 has to decide how the
-  same attribute serves `hx-select-button`.
+- The selector `[hxIcon]` is generic and the class name belongs to the toggle button only.
+- An icon-only select button needs the template; the app hides its SVG from assistive technology itself, although
+  the `aria-label` of the button already replaces the content in the accessible name.

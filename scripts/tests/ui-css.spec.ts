@@ -41,6 +41,13 @@ describe('helix-ui styles', () => {
     expect(select).toMatch(/\.hx-select-panel \{[^}]*flex: 1 1 auto/);
   });
 
+  it('sizes an SVG of a select button option with the font, without specificity', () => {
+    const selectButton = styles.find((s) => s.name === 'select-button')?.css ?? '';
+    expect(selectButton).toMatch(
+      /:where\(\.hx-select-button-content svg\) \{[^}]*width: 1em;\s*height: 1em;/,
+    );
+  });
+
   // every class a directive can put on its host must be styled by the stylesheet of its component
   it.each([
     ['accordion', 'accordion/accordion.ts'],
