@@ -95,7 +95,7 @@ function positionStrategy(overlay: Overlay, position: HxDialogPosition): Positio
 
 /**
  * The box of a dialog: a title (the `header`, plus content marked `hxDialogHeader`), the content, a footer (content
- * marked `hxDialogFooter`) and a close button. Used by `hx-dialog` and by the dialogs opened with `HxDialogService`.
+ * marked `hxDialogFooter`, with `hxDialogFooterStart` at its start) and a close button. Used by `hx-dialog` and by the dialogs opened with `HxDialogService`.
  * The close button comes last in the DOM, so the first control of the content gets the focus when the dialog opens.
  */
 @Component({

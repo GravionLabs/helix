@@ -58,6 +58,16 @@
         Escape, the close button or a click on the mask closes it. Tab stays inside.
       </p>
     </div>
+    <button
+      hxDialogFooterStart
+      hx-button
+      type="button"
+      severity="danger"
+      variant="outlined"
+      (click)="open.set(false)"
+    >
+      Delete
+    </button>
     <div hxDialogFooter>
       <button hx-button type="button" variant="text" (click)="open.set(false)">Cancel</button>
       <button hx-button type="button" (click)="open.set(false)">Save</button>

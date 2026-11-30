@@ -20,16 +20,19 @@ how a dialog is built from Helix parts. The fields inside it follow [forms.md](f
 
 The actions of a dialog are `hx-button`s in the footer.
 
-- Each button has the `hxDialogFooter` attribute itself. No wrapper element holds them: `--h-dialog-footer-gap` spaces
-  only the direct children of the footer.
+- Each button has the `hxDialogFooter` (or `hxDialogFooterStart`) attribute itself. No wrapper element holds them:
+  `--h-dialog-footer-gap` spaces only the direct children of the footer and of its start group.
 - A footer has exactly one primary action: the one `hx-button` with the filled `variant` and the `primary` severity
   (both the defaults). Every other button takes the `variant` and `severity` of its job in the
   [button hierarchy](components.md#button-hierarchy), so none of them is `primary` and filled.
-- Order in the template, which is the order on screen: secondary actions first, the primary action last.
+- Order in the template, which is the order on screen: secondary actions first, the primary action last. The
+  `hxDialogFooterStart` element is always at the start.
 - Cancel is `variant="text"` and `severity="secondary"`, never `danger`.
-- A destructive action is `severity="danger"` and names what it does ("Delete"). Next to a primary action it is
-  `variant="outlined"` and the first button of the footer, so Cancel stands between it and the primary action. A
-  dialog whose main action is destructive is a [confirmation](#confirmations).
+- A destructive action is `severity="danger"` and names what it does ("Delete").
+- A destructive action next to a primary action is `severity="danger"`, `variant="outlined"` and carries
+  `hxDialogFooterStart`; it sits apart at the start of the footer.
+- A dialog whose main action is destructive is a [confirmation](#confirmations). So is more than one destructive
+  action: a footer has one start group.
 - Every button but a submit button is `type="button"`.
 - The gap above the footer is the bottom of `--h-dialog-content-padding`. The app adds no margin, padding or spacer
   between content and footer.
@@ -42,6 +45,7 @@ The actions of a dialog are `hx-button`s in the footer.
     </hx-field>
   </form>
 
+  <button hxDialogFooterStart hx-button type="button" variant="outlined" severity="danger" (click)="remove()">Delete</button>
   <button hxDialogFooter hx-button type="button" variant="text" severity="secondary" (click)="cancel()">Cancel</button>
   <button hxDialogFooter hx-button type="submit" form="profile-form" [loading]="saving()">Save</button>
 </hx-dialog>
@@ -116,14 +120,7 @@ async cancel(): Promise<void> {
 ## Service dialogs
 
 [`HxDialogService`](../components/dialog.md#dialog-service) opens a component in a dialog. A dialog of
-`HxDialogService` follows the same footer and size rules: its component marks its buttons `hxDialogFooter` and the
-caller sets `size`. The component imports `HxDialogFooter`. Its `closeOnEscape` and `closable` are fixed when it
+`HxDialogService` follows the same footer and size rules: its component marks its buttons `hxDialogFooter` (or
+`hxDialogFooterStart`) and the caller sets `size`. The component imports `HxDialogFooter`. Its `closeOnEscape` and `closable` are fixed when it
 opens: a dialog that changes them while open is an `hx-dialog` in a template. Its config takes `canClose` too;
 `HxDialogRef.close()` does not ask it.
-
-## Not carried yet
-
-ADR 0008, decision 3: what Helix does not carry is no rule here.
-
-- The footer has no separate place at its start for a destructive action:
-  [#1255](https://github.com/GravionLabs/helix/issues/1255).
