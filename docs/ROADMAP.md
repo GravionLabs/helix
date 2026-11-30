@@ -2,51 +2,64 @@
 
 Angular 22 UI ecosystem: vanilla components (`@gravionlabs/helix-ui`), an application shell for web and desktop
 apps, code and Git views, Zod forms, AG Grid helpers and a lint preset, all on the Helix design tokens. Every package
-is released together with one version that follows Angular's major (`22.x`); the current release is `v22.12.0`
-(2026-11-29). The decisions behind each package are in the [ADR index](adr/README.md); what changed per release is in
-the notes of the [GitHub Releases](https://github.com/GravionLabs/helix/releases).
+is released together with one version that follows Angular's major (`22.x`); the current version and what changed
+per release are in the notes of the [GitHub Releases](https://github.com/GravionLabs/helix/releases). The decisions
+behind each package are in the [ADR index](adr/README.md).
 
 ## Released
 
-| Package                      | Source             | What it is                                                                                   | Docs                                                                                        | Issues and ADRs                                            |
-| ---------------------------- | ------------------ | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `@gravionlabs/helix-ui`      | `projects/ui`      | Vanilla components on the Helix tokens, `tokens.css`, `provideHxTheme`, the UX style guide   | [HELIX-UI](HELIX-UI.md)                                                                     | #523, #872, #1205, #1242; ADRs 0001, 0002, 0004, 0008–0013 |
-| `@gravionlabs/helix-shell`   | `projects/shell`   | App shell (inset layout, nav rail, topbar, status bar), auth and landing pages, layout store | [HELIX-SHELL](HELIX-SHELL.md)                                                               | #1030; ADR 0003                                            |
-| `@gravionlabs/helix-desktop` | `projects/desktop` | Application shell for Tauri apps on desktop and mobile, update flow, settings view           | [HELIX-DESKTOP](HELIX-DESKTOP.md)                                                           | #1072, #1111, #1165, #1275; ADRs 0005, 0014, 0023          |
-| `@gravionlabs/helix-code`    | `projects/code`    | CodeMirror 6 editor host with the Helix theme, diff view, review, conflicts, commit graph    | [HELIX-CODE](HELIX-CODE.md)                                                                 | #1133–#1137; ADR 0007                                      |
-| `@gravionlabs/helix-zod`     | `projects/zod`     | Zod v4 validator bridge for reactive forms and dynamic forms from Zod schemas                | [package README](https://github.com/GravionLabs/helix/blob/main/projects/zod/README.md)     | #199                                                       |
-| `@gravionlabs/helix-ag-grid` | `projects/ag-grid` | AG Grid theme on the Helix tokens, formatters and cell helpers, the choice for large grids   | [package README](https://github.com/GravionLabs/helix/blob/main/projects/ag-grid/README.md) | #170                                                       |
-| `@gravionlabs/helix-lint`    | `projects/lint`    | ESLint and Stylelint preset that keeps apps on the Helix tokens and components               | [LINT](LINT.md)                                                                             | #1206; ADR 0009                                            |
+What the published packages contain:
+
+| Package                      | Source             | What it is                                                                                   | Docs                                                                                        | Issues and ADRs                                                 |
+| ---------------------------- | ------------------ | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `@gravionlabs/helix-ui`      | `projects/ui`      | Vanilla components on the Helix tokens, `tokens.css`, `provideHxTheme`, the UX style guide   | [HELIX-UI](HELIX-UI.md)                                                                     | #523, #872, #1205; ADRs 0001, 0002, 0004, 0006, 0008–0013, 0015 |
+| `@gravionlabs/helix-shell`   | `projects/shell`   | App shell (inset layout, nav rail, topbar, status bar), auth and landing pages, layout store | [HELIX-SHELL](HELIX-SHELL.md)                                                               | #1030; ADR 0003                                                 |
+| `@gravionlabs/helix-desktop` | `projects/desktop` | Application shell for Tauri apps on desktop and mobile, update flow, settings view           | [HELIX-DESKTOP](HELIX-DESKTOP.md)                                                           | #1072, #1111, #1165, #1275; ADRs 0005, 0014                     |
+| `@gravionlabs/helix-code`    | `projects/code`    | CodeMirror 6 editor host with the Helix theme, diff view, review, conflicts, commit graph    | [HELIX-CODE](HELIX-CODE.md)                                                                 | #1133–#1137; ADR 0007                                           |
+| `@gravionlabs/helix-zod`     | `projects/zod`     | Zod v4 validator bridge for reactive forms and dynamic forms from Zod schemas                | [package README](https://github.com/GravionLabs/helix/blob/main/projects/zod/README.md)     | #199                                                            |
+| `@gravionlabs/helix-ag-grid` | `projects/ag-grid` | AG Grid theme on the Helix tokens, formatters and cell helpers, the choice for large grids   | [package README](https://github.com/GravionLabs/helix/blob/main/projects/ag-grid/README.md) | #170                                                            |
+| `@gravionlabs/helix-lint`    | `projects/lint`    | ESLint and Stylelint preset that keeps apps on the Helix tokens and components               | [LINT](LINT.md)                                                                             | #1206; ADR 0009                                                 |
 
 Not published, part of the workspace:
 
-| Part            | Source                  | What it is                                                                                           | Issues       |
-| --------------- | ----------------------- | ---------------------------------------------------------------------------------------------------- | ------------ |
-| `@helix/tokens` | `projects/tokens`       | Token data (private), resolved to `tokens.css` of helix-ui                                           | #583         |
-| UX style guide  | `docs/styleguide`       | The base guide that app guides extend, shipped in helix-ui as `styleguide/`                          | #1205, #1242 |
-| Demo app        | `apps/helix-demo`       | Showcase of every package, grouped by sub-module                                                     | #951         |
-| Docs site       | `apps/site`             | This site (VitePress on the Helix tokens), deployed to GitHub Pages                                  | #451         |
-| Design System   | `scripts/design-system` | Tokens, brand book and component previews for Claude Design ([guide](CONTRIBUTING-design-system.md)) | #522         |
+| Part            | Source                  | What it is                                                                                           | Issues |
+| --------------- | ----------------------- | ---------------------------------------------------------------------------------------------------- | ------ |
+| `@helix/tokens` | `projects/tokens`       | Token data (private), resolved to `tokens.css` of helix-ui                                           | #583   |
+| UX style guide  | `docs/styleguide`       | The base guide that app guides extend, shipped in helix-ui as `styleguide/`                          | #1205  |
+| Demo app        | `apps/helix-demo`       | Showcase of the component packages, grouped by sub-module                                            | #951   |
+| Docs site       | `apps/site`             | This site (VitePress on the Helix tokens), deployed to GitHub Pages                                  | #451   |
+| Design System   | `scripts/design-system` | Tokens, brand book and component previews for Claude Design ([guide](CONTRIBUTING-design-system.md)) | #522   |
 
 Publishing runs in [`.github/workflows/ci.yml`](https://github.com/GravionLabs/helix/blob/main/.github/workflows/ci.yml)
 on every push to `main` (a release), to the public npm registry under the `@gravionlabs` scope; see
 [RELEASING](RELEASING.md).
+
+## Merged, ships with the next release
+
+Merged into `release/next`, not in a published package yet:
+
+- #1242 – Carriers for the base rules the UX style guide cannot state yet (helix-ui, helix-desktop): platform
+  shortcuts, font family, measure, target size and scrollbar tokens, more `hx-field` controls, dialog footers and the
+  close guard, errors after the first submit, the minimum window width; ADRs 0017–0023 and 0025–0033.
+- #1304 – SVG icons in ToggleButton and SelectButton; ADR 0016.
 
 ## In work
 
 - #1352 – Documentation and Design System match the rebuilt Helix: docs that say what Helix is today (#1353), guides
   for adopting Helix (#1361), a complete component reference (#1367), a Design System that covers the whole look
   (#1370).
-- #1226 – Component test harnesses in `@gravionlabs/helix-ui/testing` ([ADR 0024](adr/0024-component-test-harnesses-in-helix-ui-testing.md)):
-  the harnesses exist; #1320 publishes the entry point, #1319 moves the demo spec and the app guide onto it.
+- #1311 – Apps build icon controls and component tests from Helix alone. The icon controls are merged (#1304); #1226,
+  component test harnesses in `@gravionlabs/helix-ui/testing` ([ADR 0024](adr/0024-component-test-harnesses-in-helix-ui-testing.md)),
+  is in work: the harnesses exist; #1320 publishes the entry point, #1319 moves the demo spec and the app guide onto it.
+- #1312 – Every rule of the UX style guide has a Helix carrier: the carriers of #1242 are merged and ship with the next
+  release.
+- #1274 – Settings look and work the same in every GravionLabs desktop app: the settings view of helix-desktop is
+  released (#1275); the adoption in the desktop apps follows in their repositories.
 - #1132 – helix-code: the package is released; the adoption in nixe and poimen follows in those repositories.
-- #1290 – Delivery: CI, releases and dependencies; workflows follow GravionLabs/ci at `@v1` (#1291).
+- #1290 – Delivery: CI, releases and dependencies; the workflows follow GravionLabs/ci at `@v1` (#1291).
 
 ## Planned
 
-- #1311 – Apps build icon controls and component tests from Helix alone.
-- #1312 – Every rule of the UX style guide has a Helix carrier.
-- #1274 – Settings look and work the same in every GravionLabs desktop app.
 - #895 – Future extensions: requests that do not belong to a topic epic yet land here.
 
 ## History
