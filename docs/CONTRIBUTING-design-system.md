@@ -25,7 +25,7 @@ checks the files against the type's grammar and caps, and fails when a preview u
 | `components/<Name>/…`           | `scripts/design-system/previews.mjs`: markup captured from the demo, guidelines, selector     |
 | `components/Cover/preview.html` | `build.mjs`: palette blocks, a helix of dots and the name, all in tokens                      |
 | `fonts/*.woff2`                 | `@fontsource-variable/inter` (latin, variable); code uses the system monospace                |
-| `assets/Logos/…`                | the twisted H, read from `apps/helix-demo/public/favicon.svg` (the icon of demo and site)     |
+| `assets/Logos/…`                | the double strand, read from `apps/helix-demo/public/favicon.svg` (the icon of demo and site) |
 
 To add a component: capture its markup from the demo (class names only, no Angular attributes), add an entry
 to `PREVIEWS` with `css` (the stylesheets of `projects/ui/styles` it needs, e.g. `'button'`) and run the build;

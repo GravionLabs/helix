@@ -31,7 +31,7 @@ describe('coverOf', () => {
 });
 
 describe('markOf', () => {
-  it('is the twisted H of the demo, a self-contained svg', () => {
+  it('is the mark of the demo, a self-contained svg', () => {
     const svg = markOf();
     expect(svg).toBe(
       `${readFileSync(resolve(ROOT, 'apps/helix-demo/public/favicon.svg'), 'utf8').trim()}\n`,

@@ -6,7 +6,7 @@
 //   components/<Name>/…              README.md + preview.html per component (previews.mjs)
 //   components/Cover/preview.html    the cover, built from the tokens
 //   fonts/*.woff2                    Inter (latin, variable) from @fontsource-variable
-//   assets/Logos/…                   the Helix mark (the twisted H of the demo and the site) and its usage note
+//   assets/Logos/…                   the Helix mark (the double strand of the demo and the site) and its usage note
 //
 // Everything is derived from the repository, nothing from the clock: a second run writes the same bytes.
 // The index (design-system.json) is written when the system is published, because it records the ids of
@@ -77,7 +77,7 @@ ${dots.join('\n')}
 
 // ---------------------------------------------------------------------------------------- the logo
 
-/** The one source of the Helix mark: the twisted H (#1157), the icon of the demo and the site. */
+/** The one source of the Helix mark: the double strand, the icon of the demo and the site. */
 const MARK_FILE = path.join(ROOT, 'apps/helix-demo/public/favicon.svg');
 
 /** The Helix mark as a file of the system: the SVG of the repository, unchanged but for a final newline. */
@@ -98,11 +98,11 @@ export async function buildSystem() {
     ...(await buildComponents()),
     'components/Cover/preview.html': coverOf(),
     'assets/Logos/helix-icon.svg': markOf(),
-    'assets/Logos/README.md': `The Helix mark: a twisted H, an H whose crossbar is one turn of a double helix. Two white stems, a cyan strand in front of a pink one, on a deep indigo tile with rounded corners. It is the icon of the demo and the documentation site.
+    'assets/Logos/README.md': `The Helix mark: a double strand, two heavy strands of a double helix with three rungs. A white strand in front of a faded one, cyan rungs, on an indigo tile with rounded corners. It is the icon of the demo and the documentation site.
 
 - \`helix-icon.svg\`: the full-colour tile, 512 × 512. It carries its own ground, so it works on light and on dark surfaces.
 
-Use it at 16px or larger with clear space of one quarter of its size; do not recolour it, crop the tile or set the strands in \`primary\`. The colours of the tile are the mark's own and are not tokens of the system.
+Use it at 16px or larger with clear space of one quarter of its size; do not recolour it, crop the tile or set the strands and rungs in \`primary\`. The colours of the tile are the mark's own and are not tokens of the system.
 `,
   };
   for (const f of FONTS) {
