@@ -1,14 +1,17 @@
 # @gravionlabs/helix-ui
 
-Vanilla Angular components on the Helix design tokens: standalone, signal-based, plain CSS, no runtime
-styling engine. It replaced the vendored PrimeNG fork `@gravionlabs/helix-core`
-(see [ADR 0001](../../docs/adr/0001-styling-foundation.md) and [ADR 0002](../../docs/adr/0002-retire-helix-core.md)).
+Vanilla Angular components on the Helix design tokens: standalone, signal-based, shipped as plain CSS, no runtime
+styling engine. Form controls, date pickers, data table, tree, dialogs, menus, tabs and more, with light and dark
+themes (see [ADR 0001](../../docs/adr/0001-styling-foundation.md)).
 
 ## Install
 
 ```bash
 npm install @gravionlabs/helix-ui
 ```
+
+Peer dependencies: `@angular/cdk`, `@angular/common`, `@angular/core`, `@angular/forms` and `@angular/router`
+(`>=22`), and, optional, `chart.js` (`^4.4.0`, only for the [chart](#chart)).
 
 ```css
 /* the components */
@@ -57,6 +60,7 @@ import { HxChart } from '@gravionlabs/helix-ui/chart';
 | `HxGalleria`, `HxGalleriaItemTemplate`, `HxGalleriaThumbnail`, `HxGalleriaCaption`                                                       | `hx-galleria`                            | image gallery: stage, thumbnail strip, captions, indicators, autoplay, full screen in a modal dialog                                                                                                                                              |
 | `HxImage`, `HxImageIndicator`                                                                                                            | `hx-image`                               | picture with a modal preview: rotate, zoom, close; labelled toolbar                                                                                                                                                                               |
 | `HxPaginator`                                                                                                                            | `hx-paginator`                           | first/previous/page links/next/last, rows per page, current page report; `first` and `rows` models                                                                                                                                                |
+| `HxField`, `HxForm`                                                                                                                      | `hx-field`, `form[hxForm]`               | label, hint, error and required marker wired to one control or a group; errors after the first submit                                                                                                                                             |
 | `HxIconField`, `HxInputIcon`                                                                                                             | `hx-icon-field`, `[hx-input-icon]`       | icon on the start or end edge of a text field                                                                                                                                                                                                     |
 | `HxFloatLabel`                                                                                                                           | `hx-float-label`                         | a label that sits in the field and floats up on focus or a value (`over`, `in`, `on`)                                                                                                                                                             |
 | `HxInputGroup`, `HxInputGroupAddon`                                                                                                      | `hx-input-group`, `hx-input-group-addon` | joins fields, selects, buttons and addons                                                                                                                                                                                                         |
@@ -105,11 +109,17 @@ import { HxChart } from '@gravionlabs/helix-ui/chart';
 
 Selectors, inputs and classes use the prefix `hx` (`hx-button`); the custom properties keep the prefix `--h-`.
 
+The validators that carry their own error message are in the secondary entry point
+`@gravionlabs/helix-ui/validators`. Theming, menu items and icons are described in
+[Helix UI](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-UI.md).
+
 ## Rules of this package
 
-- Nothing imports `@gravionlabs/helix-core`, `@primeuix/*` or `primeng` (`pnpm lint:no-core`).
-- Styles are plain CSS in `styles/<component>.css` that read `--h-*` tokens only; they ship in a `components`
-  cascade layer so an app's own CSS and Tailwind utilities win without specificity fights.
+- Nothing imports `@gravionlabs/helix-core`, `@primeuix/*` or `primeng` (`pnpm lint:no-core`,
+  `pnpm lint:no-primeuix`, `pnpm lint:no-primeng`).
+- The component styles are SCSS in `styles/<component>.scss`, compiled to plain CSS at build time; the package needs
+  no SCSS. They read `--h-*` tokens only and ship in a `components` cascade layer, so an app's own CSS and Tailwind
+  utilities win without specificity fights.
 - Every component has unit tests and a docs page; a test fails when a stylesheet reads a token that
   `tokens.css` does not define.
 
@@ -118,6 +128,11 @@ Selectors, inputs and classes use the prefix `hx` (`hx-button`); the custom prop
 Published to npm with the other packages by `.github/workflows/ci.yml` (OIDC trusted publisher, provenance).
 The package needs a trusted-publisher entry on npmjs.com once (Settings → Trusted Publisher → GitHub Actions,
 owner GravionLabs, repo helix, workflow `ci.yml`); the first release, 0.1.0, was published by hand.
+
+## History
+
+helix-ui replaced the vendored PrimeNG fork `@gravionlabs/helix-core`
+([ADR 0002](../../docs/adr/0002-retire-helix-core.md)).
 
 ## License
 
