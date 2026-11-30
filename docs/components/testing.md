@@ -69,5 +69,59 @@ A control harness is found inside the field with `getHarness`, so that a test re
 
 ```ts
 const country = await loader.getHarness(HxFieldHarness.with({ label: 'Country' }));
-const select = await country.getHarness(SomeSelectHarness);
+const select = await country.getHarness(HxSelectHarness);
+```
+
+## HxSelectHarness
+
+The harness of [`hx-select`](select.md). Host selector: `hx-select`. The panel lives in a CDK overlay; the harness
+finds it by the `aria-controls` id of the trigger, so several selects in one test do not mix.
+
+| Filter        | Type               | Description                                                                                              |
+| ------------- | ------------------ | -------------------------------------------------------------------------------------------------------- |
+| `label`       | `string \| RegExp` | The accessible name of the combobox: its `aria-label`, else the text of `label[for=<id>]` (without `*`). |
+| `placeholder` | `string \| RegExp` | The shown placeholder; a select with a selected value shows none.                                        |
+
+| Method                | Returns                   | Description                                                                                           |
+| --------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `getLabel()`          | `string \| null`          | The accessible name as for the `label` filter; `null` without one.                                    |
+| `open()`              | `void`                    | Opens the panel; nothing happens when it is open or the select is disabled.                           |
+| `close()`             | `void`                    | Closes the panel with Escape on the trigger.                                                          |
+| `isOpen()`            | `boolean`                 | `aria-expanded` of the trigger.                                                                       |
+| `getValueText()`      | `string`                  | The text of `.hx-select-label`; `''` while the placeholder is shown.                                  |
+| `getPlaceholder()`    | `string`                  | The placeholder while it is shown; `''` once a value is selected.                                     |
+| `getOptions(filter?)` | `HxSelectOptionHarness[]` | The options of the panel, filtered by `text`; opens the panel and leaves it open. `[]` when disabled. |
+| `selectOption(text)`  | `void`                    | Opens the panel and clicks the first matching option; throws when there is none or it is disabled.    |
+| `filter(query)`       | `void`                    | Opens the panel and replaces the text of `.hx-select-filter` with the query; throws without `filter`. |
+| `clear()`             | `void`                    | Clicks `.hx-select-clear`; nothing happens when there is none.                                        |
+| `isDisabled()`        | `boolean`                 | Whether the trigger is disabled.                                                                      |
+| `isInvalid()`         | `boolean`                 | `aria-invalid` of the trigger.                                                                        |
+| `isRequired()`        | `boolean`                 | `aria-required` of the trigger (set by a surrounding `hx-field`).                                     |
+| `focus()`, `blur()`   | `void`                    | Focus or blur the trigger.                                                                            |
+
+A string filter matches the whole text; use a `RegExp` for a part of it.
+
+jsdom has no `Element.prototype.scrollIntoView`, which the CDK listbox calls when an option is picked: a test in
+jsdom sets it first (`Element.prototype.scrollIntoView = () => {};`).
+
+### HxSelectOptionHarness
+
+One option of the panel (`.hx-select-option`), returned by `getOptions`. Filter: `text` (`string | RegExp`).
+
+| Method         | Returns   | Description             |
+| -------------- | --------- | ----------------------- |
+| `getText()`    | `string`  | The text of the option. |
+| `isSelected()` | `boolean` | `aria-selected`.        |
+| `isDisabled()` | `boolean` | `aria-disabled`.        |
+| `click()`      | `void`    | Clicks the option.      |
+
+```ts
+const city = await loader.getHarness(HxSelectHarness.with({ label: 'City' }));
+
+const [berlin] = await city.getOptions({ text: 'Berlin' });
+expect(await berlin.isSelected()).toBe(false);
+
+await city.selectOption('Berlin');
+expect(await city.getValueText()).toBe('Berlin');
+expect(await city.isOpen()).toBe(false);
 ```
