@@ -37,8 +37,9 @@ ref.closed.subscribe((result) => console.log(result));
 ## Sizes
 
 The default is `md`: an `hx-dialog` without `size` and `width` is `32rem` wide, not the width of its content. Apps
-should pick a size for every dialog and set `size` explicitly, by what the dialog holds (a [service](#service) dialog
-has no `size`: give it a `width`). The dialog never grows beyond the screen and the content scrolls.
+should pick a size for every dialog and set `size` explicitly, by what the dialog holds. A
+[service dialog](#dialog-service) takes `size` in its config and has no default: without it, it is as wide as its
+`width` or its content. The dialog never grows beyond the screen and the content scrolls.
 
 | `size` | Token                 | Value   | Content                                   |
 | ------ | --------------------- | ------- | ----------------------------------------- |
@@ -49,12 +50,36 @@ has no `size`: give it a `width`). The dialog never grows beyond the screen and 
 `width` is for the rare content that fits no class. To change a class for the whole app, override its token. The size is
 read when the dialog opens.
 
-## Service
+## Dialog service
 
-`HxDialogService.open(Component, config)` takes the same options except `size` (`header`, `width`, `modal`, `closable`,
-`closeOnEscape`, `dismissableMask`, `canClose`, `position`, `panelClass`, `closeLabel`, `ariaLabel`) plus `data`. It returns an
-`HxDialogRef` with `close(result)`, `closed` (emits the result, or `undefined` when closed some other way) and
-`componentInstance`.
+`HxDialogService.open(Component, config)` takes the same options (`header`, `size`, `width`, `height`, `modal`,
+`closable`, `closeOnEscape`, `dismissableMask`, `canClose`, `position`, `panelClass`, `closeLabel`, `ariaLabel`) plus
+`data`. It returns an `HxDialogRef` with `close(result)`, `closed` (emits the result, or `undefined` when closed some
+other way) and `componentInstance`.
+
+The component marks its buttons `hxDialogFooter`, as in a template, and imports the `HxDialogFooter` directive, which
+moves them into the footer of the dialog:
+
+```ts
+@Component({
+  imports: [HxButton, HxDialogFooter],
+  template: `
+    <p>Archive this project?</p>
+    <button hxDialogFooter hx-button type="button" variant="text" severity="secondary" (click)="ref.close()">Cancel</button>
+    <button hxDialogFooter hx-button type="button" (click)="ref.close(true)">Archive</button>
+  `,
+})
+class ArchiveProject {
+  protected readonly ref = inject(HxDialogRef<boolean>);
+}
+
+inject(HxDialogService).open(ArchiveProject, { header: 'Archive', size: 'sm' });
+```
+
+- `size` sets the width class of [Sizes](#sizes); `width` wins over it.
+- The buttons may be created later with `@if`; they keep the order of the template. A `@for` that inserts a footer
+  button before another one or reorders them is not supported, because the buttons have left the template's element.
+- A submit button is outside its `<form>` once moved: it names the form in its `form` attribute.
 
 ## Ask before closing
 

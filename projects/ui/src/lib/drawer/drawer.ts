@@ -15,6 +15,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { HxDialogFrame } from '../dialog/dialog';
+import { HX_DIALOG_FOOTER_HOST } from '../dialog/dialog-footer';
 import { nextId } from '../internal/ids';
 
 export type HxDrawerPosition = 'left' | 'right' | 'top' | 'bottom';
@@ -38,6 +39,7 @@ export type HxDrawerPosition = 'left' | 'right' | 'top' | 'bottom';
   imports: [HxDialogFrame],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'hx-drawer-anchor' },
+  providers: [{ provide: HX_DIALOG_FOOTER_HOST, useValue: null }],
   templateUrl: './drawer.html',
 })
 export class HxDrawer {

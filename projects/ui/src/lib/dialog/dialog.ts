@@ -7,6 +7,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   ErrorHandler,
   effect,
   Injectable,
@@ -23,6 +24,7 @@ import {
 } from '@angular/core';
 import type { Observable } from 'rxjs';
 import { nextId } from '../internal/ids';
+import { HX_DIALOG_FOOTER_HOST } from './dialog-footer';
 
 export type HxDialogPosition =
   | 'center'
@@ -133,6 +135,7 @@ export class HxDialogFrame {
   imports: [HxDialogFrame],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'hx-dialog-anchor' },
+  providers: [{ provide: HX_DIALOG_FOOTER_HOST, useValue: null }],
   templateUrl: './dialog.html',
 })
 export class HxDialog {
@@ -287,6 +290,8 @@ export interface HxDialogConfig<D = unknown> {
   header?: string;
   width?: string;
   height?: string;
+  /** Width class by content, as the `size` of `hx-dialog`; without it there is none. `width` wins. */
+  size?: HxDialogSize;
   modal?: boolean;
   closable?: boolean;
   closeOnEscape?: boolean;
@@ -319,8 +324,10 @@ const HX_DIALOG_HOST_DATA = new InjectionToken<HostData>('HX_DIALOG_HOST_DATA');
   imports: [HxDialogFrame, NgComponentOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dialog-host.html',
+  providers: [{ provide: HX_DIALOG_FOOTER_HOST, useExisting: HxDialogHost }],
 })
 export class HxDialogHost {
+  readonly #element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly data = inject<HostData>(HX_DIALOG_HOST_DATA);
   protected readonly injector = Injector.create({
     providers: [
@@ -335,6 +342,13 @@ export class HxDialogHost {
     afterNextRender(() => {
       this.data.ref.componentInstance = (this.outlet()?.componentInstance as unknown) ?? null;
     });
+  }
+
+  /** The footer of the frame, for `HxDialogFooter`. */
+  footer(): HTMLElement {
+    return this.#element.querySelector(
+      ':scope > hx-dialog-frame > .hx-dialog-footer',
+    ) as HTMLElement;
   }
 }
 
@@ -371,7 +385,11 @@ export class HxDialogService {
     const ref = this.#dialog.open<R, unknown, HxDialogHost>(HxDialogHost, {
       hasBackdrop: modal,
       backdropClass: 'hx-dialog-backdrop',
-      panelClass: ['hx-dialog-panel', ...[config.panelClass ?? []].flat()],
+      panelClass: [
+        'hx-dialog-panel',
+        ...(config.size ? [`hx-dialog-size-${config.size}`] : []),
+        ...[config.panelClass ?? []].flat(),
+      ],
       width: config.width,
       height: config.height,
       maxWidth: 'calc(100vw - 2rem)',
