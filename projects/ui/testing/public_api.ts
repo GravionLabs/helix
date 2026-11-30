@@ -6,3 +6,9 @@
  */
 
 export { HxFieldHarness, type HxFieldHarnessFilters } from './field-harness';
+export {
+  HxSelectHarness,
+  type HxSelectHarnessFilters,
+  HxSelectOptionHarness,
+  type HxSelectOptionHarnessFilters,
+} from './select-harness';
