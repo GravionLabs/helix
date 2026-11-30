@@ -39,6 +39,16 @@ import { HxChart } from '@gravionlabs/helix-ui/chart';
 **Breaking change:** `HxChart`, `HX_CHART_LOADER` and the `HxChart*` types are no longer exported from
 `@gravionlabs/helix-ui`; import them from `@gravionlabs/helix-ui/chart`.
 
+### Testing harnesses
+
+`@gravionlabs/helix-ui/testing` is a secondary entry point with component test harnesses on the Angular CDK
+(`@angular/cdk/testing`). Import it in tests only; see
+[Testing](https://github.com/GravionLabs/helix/blob/main/docs/components/testing.md).
+
+```ts
+import { HxFieldHarness } from '@gravionlabs/helix-ui/testing';
+```
+
 ## Components
 
 | Component                                                                                                                                | Selector                                 |                                                                                                                                                                                                                                                   |
