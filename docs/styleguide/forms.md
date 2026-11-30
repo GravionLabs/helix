@@ -7,7 +7,8 @@ built from Helix parts. Dialog layout is in [dialogs.md](dialogs.md).
 
 [`hx-field`](../components/form-field.md) holds one field control: `hx-input` (input or textarea), `hx-checkbox`,
 `hx-radio`, `hx-switch`, `hx-select`, `hx-input-number`, `hx-password`, `hx-auto-complete`, `hx-date-picker`,
-`hx-date-time-picker`, `hx-time-picker`, `hx-multi-select` or `hx-date-time-range-picker`.
+`hx-date-time-picker`, `hx-time-picker`, `hx-multi-select` or `hx-date-time-range-picker`. An
+[`hx-input-group`](../components/input-group.md) counts as its first `input[hx-input]`.
 
 - Radios of one question, a slider and a select button sit in one `hx-field` with
   [`group`](../components/form-field.md#groups); no `<fieldset>` or `role` of the app.
@@ -30,18 +31,16 @@ built from Helix parts. Dialog layout is in [dialogs.md](dialogs.md).
 
 ### Controls outside `hx-field`
 
-`hx-field` does not wire other controls, such as `hx-input-group`.
+`hx-field` does not wire other controls, such as `hx-date-range-quick-select`, or an `hx-input-group` with several
+inputs.
 
-- Each has a visible `<label for>` that points at its `inputId` (a native `hx-input` in a group: at its `id`).
+- Each has a visible `<label for>` that points at its `inputId` (a native `hx-input`: at its `id`).
 - Its error is an `hx-message severity="error"` below it, shown while the control is invalid and touched.
 
 ```html
-<label for="amount">Amount</label>
-<hx-input-group>
-  <hx-input-group-addon>EUR</hx-input-group-addon>
-  <input hx-input id="amount" formControlName="amount" />
-</hx-input-group>
-@if (form.controls.amount.touched && form.controls.amount.errors; as errors) {
+<label for="period">Period</label>
+<hx-date-range-quick-select inputId="period" formControlName="period" />
+@if (form.controls.period.touched && form.controls.period.errors; as errors) {
   <hx-message severity="error" variant="simple" size="small">{{ errors['Required'] }}</hx-message>
 }
 ```
@@ -107,27 +106,18 @@ group is that block alone.
 A file or folder path is chosen, not typed: an [`hx-input-group`](../components/input-group.md) with a read-only
 `hx-input` and an `hx-button` that opens the file dialog.
 
-- The input has the `readonly` attribute and a visible `<label for>`.
+- The group sits in an [`hx-field`](#field-anatomy) with a `label`; the input has the `readonly` attribute.
 - The browse button is `type="button"` with `severity="secondary"`. With an icon only, it is `iconOnly` with an
   `aria-label` and an `hx-tooltip`.
-- Its error is wired as `hx-field` would: `aria-invalid`, and `aria-describedby` with the id of the `hx-message`.
+- Its error is the `error` input of the field.
 
 ```html
-<label for="folder">Target folder</label>
-<hx-input-group>
-  <input
-    hx-input
-    id="folder"
-    formControlName="folder"
-    readonly
-    [attr.aria-invalid]="folderError() ? 'true' : null"
-    [attr.aria-describedby]="folderError() ? 'folder-error' : null"
-  />
-  <button hx-button type="button" severity="secondary" (click)="browse()">Browse…</button>
-</hx-input-group>
-@if (folderError(); as error) {
-  <hx-message id="folder-error" severity="error" variant="simple" size="small">{{ error }}</hx-message>
-}
+<hx-field label="Target folder" [error]="form.controls.folder.errors?.['Required']" required>
+  <hx-input-group>
+    <input hx-input formControlName="folder" readonly />
+    <button hx-button type="button" severity="secondary" (click)="browse()">Browse…</button>
+  </hx-input-group>
+</hx-field>
 ```
 
 ## Validation

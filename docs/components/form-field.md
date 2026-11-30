@@ -34,7 +34,20 @@ and does the wiring between them, so a form writes no `<label for>`, no message 
 Without [`group`](#groups), put exactly one control in the field: `hx-input` (input or textarea), `hx-checkbox`, `hx-radio`, `hx-switch`,
 `hx-select`, `hx-input-number`, `hx-password`, `hx-auto-complete`, `hx-date-picker`, `hx-date-time-picker`,
 `hx-time-picker`, `hx-multi-select` or `hx-date-time-range-picker`. A checkbox, radio or switch stands before the
-label on one line. Float label and input group are not supported inside a field.
+label on one line. Float label is not supported inside a field.
+
+An [`hx-input-group`](input-group.md) is a wrapper: the field wires its first `input[hx-input]` like a plain one, in
+all three form APIs, and writes nothing into the buttons and addons. A group without such an input is reported as an
+error in development. A group with several inputs stays outside the field.
+
+```html
+<hx-field label="Folder" [error]="form.controls.folder.errors?.['Required']" required>
+  <hx-input-group>
+    <input hx-input formControlName="folder" />
+    <button hx-button type="button" severity="secondary" (click)="browse()">Browse</button>
+  </hx-input-group>
+</hx-field>
+```
 
 The last nine are composite controls: the field writes nothing into them, and each binds the wiring below to its
 own focusable element (the text field; for `hx-select` and `hx-multi-select` the trigger). The trigger of
