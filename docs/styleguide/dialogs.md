@@ -39,7 +39,7 @@ The actions of a dialog are `hx-button`s in the footer.
 
 ```html
 <hx-dialog [(visible)]="open" header="Edit profile" size="md">
-  <form id="profile-form" [formGroup]="form" (ngSubmit)="save()">
+  <form hxForm id="profile-form" [formGroup]="form" (ngSubmit)="save()">
     <hx-field label="Name" required>
       <input hx-input formControlName="name" />
     </hx-field>
@@ -82,9 +82,12 @@ gives the focus back when it closes.
 ```
 
 ```ts
-// Escape and the close button leave the form as it was changed: reset it when the dialog opens
+private readonly hxForm = viewChild.required(HxForm);
+
+// Escape and the close button leave the form as it was changed and submitted: reset both when the dialog opens
 show(): void {
   this.form.reset();
+  this.hxForm().reset();
   this.open.set(true);
 }
 
@@ -101,6 +104,7 @@ readonly confirmDiscard = (): boolean | Promise<boolean> =>
 async cancel(): Promise<void> {
   if (!(await this.confirmDiscard())) return;
   this.form.reset();
+  this.hxForm().reset();
   this.open.set(false);
 }
 ```

@@ -131,6 +131,29 @@ describe('FormPatternsDemo', () => {
     expect(dialog()).not.toBeNull();
   });
 
+  it('shows no error before the first submit, also not when a field is left', async () => {
+    await open();
+    url().dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    url().dispatchEvent(new Event('blur'));
+    await settle();
+    expect(url().hasAttribute('aria-invalid')).toBe(false);
+    expect(described(url())).toEqual(['HTTPS or SSH']);
+  });
+
+  it('shows no error of an earlier submit when it opens again', async () => {
+    await open();
+    submit().click();
+    await settle();
+    pressEscape();
+    await settle();
+
+    await open();
+    url().dispatchEvent(new Event('blur'));
+    await settle();
+    expect(url().hasAttribute('aria-invalid')).toBe(false);
+    expect(folder().hasAttribute('aria-invalid')).toBe(false);
+  });
+
   it('starts on the first field and gives the focus back when it closes', async () => {
     await open();
     expect(document.activeElement).toBe(url());
@@ -261,6 +284,23 @@ describe('FormPatternsDemo', () => {
       await settle();
       expect(dialog()).toBeNull();
       expect(document.body.textContent).toContain('Profile saved');
+    });
+
+    it('shows no error of an earlier submit when it opens again', async () => {
+      await edit();
+      type(name(), '');
+      submit().click();
+      await settle();
+      button('Cancel', dialog()!).click();
+      await settle();
+      button('Discard').click();
+      await settle();
+
+      await edit();
+      type(name(), '');
+      name().dispatchEvent(new Event('blur'));
+      await settle();
+      expect(name().hasAttribute('aria-invalid')).toBe(false);
     });
 
     it('stays open without a name', async () => {

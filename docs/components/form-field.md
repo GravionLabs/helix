@@ -66,11 +66,42 @@ or time row with `ariaLabel`.
   `Validators.requiredTrue` or a signal forms `required()` rule. The control gets `aria-required="true"`; the `*`
   in the label is visual only. The `required` input does not add a validator.
 - **Invalid:** with a form on the control (`ngModel`, `formControl`, `formControlName` or `[formField]`), it is
-  invalid when the form says so **and** it is touched; `aria-invalid="true"` and the error appear then. A composite
-  control in a field shows its invalid look at the same moment.
+  invalid when the form says so **and** it is touched (inside [`hxForm`](#errors-after-the-first-submit): **and** the
+  form was submitted); `aria-invalid="true"` and the error appear then. A composite control in a field shows its
+  invalid look at the same moment.
 - **Error text:** `error`, else with signal forms the `message` of the first error. Reactive and template-driven
   errors carry no message, so set `error`. Without a form, a set `error` shows at once.
 - The error sits in a polite live region.
+
+## Errors after the first submit
+
+Put `hxForm` on the `<form>` so that its fields show no error while the user fills the form in for the first time:
+
+```html
+<form hxForm [formGroup]="form" (ngSubmit)="save()">
+  <hx-field label="Name" error="Enter your name">
+    <input hx-input formControlName="name" />
+  </hx-field>
+  <button hx-button type="submit">Save</button>
+</form>
+```
+
+- Before the first submit a field shows no error and its control gets no `aria-invalid`, also after the user leaves
+  it.
+- The submit shows the error of every invalid field. After it, a field shows its error whenever its control is
+  invalid, so also when the user leaves it.
+- `HxForm` listens to the native `submit` and `reset` events, so it works with reactive, template-driven and signal
+  forms. A signal form without `formRoot` calls `preventDefault()` in its `(submit)` handler, as without `hxForm`.
+- `submitted` (a signal) tells whether the form was submitted. `reset()` and a native reset event clear it. A reset
+  of the values in code (`form.reset()`) sends no event: call `reset()` of the directive too
+  (`#hxForm="hxForm"`).
+- `hxForm` is opt-in: a field outside it shows its error once its control is invalid and touched. A set `error` on a
+  control without a form still shows at once.
+
+| Member      | Type              | Description                                                   |
+| ----------- | ----------------- | ------------------------------------------------------------- |
+| `submitted` | `Signal<boolean>` | Whether the form was submitted since it was created or reset. |
+| `reset()`   | `() => void`      | Clears `submitted`.                                           |
 
 ## Groups
 

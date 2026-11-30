@@ -16,17 +16,19 @@ built from Helix parts. Dialog layout is in [dialogs.md](dialogs.md).
   replace it.
 - Help text is the `hint` input: it shows below the control in `--h-text-muted-color`. The app writes no help
   element of its own.
-- Error text is the `error` input (signal forms: or the `message` of the rule). `hx-field` shows it once the control
-  is invalid and touched.
+- Error text is the `error` input (signal forms: or the `message` of the rule). `hx-field` shows it as
+  [Validation](#validation) says.
 - Inside a field the app writes no `<label for>`, no message id, no `aria-invalid` and no condition on the error:
   `hx-field` sets `aria-invalid`, `aria-describedby` and `aria-required`.
 - A required field shows the marker of `hx-field`: from `Validators.required` of `@angular/forms`, a signal forms
   `required()` rule, or the `required` attribute of the control or the field. No label carries a hand-written `*`.
 
 ```html
-<hx-field label="Repository URL" hint="HTTPS or SSH" [error]="form.controls.url.errors?.['Required']" required>
-  <input hx-input formControlName="url" />
-</hx-field>
+<form hxForm [formGroup]="form" (ngSubmit)="save()">
+  <hx-field label="Repository URL" hint="HTTPS or SSH" [error]="form.controls.url.errors?.['Required']" required>
+    <input hx-input formControlName="url" />
+  </hx-field>
+</form>
 ```
 
 ### Controls outside `hx-field`
@@ -126,8 +128,10 @@ A file or folder path is chosen, not typed: an [`hx-input-group`](../components/
   untouched. A press on it shows what is missing.
 - Submit marks every field as touched, so each invalid field shows its error: reactive and template-driven forms
   call `markAllAsTouched()`, signal forms use `submit()` of `@angular/forms/signals`.
-- A field also shows its error when the user leaves it invalid: `hx-field` does this on touch, the app adds no blur
-  handler.
+- A form with `hx-field`s is a `<form hxForm>`: errors show after the first submit, then also on blur. The app
+  writes no submitted flag and no condition on the error. The carrier is
+  [`HxForm`](../components/form-field.md#errors-after-the-first-submit). A form that stays alive while the app resets
+  its values, as in a dialog, calls `reset()` on it too.
 - While the form is being sent, the submit button has `[loading]`.
 - A message about the whole form (the server refused it) is an `hx-message severity="error"` above the submit
   button. A server answer about one field is set as an error on that control.

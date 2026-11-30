@@ -119,6 +119,7 @@ export {
 } from './lib/divider/divider';
 export { HxDrawer, type HxDrawerPosition } from './lib/drawer/drawer';
 export { HxField } from './lib/field/field';
+export { HxForm } from './lib/field/form';
 export { HxFieldset } from './lib/fieldset/fieldset';
 export {
   formatFileSize,

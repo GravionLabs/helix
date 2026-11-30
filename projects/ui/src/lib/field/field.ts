@@ -20,7 +20,7 @@ import { type AbstractControl, NgControl, Validators } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 import { merge, type Subscription } from 'rxjs';
 import { HxInputGroup } from '../input-group/input-group';
-import { HX_FIELD, type HxFieldContext } from '../internal/field/context';
+import { HX_FIELD, HX_FORM, type HxFieldContext } from '../internal/field/context';
 import { nextId } from '../internal/ids';
 
 /**
@@ -89,6 +89,7 @@ interface ControlState {
  * ```
  *
  * With a form bound to the control, the control is invalid and the error shows once it is invalid and touched.
+ * Inside a `form[hxForm]` it shows once it is invalid and the form was submitted instead.
  * The error is `error`, else (signal forms) the `message` of the field's first error. Without a form, a set
  * `error` shows at once.
  */
@@ -118,6 +119,8 @@ export class HxField implements HxFieldContext, AfterContentChecked {
    * ARIA attributes; nothing is written into the controls.
    */
   readonly group = input(false, { transform: booleanAttribute });
+
+  readonly #form = inject(HX_FORM, { optional: true });
 
   readonly controlId = nextId('hx-field-control');
   protected readonly labelElementId = nextId('hx-field-label');
@@ -173,7 +176,8 @@ export class HxField implements HxFieldContext, AfterContentChecked {
 
   readonly invalid = computed(() => {
     const state = this.#state();
-    if (state) return state.invalid && state.touched;
+    // after the first submit of an `hxForm` every invalid field shows it, so also one the user leaves
+    if (state) return state.invalid && (this.#form ? this.#form.submitted() : state.touched);
     return this.error() ? true : null;
   });
 

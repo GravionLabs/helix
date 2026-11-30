@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import {
   HxButton,
@@ -6,6 +13,7 @@ import {
   HxConfirmDialog,
   HxDialog,
   HxField,
+  HxForm,
   HxInput,
   HxInputGroup,
   HxMessageService,
@@ -36,6 +44,7 @@ export const PICKED_FOLDER = '/home/ada/Vaults';
     HxConfirmDialog,
     HxDialog,
     HxField,
+    HxForm,
     HxInput,
     HxInputGroup,
     HxToast,
@@ -60,6 +69,9 @@ export class FormPatternsDemo {
     name: [PROFILE_NAME, Validators.required('Enter a name')],
   });
 
+  private readonly cloneForm = viewChild.required<HxForm>('cloneForm');
+  private readonly profileForm = viewChild.required<HxForm>('profileForm');
+
   #timer?: ReturnType<typeof setTimeout>;
 
   constructor() {
@@ -67,7 +79,7 @@ export class FormPatternsDemo {
   }
 
   show(): void {
-    this.form.reset();
+    this.#resetClone();
     this.open.set(true);
   }
 
@@ -89,7 +101,7 @@ export class FormPatternsDemo {
     this.saving.set(true);
     this.#timer = setTimeout(() => {
       this.saving.set(false);
-      this.form.reset();
+      this.#resetClone();
       this.open.set(false);
       this.#messages.add({ severity: 'success', summary: 'Vault cloned', detail: folder });
     }, CLONE_DURATION_MS);
@@ -104,12 +116,13 @@ export class FormPatternsDemo {
 
   async cancel(): Promise<void> {
     if (!(await this.confirmDiscard())) return;
-    this.form.reset();
+    this.#resetClone();
     this.open.set(false);
   }
 
   editProfile(): void {
     this.profile.reset();
+    this.profileForm().reset();
     this.profileOpen.set(true);
   }
 
@@ -128,6 +141,12 @@ export class FormPatternsDemo {
 
   async cancelProfile(): Promise<void> {
     if (await this.confirmDiscardProfile()) this.profileOpen.set(false);
+  }
+
+  /** The form stays alive while the dialog is closed: its submit is forgotten with its values. */
+  #resetClone(): void {
+    this.form.reset();
+    this.cloneForm().reset();
   }
 
   #askDiscard(message: string): Promise<boolean> {

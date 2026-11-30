@@ -19,3 +19,11 @@ export interface HxFieldContext {
 }
 
 export const HX_FIELD = new InjectionToken<HxFieldContext>('HX_FIELD');
+
+/** What an `form[hxForm]` hands to the `hx-field`s inside it. */
+export interface HxFormContext {
+  /** Whether the form was submitted since it was created or last reset. */
+  readonly submitted: Signal<boolean>;
+}
+
+export const HX_FORM = new InjectionToken<HxFormContext>('HX_FORM');
