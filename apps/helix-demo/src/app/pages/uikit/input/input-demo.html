@@ -157,6 +157,33 @@
         <div class="card flex flex-col gap-3 h-full">
           <h2 class="demo-title">ToggleButton</h2>
           <hx-toggle-button onLabel="Yes" offLabel="No" [(ngModel)]="toggleValue" />
+          <hx-toggle-button ariaLabel="Mute" onLabel="" offLabel="" [(value)]="muted">
+            @if (muted()) {
+              <svg
+                hxIcon
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M11 5 6 9H3v6h3l5 4zM16 9l6 6M22 9l-6 6" />
+              </svg>
+            } @else {
+              <svg
+                hxIcon
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M11 5 6 9H3v6h3l5 4zM16 9a4 4 0 0 1 0 6" />
+              </svg>
+            }
+          </hx-toggle-button>
 
           <h2 class="demo-title">SelectButton</h2>
           <hx-select-button

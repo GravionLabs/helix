@@ -4,7 +4,7 @@
 (`@angular/cdk/testing`): classes that find a Helix component in a test and read or drive it the way a user does,
 so that a test does not depend on the component's DOM. `@angular/cdk` is already a peer dependency of
 `@gravionlabs/helix-ui`; the harnesses need no other package. They work with `TestbedHarnessEnvironment` and with
-the other CDK harness environments. The decision is [ADR 0016](../adr/0016-component-test-harnesses-in-helix-ui-testing.md).
+the other CDK harness environments. The decision is [ADR 0022](../adr/0022-component-test-harnesses-in-helix-ui-testing.md).
 
 ```ts
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';

@@ -1,4 +1,4 @@
-# ADR 0016: Component test harnesses in `@gravionlabs/helix-ui/testing`
+# ADR 0022: Component test harnesses in `@gravionlabs/helix-ui/testing`
 
 - Status: proposed
 - Date: 2026-11-29

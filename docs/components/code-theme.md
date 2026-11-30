@@ -25,7 +25,7 @@ Dark mode keys on the `.app-dark` class, through CSS only. The defaults of `--hx
 | Variable                                                                                                                                        | Default                     |
 | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
 | `--hx-code-keyword`, `-string`, `-number`, `-comment`, `-function`, `-type`, `-property`, `-operator`, `-meta`, `-invalid`, `-link`, `-heading` | light and dark default each |
-| `--hx-code-font-family`                                                                                                                         | a monospace stack           |
+| `--hx-code-font-family`                                                                                                                         | `--h-font-family-mono`      |
 | `--hx-code-font-size`                                                                                                                           | `0.875rem`                  |
 
 Set one on `:root` or any container to override it in both themes:

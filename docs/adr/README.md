@@ -22,10 +22,13 @@ that status line and links to later records.
 | [0013](0013-size-classes-for-hx-dialog.md)                                   | Size classes for `hx-dialog`                                                             | accepted |
 | [0014](0014-settings-view-in-helix-desktop.md)                               | Settings view in helix-desktop                                                           | proposed |
 | [0015](0015-color-mode-in-hxtheme.md)                                        | Color mode in HxTheme                                                                    | proposed |
-| [0016](0016-component-test-harnesses-in-helix-ui-testing.md)                 | Component test harnesses in `@gravionlabs/helix-ui/testing`                              | proposed |
+| [0016](0016-svg-icons-in-toggle-and-select-buttons.md)                       | SVG icons in toggle and select buttons                                                   | proposed |
 | [0017](0017-platform-shortcuts-in-helix-ui.md)                               | Platform shortcuts in helix-ui                                                           | proposed |
+| [0018](0018-font-family-tokens.md)                                           | Font family tokens in helix-ui                                                           | proposed |
 | [0019](0019-hx-field-single-input-composite-controls.md)                     | Single-input composite controls in `hx-field`                                            | proposed |
 | [0020](0020-second-action-on-a-list-row.md)                                  | A second action on a list row                                                            | proposed |
+| [0021](0021-shortcut-on-a-menu-item.md)                                      | A shortcut on a menu item                                                                | proposed |
+| [0022](0022-component-test-harnesses-in-helix-ui-testing.md)                 | Component test harnesses in `@gravionlabs/helix-ui/testing`                              | proposed |
 
 Template:
 

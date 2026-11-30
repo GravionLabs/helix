@@ -1,6 +1,6 @@
 // Semantic tokens: what the primitives mean (primary, surface, text, form field, overlay …), with the light and dark colour schemes.
 // Originally extracted from the Helix preset of the former helix-core; this file is the source now.
-import type { FontSizeScale, SpaceScale, TokenTree } from './types.ts';
+import type { FontFamilyTokens, FontSizeScale, SpaceScale, TokenTree } from './types.ts';
 
 export const semantic = {
   transitionDuration: '0.2s',
@@ -14,6 +14,11 @@ export const semantic = {
   disabledOpacity: '0.6',
   iconSize: '1rem',
   anchorGutter: '2px',
+  // one family for the UI and one for code (ADR 0018); the Inter file is loaded by the application
+  fontFamily: {
+    sans: '"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif',
+    mono: 'ui-monospace, "SF Mono", menlo, monaco, consolas, monospace',
+  } satisfies FontFamilyTokens,
   // the type scale and the spacing scale (ADR 0009): rem, so the density scales them
   fontSize: {
     xs: '0.75rem',

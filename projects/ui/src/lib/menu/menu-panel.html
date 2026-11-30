@@ -7,6 +7,9 @@
     @if (item.badge) {
       <span class="hx-menu-badge">{{ item.badge }}</span>
     }
+    @if (shortcut(item); as resolved) {
+      <span class="hx-menu-shortcut"><hx-kbd size="sm" [keys]="resolved.keys" /></span>
+    }
     @if (submenu) {
       <span class="hx-menu-submenu-icon" aria-hidden="true"></span>
     }
@@ -33,6 +36,7 @@
           [cdkMenuItemDisabled]="!!item.disabled"
           [attr.id]="item.id ?? null"
           [attr.aria-label]="item.ariaLabel ?? null"
+          [attr.aria-keyshortcuts]="shortcut(item)?.aria ?? null"
         >
           <ng-container
             [ngTemplateOutlet]="content"
@@ -55,6 +59,7 @@
           [cdkMenuItemDisabled]="true"
           [attr.id]="item.id ?? null"
           [attr.aria-label]="item.ariaLabel ?? null"
+          [attr.aria-keyshortcuts]="shortcut(item)?.aria ?? null"
         >
           <ng-container
             [ngTemplateOutlet]="content"
@@ -70,6 +75,7 @@
           [attr.target]="item.target ?? null"
           [attr.id]="item.id ?? null"
           [attr.aria-label]="item.ariaLabel ?? null"
+          [attr.aria-keyshortcuts]="shortcut(item)?.aria ?? null"
           (click)="run(item, $event)"
         >
           <ng-container
@@ -85,6 +91,7 @@
           [attr.target]="item.target ?? null"
           [attr.id]="item.id ?? null"
           [attr.aria-label]="item.ariaLabel ?? null"
+          [attr.aria-keyshortcuts]="shortcut(item)?.aria ?? null"
           (click)="run(item, $event)"
         >
           <ng-container
@@ -99,6 +106,7 @@
           cdkMenuItem
           [attr.id]="item.id ?? null"
           [attr.aria-label]="item.ariaLabel ?? null"
+          [attr.aria-keyshortcuts]="shortcut(item)?.aria ?? null"
           (click)="run(item, $event)"
         >
           <ng-container

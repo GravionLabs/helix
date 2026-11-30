@@ -2,6 +2,8 @@ import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { HxKbd } from '../kbd/kbd';
+import { type HxShortcut, hxShortcut } from '../kbd/shortcut';
 import type { HxMenuItem } from '../menu-item';
 
 /**
@@ -11,7 +13,7 @@ import type { HxMenuItem } from '../menu-item';
  */
 @Component({
   selector: 'hx-menu-panel',
-  imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger, NgTemplateOutlet, RouterLink],
+  imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger, HxKbd, NgTemplateOutlet, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'hx-menu-panel' },
   // The items must be declared inside the element that carries `cdkMenu`: the CDK finds them as content children.
@@ -33,6 +35,15 @@ export class HxMenuPanel {
   private readonly menu = viewChild(CdkMenu);
   protected readonly visible = (list: readonly HxMenuItem[]) =>
     list.filter((item) => item.visible !== false);
+
+  /** Resolved once per spec, so the template gets the same `keys` array on every check. */
+  private readonly shortcuts = new Map<string, HxShortcut>();
+  protected shortcut({ shortcut: spec }: HxMenuItem): HxShortcut | undefined {
+    if (!spec) return undefined;
+    let resolved = this.shortcuts.get(spec);
+    if (!resolved) this.shortcuts.set(spec, (resolved = hxShortcut(spec)));
+    return resolved;
+  }
 
   focusFirst(): void {
     this.menu()?.focusFirstItem('keyboard');

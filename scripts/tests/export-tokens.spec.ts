@@ -46,6 +46,23 @@ describe('the Helix tokens (projects/tokens)', () => {
     expect(helix.dark['--h-text-color']).toBe('#dfdfd6');
   });
 
+  it.each([false, true])('export the font families to CSS and JSON (base: %s)', (base) => {
+    const expected = {
+      '--h-font-family-sans': '"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif',
+      '--h-font-family-mono': 'ui-monospace, "SF Mono", menlo, monaco, consolas, monospace',
+    };
+    const dir = mkdtempSync(join(tmpdir(), 'tokens-'));
+    const { stem } = exportPreset('helix', { outDir: dir, base });
+    const css = readFileSync(join(dir, `${stem}.css`), 'utf8');
+    const json = JSON.parse(readFileSync(join(dir, `${stem}.json`), 'utf8'));
+    for (const [name, value] of Object.entries(expected)) {
+      expect(css, name).toContain(`${name}:${value};`);
+      expect(json.light[name], name).toBe(value);
+      expect(json.dark[name], name).toBeUndefined();
+    }
+    rmSync(dir, { recursive: true });
+  });
+
   it.each([false, true])(
     'export the type and spacing scales to CSS and JSON (base: %s)',
     (base) => {
