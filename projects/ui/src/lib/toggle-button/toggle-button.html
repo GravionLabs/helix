@@ -13,6 +13,7 @@
     @if (icon(); as icon) {
       <i class="hx-toggle-button-icon" [class]="icon" aria-hidden="true"></i>
     }
+    <ng-content select="[hxIcon]" />
     @if (label(); as label) {
       <span class="hx-toggle-button-label">{{ label }}</span>
     }

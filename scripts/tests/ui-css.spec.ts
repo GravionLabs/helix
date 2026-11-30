@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import * as sass from 'sass';
 import { describe, expect, it } from 'vitest';
@@ -36,9 +36,58 @@ describe('helix-ui styles', () => {
     }
   });
 
+  it('keeps the text of a message at a readable line length (#1243)', () => {
+    const message = styles.find((s) => s.name === 'message')?.css ?? '';
+    expect(message).toMatch(/\.hx-message-text \{[^}]*max-inline-size: var\(--h-measure-text\)/);
+  });
+
+  describe('minimum target size (#1246)', () => {
+    /** The declarations of the rule with exactly this selector. */
+    const rule = (name: string, selector: string) => {
+      const source = styles.find((s) => s.name === name)?.css ?? '';
+      const escaped = selector.replace(/[.[\]]/g, '\\$&');
+      return new RegExp(`(?:^|\\})\\s*${escaped} \\{([^}]*)\\}`, 'm').exec(source)?.[1] ?? '';
+    };
+
+    it('makes every button at least as high as the token', () => {
+      expect(rule('button', '.hx-button')).toContain('min-block-size: var(--h-target-size-min);');
+    });
+
+    it('makes an icon-only button at least as wide as the token too', () => {
+      expect(rule('button', '.hx-button-icon-only')).toContain(
+        'min-inline-size: var(--h-target-size-min);',
+      );
+    });
+
+    it('lets no size of the button lower the minimum', () => {
+      const button = styles.find((s) => s.name === 'button')?.css ?? '';
+      expect(button.match(/min-(block|inline)-size:[^;]*;/g)).toHaveLength(2);
+      expect(button).not.toMatch(/min-(height|width):/);
+    });
+
+    it('keeps the default button above the minimum: padding and type are unchanged', () => {
+      expect(rule('button', '.hx-button')).toContain(
+        'padding: var(--h-button-padding-y) var(--h-button-padding-x);',
+      );
+      expect(rule('button', '.hx-button')).toContain('font-size: 1rem;');
+      expect(rule('button', '.hx-button')).not.toMatch(/(?<!-)(height|block-size):/);
+    });
+
+    it('makes every list row at least as high as the token', () => {
+      expect(rule('list', '.hx-list-row')).toContain('min-block-size: var(--h-target-size-min);');
+    });
+  });
+
   it('lets the select panel fill the overlay pane, which is a flex row', () => {
     const select = styles.find((s) => s.name === 'select')?.css ?? '';
     expect(select).toMatch(/\.hx-select-panel \{[^}]*flex: 1 1 auto/);
+  });
+
+  it('sizes an SVG of a select button option with the font, without specificity', () => {
+    const selectButton = styles.find((s) => s.name === 'select-button')?.css ?? '';
+    expect(selectButton).toMatch(
+      /:where\(\.hx-select-button-content svg\) \{[^}]*width: 1em;\s*height: 1em;/,
+    );
   });
 
   // every class a directive can put on its host must be styled by the stylesheet of its component
@@ -156,6 +205,54 @@ describe('helix-ui tokens', () => {
     for (let step = 1; step <= 8; step++) {
       expect(tokens).toContain(`--h-space-${step}:${step / 4}rem;`);
     }
+    expect(tokens).toContain(
+      '--h-font-family-sans:"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;',
+    );
+    expect(tokens).toContain(
+      '--h-font-family-mono:ui-monospace, "SF Mono", menlo, monaco, consolas, monospace;',
+    );
+    expect(tokens).toContain('--h-measure-text:80ch;');
+    expect(tokens).toContain('--h-target-size-min:24px;');
+    expect(tokens).toContain('--h-scrollbar-width:thin;');
+    expect(tokens).toContain('--h-scrollbar-thumb-color:var(--h-surface-400);');
+    expect(tokens).toContain('--h-scrollbar-track-color:var(--h-surface-50);');
+  });
+});
+
+describe('font families of the Helix stylesheets (ADR 0018)', () => {
+  /** The `font-family` and `font` values of a stylesheet that name a family instead of a variable. */
+  const literalFamilies = (source: string) =>
+    [
+      ...source
+        .replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '')
+        .matchAll(/(?<![\w-])(font-family|font)\s*:\s*([^;{}]+)/g),
+    ]
+      .map(([, property, value]) => `${property}: ${value.trim()}`)
+      .filter((declaration) => !/: (inherit|var\(--[\w-]+\))$/.test(declaration));
+
+  it('finds a literal stack, also as a fallback of a variable and in the shorthand', () => {
+    expect(
+      literalFamilies(`a { font-family: monospace; }
+        b { font-family: var(--h-font-family-mono, ui-monospace, monospace); }
+        c { font: 12px sans-serif; }
+        d { font: inherit; font-family: var(--h-font-family-sans); font-size: 1rem; }`),
+    ).toEqual([
+      'font-family: monospace',
+      'font-family: var(--h-font-family-mono, ui-monospace, monospace)',
+      'font: 12px sans-serif',
+    ]);
+  });
+
+  it('leave no literal font stack in projects/*/styles/** or projects/*/src/**/*.scss', () => {
+    const files = globSync(['projects/*/styles/**/*.{css,scss}', 'projects/*/**/src/**/*.scss'], {
+      cwd: ROOT,
+    });
+    expect(files).toContain('projects/ui/styles/kbd.scss');
+    expect(files).toContain('projects/code/git/src/changed-files/changed-files.scss');
+    const found = files.flatMap((file) =>
+      literalFamilies(readFileSync(resolve(ROOT, file), 'utf8')).map((d) => `${file}: ${d}`),
+    );
+    expect(found).toEqual([]);
   });
 });
 

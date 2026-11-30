@@ -13,3 +13,18 @@ export type SpaceStep = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 export type FontSizeScale = Record<FontSizeStep, string>;
 
 export type SpaceScale = Record<SpaceStep, string>;
+
+/** The font families (`--h-font-family-*`, ADR 0018): one for the UI, one for code. */
+export type FontFamilyTokens = Record<'sans' | 'mono', string>;
+
+/** The line lengths (`--h-measure-*`, ADR 0025): `text` is the widest running text. */
+export type MeasureTokens = Record<'text', string>;
+
+/** The target sizes (`--h-target-size-*`, ADR 0026): `min` is the smallest height and width of an interactive target. */
+export type TargetSizeTokens = Record<'min', string>;
+
+/** The scrollbar width (`--h-scrollbar-width`, ADR 0028): a `scrollbar-width` keyword. */
+export type ScrollbarTokens = Record<'width', 'auto' | 'thin' | 'none'>;
+
+/** The scrollbar colors of a color scheme (`--h-scrollbar-*-color`, ADR 0028). */
+export type ScrollbarColorTokens = Record<'thumbColor' | 'trackColor', string>;

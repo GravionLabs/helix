@@ -53,6 +53,13 @@
   color: var(--h-togglebutton-icon-color);
 }
 
+/* A projected SVG follows the font size of the button; `:where()` lets any app rule win. */
+:where(svg.hx-toggle-button-icon) {
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+}
+
 .hx-toggle-button-control:not(:disabled):hover {
   background: var(--h-togglebutton-hover-background);
   color: var(--h-togglebutton-hover-color);

@@ -1,8 +1,8 @@
 # Helix lint preset (`@gravionlabs/helix-lint`)
 
 The lint preset enforces the part of the [UX rules](styleguide/ux-rules.md) a linter can check: colors and font sizes come from
-the tokens, and a raw control in a template needs its Helix directive or component. It is a Stylelint config and an
-ESLint flat config ([ADR 0009](adr/0009-type-scale-spacing-form-field-list-row-and-lint-preset.md)). Helix lints
+the tokens, app styles do not select a raw control by its type, and a raw control in a template needs its Helix
+directive or component. It is a Stylelint config and an ESLint flat config ([ADR 0009](adr/0009-type-scale-spacing-form-field-list-row-and-lint-preset.md)). Helix lints
 itself with it.
 
 ## Install
@@ -13,13 +13,15 @@ pnpm add -D @gravionlabs/helix-lint stylelint eslint @angular-eslint/template-pa
 
 `stylelint` (18), `eslint` (10) and `@angular-eslint/template-parser` (22) are peer dependencies.
 
-| Name                                | What it is                   |
-| ----------------------------------- | ---------------------------- |
-| `@gravionlabs/helix-lint`           | The package                  |
-| `@gravionlabs/helix-lint/stylelint` | The Stylelint config         |
-| `@gravionlabs/helix-lint/eslint`    | The ESLint flat config       |
-| `helix/no-raw-control`              | The template rule            |
-| `helixAllow`                        | The allowlist helper of both |
+The package has no root entry: import one of its two subpaths.
+
+| Name                                | What it is                                                                  |
+| ----------------------------------- | --------------------------------------------------------------------------- |
+| `@gravionlabs/helix-lint/stylelint` | The Stylelint config (default export)                                       |
+| `@gravionlabs/helix-lint/eslint`    | The ESLint flat config (default export)                                     |
+| `plugin`                            | Named export of `/eslint`: the ESLint plugin with the `helix/*` rules       |
+| `helixAllow`                        | Named export of `/stylelint` and of `/eslint`: the allowlist helper of each |
+| `helix/no-raw-control`              | The template rule                                                           |
 
 ## Commands
 
@@ -34,7 +36,7 @@ templates in `.ts` files.
 
 ## Stylelint
 
-The preset sets three rules, no `extends` and no formatting rules; add it next to your base config. SCSS needs a base
+The preset sets four rules, no `extends` and no formatting rules; add it next to your base config. SCSS needs a base
 config that parses it, such as `stylelint-config-standard-scss` (install it separately).
 
 ```js
@@ -50,10 +52,18 @@ export default {
 | `color-no-hex`                            | no hex colors                                               |
 | `function-disallowed-list`                | no `rgb()`, `rgba()`, `hsl()` or `hsla()`                   |
 | `declaration-property-value-allowed-list` | `font-size` only from the type scale, a keyword or a `calc` |
+| `selector-disallowed-list`                | no `button`, `input`, `select`, `textarea`, `progress`      |
 
 Allowed as `font-size`: `var(--h-font-size-*)`, `inherit`, `initial`, `unset`, `revert`, `smaller`, `larger`, and
 `calc()` or `clamp()` over `--h-font-size-*` tokens and unitless numbers. Everything else is reported: `px`, `rem` and
 `em` values, and every other `var()`, component tokens included. [Theming](THEMING.md) lists the type scale.
+
+`selector-disallowed-list` reports a raw control type anywhere in a selector (`button`, `.x button`,
+`input[type='text']`), and its message names the Helix primitive to use. `:host`, element selectors such as
+`hx-button`, class selectors and attribute values pass. An app that forbids these selectors in its own config can
+remove its local rule after the update: a local value of `selector-disallowed-list` replaces the preset's pattern and
+message, so an app that disallows other selectors with it loses this check there. A library that styles the controls it
+renders turns the rule off for those files with [`helixAllow`](#allowlist).
 
 ## ESLint
 
@@ -77,6 +87,23 @@ no other rule; keep your angular-eslint template configs next to it.
 | `<progress>` | always reported, use `hx-progress-bar`                     |
 
 `<input type="hidden">`, and `<input type="file">` inside `hx-file-upload`, are not reported.
+
+To set the rule up in your own config object, for example for other files than the preset's, register `plugin` as
+`helix` and set the template parser:
+
+```js
+// eslint.config.mjs
+import * as templateParser from '@angular-eslint/template-parser';
+import { plugin } from '@gravionlabs/helix-lint/eslint';
+import { defineConfig } from 'eslint/config';
+
+export default defineConfig({
+  files: ['src/app/**/*.html'],
+  languageOptions: { parser: templateParser },
+  plugins: { helix: plugin },
+  rules: { 'helix/no-raw-control': 'warn' },
+});
+```
 
 ## Allowlist
 

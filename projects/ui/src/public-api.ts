@@ -103,12 +103,14 @@ export {
 export {
   HX_DIALOG_DATA,
   HxDialog,
+  type HxDialogCloseReason,
   type HxDialogConfig,
   type HxDialogPosition,
   HxDialogRef,
   HxDialogService,
   type HxDialogSize,
 } from './lib/dialog/dialog';
+export { HxDialogFooter } from './lib/dialog/dialog-footer';
 export {
   HxDivider,
   type HxDividerAlign,
@@ -117,6 +119,7 @@ export {
 } from './lib/divider/divider';
 export { HxDrawer, type HxDrawerPosition } from './lib/drawer/drawer';
 export { HxField } from './lib/field/field';
+export { HxForm } from './lib/field/form';
 export { HxFieldset } from './lib/fieldset/fieldset';
 export {
   formatFileSize,
@@ -161,7 +164,15 @@ export {
   hxResolveRangeSide,
 } from './lib/internal/quick-select/quick-select';
 export { HxKbd, type HxKbdSeparator, type HxKbdSize } from './lib/kbd/kbd';
-export { HxList, type HxListRole, HxListRow, type HxListRowCurrent } from './lib/list/list';
+export { type HxShortcut, hxShortcut } from './lib/kbd/shortcut';
+export {
+  HxList,
+  HxListItem,
+  type HxListRole,
+  HxListRow,
+  HxListRowAction,
+  type HxListRowCurrent,
+} from './lib/list/list';
 export { HxListbox } from './lib/listbox/listbox';
 export { HxMenu, type HxMenuPoint } from './lib/menu/menu';
 export type { HxMenuItem, HxMenuItemCommandEvent } from './lib/menu-item';
@@ -191,7 +202,12 @@ export {
   type HxSelectSize,
   type HxSelectVariant,
 } from './lib/select/select';
-export { HxSelectButton, type HxSelectButtonSize } from './lib/select-button/select-button';
+export {
+  HxSelectButton,
+  HxSelectButtonOption,
+  type HxSelectButtonOptionContext,
+  type HxSelectButtonSize,
+} from './lib/select-button/select-button';
 export {
   HxSkeleton,
   type HxSkeletonAnimation,
@@ -256,7 +272,11 @@ export {
   type HxToastSeverity,
 } from './lib/toast/message-service';
 export { HxToast, HxToastItem, type HxToastPosition } from './lib/toast/toast';
-export { HxToggleButton, type HxToggleButtonSize } from './lib/toggle-button/toggle-button';
+export {
+  HxToggleButton,
+  HxToggleButtonIcon,
+  type HxToggleButtonSize,
+} from './lib/toggle-button/toggle-button';
 export { HxToolbar } from './lib/toolbar/toolbar';
 export { HxTooltip, type HxTooltipEvent, type HxTooltipPosition } from './lib/tooltip/tooltip';
 export {

@@ -14,10 +14,16 @@
     size="md"
     [visible]="open()"
     (visibleChange)="open.set($event)"
-    [closable]="!form.dirty"
-    [closeOnEscape]="!form.dirty"
+    [canClose]="confirmDiscard"
   >
-    <form id="clone-vault-form" class="form" [formGroup]="form" (ngSubmit)="clone()">
+    <form
+      hxForm
+      #cloneForm="hxForm"
+      id="clone-vault-form"
+      class="form"
+      [formGroup]="form"
+      (ngSubmit)="clone()"
+    >
       <hx-field
         label="Repository URL"
         hint="HTTPS or SSH"
@@ -27,18 +33,9 @@
         <input hx-input formControlName="url" autocomplete="off" spellcheck="false" />
       </hx-field>
 
-      <div class="path-picker">
-        <label for="clone-vault-folder">Target folder</label>
+      <hx-field label="Target folder" [error]="form.controls.folder.errors?.['Required']" required>
         <hx-input-group>
-          <input
-            hx-input
-            id="clone-vault-folder"
-            formControlName="folder"
-            readonly
-            aria-required="true"
-            [attr.aria-invalid]="folderError() ? 'true' : null"
-            [attr.aria-describedby]="folderError() ? 'clone-vault-folder-error' : null"
-          />
+          <input hx-input formControlName="folder" readonly />
           <button
             hx-button
             type="button"
@@ -49,12 +46,7 @@
             Browse…
           </button>
         </hx-input-group>
-        @if (folderError(); as error) {
-          <hx-message id="clone-vault-folder-error" severity="error" variant="simple" size="small">
-            {{ error }}
-          </hx-message>
-        }
-      </div>
+      </hx-field>
     </form>
 
     <button
@@ -71,6 +63,47 @@
     <button hxDialogFooter hx-button type="submit" form="clone-vault-form" [loading]="saving()">
       Clone
     </button>
+  </hx-dialog>
+
+  <div class="card">
+    <h2 class="demo-title">Ask before closing</h2>
+    <p class="intro">
+      Change the name, then press Escape or the close button: the dialog asks before it discards the
+      change.
+    </p>
+    <button hx-button type="button" (click)="editProfile()">Edit profile…</button>
+  </div>
+
+  <hx-dialog
+    header="Edit profile"
+    size="sm"
+    [visible]="profileOpen()"
+    (visibleChange)="profileOpen.set($event)"
+    [canClose]="confirmDiscardProfile"
+  >
+    <form
+      hxForm
+      #profileForm="hxForm"
+      id="edit-profile-form"
+      [formGroup]="profile"
+      (ngSubmit)="saveProfile()"
+    >
+      <hx-field label="Name" [error]="profile.controls.name.errors?.['Required']" required>
+        <input hx-input formControlName="name" autocomplete="off" />
+      </hx-field>
+    </form>
+
+    <button
+      hxDialogFooter
+      hx-button
+      type="button"
+      variant="text"
+      severity="secondary"
+      (click)="cancelProfile()"
+    >
+      Cancel
+    </button>
+    <button hxDialogFooter hx-button type="submit" form="edit-profile-form">Save</button>
   </hx-dialog>
 
   <hx-confirm-dialog />

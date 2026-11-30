@@ -201,7 +201,7 @@
 }
 
 .hx-date-picker-invalid .hx-date-picker-panel,
-.hx-date-picker.ng-invalid.ng-touched .hx-date-picker-panel {
+.hx-date-picker.ng-invalid.ng-touched:not(:where(.hx-field-unsubmitted *)) .hx-date-picker-panel {
   border-color: var(--h-form-field-invalid-border-color);
 }
 
@@ -262,7 +262,7 @@
 }
 
 .hx-date-picker-invalid .hx-date-picker-input,
-.hx-date-picker.ng-invalid.ng-touched .hx-date-picker-input,
+.hx-date-picker.ng-invalid.ng-touched:not(:where(.hx-field-unsubmitted *)) .hx-date-picker-input,
 .hx-date-picker-input[aria-invalid='true'] {
   border-color: var(--h-inputtext-invalid-border-color);
 }

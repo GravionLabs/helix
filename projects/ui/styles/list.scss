@@ -1,7 +1,8 @@
 /*
  * List and list rows: `<hx-list>` with `[hx-list-row]` buttons and links, from the `--h-list-row-*` tokens. A row
  * holds a leading `.hx-list-row-icon`, a `.hx-list-row-label` that truncates and a trailing `.hx-list-row-meta`
- * (text or badge). The tokens are rem based, so the compact density scales the rows.
+ * (text or badge). A row with actions sits with its `[hxListRowAction]` elements in an `[hxListItem]`. The tokens
+ * are rem based, so the compact density scales the rows.
  */
 .hx-list {
   display: flex;
@@ -18,6 +19,7 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
+  min-block-size: var(--h-target-size-min);
   margin: 0;
   padding: var(--h-list-row-padding-y) var(--h-list-row-padding-x);
   border: 0 none;
@@ -34,6 +36,27 @@
 /* the author `display` above would otherwise win over the `hidden` attribute */
 .hx-list-row[hidden] {
   display: none;
+}
+
+/* a row and its trailing actions on one line: the row grows, the actions sit at the end */
+.hx-list-item {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--h-list-row-gap);
+  min-width: 0;
+}
+
+.hx-list-item[hidden] {
+  display: none;
+}
+
+.hx-list-item > .hx-list-row {
+  flex: 1;
+}
+
+.hx-list-row-action {
+  flex: none;
 }
 
 :where(.hx-list-row-icon) {

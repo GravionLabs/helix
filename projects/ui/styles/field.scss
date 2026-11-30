@@ -29,6 +29,11 @@
   align-self: stretch;
 }
 
+/* the radios of a group stand below each other */
+.hx-field-group > .hx-field-control {
+  row-gap: var(--h-space-2);
+}
+
 .hx-field-hint {
   color: var(--h-text-muted-color);
   font-size: var(--h-font-size-sm);
@@ -45,7 +50,7 @@
 }
 
 /* checkbox, radio, switch: control and label on one line, the texts below */
-.hx-field:has(> .hx-field-control > :is(.hx-checkbox, .hx-radio, .hx-switch)) {
+.hx-field:not(.hx-field-group):has(> .hx-field-control > :is(.hx-checkbox, .hx-radio, .hx-switch)) {
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   column-gap: var(--h-space-2);

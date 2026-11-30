@@ -58,6 +58,7 @@ export const TOKEN_COMPONENTS = {
   list: ['listRow'],
   listbox: ['listbox', 'inputtext'],
   menu: ['menu', 'tieredmenu'],
+  measure: [],
   menubar: ['menubar'],
   message: ['message'],
   'multi-select': ['multiselect', 'inputtext', 'checkbox'],
@@ -100,8 +101,8 @@ export const TOKEN_COMPONENTS = {
 };
 
 /**
- * The stylesheets of core.css: actions, form basics, containers, overlays and feedback (and the CDK overlay CSS the
- * overlays need). Left out, still in styles.css: the chart (needs chart.js), media (galleria, carousel, image), data
+ * The stylesheets of core.css: actions, form basics, containers, overlays and feedback, the `.hx-measure` utility (and
+ * the CDK overlay CSS the overlays need). Left out, still in styles.css: the chart (needs chart.js), media (galleria, carousel, image), data
  * display (table, data-table, tree, timeline, paginator), the date and time pickers, navigation bars (menubar,
  * breadcrumb, stepper) and the specialised inputs (auto-complete, multi-select, file-upload, rating, slider,
  * select-button, toggle-button).
@@ -129,6 +130,7 @@ export const CORE_COMPONENTS = [
   'input-number',
   'kbd',
   'listbox',
+  'measure',
   'menu',
   'message',
   'panel',

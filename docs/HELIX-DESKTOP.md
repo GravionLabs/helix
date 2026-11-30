@@ -2,7 +2,7 @@
 
 `@gravionlabs/helix-desktop` is the desktop frame of Helix: an activity bar with views, a sidebar or tab area and a status bar, with the platform switch (`data-platform`). The decision is [ADR 0005](https://github.com/GravionLabs/helix/blob/main/docs/adr/0005-helix-desktop-package.md).
 
-The package builds, is tested and is published with the other packages. Components so far: `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxStatusBar`, `HxSettingsView`, the settings model with `HxSettingsRegistry`, and in the `/tauri` entry `HxStatusUpdate` with the update service.
+The package builds, is tested and is published with the other packages. Components: `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`, `HxStatusBar`, `HxSettingsView`, the settings model with `HxSettingsRegistry`, and in the `/tauri` entry `HxStatusUpdate` with the update service.
 
 ## Entry points
 
@@ -45,6 +45,24 @@ A Tauri app on Helix needs this `app.security` block in `src-tauri/tauri.conf.js
 **Symptoms:** the global styles still load (tokens, fonts, background), but the views lose their padding and gaps, and the grids show their column headers as stacked text without rows, so the lists look empty.
 
 **Why it shows only in installers:** with `"devCsp": null`, `tauri dev` runs without any policy. Set `devCsp` to the same policy, plus what the dev server needs (for example `ws://localhost:<port>` in `connect-src` for live reload), so a CSP problem shows during development. Passing nonces through instead (Angular `CSP_NONCE`, AG Grid `styleNonce`) does not work, because Tauri does not hand its nonces to the app.
+
+## Window size
+
+`HX_WINDOW_MIN_WIDTH` (720) and `HX_WINDOW_MIN_HEIGHT` (480) are the smallest size of a desktop window in CSS px. From that size up `hx-app-shell`, with the sidebar at its default width, lays out without horizontal scroll: its main column shrinks, and only an inner scroll region (a table, a code view) scrolls sideways. A JSON file cannot import a constant, so a Tauri app writes the values into the main window of `src-tauri/tauri.conf.json`:
+
+```json
+"app": {
+  "windows": [
+    {
+      "label": "main",
+      "minWidth": 720,
+      "minHeight": 480
+    }
+  ]
+}
+```
+
+The rule for apps is in the [style guide](styleguide/platform.md#window-size).
 
 ## HxActivityBar
 
@@ -138,7 +156,7 @@ The 26 px bar at the top with `start`, `centre` (title) and `end` slots. It carr
 
 ## HxMobileShell and HxBottomBar
 
-The phone layout: the same views, a different shell. A top bar with the menu button, the content, a bottom bar and a drawer (`HxDrawer` of helix-ui) for the sidebar views. There is no status bar and no hover tooltip; every touch target is at least 44 pt.
+The phone layout: the same views, a different shell. A top bar with the menu button, the content, a bottom bar and a drawer (`HxDrawer` of helix-ui) for the sidebar views. There is no status bar and no hover tooltip; every touch target is at least 44 pt (`--h-target-size-min`, [Theming](THEMING.md#target-size)).
 
 ```html
 <hx-mobile-shell #shell [items]="items" [(activeId)]="viewId" [(drawerOpen)]="drawer" heading="Helix">
@@ -215,7 +233,7 @@ providers: [provideHxTheme({ storageKey: 'my-app-theme' }), provideHxSettings()]
 - Section "Theme": `Light` / `Dark` / `System` (`HxTheme.mode`) and the density `Comfortable` / `Compact`
   (`HxTheme.density`). `appearance.density: false` hides the density.
 - Section "Fonts": the UI font family (empty: the font of the app) and the root font size, 10 to 24 px. They are
-  written to `<html>` as `--hx-font-family` and `font-size`; the desktop `styles.css` gives the `body` that family. While no
+  written to `<html>` as `--hx-font-family` and `font-size`; the desktop `styles.css` gives the `body` that family instead of `--h-font-family-sans`, its default. While no
   size is chosen, nothing is written and the field shows the size of the density (14 or 13). A chosen size wins over the
   13 px root of `compact`.
 - The fonts are remembered under the `storageKey` of `HxTheme`, or under `fontStorageKey`. Without either, they are not

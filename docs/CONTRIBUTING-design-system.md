@@ -25,7 +25,7 @@ checks the files against the type's grammar and caps, and fails when a preview u
 | `components/<Name>/…`           | `scripts/design-system/previews.mjs`: markup captured from the demo, guidelines, selector     |
 | `components/Cover/preview.html` | `build.mjs`: palette blocks, a helix of dots and the name, all in tokens                      |
 | `fonts/*.woff2`                 | `@fontsource-variable/inter` (latin, variable); code uses the system monospace                |
-| `assets/Logos/…`                | the double helix of the shell's nav rail in `primary` (light and dark)                        |
+| `assets/Logos/…`                | the double strand, read from `apps/helix-demo/public/favicon.svg` (the icon of demo and site) |
 
 To add a component: capture its markup from the demo (class names only, no Angular attributes), add an entry
 to `PREVIEWS` with `css` (the stylesheets of `projects/ui/styles` it needs, e.g. `'button'`) and run the build;
@@ -40,7 +40,7 @@ folder.
 **The Design System artifact** (the type "Design System" of the Artifact tool; Claude does it from a session in
 this repository: "sync the Helix Design System"):
 
-1. Upload the two `assets/Logos/*.svg` as assets of the artifact (they are named by records in the index).
+1. Upload `assets/Logos/helix-icon.svg` as an asset of the artifact (it is named by a record in the index).
 2. Publish every other file under `project/` in one call (`tokens.json`, `README.md`, `components/**`,
    `fonts/**`, `assets/Logos/README.md`), the index `project/design-system.json` last (title `Helix`, namespace
    `Helix`, `assetGroups.Logos` with the uploaded ids, `lastChange` with the commit).
@@ -58,5 +58,6 @@ preview's first line (`<!-- @dsCard group=… height=… -->`) is what the Desig
 ## What is not in it yet
 
 The shell's chrome (topbar, nav rail, status bar), the table, overlay and menu families and most other
-library components have no preview; icons are not mirrored (the PrimeIcons font is not redistributed). The
+library components have no preview. The components draw their own icons (`projects/ui/styles/_icons.scss`); the
+PrimeIcons font that the shell and the demo use for application icons is not mirrored (not redistributed). The
 previews are the markup of `@gravionlabs/helix-ui`, styled by its compiled stylesheets (`projects/ui/styles`).

@@ -67,6 +67,13 @@
     box-shadow var(--h-togglebutton-transition-duration);
 }
 
+/* An SVG of an option template follows the font size of the option; `:where()` lets any app rule win. */
+:where(.hx-select-button-content svg) {
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+}
+
 .hx-select-button-option:not(:disabled, .hx-select-button-option-checked):hover {
   background: var(--h-togglebutton-hover-background);
   color: var(--h-togglebutton-hover-color);
@@ -117,7 +124,7 @@
 }
 
 .hx-select-button-invalid,
-.hx-select-button.ng-invalid.ng-touched {
+.hx-select-button.ng-invalid.ng-touched:not(:where(.hx-field-unsubmitted *)) {
   outline: 1px solid var(--h-selectbutton-invalid-border-color);
   outline-offset: 0;
 }

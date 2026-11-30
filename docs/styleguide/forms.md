@@ -5,38 +5,44 @@ built from Helix parts. Dialog layout is in [dialogs.md](dialogs.md).
 
 ## Field anatomy
 
-[`hx-field`](../components/form-field.md) holds one `hx-input` (input or textarea), `hx-checkbox`, `hx-radio`,
-`hx-switch` or `hx-select`.
+[`hx-field`](../components/form-field.md) holds one field control: `hx-input` (input or textarea), `hx-checkbox`,
+`hx-radio`, `hx-switch`, `hx-select`, `hx-input-number`, `hx-password`, `hx-auto-complete`, `hx-date-picker`,
+`hx-date-time-picker`, `hx-time-picker`, `hx-multi-select` or `hx-date-time-range-picker`. An
+[`hx-input-group`](../components/input-group.md) counts as its first `input[hx-input]`.
 
+- Radios of one question, a slider and a select button sit in one `hx-field` with
+  [`group`](../components/form-field.md#groups); no `<fieldset>` or `role` of the app.
 - Each of these controls sits in its own `hx-field` with a `label`. The label is visible; `aria-label` does not
   replace it.
 - Help text is the `hint` input: it shows below the control in `--h-text-muted-color`. The app writes no help
   element of its own.
-- Error text is the `error` input (signal forms: or the `message` of the rule). `hx-field` shows it once the control
-  is invalid and touched.
+- Error text is the `error` input (signal forms: or the `message` of the rule). `hx-field` shows it as
+  [Validation](#validation) says.
 - Inside a field the app writes no `<label for>`, no message id, no `aria-invalid` and no condition on the error:
   `hx-field` sets `aria-invalid`, `aria-describedby` and `aria-required`.
 - A required field shows the marker of `hx-field`: from `Validators.required` of `@angular/forms`, a signal forms
   `required()` rule, or the `required` attribute of the control or the field. No label carries a hand-written `*`.
 
 ```html
-<hx-field label="Repository URL" hint="HTTPS or SSH" [error]="form.controls.url.errors?.['Required']" required>
-  <input hx-input formControlName="url" />
-</hx-field>
+<form hxForm [formGroup]="form" (ngSubmit)="save()">
+  <hx-field label="Repository URL" hint="HTTPS or SSH" [error]="form.controls.url.errors?.['Required']" required>
+    <input hx-input formControlName="url" />
+  </hx-field>
+</form>
 ```
 
 ### Controls outside `hx-field`
 
-`hx-field` does not wire other controls, such as `hx-input-number`, `hx-password`, `hx-multi-select`,
-`hx-auto-complete`, `hx-date-picker` or `hx-input-group`.
+`hx-field` does not wire other controls, such as `hx-date-range-quick-select`, or an `hx-input-group` with several
+inputs.
 
-- Each has a visible `<label for>` that points at its `inputId` (a native `hx-input` in a group: at its `id`).
+- Each has a visible `<label for>` that points at its `inputId` (a native `hx-input`: at its `id`).
 - Its error is an `hx-message severity="error"` below it, shown while the control is invalid and touched.
 
 ```html
-<label for="retries">Retries</label>
-<hx-input-number inputId="retries" formControlName="retries" [min]="0" [max]="10" />
-@if (form.controls.retries.touched && form.controls.retries.errors; as errors) {
+<label for="period">Period</label>
+<hx-date-range-quick-select inputId="period" formControlName="period" />
+@if (form.controls.period.touched && form.controls.period.errors; as errors) {
   <hx-message severity="error" variant="simple" size="small">{{ errors['Required'] }}</hx-message>
 }
 ```
@@ -73,15 +79,19 @@ group is that block alone.
 
 ## Groups
 
-- Fields that answer one question (an address, the choices of a radio group) sit in an
-  [`hx-fieldset`](../components/fieldset.md) with a `legend`. No heading element stands in for the legend.
+- Fields that answer one question (an address) sit in an [`hx-fieldset`](../components/fieldset.md) with a
+  `legend`. No heading element stands in for the legend. The choices of a radio group are one field with `group`
+  ([Field anatomy](#field-anatomy)).
 - A fieldset that holds a required field is not `toggleable`: a collapsed group hides its errors.
 
 ```html
-<hx-fieldset legend="Protocol">
+<hx-fieldset legend="Server">
   <div class="group">
-    <hx-field label="HTTPS"><input type="radio" hx-radio formControlName="protocol" value="https" /></hx-field>
-    <hx-field label="SSH"><input type="radio" hx-radio formControlName="protocol" value="ssh" /></hx-field>
+    <hx-field label="Host"><input hx-input formControlName="host" /></hx-field>
+    <hx-field label="Protocol" group>
+      <label><input type="radio" hx-radio formControlName="protocol" value="https" /> HTTPS</label>
+      <label><input type="radio" hx-radio formControlName="protocol" value="ssh" /> SSH</label>
+    </hx-field>
   </div>
 </hx-fieldset>
 ```
@@ -98,27 +108,18 @@ group is that block alone.
 A file or folder path is chosen, not typed: an [`hx-input-group`](../components/input-group.md) with a read-only
 `hx-input` and an `hx-button` that opens the file dialog.
 
-- The input has the `readonly` attribute and a visible `<label for>`.
+- The group sits in an [`hx-field`](#field-anatomy) with a `label`; the input has the `readonly` attribute.
 - The browse button is `type="button"` with `severity="secondary"`. With an icon only, it is `iconOnly` with an
   `aria-label` and an `hx-tooltip`.
-- Its error is wired as `hx-field` would: `aria-invalid`, and `aria-describedby` with the id of the `hx-message`.
+- Its error is the `error` input of the field.
 
 ```html
-<label for="folder">Target folder</label>
-<hx-input-group>
-  <input
-    hx-input
-    id="folder"
-    formControlName="folder"
-    readonly
-    [attr.aria-invalid]="folderError() ? 'true' : null"
-    [attr.aria-describedby]="folderError() ? 'folder-error' : null"
-  />
-  <button hx-button type="button" severity="secondary" (click)="browse()">Browse…</button>
-</hx-input-group>
-@if (folderError(); as error) {
-  <hx-message id="folder-error" severity="error" variant="simple" size="small">{{ error }}</hx-message>
-}
+<hx-field label="Target folder" [error]="form.controls.folder.errors?.['Required']" required>
+  <hx-input-group>
+    <input hx-input formControlName="folder" readonly />
+    <button hx-button type="button" severity="secondary" (click)="browse()">Browse…</button>
+  </hx-input-group>
+</hx-field>
 ```
 
 ## Validation
@@ -127,8 +128,10 @@ A file or folder path is chosen, not typed: an [`hx-input-group`](../components/
   untouched. A press on it shows what is missing.
 - Submit marks every field as touched, so each invalid field shows its error: reactive and template-driven forms
   call `markAllAsTouched()`, signal forms use `submit()` of `@angular/forms/signals`.
-- A field also shows its error when the user leaves it invalid: `hx-field` does this on touch, the app adds no blur
-  handler.
+- A form with `hx-field`s is a `<form hxForm>`: errors show after the first submit, then also on blur. The app
+  writes no submitted flag and no condition on the error. The carrier is
+  [`HxForm`](../components/form-field.md#errors-after-the-first-submit). A form that stays alive while the app resets
+  its values, as in a dialog, calls `reset()` on it too.
 - While the form is being sent, the submit button has `[loading]`.
 - A message about the whole form (the server refused it) is an `hx-message severity="error"` above the submit
   button. A server answer about one field is set as an error on that control.
@@ -165,7 +168,7 @@ Reactive forms take the validators of
 | A number on a range, where roughly will do | [`hx-slider`](../components/slider.md)                                                   |
 | Yes or no, saved with the form             | `input[type=checkbox][hx-checkbox]`                                                      |
 | On or off, in effect at once               | `input[type=checkbox][hx-switch]`                                                        |
-| One of 2 to 5 choices, all visible         | `input[type=radio][hx-radio]` in an `hx-fieldset`                                        |
+| One of 2 to 5 choices, all visible         | `input[type=radio][hx-radio]` in an `hx-field` with `group`                              |
 | One of 6 or more, or of a loaded list      | [`hx-select`](../components/select.md), with `filter` from 10 options                    |
 | Several of a list                          | [`hx-multi-select`](../components/multi-select.md)                                       |
 | Free text with suggestions                 | [`hx-auto-complete`](../components/auto-complete.md)                                     |

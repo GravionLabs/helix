@@ -1,14 +1,17 @@
 # @gravionlabs/helix-ui
 
-Vanilla Angular components on the Helix design tokens: standalone, signal-based, plain CSS, no runtime
-styling engine. It replaced the vendored PrimeNG fork `@gravionlabs/helix-core`
-(see [ADR 0001](../../docs/adr/0001-styling-foundation.md) and [ADR 0002](../../docs/adr/0002-retire-helix-core.md)).
+Vanilla Angular components on the Helix design tokens: standalone, signal-based, shipped as plain CSS, no runtime
+styling engine. Form controls, date pickers, data table, tree, dialogs, menus, tabs and more, with light and dark
+themes (see [ADR 0001](../../docs/adr/0001-styling-foundation.md)).
 
 ## Install
 
 ```bash
 npm install @gravionlabs/helix-ui
 ```
+
+Peer dependencies: `@angular/cdk`, `@angular/common`, `@angular/core`, `@angular/forms` and `@angular/router`
+(`>=22`), and, optional, `chart.js` (`^4.4.0`, only for the [chart](#chart)).
 
 ```css
 /* the components */
@@ -36,6 +39,16 @@ import { HxChart } from '@gravionlabs/helix-ui/chart';
 **Breaking change:** `HxChart`, `HX_CHART_LOADER` and the `HxChart*` types are no longer exported from
 `@gravionlabs/helix-ui`; import them from `@gravionlabs/helix-ui/chart`.
 
+### Testing harnesses
+
+`@gravionlabs/helix-ui/testing` is a secondary entry point with component test harnesses on the Angular CDK
+(`@angular/cdk/testing`). Import it in tests only; see
+[Testing](https://github.com/GravionLabs/helix/blob/main/docs/components/testing.md).
+
+```ts
+import { HxFieldHarness } from '@gravionlabs/helix-ui/testing';
+```
+
 ## Components
 
 | Component                                                                                                                                | Selector                                 |                                                                                                                                                                                                                                                   |
@@ -47,7 +60,7 @@ import { HxChart } from '@gravionlabs/helix-ui/chart';
 | `HxSelect`                                                                                                                               | `hx-select`                              | CDK listbox in an overlay, all three forms APIs                                                                                                                                                                                                   |
 | `HxDivider`                                                                                                                              | `hx-divider`                             | horizontal/vertical, labelled                                                                                                                                                                                                                     |
 | `HxList`, `HxListRow`                                                                                                                    | `hx-list`, `[hx-list-row]`               | list of button and link rows with roving focus, selected and current state                                                                                                                                                                        |
-| `HxKbd`                                                                                                                                  | `hx-kbd`                                 | key caps of a shortcut; `hxTooltipShortcut` on the tooltip                                                                                                                                                                                        |
+| `HxKbd`                                                                                                                                  | `hx-kbd`                                 | key caps of a shortcut; `hxShortcut()` per platform; `hxTooltipShortcut` on the tooltip                                                                                                                                                           |
 | `HxTooltip`                                                                                                                              | `[hx-tooltip]`                           | CDK overlay, hover and focus                                                                                                                                                                                                                      |
 | `HxAvatar`, `HxAvatarGroup`                                                                                                              | `hx-avatar`, `hx-avatar-group`           | picture, icon or initials; sizes, shapes; the group overlaps its avatars                                                                                                                                                                          |
 | `HxBadge`, `HxOverlayBadge`                                                                                                              | `hx-badge`, `hx-overlay-badge`           | count or dot marker, severities and sizes; the overlay variant sits on a corner of the wrapped element                                                                                                                                            |
@@ -57,6 +70,7 @@ import { HxChart } from '@gravionlabs/helix-ui/chart';
 | `HxGalleria`, `HxGalleriaItemTemplate`, `HxGalleriaThumbnail`, `HxGalleriaCaption`                                                       | `hx-galleria`                            | image gallery: stage, thumbnail strip, captions, indicators, autoplay, full screen in a modal dialog                                                                                                                                              |
 | `HxImage`, `HxImageIndicator`                                                                                                            | `hx-image`                               | picture with a modal preview: rotate, zoom, close; labelled toolbar                                                                                                                                                                               |
 | `HxPaginator`                                                                                                                            | `hx-paginator`                           | first/previous/page links/next/last, rows per page, current page report; `first` and `rows` models                                                                                                                                                |
+| `HxField`, `HxForm`                                                                                                                      | `hx-field`, `form[hxForm]`               | label, hint, error and required marker wired to one control or a group; errors after the first submit                                                                                                                                             |
 | `HxIconField`, `HxInputIcon`                                                                                                             | `hx-icon-field`, `[hx-input-icon]`       | icon on the start or end edge of a text field                                                                                                                                                                                                     |
 | `HxFloatLabel`                                                                                                                           | `hx-float-label`                         | a label that sits in the field and floats up on focus or a value (`over`, `in`, `on`)                                                                                                                                                             |
 | `HxInputGroup`, `HxInputGroupAddon`                                                                                                      | `hx-input-group`, `hx-input-group-addon` | joins fields, selects, buttons and addons                                                                                                                                                                                                         |
@@ -71,7 +85,7 @@ import { HxChart } from '@gravionlabs/helix-ui/chart';
 | `HxStepper`, `HxStepList`, `HxStep`, `HxStepPanels`, `HxStepPanel`                                                                       | `hx-stepper` …                           | steps with panels: completed/active state, linear mode, `activateCallback`, lazy panels                                                                                                                                                           |
 | `HxButtonGroup`                                                                                                                          | `hx-button-group`                        | joins `hx-button`s: square inner corners, shared borders, `role=group`                                                                                                                                                                            |
 | `HxChart`                                                                                                                                | `hx-chart`                               | from `@gravionlabs/helix-ui/chart`: chart.js with colours, grid and font from the tokens; optional peer dependency loaded on demand, redraws on theme change, canvas fallback slot                                                                |
-| `HxDialog`, `HxDialogService`, `HxDialogRef`                                                                                             | `hx-dialog`                              | modal or non-modal dialog on the CDK dialog; declarative with `[(visible)]` or opened as a component from a service with data and a result                                                                                                        |
+| `HxDialog`, `HxDialogService`, `HxDialogRef`, `HxDialogFooter`                                                                           | `hx-dialog`                              | modal or non-modal dialog on the CDK dialog; declarative with `[(visible)]` or opened as a component from a service with data and a result                                                                                                        |
 | `HxDrawer`                                                                                                                               | `hx-drawer`                              | panel that slides in from an edge, same dialog semantics as `hx-dialog`; modal, full screen, reduced motion                                                                                                                                       |
 | `HxPopover`                                                                                                                              | `hx-popover`                             | anchored panel with arrow: `toggle(event, target)`, outside click and Escape close, non-modal dialog with focus in and back                                                                                                                       |
 | `HxConfirmationService`, `HxConfirmDialog`, `HxConfirmPopup`                                                                             | `hx-confirm-dialog`, `hx-confirm-popup`  | ask the user to confirm: centred `alertdialog` or a popup anchored to a target; `confirm()` with callbacks or `confirmAsync()`; a `content` template for an option in the question                                                                |
@@ -100,16 +114,22 @@ import { HxChart } from '@gravionlabs/helix-ui/chart';
 | `HxRating`                                                                                                                               | `hx-rating`                              | star rating as a radio group, read only as an image, all three forms APIs                                                                                                                                                                         |
 | `HxSlider`                                                                                                                               | `hx-slider`                              | one value or a range on native range inputs, horizontal or vertical, all three forms APIs                                                                                                                                                         |
 | `HxToggleButton`                                                                                                                         | `hx-toggle-button`                       | on/off button with labels and icons, all three forms APIs                                                                                                                                                                                         |
-| `HxSelectButton`                                                                                                                         | `hx-select-button`                       | single or multiple, all three forms APIs                                                                                                                                                                                                          |
+| `HxSelectButton`, `HxSelectButtonOption`                                                                                                 | `hx-select-button`                       | single or multiple, all three forms APIs                                                                                                                                                                                                          |
 | `HxSwitch`                                                                                                                               | `input[hx-switch]`                       | native checkbox with `role="switch"`                                                                                                                                                                                                              |
 
 Selectors, inputs and classes use the prefix `hx` (`hx-button`); the custom properties keep the prefix `--h-`.
 
+The validators that carry their own error message are in the secondary entry point
+`@gravionlabs/helix-ui/validators`. Theming, menu items and icons are described in
+[Helix UI](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-UI.md).
+
 ## Rules of this package
 
-- Nothing imports `@gravionlabs/helix-core`, `@primeuix/*` or `primeng` (`pnpm lint:no-core`).
-- Styles are plain CSS in `styles/<component>.css` that read `--h-*` tokens only; they ship in a `components`
-  cascade layer so an app's own CSS and Tailwind utilities win without specificity fights.
+- Nothing imports `@gravionlabs/helix-core`, `@primeuix/*` or `primeng` (`pnpm lint:no-core`,
+  `pnpm lint:no-primeuix`, `pnpm lint:no-primeng`).
+- The component styles are SCSS in `styles/<component>.scss`, compiled to plain CSS at build time; the package needs
+  no SCSS. They read `--h-*` tokens only and ship in a `components` cascade layer, so an app's own CSS and Tailwind
+  utilities win without specificity fights.
 - Every component has unit tests and a docs page; a test fails when a stylesheet reads a token that
   `tokens.css` does not define.
 
@@ -118,6 +138,11 @@ Selectors, inputs and classes use the prefix `hx` (`hx-button`); the custom prop
 Published to npm with the other packages by `.github/workflows/ci.yml` (OIDC trusted publisher, provenance).
 The package needs a trusted-publisher entry on npmjs.com once (Settings → Trusted Publisher → GitHub Actions,
 owner GravionLabs, repo helix, workflow `ci.yml`); the first release, 0.1.0, was published by hand.
+
+## History
+
+helix-ui replaced the vendored PrimeNG fork `@gravionlabs/helix-core`
+([ADR 0002](../../docs/adr/0002-retire-helix-core.md)).
 
 ## License
 

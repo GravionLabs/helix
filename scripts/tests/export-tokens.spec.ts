@@ -46,6 +46,58 @@ describe('the Helix tokens (projects/tokens)', () => {
     expect(helix.dark['--h-text-color']).toBe('#dfdfd6');
   });
 
+  it.each([false, true])('export the font families to CSS and JSON (base: %s)', (base) => {
+    const expected = {
+      '--h-font-family-sans': '"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif',
+      '--h-font-family-mono': 'ui-monospace, "SF Mono", menlo, monaco, consolas, monospace',
+    };
+    const dir = mkdtempSync(join(tmpdir(), 'tokens-'));
+    const { stem } = exportPreset('helix', { outDir: dir, base });
+    const css = readFileSync(join(dir, `${stem}.css`), 'utf8');
+    const json = JSON.parse(readFileSync(join(dir, `${stem}.json`), 'utf8'));
+    for (const [name, value] of Object.entries(expected)) {
+      expect(css, name).toContain(`${name}:${value};`);
+      expect(json.light[name], name).toBe(value);
+      expect(json.dark[name], name).toBeUndefined();
+    }
+    rmSync(dir, { recursive: true });
+  });
+
+  it.each([false, true])('export the line length to CSS and JSON (base: %s)', (base) => {
+    const dir = mkdtempSync(join(tmpdir(), 'tokens-'));
+    const { stem } = exportPreset('helix', { outDir: dir, base });
+    const css = readFileSync(join(dir, `${stem}.css`), 'utf8');
+    const json = JSON.parse(readFileSync(join(dir, `${stem}.json`), 'utf8'));
+    expect(css).toContain('--h-measure-text:80ch;');
+    expect(json.light['--h-measure-text']).toBe('80ch');
+    expect(json.dark['--h-measure-text']).toBeUndefined();
+    rmSync(dir, { recursive: true });
+  });
+
+  it.each([false, true])('export the minimum target size to CSS and JSON (base: %s)', (base) => {
+    const dir = mkdtempSync(join(tmpdir(), 'tokens-'));
+    const { stem } = exportPreset('helix', { outDir: dir, base });
+    const css = readFileSync(join(dir, `${stem}.css`), 'utf8');
+    const json = JSON.parse(readFileSync(join(dir, `${stem}.json`), 'utf8'));
+    expect(css).toContain('--h-target-size-min:24px;');
+    expect(json.light['--h-target-size-min']).toBe('24px');
+    expect(json.dark['--h-target-size-min']).toBeUndefined();
+    rmSync(dir, { recursive: true });
+  });
+
+  it.each([false, true])('export the scrollbar tokens to CSS and JSON (base: %s)', (base) => {
+    const dir = mkdtempSync(join(tmpdir(), 'tokens-'));
+    const { stem } = exportPreset('helix', { outDir: dir, base });
+    const json = JSON.parse(readFileSync(join(dir, `${stem}.json`), 'utf8'));
+    expect(json.light['--h-scrollbar-width']).toBe('thin');
+    expect(json.dark['--h-scrollbar-width']).toBeUndefined();
+    expect(json.light['--h-scrollbar-thumb-color']).toBe('var(--h-surface-400)');
+    expect(json.light['--h-scrollbar-track-color']).toBe('var(--h-surface-50)');
+    expect(json.dark['--h-scrollbar-thumb-color']).toBe('var(--h-surface-500)');
+    expect(json.dark['--h-scrollbar-track-color']).toBe('var(--h-surface-900)');
+    rmSync(dir, { recursive: true });
+  });
+
   it.each([false, true])(
     'export the type and spacing scales to CSS and JSON (base: %s)',
     (base) => {

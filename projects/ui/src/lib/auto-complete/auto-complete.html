@@ -17,14 +17,14 @@
     }
   }
   <input
-    #field
+    #inputRef
     type="text"
     class="hx-auto-complete-input"
     role="combobox"
     autocomplete="off"
     aria-autocomplete="list"
     aria-haspopup="listbox"
-    [attr.id]="inputId() ?? null"
+    [attr.id]="inputId() ?? field()?.controlId ?? null"
     [placeholder]="multiple() && chips().length ? '' : placeholder()"
     [disabled]="isDisabled()"
     [value]="inputText()"
@@ -33,7 +33,9 @@
     [attr.aria-activedescendant]="activeId()"
     [attr.aria-label]="ariaLabel() ?? null"
     [attr.aria-labelledby]="ariaLabelledby() ?? null"
-    [attr.aria-invalid]="invalid() ? 'true' : null"
+    [attr.aria-describedby]="describedBy()"
+    [attr.aria-invalid]="showsInvalid() ? 'true' : null"
+    [attr.aria-required]="field()?.isRequired() ? 'true' : null"
     (input)="onInput($event)"
     (keydown)="onKeydown($event)"
     (blur)="onBlur()"

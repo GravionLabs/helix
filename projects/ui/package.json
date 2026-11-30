@@ -40,6 +40,7 @@
   "exports": {
     ".": "./src/public-api.ts",
     "./chart": "./chart/public_api.ts",
+    "./testing": "./testing/public_api.ts",
     "./validators": "./validators/public_api.ts"
   }
 }

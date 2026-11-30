@@ -3,7 +3,7 @@
 # the project field Needs. Replace project-url with your project; empty disables the Needs sync.
 # CI_APP_ID, CI_APP_PRIVATE_KEY: the GitHub App GravionLabs CI; the release PR is created with its installation token,
 # so its required checks run (a PR created with the GITHUB_TOKEN triggers none).
-# PROJECT_TOKEN (optional): classic PAT with scope `project`.
+# PROJECT_TOKEN (optional): classic PAT with scope `project`; falls back to GH_PAT.
 name: Release branch
 
 on:
@@ -31,4 +31,4 @@ jobs:
     secrets:
       CI_APP_ID: ${{ secrets.CI_APP_ID }}
       CI_APP_PRIVATE_KEY: ${{ secrets.CI_APP_PRIVATE_KEY }}
-      PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+      PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN || secrets.GH_PAT }}

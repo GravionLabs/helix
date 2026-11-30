@@ -5,7 +5,18 @@ import { palettes } from './palettes.ts';
 import { primitive } from './primitive.ts';
 import { semantic } from './semantic.ts';
 
-export type { FontSizeScale, FontSizeStep, SpaceScale, SpaceStep, TokenTree } from './types.ts';
+export type {
+  FontFamilyTokens,
+  FontSizeScale,
+  FontSizeStep,
+  MeasureTokens,
+  ScrollbarColorTokens,
+  ScrollbarTokens,
+  SpaceScale,
+  SpaceStep,
+  TargetSizeTokens,
+  TokenTree,
+} from './types.ts';
 export { palettes };
 
 /** The preset: primitive, semantic and component layers. */

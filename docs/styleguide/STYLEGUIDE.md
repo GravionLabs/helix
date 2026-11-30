@@ -31,9 +31,10 @@ A deviation needs a reason in the PR. Names are those of `@gravionlabs/helix-ui`
 
 ## Typography and spacing
 
-- UI text is `--helix-font-sans`, code `--helix-font-mono` (apps with the `helix-shell` stylesheet).
+- UI text is `--h-font-family-sans`, code `--h-font-family-mono`; no app sets another `font-family`.
 - Every `font-size` is a `--h-font-size-*` step; a screen uses at most four of them.
-- Body text is `--h-font-size-sm` or larger; `--h-font-size-xs` is for secondary text such as row meta.
+- Body text is `--h-font-size-sm` or larger; `--h-font-size-xs` is for secondary text such as row meta. Running text
+  (a paragraph, a description) is at most 80 characters wide: `.hx-measure` or `max-inline-size: var(--h-measure-text)`.
 - Gaps, padding and margins are `--h-space-*` steps.
 - Toolbar actions sit in [`hx-toolbar`](../components/toolbar.md), list rows are
   [`hx-list-row`](../components/list-row.md) in an `hx-list`. Their gap, padding and font size stay those of the
@@ -45,8 +46,8 @@ A deviation needs a reason in the PR. Names are those of `@gravionlabs/helix-ui`
 
 - Use the [Helix component](../components/README.md) before you build one.
 - No raw `<button>`, `<input>`, `<select>`, `<textarea>` or `<progress>` without its Helix directive or component.
-- A text input, checkbox, radio, switch or `hx-select` of a form sits in an [`hx-field`](../components/form-field.md)
-  with a `label`.
+- A text, number, password, date or time field, auto-complete, checkbox, radio, switch or `hx-select` of a form sits
+  in an [`hx-field`](../components/form-field.md) with a `label`.
 - Read [forms.md](forms.md) when you add or change a form.
 - Read [components.md](components.md) when you add or change a button, a list or any other control, or before you
   build a component.
@@ -74,13 +75,13 @@ A deviation needs a reason in the PR. Names are those of `@gravionlabs/helix-ui`
 - Every action is a native control (`hx-button`, `[hx-list-row]`, an `hx-menu` item), so it works from the keyboard.
 - A shown shortcut is implemented: `hxTooltipShortcut` or [`hx-kbd`](../components/kbd.md) with the keys of the
   user's platform, and `aria-keyshortcuts` on the control.
-- Read [platform.md](platform.md) when you show or handle a shortcut, write CSS for a desktop app, or change a Tauri
-  app on Linux (WebKitGTK) or Windows (WebView2).
+- Read [platform.md](platform.md) when you show or handle a shortcut, write CSS for a desktop app, set its window
+  size, or change a Tauri app on Linux (WebKitGTK) or Windows (WebView2).
 
 ## Enforcement
 
 - [`@gravionlabs/helix-lint`](../LINT.md) blocks in CI: Stylelint (no hex, no raw color functions, font sizes from
-  the scale) and the template rule `helix/no-raw-control`.
+  the scale, no raw control type selectors) and the template rule `helix/no-raw-control`.
 - Every exception is a `helixAllow` entry with a reason.
 - What lint cannot check is reviewed; a review finding blocks only when an acceptance criterion names it.
 - Read [ux-review-rubric.md](ux-review-rubric.md) when you review a UI change: its questions and fixed output.

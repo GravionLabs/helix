@@ -1,12 +1,32 @@
 @if (label()) {
-  <label class="hx-field-label" [attr.for]="labelFor()"
-    >{{ label() }}
-    @if (isRequired()) {
-      <span class="hx-field-required" aria-hidden="true">*</span>
-    }
-  </label>
+  @if (group()) {
+    <!-- names the group below with `aria-labelledby` -->
+    <span class="hx-field-label" [id]="labelElementId"
+      >{{ label() }}
+      @if (isRequired()) {
+        <span class="hx-field-required" aria-hidden="true">*</span>
+      }
+    </span>
+  } @else {
+    <label class="hx-field-label" [id]="labelElementId" [attr.for]="labelFor()"
+      >{{ label() }}
+      @if (isRequired()) {
+        <span class="hx-field-required" aria-hidden="true">*</span>
+      }
+    </label>
+  }
 }
-<div #box class="hx-field-control"><ng-content /></div>
+<div
+  #box
+  class="hx-field-control"
+  [attr.role]="group() ? groupRole() : null"
+  [attr.aria-labelledby]="group() ? labelId() : null"
+  [attr.aria-describedby]="group() ? describedBy() : null"
+  [attr.aria-invalid]="group() && invalid() === true ? 'true' : null"
+  [attr.aria-required]="group() && isRequired() ? 'true' : null"
+>
+  <ng-content />
+</div>
 @if (hint()) {
   <div class="hx-field-hint" [id]="hintId">{{ hint() }}</div>
 }

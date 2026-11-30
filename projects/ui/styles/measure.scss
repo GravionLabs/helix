@@ -1,0 +1,7 @@
+/*
+ * Measure: the utility class `.hx-measure`. It keeps running text (a paragraph, a description) at a readable line
+ * length, `--h-measure-text` (ADR 0025).
+ */
+.hx-measure {
+  max-inline-size: var(--h-measure-text);
+}

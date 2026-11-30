@@ -1,6 +1,6 @@
 # @gravionlabs/helix-ui: component reference
 
-One page per component of `@gravionlabs/helix-ui`: usage, inputs and outputs, accessibility and tokens. Selectors use the `hx-` prefix. The overview, install, theming and rules are in [HELIX-UI](../HELIX-UI.md).
+One page per component: usage, inputs and outputs, accessibility and tokens. The pages are those of `@gravionlabs/helix-ui`, except the group Code (`@gravionlabs/helix-code`); [Testing](testing.md) describes the test harnesses. Selectors use the `hx-` prefix. The helix-ui overview, install, theming and rules are in [HELIX-UI](../HELIX-UI.md).
 
 ## Buttons and actions (5)
 
@@ -12,7 +12,7 @@ One page per component of `@gravionlabs/helix-ui`: usage, inputs and outputs, ac
 | [Toggle button](toggle-button.md) | `hx-toggle-button` is a two-state button with its own labels, the look of one Select button segment.                                                    |
 | [Select button](select-button.md) | `hx-select-button` is a choice among a few options as a joined group of toggle buttons: native buttons with `aria-pressed` in a `role="group"`.         |
 
-## Form controls (17)
+## Form controls (19)
 
 | Component                                             | Description                                                                                                                                                                                                                                                                                                |
 | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -113,3 +113,9 @@ One page per component of `@gravionlabs/helix-ui`: usage, inputs and outputs, ac
 | [Code theme](code-theme.md)             | `hxCodeTheme()` and `hxCodeHighlight()` give a CodeMirror editor the Helix look: surfaces on the `--h-*` tokens, syntax colors on `--hx-code-*`.                           |
 | [Conflict markers](conflict-markers.md) | `hxConflictMarkers()` shows Git conflict markers as blocks with Accept ours, Accept theirs and Accept both, plus count and next/previous commands.                         |
 | [Conflict merge](conflict-merge.md)     | `<hx-conflict-merge>` merges two versions of a text: each differing part offers mine, theirs or both, and the result can be edited.                                        |
+
+## Testing (1)
+
+| Page                  | Description                                                                                                          |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| [Testing](testing.md) | `@gravionlabs/helix-ui/testing` holds Angular CDK component test harnesses, such as `HxFieldHarness` for `hx-field`. |

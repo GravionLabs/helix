@@ -7,6 +7,21 @@
   display: block;
 }
 
+/* a scroll area in both directions, to show the scrollbars of the desktop stylesheet */
+.scroll-area {
+  max-height: 6rem;
+  max-width: 20rem;
+  overflow: auto;
+  border: 1px solid var(--h-content-border-color);
+  border-radius: var(--h-content-border-radius);
+  padding: var(--h-space-2);
+  white-space: nowrap;
+}
+
+.scroll-area li {
+  min-width: 28rem;
+}
+
 .frame {
   height: min(720px, calc(100vh - 220px));
   min-height: 480px;

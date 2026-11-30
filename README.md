@@ -1,17 +1,21 @@
 # Helix
 
 Angular UI component ecosystem by Gravion Labs: vanilla, signal-based components on design tokens with
-plain CSS (`@gravionlabs/helix-ui`), an application shell, dynamic forms from Zod schemas, and AG Grid helpers.
+plain CSS (`@gravionlabs/helix-ui`), an application shell, a desktop frame, code editing, dynamic forms from Zod
+schemas, AG Grid helpers and a lint preset. Helix began as a PrimeNG fork and is rebuilt without it (see
+[ADR 0002](docs/adr/0002-retire-helix-core.md)).
 
 ## Packages
 
-| Package                                          | Description                                                                                                                                                   |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`@gravionlabs/helix-shell`](projects/shell)     | Application shell: layout (topbar, nav rail, footer), auth pages, landing widgets, layout signal store, and form infrastructure.                              |
-| [`@gravionlabs/helix-zod`](projects/zod)         | Zod v4 adapter: reactive-forms validator bridge and dynamic forms from annotated Zod schemas.                                                                 |
-| [`@gravionlabs/helix-ag-grid`](projects/ag-grid) | AG Grid helpers: value formatters, number parsers, and cell styles.                                                                                           |
-| [`@gravionlabs/helix-desktop`](projects/desktop) | Desktop frame (scaffold): activity bar, views, status bar, platform switch; Tauri bindings in the `/tauri` entry.                                             |
-| [`@gravionlabs/helix-ui`](projects/ui)           | Vanilla Angular components on the Helix tokens (plain CSS, no PrimeNG): button, form controls, select, divider, tooltip, breadcrumb, password, select button. |
+| Package                                          | Description                                                                                                                                           |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`@gravionlabs/helix-ui`](projects/ui)           | Vanilla Angular components on the Helix tokens (plain CSS, no PrimeNG): form controls, date pickers, data table, tree, dialogs, menus, tabs and more. |
+| [`@gravionlabs/helix-shell`](projects/shell)     | Application shell: layout (topbar, nav rail, status bar, footer), auth pages, landing widgets, layout signal store, and form field.                   |
+| [`@gravionlabs/helix-desktop`](projects/desktop) | Desktop frame: app shell, activity bar, status bar, mobile shell, settings view and platform switch; Tauri bindings in the `/tauri` entry.            |
+| [`@gravionlabs/helix-code`](projects/code)       | Code editing: CodeMirror editor, diff view with comments and conflict merge; changed files and commit graph in the `/git` entry.                      |
+| [`@gravionlabs/helix-zod`](projects/zod)         | Zod v4 adapter: reactive-forms validator bridge and dynamic forms from annotated Zod schemas.                                                         |
+| [`@gravionlabs/helix-ag-grid`](projects/ag-grid) | AG Grid helpers: the Helix grid theme, value formatters, number parsers, and cell styles.                                                             |
+| [`@gravionlabs/helix-lint`](projects/lint)       | Lint preset: a Stylelint config and an ESLint flat config that enforce the [UX style guide](docs/styleguide/STYLEGUIDE.md).                           |
 
 The documentation is published at
 [gravionlabs.github.io/helix](https://gravionlabs.github.io/helix/) (built from [`docs/`](docs) by
@@ -63,6 +67,8 @@ Browse it as a website at [gravionlabs.github.io/helix](https://gravionlabs.gith
 - [Component docs](docs/components/README.md) — one page per `@gravionlabs/helix-ui` component
 - [`helix-shell` API reference](docs/HELIX-SHELL.md)
 - [Helix UI](docs/HELIX-UI.md) — the component library: install, theming, validators, rules
+- [Helix Desktop](docs/HELIX-DESKTOP.md) — `@gravionlabs/helix-desktop`: the desktop frame, settings and Tauri
+- [Helix Code](docs/HELIX-CODE.md) — `@gravionlabs/helix-code`: editor, diff, merge and Git views
 - [Lint preset](docs/LINT.md) — `@gravionlabs/helix-lint`: the Stylelint and ESLint configs
 - [Theming](docs/THEMING.md) — the Helix tokens, dark mode, overriding tokens, static token export
 - [UX style guide](docs/styleguide/STYLEGUIDE.md) — the base guide for apps: tokens, color, type and spacing, components, UX rules, platform, lint
@@ -70,6 +76,8 @@ Browse it as a website at [gravionlabs.github.io/helix](https://gravionlabs.gith
 - [Roadmap](docs/ROADMAP.md)
 - [Architecture decision records](docs/adr/README.md)
 - [File structure conventions](docs/CONTRIBUTING-file-structure.md)
+- [Releasing](docs/RELEASING.md) — publishing the packages to npm
+- [Changelog](CHANGELOG.md)
 
 ## Development
 
@@ -78,10 +86,14 @@ Requires Node ≥ 24 and [pnpm](https://pnpm.io).
 ```bash
 pnpm install
 pnpm start          # Build libs + serve the demo app
-pnpm build:lib      # Build all libraries (ui, shell, zod, ag-grid, desktop) (ends with pnpm tokens:export → dist/tokens/)
+pnpm build:lib      # Build all libraries (ui, code, shell, zod, ag-grid, desktop, lint) and the tokens (dist/tokens/)
 pnpm test:lib       # Run library unit tests
+pnpm test:ci        # The CI test run: shell, ui, desktop, code, demo, site and script tests
 pnpm lint           # Stylelint (CSS/SCSS) + oxlint (TypeScript, type-aware) + ESLint (templates) + import guards
 pnpm format         # format with oxfmt (pnpm format:check only checks)
+pnpm docs:dev       # Serve the documentation site for development
+pnpm build:site     # Build the documentation site
+pnpm design-system:build  # Write the Design System folder to dist/design-system/ (after pnpm tokens:export)
 ```
 
 ## Attribution & License

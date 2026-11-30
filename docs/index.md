@@ -27,7 +27,7 @@ hero:
 
 features:
   - title: '@gravionlabs/helix-ui'
-    details: 52 components with hx- selectors, tokens, a theme service and the validators, one page each.
+    details: Components with hx- selectors (60 component pages), tokens, a theme service and the validators.
     link: /components/
   - title: '@gravionlabs/helix-shell'
     details: Topbar, nav rail, status bar, auth pages, landing widgets and the layout store.
@@ -37,7 +37,7 @@ features:
   - title: '@gravionlabs/helix-ag-grid'
     details: Value formatters, number parsers and cell styles for AG Grid.
   - title: '@gravionlabs/helix-desktop'
-    details: 'The desktop frame (scaffold): views, status bar and the platform switch, Tauri bindings in an optional entry.'
+    details: 'The desktop frame: app shell, activity bar, status bar, settings view, mobile shell and the platform switch, Tauri bindings in an optional entry.'
     link: /HELIX-DESKTOP
 ---
 

@@ -2,6 +2,9 @@
  * @gravionlabs/helix-desktop: the frame of the desktop shell. Reads only `--h-*` tokens (from
  * `@gravionlabs/helix-ui/tokens.css`), so light and dark follow HxTheme with no rule of their own.
  */
+/* The layer order Tailwind uses, stated here so it holds whichever stylesheet loads first. */
+@layer theme, base, components, utilities;
+
 @layer components {
   [data-platform="desktop"] .hx-desktop-frame {
     display: flex;
@@ -269,7 +272,8 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    min-width: 0;
+    /* May shrink below its content, so only an inner scroll region scrolls sideways (HX_WINDOW_MIN_WIDTH). */
+    min-inline-size: 0;
     min-height: 0;
   }
   .hx-app-shell-bottom {
@@ -327,6 +331,12 @@
   }
 
   /* The mobile shell: touch targets of 44 px, no hover states, safe areas for notch, home indicator, keyboard. */
+  /* The drawer is an overlay outside the shell, and the bottom bar works on its own: they set the size too. */
+  .hx-mobile-shell,
+  .hx-mobile-shell-drawer,
+  .hx-bottom-bar {
+    --h-target-size-min: 44px;
+  }
   .hx-mobile-shell {
     display: flex;
     flex-direction: column;
@@ -343,7 +353,7 @@
     gap: 4px;
     flex: none;
     box-sizing: border-box;
-    min-height: calc(44px + env(safe-area-inset-top, 0px));
+    min-height: calc(var(--h-target-size-min) + env(safe-area-inset-top, 0px));
     padding-top: env(safe-area-inset-top, 0);
     border-block-end: 1px solid var(--h-content-border-color);
   }
@@ -351,8 +361,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 44px;
-    min-height: 44px;
+    min-width: var(--h-target-size-min);
+    min-height: var(--h-target-size-min);
     padding: 0;
     border: 0;
     background: transparent;
@@ -389,8 +399,8 @@
   .hx-mobile-shell-drawer-body a,
   .hx-mobile-shell-drawer-body [role="button"],
   .hx-mobile-shell-drawer-body [role="menuitem"] {
-    min-height: 44px;
-    min-width: 44px;
+    min-height: var(--h-target-size-min);
+    min-width: var(--h-target-size-min);
   }
 
   .hx-bottom-bar {
@@ -409,8 +419,8 @@
     align-items: center;
     justify-content: center;
     gap: 2px;
-    min-width: 44px;
-    min-height: 44px;
+    min-width: var(--h-target-size-min);
+    min-height: var(--h-target-size-min);
     padding: 4px 2px;
     border: 0;
     background: transparent;
@@ -469,8 +479,44 @@
   }
 }
 
+/* The UI font of a desktop app (ADR 0018). In the base layer, so a `body` rule of the page wins. */
+@layer base {
+  body {
+    font-family: var(--h-font-family-sans);
+  }
+}
+
 /* The UI font chosen in the settings (`provideHxSettings`). Unlayered and only while it is set, so it wins over
    the font of the page and changes nothing otherwise. */
 html[style*="--hx-font-family"] body {
   font-family: var(--hx-font-family);
+}
+
+/* The scrollbars of a desktop app (#1260). In the base layer, so a class of a component (`.hx-tab-scroller`)
+   still hides its bar. */
+@layer base {
+  /* WebView2. Only where `scrollbar-color` works: a web view that knows `scrollbar-width` alone would drop the
+     `::-webkit-scrollbar` rules below, and the colors with them. `scrollbar-width` is not inherited. */
+  @supports (scrollbar-color: auto) {
+    :root {
+      scrollbar-color: var(--h-scrollbar-thumb-color) var(--h-scrollbar-track-color);
+    }
+    :root,
+    :where(*) {
+      scrollbar-width: var(--h-scrollbar-width);
+    }
+  }
+
+  /* WebKitGTK and WKWebView */
+  ::-webkit-scrollbar {
+    width: var(--h-space-2);
+    height: var(--h-space-2);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--h-scrollbar-thumb-color);
+    border-radius: var(--h-border-radius-md);
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--h-scrollbar-track-color);
+  }
 }

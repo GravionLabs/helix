@@ -130,6 +130,9 @@ tokens. So a row has one size.
 - The list has an `aria-label` or `aria-labelledby`.
 - A row is a `button type="button"` for an action or an `a` for a destination. It holds no other button, link or
   field.
+- A second action on a row is an icon-only `hx-button` with `hxListRowAction` next to the row in an `hxListItem`, with
+  `aria-label` and `hx-tooltip`; it is reached with ArrowRight; never a button inside the row. See
+  [Row actions](../components/list-row.md#row-actions).
 - Its content sits in `.hx-list-row-icon`, `.hx-list-row-label` and `.hx-list-row-meta`.
 - The chosen row has `selected`, the open page or item has `current`. The app draws neither state itself.
 - `role="listbox"` is for a list whose rows are the options of a choice.
@@ -142,9 +145,16 @@ tokens. So a row has one size.
 | Columns with sorting, paging or selection | [`hx-data-table`](../components/data-table.md), or AG Grid through `@gravionlabs/helix-ag-grid` |
 | A hierarchy                               | [`hx-tree`](../components/tree.md)                                                              |
 
+## Targets
+
+- Every target the app draws itself (a clickable element that is no Helix control) is at least `--h-target-size-min`
+  high and wide; Helix controls meet it. The exceptions are under [Not carried yet](#not-carried-yet).
+- Set it with `min-block-size` and `min-inline-size`, never as a px literal: the token is 24px, and 44px inside
+  `hx-mobile-shell` ([Theming](../THEMING.md#target-size)).
+
 ## Not carried yet
 
 These have no Helix carrier and are therefore no rule yet:
 
-- A second action on a list row, such as a trailing remove button:
-  [#1256](https://github.com/GravionLabs/helix/issues/1256).
+- The target size of `hx-checkbox`, `hx-radio` and `hx-switch`: their target is the label row of `hx-field`, which is
+  lower than `--h-target-size-min` (the boxes are 14px to 21px high). No Helix issue tracks it yet.

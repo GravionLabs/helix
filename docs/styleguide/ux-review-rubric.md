@@ -70,7 +70,7 @@ A finding of this rubric is a note. It blocks only when an acceptance criterion 
 - Does Enter submit a form through its `type="submit"` primary button? ([Validation](forms.md#validation))
 - Does a dialog focus the first control of its content, close with Escape and return the focus? Does a confirmation
   start on the reject button?
-  ([Dialog accessibility](../components/dialog.md#service), [Confirm or undo](ux-rules.md#confirm-or-undo))
+  ([Dialog accessibility](../components/dialog.md#dialog-service), [Confirm or undo](ux-rules.md#confirm-or-undo))
 - Does everything focusable show the focus ring, and nothing else use it? ([Focus](color.md#focus))
 - Is each shown shortcut implemented, labelled for the platform and set in `aria-keyshortcuts`?
   ([Shortcut labels](platform.md#shortcut-labels), [Ctrl and Cmd](platform.md#ctrl-and-cmd))

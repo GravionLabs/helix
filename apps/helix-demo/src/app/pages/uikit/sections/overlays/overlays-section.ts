@@ -6,6 +6,7 @@ import {
   HxConfirmDialog,
   HxConfirmPopup,
   HxDialog,
+  HxDialogFooter,
   HxDialogRef,
   HxDialogService,
   HxDrawer,
@@ -21,7 +22,7 @@ import {
 @Component({
   selector: 'app-hx-dialog-content',
   standalone: true,
-  imports: [HxButton],
+  imports: [HxButton, HxDialogFooter],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './dialog-content-demo.html',
 })
@@ -91,7 +92,7 @@ export class HxOverlaysSection {
   openFromService() {
     const ref = this.#dialogs.open<HxDialogContentDemo, string>(HxDialogContentDemo, {
       header: 'From the service',
-      width: '26rem',
+      size: 'sm',
       data: { name: 'Amy' },
     });
     ref.closed.subscribe((result) => this.result.set(result ?? 'closed without a result'));

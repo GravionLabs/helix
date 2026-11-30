@@ -119,6 +119,8 @@ export function colorSpec() {
     ['field-border-invalid', '--h-form-field-invalid-border-color', 'Input border when invalid.'],
     ['field-placeholder', '--h-form-field-placeholder-color', 'Placeholder text.'],
     ['mask', '--h-mask-background', 'Backdrop behind a modal dialog.'],
+    ['scrollbar-thumb', '--h-scrollbar-thumb-color', 'Scrollbar thumb of a desktop app.'],
+    ['scrollbar-track', '--h-scrollbar-track-color', 'Scrollbar track of a desktop app.'],
     ['secondary', '--h-button-secondary-background', 'Secondary button fill: a quiet neutral.'],
     ['secondary-text', '--h-button-secondary-color', 'Text on a secondary button.'],
     ['contrast', '--h-button-contrast-background', 'Contrast button fill: the strongest neutral (near-black on light, white on dark).'],
@@ -201,6 +203,8 @@ export function buildSpacing(tokens, shell = shellConstants()) {
         const rem = L(`--h-space-${step}`);
         return { name: `space-${step}`, value: rem && toPx(rem), usage: `Spacing step ${step}: --h-space-${step} (${rem}), for padding, gaps and margins.` };
       }),
+      { name: 'measure-text', value: L('--h-measure-text'), usage: 'Widest running text (--h-measure-text), a line length in characters.' },
+      { name: 'target-size-min', value: L('--h-target-size-min'), usage: 'Smallest height and width of an interactive target (--h-target-size-min).' },
       { name: 'field-padding-x', value: toPx(L('--h-form-field-padding-x')), usage: 'Horizontal padding of inputs and buttons.' },
       { name: 'field-padding-y', value: toPx(L('--h-form-field-padding-y')), usage: 'Vertical padding of inputs and buttons.' },
       { name: 'list-gap', value: L('--h-list-gap'), usage: 'Gap between options in lists and menus.' },
@@ -244,8 +248,8 @@ export function buildType(tokens) {
   return {
     fonts: FONTS.map((f) => ({ family: f.family, file: `fonts/${f.file}`, weight: f.weight, style: 'normal' })),
     families: {
-      sans: '"Inter", ui-sans-serif, system-ui, sans-serif',
-      mono: 'ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace',
+      sans: literal('--h-font-family-sans', 'light'),
+      mono: literal('--h-font-family-mono', 'light'),
     },
     groups: [
       {

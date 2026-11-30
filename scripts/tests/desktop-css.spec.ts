@@ -25,6 +25,102 @@ const PANELS = [
   '.hx-app-shell-body > [slot="panel"]',
 ];
 
+describe('desktop stylesheet: UI font (#1247)', () => {
+  it('gives the body the font family token in the base layer', () => {
+    expect(css).toMatch(
+      /@layer base \{\s*body \{\s*font-family: var\(--h-font-family-sans\);\s*\}\s*\}/,
+    );
+  });
+
+  it('lets the font of the settings win, with an unlayered rule only while it is set', () => {
+    expect(declarations('html[style*="--hx-font-family"] body')).toContain(
+      'font-family: var(--hx-font-family)',
+    );
+  });
+});
+
+describe('settings stylesheet: line length (#1243)', () => {
+  const section = readFileSync(
+    resolve(__dirname, '../../projects/desktop/src/lib/settings/settings-section.css'),
+    'utf8',
+  );
+
+  it('keeps the section description at the measure token', () => {
+    const rule = /\.hx-settings-description \{([^}]*)\}/.exec(section)?.[1];
+    expect(rule).toContain('max-inline-size: var(--h-measure-text);');
+    expect(rule).not.toMatch(/\dch/);
+  });
+});
+
+describe('desktop stylesheet: touch targets of the mobile shell (#1246)', () => {
+  it.each(['.hx-mobile-shell', '.hx-mobile-shell-drawer', '.hx-bottom-bar'])(
+    'sets the minimum target size of %s to 44px',
+    (selector) => {
+      expect(declarations(selector)).toContain('--h-target-size-min: 44px');
+    },
+  );
+
+  it('keeps the top bar as high as the token plus the safe area', () => {
+    expect(declarations('.hx-mobile-shell-bar')).toContain(
+      'min-height: calc(var(--h-target-size-min) + env(safe-area-inset-top, 0px))',
+    );
+  });
+
+  it.each([
+    '.hx-mobile-shell-menu',
+    '.hx-mobile-shell-drawer-body button',
+    '.hx-mobile-shell-drawer-body a',
+    '.hx-bottom-bar-item',
+  ])('sizes %s with the token', (selector) => {
+    const rules = declarations(selector);
+    expect(rules).toContain('min-width: var(--h-target-size-min)');
+    expect(rules).toContain('min-height: var(--h-target-size-min)');
+  });
+
+  it('writes 44px only where it sets the token', () => {
+    expect(css.match(/[\w-]+:[^;{}]*\b44px/g)).toEqual(['--h-target-size-min: 44px']);
+  });
+});
+
+describe('desktop stylesheet: scrollbars (#1260)', () => {
+  /** The `@supports` block of the standard properties, and its content. */
+  const [block = '', standard] =
+    /@supports \(scrollbar-color: auto\) \{((?:[^{}]*\{[^{}]*\})*)\s*\}/.exec(css) ?? [];
+
+  it('sets the standard color on the root and the width on every element', () => {
+    expect(standard).toMatch(
+      /:root \{\s*scrollbar-color: var\(--h-scrollbar-thumb-color\) var\(--h-scrollbar-track-color\);/,
+    );
+    expect(standard).toMatch(
+      /:root,\s*:where\(\*\) \{\s*scrollbar-width: var\(--h-scrollbar-width\);/,
+    );
+  });
+
+  it('sets the standard properties nowhere else, so WebKit keeps its own rules', () => {
+    expect(css.replace(block, '')).not.toMatch(/scrollbar-(width|color)\s*:/);
+  });
+
+  it('gives the webkit scrollbar a token length in both directions', () => {
+    const rules = declarations('::-webkit-scrollbar');
+    expect(rules).toContain('width: var(--h-space-2)');
+    expect(rules).toContain('height: var(--h-space-2)');
+    expect(rules).not.toMatch(/\d(px|rem|em)\b/);
+  });
+
+  it('colors the webkit thumb and track with the tokens', () => {
+    expect(declarations('::-webkit-scrollbar-thumb')).toContain(
+      'background: var(--h-scrollbar-thumb-color)',
+    );
+    expect(declarations('::-webkit-scrollbar-track')).toContain(
+      'background: var(--h-scrollbar-track-color)',
+    );
+  });
+
+  it('states the layer order, so the component classes of helix-ui win', () => {
+    expect(css).toContain('@layer theme, base, components, utilities;');
+  });
+});
+
 describe('desktop stylesheet: inset layout of HxAppShell', () => {
   it('takes gap and radius from the helix-shell tokens, with fallbacks', () => {
     const shell = declarations('.hx-app-shell');
@@ -54,6 +150,10 @@ describe('desktop stylesheet: inset layout of HxAppShell', () => {
     expect(resizer).toContain('width: var(--hx-panel-gap)');
     expect(resizer).not.toContain('margin');
     expect(declarations('.hx-app-shell-resizer::before')).toContain('inset-inline: -3px');
+  });
+
+  it('lets the main column shrink, so a wide child does not widen the window (#1244)', () => {
+    expect(declarations('.hx-app-shell-main')).toContain('min-inline-size: 0');
   });
 
   it('lays the status bar flat on the frame inside the shell', () => {

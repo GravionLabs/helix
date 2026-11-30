@@ -16,10 +16,12 @@
    - [HelixFooter](#helixfooter)
    - [HelixNavRail](#helixnavrail)
    - [Internal Layout Components](#internal-layout-components)
+   - [Topbar action components](#topbar-action-components)
 4. [Routing Utilities](#routing-utilities)
    - [helixRoutesFrom](#helixroutesfrom)
    - [helixMenuLinksFrom](#helixmenulinksfrom)
    - [helixBreadcrumbsFromRoutes](#helixbreadcrumbsfromroutes)
+   - [HELIX_BREADCRUMB](#helix-breadcrumb)
 5. [Layout Store](#layout-store)
 6. [Auth Pages](#auth-pages)
    - [HelixLogin](#helixlogin)
@@ -45,6 +47,7 @@
    - [HelixEmptyState](#helixemptystate)
 10. [Form Infrastructure](#form-infrastructure)
     - [HelixFormField](#helixformfield)
+    - [HelixSelect](#helixselect)
 11. [Interfaces](#interfaces)
     - [HelixRouteMenuItem](#helixroutemenuitem)
 
@@ -65,6 +68,18 @@ app loads its styles and tokens next to the shell styles:
 ```css
 @import "@gravionlabs/helix-ui/styles.css";
 @import "@gravionlabs/helix-ui/tokens.css";
+```
+
+The shell templates draw their icons with PrimeIcons classes (`pi pi-*`: the menu toggle, the topbar actions, the
+nav rail, the select chevron), and the shell stylesheet does not bundle the icon font. The app loads it once,
+in its stylesheet or in the `styles` array of `angular.json`:
+
+```css
+@import "primeicons/primeicons.css";
+```
+
+```json
+"styles": ["node_modules/primeicons/primeicons.css", "src/styles.css"]
 ```
 
 The shell stylesheet sets no rules on `html` and `body`. The Helix page look (14 px root font size, body font,
@@ -96,8 +111,7 @@ export const appConfig: ApplicationConfig = {
 Without `provideHxTheme` the service still works with its defaults (light or the system setting, nothing
 remembered); the options are described in [Theming](HELIX-UI.md#theming). The configurator offers the preset
 (`helix`, `vitepress`, `compact`, and those of the app; see [Theming](THEMING.md#presets)), the primary colours,
-the density and surfaces of that service and the menu mode; there is no longer a choice between Aura, Lara and Nora
-presets.
+the density and surfaces of that service and the menu mode.
 
 ---
 
@@ -500,6 +514,95 @@ beyond what's listed here. They are orchestrated internally by `HelixAppLayout`.
 
 ---
 
+### Topbar action components
+
+The built-in [topbar actions](#topbar-actions) are standalone components. `HelixTopbar` renders the first four
+for the action ids `search`, `darkMode`, `configurator` and `alerts`; an app normally configures them through
+`topbarActions` and does not place them itself. They are exported so that a custom page header, or a custom
+template action, can reuse them.
+
+| Component                 | Selector                      | Action id      | Inputs                                            | Outputs          |
+| ------------------------- | ----------------------------- | -------------- | ------------------------------------------------- | ---------------- |
+| `HelixSearchAction`       | `<helix-search-action>`       | `search`       | `placeholder` (`'Search'`), `label` (`'Search'`)  | `search: string` |
+| `HelixDarkModeAction`     | `<helix-dark-mode-action>`    | `darkMode`     | —                                                 | —                |
+| `HelixConfiguratorAction` | `<helix-configurator-action>` | `configurator` | `label` (`'Configure theme'`)                     | —                |
+| `HelixAlertAction`        | `<helix-alert-action>`        | `alerts`       | `count: number` (required), `alerts: AlertItem[]` | —                |
+| `HelixMobileMenuAction`   | `<helix-mobile-menu-action>`  | —              | `label` (`'More actions'`)                        | —                |
+
+- **`HelixSearchAction`**: a `type="search"` field (`hx-input` of helix-ui) that fills the free width of its zone.
+  `label` is its `aria-label`; `search` emits the typed text on every input.
+- **`HelixDarkModeAction`**: an icon button that calls `toggleDarkMode()` of the [layout store](#layout-store) and
+  shows `pi-sun` in the light theme and `pi-moon` in the dark theme.
+- **`HelixConfiguratorAction`**: an icon button (`pi-palette`, `aria-label` from `label`) that opens and closes the
+  `HelixConfigurator` panel next to it; a click outside closes it, and so does Escape while the focus is on the
+  button (not from inside the panel).
+- **`HelixAlertAction`**: a bell button with the `count` as a badge (hidden at `0`). A click opens a list of the
+  `alerts`, each a link to its `route`, coloured by `severity` (`'warn'`, `'error'`, `'success'`); leaving the
+  button closes it.
+- **`HelixMobileMenuAction`**: an ellipsis icon button (`pi-ellipsis-v`, `aria-label` from `label`). `HelixTopbar`
+  does not render it; it draws the trigger only, has no panel of its own and no output, so a click opens nothing.
+  An app that uses it listens to `(click)` on the element and opens its own menu.
+
+`AlertItem`:
+
+```ts
+interface AlertItem {
+  id: string;
+  label: string;
+  severity: string;
+  route?: string;
+}
+```
+
+#### Example
+
+A custom page header that reuses all five actions. `HelixMobileMenuAction` opens nothing by itself, so the
+header toggles its own menu on `(click)`:
+
+```ts
+import { Component, signal } from '@angular/core';
+import {
+  type AlertItem,
+  HelixAlertAction,
+  HelixConfiguratorAction,
+  HelixDarkModeAction,
+  HelixMobileMenuAction,
+  HelixSearchAction,
+} from '@gravionlabs/helix-shell';
+
+@Component({
+  selector: 'app-header',
+  imports: [
+    HelixSearchAction,
+    HelixDarkModeAction,
+    HelixConfiguratorAction,
+    HelixAlertAction,
+    HelixMobileMenuAction,
+  ],
+  template: `
+    <header class="app-header">
+      <helix-search-action placeholder="Search orders" (search)="query.set($event)" />
+      <helix-dark-mode-action />
+      <helix-configurator-action label="Theme settings" />
+      <helix-alert-action [count]="alerts.length" [alerts]="alerts" />
+      <helix-mobile-menu-action label="More" (click)="menuOpen.set(!menuOpen())" />
+    </header>
+    @if (menuOpen()) {
+      <nav class="app-header-menu">…</nav>
+    }
+  `,
+})
+export class AppHeader {
+  protected readonly query = signal('');
+  protected readonly menuOpen = signal(false);
+  protected readonly alerts: AlertItem[] = [
+    { id: 'disk', label: 'Disk almost full', severity: 'warn', route: '/admin/storage' },
+  ];
+}
+```
+
+---
+
 ## Routing Utilities
 
 Built-in helpers for deriving Angular routes, menu link models, and breadcrumbs from a single `HelixRouteMenuItem[]` tree — keeping route configuration and navigation menus in sync.
@@ -598,6 +701,46 @@ Where `breadcrumb` can be a static string or a function:
 ```
 
 **Returns:** `HxMenuItem[]`
+
+---
+
+### HELIX_BREADCRUMB
+
+**File:** `projects/shell/src/lib/layout/breadcrumb.model.ts`
+
+An `InjectionToken<HelixBreadcrumb[]>` for a static breadcrumb trail. Without a provider it resolves to `[]`.
+The shell components do not read it: `HelixTopbar` takes its trail from the `breadcrumbs` input or the route
+data (see [`helixBreadcrumbsFromRoutes`](#helixbreadcrumbsfromroutes)). An app provides the token and injects it
+in its own components.
+
+```ts
+interface HelixBreadcrumb {
+  label: string;
+  route?: string;
+}
+```
+
+```ts
+import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { HELIX_BREADCRUMB, type HelixBreadcrumb } from '@gravionlabs/helix-shell';
+
+const ADMIN_TRAIL: HelixBreadcrumb[] = [{ label: 'Admin', route: '/admin' }, { label: 'Users' }];
+
+@Component({
+  selector: 'app-users',
+  imports: [RouterLink],
+  providers: [{ provide: HELIX_BREADCRUMB, useValue: ADMIN_TRAIL }],
+  template: `
+    @for (crumb of trail; track crumb.label) {
+      <a [routerLink]="crumb.route">{{ crumb.label }}</a>
+    }
+  `,
+})
+export class AppUsers {
+  protected readonly trail = inject(HELIX_BREADCRUMB);
+}
+```
 
 ---
 
@@ -779,7 +922,7 @@ Blank page template with a title, optional subtitle, and a default content slot.
 
 ```html
 <helix-empty title="Reports" subtitle="No reports available yet.">
-  <h-button label="Create Report" icon="pi pi-plus" />
+  <button hx-button type="button"><i class="pi pi-plus"></i> Create Report</button>
 </helix-empty>
 ```
 
@@ -1086,7 +1229,7 @@ Small inline badge with color-coded severity and optional icon / label.
 | ---------- | --------------- | ------- | -------------------------------------------------- |
 | `severity` | `BadgeSeverity` | —       | `'info'` \| `'warn'` \| `'error'` \| `'success'`   |
 | `label`    | `string`        | —       | Text label inside the badge                        |
-| `icon`     | `string`        | —       | HelixIcons class (`pi pi-*`), e.g. `'pi pi-check'` |
+| `icon`     | `string`        | —       | PrimeIcons class (`pi pi-*`), e.g. `'pi pi-check'` |
 | `size`     | `'sm' \| 'md'`  | `'md'`  | Badge size variant                                 |
 
 #### Example
@@ -1279,6 +1422,51 @@ Priority: `error()` input > control validation error (when touched + invalid) > 
 
 ---
 
+### HelixSelect
+
+**Selector:** `<helix-select>`  
+**File:** `projects/shell/src/lib/form/select/select.ts`
+
+A native `<select>` with a chevron icon (`pi pi-chevron-down`), usable with `formControl`, `formControlName` and
+`ngModel` (it implements `ControlValueAccessor`). Options are objects, read through `optionLabel` and
+`optionValue`, or plain strings, which are label and value at once. The selected value is matched by value
+equality (`JSON.stringify`), so object values work too. For a select with search use `hx-select` (its `filter`
+input), for several values `hx-multi-select`, both of [helix-ui](HELIX-UI.md).
+
+#### Inputs
+
+| Name          | Type      | Default   | Description                                                            |
+| ------------- | --------- | --------- | ---------------------------------------------------------------------- |
+| `options`     | `any[]`   | `[]`      | Option objects or strings                                              |
+| `optionLabel` | `string`  | `'label'` | Key of the label in an option object                                   |
+| `optionValue` | `string`  | `'value'` | Key of the value in an option object                                   |
+| `placeholder` | `string`  | `''`      | Empty first option; choosing it sets the value to `null`               |
+| `disabled`    | `boolean` | `false`   | Disables the select. `FormControl.disable()` does not; bind this input |
+
+#### Example
+
+```html
+<helix-form-field label="Country" [control]="countryCtrl">
+  <helix-select
+    [formControl]="countryCtrl"
+    [options]="countries"
+    optionLabel="name"
+    optionValue="code"
+    placeholder="Choose a country"
+  />
+</helix-form-field>
+```
+
+```ts
+countries = [
+  { name: 'Germany', code: 'DE' },
+  { name: 'France', code: 'FR' },
+];
+countryCtrl = new FormControl<string | null>(null);
+```
+
+---
+
 ## Interfaces
 
 ### HelixRouteMenuItem
@@ -1286,7 +1474,7 @@ Priority: `error()` input > control validation error (when touched + invalid) > 
 The core menu/route model used by `HelixAppLayout`'s `[menu]` input, `HelixNavRail`, `helixRoutesFrom`, `helixMenuLinksFrom`, and routing utilities. Extends `HxMenuItem` of helix-ui with Angular routing properties.
 
 ```ts
-interface HelixRouteMenuItem extends MenuItem {
+interface HelixRouteMenuItem extends HxMenuItem {
   /** Angular route path segment (relative to parent route) */
   path?: string;
   /** Breadcrumb label or resolver function */
@@ -1381,7 +1569,7 @@ Used by [`HelixFeaturesWidget`](#helixfeatureswidget) `features` input.
 
 ```ts
 interface HelixFeature {
-  /** HelixIcons class (pi pi-*), e.g. 'pi pi-bolt' */
+  /** PrimeIcons class (pi pi-*), e.g. 'pi pi-bolt' */
   icon: string;
   /** Tailwind background class for the icon container, e.g. 'bg-yellow-200' */
   iconBgClass: string;
@@ -1418,7 +1606,7 @@ Used by [`HelixHighlightsWidget`](#helixhighlightswidget) `highlights` input.
 
 ```ts
 interface HelixHighlight {
-  /** HelixIcons class (pi pi-*) */
+  /** PrimeIcons class (pi pi-*) */
   icon: string;
   /** Tailwind background class for the icon container */
   iconBgClass: string;

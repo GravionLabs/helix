@@ -1,3 +1,16 @@
 :host {
   display: block;
 }
+
+.demo-font-sans {
+  font-family: var(--h-font-family-sans);
+}
+
+.demo-font-mono {
+  font-family: var(--h-font-family-mono);
+}
+
+/* the box of a button is its target; the focus ring replaces the dashes */
+.demo-targets .hx-button:not(:focus-visible) {
+  outline: 1px dashed var(--h-text-muted-color);
+}

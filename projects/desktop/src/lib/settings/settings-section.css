@@ -10,7 +10,7 @@ h2 {
 }
 
 .hx-settings-description {
-  max-width: 80ch;
+  max-inline-size: var(--h-measure-text);
   margin: 0 0 var(--h-space-2);
   font-size: var(--h-font-size-xs);
   color: var(--h-text-muted-color);

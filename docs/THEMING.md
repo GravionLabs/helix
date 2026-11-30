@@ -38,9 +38,8 @@ The tokens are Aura's, adapted by Helix (decided in [ADR 0001](adr/0001-styling-
   mode `#dfdfd6` and the muted step `surface.400` (`#98989f`). See the [theme audit](migrations/theme-audit.md).
 - **Radius:** Aura's 6 px (`border.radius.md`), for panels and cards alike.
 - **Type:** Inter for text and headings (one family; headings are weight 700 with −0.02em tracking) and the
-  system monospace for code, declared as `--helix-font-sans`, `--helix-font-display` (an alias of sans, so an
-  application can give headings another face) and `--helix-font-mono` by `helix-shell`'s stylesheet. The font file
-  is the application's: the demo loads it from `@fontsource-variable/inter` (self-hosted, no font CDN).
+  system monospace for code: the [font family tokens](#font-families). The font file is the application's: the
+  demo loads it from `@fontsource-variable/inter` (self-hosted, no font CDN).
 
 ## Surface roles
 
@@ -110,6 +109,67 @@ A component token whose font size, padding, gap or indent equals a step referenc
 `'{space.2}'`), so overriding a step changes those components too. Values between the steps and shorthands of
 several lengths are written out, as are widths, heights and icon sizes, which are dimensions rather than spacing.
 
+## Line length
+
+One token in the semantic layer, decided in [ADR 0025](adr/0025-measure-token-for-running-text.md). `tokens.css` of
+helix-ui declares it; it is the same in light and dark.
+
+| Token (`--h-*`) | Used for     | Value |
+| --------------- | ------------ | ----- |
+| `measure-text`  | running text | 80ch  |
+
+Running text (a paragraph, a description) takes the class `.hx-measure` of `styles.css` and `core.css`, or
+`max-inline-size: var(--h-measure-text)`. `ch` follows the font of the element, so the limit stays 80 characters at
+every font size and density. The text of `hx-message` and the section description of `hx-settings-view` use it.
+Tables, code views and data grids are not limited.
+
+## Target size
+
+One token in the semantic layer, decided in [ADR 0026](adr/0026-minimum-target-size-token.md). `tokens.css` of
+helix-ui declares it; it is the same in light and dark.
+
+| Token (`--h-*`)   | Used for                                           | Value |
+| ----------------- | -------------------------------------------------- | ----- |
+| `target-size-min` | smallest height and width of an interactive target | 24px  |
+
+`hx-button` is at least that high in every size, and that wide with `iconOnly`; `[hx-list-row]` is at least that high.
+The value is in px, so the [density](#density) does not shrink it. The stylesheet of helix-desktop sets it to 44px
+inside `hx-mobile-shell`, its drawer and `hx-bottom-bar`. An element the app draws as a target takes
+`min-block-size: var(--h-target-size-min)` and `min-inline-size: var(--h-target-size-min)`.
+
+## Scrollbars
+
+Three tokens in the semantic layer, decided in [ADR 0028](adr/0028-scrollbar-tokens-for-desktop-apps.md). `tokens.css`
+of helix-ui declares them; the stylesheet of helix-desktop applies them. A web app on helix-ui alone keeps the
+scrollbars of the browser.
+
+| Token (`--h-*`)         | Used for                    | Light         | Dark          |
+| ----------------------- | --------------------------- | ------------- | ------------- |
+| `scrollbar-width`       | `scrollbar-width` (keyword) | `thin`        | `thin`        |
+| `scrollbar-thumb-color` | the thumb                   | `surface.400` | `surface.500` |
+| `scrollbar-track-color` | the track                   | `surface.50`  | `surface.900` |
+
+Where the web view supports `scrollbar-color` (WebView2), the stylesheet sets `scrollbar-width` and `scrollbar-color`.
+WebKitGTK and WKWebView without it get `::-webkit-scrollbar` rules: the colors are the same tokens, the width is
+`--h-space-2`, so `scrollbar-width` changes nothing there. Override the tokens on `:root`.
+
+## Font families
+
+Two tokens in the semantic layer, decided in [ADR 0018](adr/0018-font-family-tokens.md). `tokens.css` of helix-ui
+declares them, so an app without `helix-shell` has them too. They are the same in light and dark.
+
+| Token (`--h-*`)    | Used for | Value                                                             |
+| ------------------ | -------- | ----------------------------------------------------------------- |
+| `font-family-sans` | UI text  | `"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif` |
+| `font-family-mono` | code     | `ui-monospace, "SF Mono", menlo, monaco, consolas, monospace`     |
+
+The font file of Inter is a dependency of `helix-shell` only; without it the stack falls back to the system font.
+
+- The `globals.css` of helix-shell and the `styles.css` of helix-desktop give the `body` the sans family. In
+  helix-desktop the font chosen in the settings (`--hx-font-family`) wins over it.
+- `helix-shell` keeps `--helix-font-sans`, `--helix-font-display` (an alias of `--helix-font-sans`, so an application
+  can give headings another face) and `--helix-font-mono` as aliases of the tokens.
+
 ## In an application
 
 Load the tokens and the component styles of helix-ui, and the font:
@@ -140,14 +200,14 @@ The shell's `styles.css` no longer sets rules on `html` and `body`. They moved t
 ### Component styles only
 
 An app that does not use `helix-shell` and only needs everyday components can load `core.css` instead of
-`styles.css`. Raw sizes, measured from `pnpm build:lib:css:ui`:
+`styles.css`. Raw sizes (1 kB = 1000 bytes), measured after `pnpm build:lib`:
 
 | File                                  | Raw size |                                                         |
 | ------------------------------------- | -------- | ------------------------------------------------------- |
-| `@gravionlabs/helix-ui/styles.css`    | 266.1 kB | all 60 components                                       |
-| `@gravionlabs/helix-ui/core.css`      | 128.3 kB | 36 stylesheets, same `components` layer and layer order |
-| `@gravionlabs/helix-ui/tokens.css`    | 129.0 kB | tokens of all components; load it with either           |
-| `@gravionlabs/helix-shell/styles.css` | 47.1 kB  | shell layout and Tailwind utilities                     |
+| `@gravionlabs/helix-ui/styles.css`    | 300.0 kB | all 66 stylesheets                                      |
+| `@gravionlabs/helix-ui/core.css`      | 145.2 kB | 40 stylesheets, same `components` layer and layer order |
+| `@gravionlabs/helix-ui/tokens.css`    | 139.1 kB | tokens of all components; load it with either           |
+| `@gravionlabs/helix-shell/styles.css` | 48.8 kB  | shell layout and Tailwind utilities                     |
 | `primeicons/primeicons.css`           | 19.0 kB  | icon font classes (`pi pi-*`)                           |
 
 ```json

@@ -167,6 +167,43 @@ describe('type scale and spacing (ADR 0009)', () => {
   });
 });
 
+describe('font families (ADR 0018)', () => {
+  it('are in the semantic layer: one stack for the UI, one for code', () => {
+    expect((helixTokens.semantic as Tree).fontFamily).toEqual({
+      sans: '"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif',
+      mono: 'ui-monospace, "SF Mono", menlo, monaco, consolas, monospace',
+    });
+  });
+});
+
+describe('line length (ADR 0025)', () => {
+  it('is one semantic token for running text', () => {
+    expect((helixTokens.semantic as Tree).measure).toEqual({ text: '80ch' });
+  });
+});
+
+describe('target size (ADR 0026)', () => {
+  it('is one semantic token in px, the smallest target of WCAG 2.2 (2.5.8)', () => {
+    expect((helixTokens.semantic as Tree).targetSize).toEqual({ min: '24px' });
+  });
+});
+
+describe('scrollbar (ADR 0028)', () => {
+  it('has one width and the colors of each scheme, from surface tokens', () => {
+    const semantic = helixTokens.semantic as Tree;
+    const scheme = semantic.colorScheme as Record<string, Tree>;
+    expect(semantic.scrollbar).toEqual({ width: 'thin' });
+    expect(scheme.light.scrollbar).toEqual({
+      thumbColor: '{surface.400}',
+      trackColor: '{surface.50}',
+    });
+    expect(scheme.dark.scrollbar).toEqual({
+      thumbColor: '{surface.500}',
+      trackColor: '{surface.900}',
+    });
+  });
+});
+
 describe('palettes', () => {
   it('mutes the Tailwind scales of tailwind.ts exactly as palettes.ts holds them', () => {
     const tailwind = auraPrimitive(readFileSync(join(SRC, 'tailwind.ts'), 'utf8'));

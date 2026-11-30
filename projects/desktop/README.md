@@ -1,7 +1,30 @@
 # @gravionlabs/helix-desktop
 
-The Helix desktop frame for Angular: activity bar, views, status bar and the platform switch (see
-[ADR 0005](../../docs/adr/0005-helix-desktop-package.md)). The package is a scaffold: the components follow.
+The Helix desktop frame for Angular: app shell, activity bar, views, status bar, mobile shell, settings view and the
+platform switch (see [ADR 0005](../../docs/adr/0005-helix-desktop-package.md)).
+
+```sh
+pnpm add @gravionlabs/helix-desktop
+```
+
+## Components
+
+| Selector                | Component            | Entry    | What it is                                                      |
+| ----------------------- | -------------------- | -------- | --------------------------------------------------------------- |
+| `hx-app-shell`          | `HxAppShell`         | main     | desktop layout: toolbar, activity bar, sidebar, content, panels |
+| `hx-app-toolbar`        | `HxAppToolbar`       | main     | top bar that drags a Tauri window                               |
+| `hx-activity-bar`       | `HxActivityBar`      | main     | icon rail that selects the sidebar view and holds actions       |
+| `hx-status-bar`         | `HxStatusBar`        | main     | bottom bar with a start and an end group                        |
+| `hx-status-item`        | `HxStatusItem`       | main     | text or button item of the status bar, with an optional popover |
+| `hx-status-version`     | `HxStatusVersion`    | main     | version with an optional channel badge                          |
+| `hx-status-zoom`        | `HxStatusZoom`       | main     | zoom control                                                    |
+| `hx-mobile-shell`       | `HxMobileShell`      | main     | phone layout: top bar, content, bottom bar and a drawer         |
+| `hx-bottom-bar`         | `HxBottomBar`        | main     | bottom navigation of the phone layout                           |
+| `hx-settings-view`      | `HxSettingsView`     | main     | tree of settings pages with a search                            |
+| `hx-status-update`      | `HxStatusUpdate`     | `/tauri` | update state as a status item                                   |
+| `hx-status-app-version` | `HxStatusAppVersion` | `/tauri` | version and channel of the running app                          |
+
+See [Helix Desktop](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-DESKTOP.md) for the full reference.
 
 ## Entry points
 
@@ -108,7 +131,10 @@ The demo page `apps/helix-demo` (route `/desktop/settings`) shows every item kin
 
 ## Peer dependencies
 
-`@angular/core`, `@angular/common`, `@angular/cdk` (`>=22`) and `@gravionlabs/helix-ui`.
+Required: `@angular/core`, `@angular/common` and `@angular/cdk` (`>=22`), and `@gravionlabs/helix-ui` (`>=0.1.0`).
+
+Optional, for the `/tauri` entry only: `@tauri-apps/api`, `@tauri-apps/plugin-process` and `@tauri-apps/plugin-updater`
+(`>=2`).
 
 ## Styles
 

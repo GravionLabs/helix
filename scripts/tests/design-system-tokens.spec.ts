@@ -82,6 +82,28 @@ describe('type scale and spacing groups', () => {
     ]);
   });
 
+  it('lists the line length of running text, in characters', () => {
+    expect(
+      tokens.spacing.tokens.find((t: { name: string }) => t.name === 'measure-text')?.value,
+    ).toBe('80ch');
+  });
+
+  it('lists the minimum target size', () => {
+    expect(
+      tokens.spacing.tokens.find((t: { name: string }) => t.name === 'target-size-min')?.value,
+    ).toBe('24px');
+  });
+
+  it('lists the scrollbar colors with a value per theme', () => {
+    const colors = tokens.color.tokens.filter((t: { name: string }) =>
+      t.name.startsWith('scrollbar-'),
+    );
+    expect(colors.map((t: { name: string; value: unknown }) => [t.name, t.value])).toEqual([
+      ['scrollbar-thumb', { light: '{surface-400}', dark: '{surface-500}' }],
+      ['scrollbar-track', { light: '{surface-50}', dark: '{surface-900}' }],
+    ]);
+  });
+
   it('lists the type scale', () => {
     const scale = tokens.type.groups.find((g: { name: string }) => g.name === 'Type scale');
     expect(
@@ -95,6 +117,13 @@ describe('type scale and spacing groups', () => {
       ['font-size-2xl', '21px'],
       ['font-size-3xl', '28px'],
     ]);
+  });
+
+  it('takes the font families from the tokens', () => {
+    expect(tokens.type.families).toEqual({
+      sans: '"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif',
+      mono: 'ui-monospace, "SF Mono", menlo, monaco, consolas, monospace',
+    });
   });
 
   it('keeps the field paddings and text sizes, which now reference the steps', () => {

@@ -25,6 +25,7 @@ ref.closed.subscribe((result) => console.log(result));
 | `closable`            | `boolean`                                                                                                            | `true`     | The close button.                                                      |
 | `closeOnEscape`       | `boolean`                                                                                                            | `true`     | Escape closes it.                                                      |
 | `dismissableMask`     | `boolean`                                                                                                            | `false`    | A click on the mask closes it.                                         |
+| `canClose`            | `(reason: HxDialogCloseReason) => boolean \| Promise<boolean>`                                                       |            | Guard of a user close, see [Ask before closing](#ask-before-closing).  |
 | `position`            | `'center' \| 'top' \| 'bottom' \| 'left' \| 'right' \| 'top-left' \| 'top-right' \| 'bottom-left' \| 'bottom-right'` | `'center'` | Where it sits.                                                         |
 | `size`                | `'sm' \| 'md' \| 'lg'`                                                                                               | `'md'`     | Width class by content, see [Sizes](#sizes).                           |
 | `width`, `height`     | CSS length                                                                                                           |            | Fixed size; `width` wins over `size`.                                  |
@@ -33,11 +34,28 @@ ref.closed.subscribe((result) => console.log(result));
 | `ariaLabel`           | `string`                                                                                                             |            | Name of the dialog when there is no `header`.                          |
 | `(shown)`, `(hidden)` | `void`                                                                                                               |            | Opened, closed (by whatever means).                                    |
 
+## Footer
+
+Elements marked `hxDialogFooter` are at the end of the footer. An element marked `hxDialogFooterStart` sits apart at
+its start, for a destructive action next to a primary one
+([footer rules](../styleguide/dialogs.md#footer)). The start group comes first in the DOM, so also in the tab order,
+wherever the element stands in the template. `hx-drawer` has no start group.
+
+```html
+<hx-dialog [(visible)]="open" header="Edit profile" size="sm">
+  <input hx-input [(ngModel)]="name" aria-label="Name" />
+  <button hxDialogFooterStart hx-button type="button" severity="danger" variant="outlined" (click)="remove()">Delete</button>
+  <button hxDialogFooter hx-button type="button" variant="text" severity="secondary" (click)="open = false">Cancel</button>
+  <button hxDialogFooter hx-button type="button" (click)="save()">Save</button>
+</hx-dialog>
+```
+
 ## Sizes
 
 The default is `md`: an `hx-dialog` without `size` and `width` is `32rem` wide, not the width of its content. Apps
-should pick a size for every dialog and set `size` explicitly, by what the dialog holds (a [service](#service) dialog
-has no `size`: give it a `width`). The dialog never grows beyond the screen and the content scrolls.
+should pick a size for every dialog and set `size` explicitly, by what the dialog holds. A
+[service dialog](#dialog-service) takes `size` in its config and has no default: without it, it is as wide as its
+`width` or its content. The dialog never grows beyond the screen and the content scrolls.
 
 | `size` | Token                 | Value   | Content                                   |
 | ------ | --------------------- | ------- | ----------------------------------------- |
@@ -48,12 +66,90 @@ has no `size`: give it a `width`). The dialog never grows beyond the screen and 
 `width` is for the rare content that fits no class. To change a class for the whole app, override its token. The size is
 read when the dialog opens.
 
-## Service
+## Dialog service
 
-`HxDialogService.open(Component, config)` takes the same options except `size` (`header`, `width`, `modal`, `closable`,
-`closeOnEscape`, `dismissableMask`, `position`, `panelClass`, `closeLabel`, `ariaLabel`) plus `data`. It returns an
-`HxDialogRef` with `close(result)`, `closed` (emits the result, or `undefined` when closed some other way) and
-`componentInstance`.
+`HxDialogService.open(Component, config)` takes the same options (`header`, `size`, `width`, `height`, `modal`,
+`closable`, `closeOnEscape`, `dismissableMask`, `canClose`, `position`, `panelClass`, `closeLabel`, `ariaLabel`) plus
+`data`. It returns an `HxDialogRef` with `close(result)`, `closed` (emits the result, or `undefined` when closed some
+other way) and `componentInstance`.
+
+The component marks its buttons `hxDialogFooter` or `hxDialogFooterStart`, as in a template, and imports the
+`HxDialogFooter` directive (it handles both), which moves them into the footer of the dialog:
+
+```ts
+@Component({
+  imports: [HxButton, HxDialogFooter],
+  template: `
+    <p>Archive this project?</p>
+    <button hxDialogFooter hx-button type="button" variant="text" severity="secondary" (click)="ref.close()">Cancel</button>
+    <button hxDialogFooter hx-button type="button" (click)="ref.close(true)">Archive</button>
+  `,
+})
+class ArchiveProject {
+  protected readonly ref = inject(HxDialogRef<boolean>);
+}
+
+inject(HxDialogService).open(ArchiveProject, { header: 'Archive', size: 'sm' });
+```
+
+- `size` sets the width class of [Sizes](#sizes); `width` wins over it.
+- The buttons may be created later with `@if`; they keep the order of the template. A `@for` that inserts a footer
+  button before another one or reorders them is not supported, because the buttons have left the template's element.
+- A submit button is outside its `<form>` once moved: it names the form in its `form` attribute.
+
+## Ask before closing
+
+`canClose` is asked before the user closes the dialog, with the way they chose: `HxDialogCloseReason` is `'escape'`,
+`'close-button'` or `'backdrop'` (with `dismissableMask`). It answers with a boolean or a promise of one; `false` keeps
+the dialog open. While a promise is pending, further requests are ignored. A guard that throws or rejects keeps the
+dialog open, and the error goes to the `ErrorHandler`.
+
+Closing in code (`visible` set to `false`, `HxDialogRef.close()`) does not ask, so Save and Cancel handlers stay in
+control. A Cancel button that should ask calls the same guard.
+
+To ask whether to discard unsaved changes, answer with
+[`HxConfirmationService.confirmAsync`](confirm.md) (the app has one `<hx-confirm-dialog />`):
+
+```html
+<hx-dialog [(visible)]="open" header="Edit profile" size="sm" [canClose]="confirmDiscard">
+  <form id="profile-form" [formGroup]="form" (ngSubmit)="save()">
+    <hx-field label="Name" required>
+      <input hx-input formControlName="name" />
+    </hx-field>
+  </form>
+  <button hxDialogFooter hx-button type="button" variant="text" severity="secondary" (click)="cancel()">Cancel</button>
+  <button hxDialogFooter hx-button type="submit" form="profile-form">Save</button>
+</hx-dialog>
+```
+
+```ts
+// Escape and the close button leave the form as it was changed: reset it when the dialog opens
+show(): void {
+  this.form.reset();
+  this.open.set(true);
+}
+
+// an arrow function, so that `this` is the component when the dialog calls it
+readonly confirmDiscard = (): boolean | Promise<boolean> =>
+  !this.form.dirty ||
+  this.confirmation.confirmAsync({
+    header: 'Discard changes',
+    message: 'Your changes are not saved.',
+    acceptLabel: 'Discard',
+    rejectLabel: 'Keep editing',
+    acceptSeverity: 'danger',
+  });
+
+async cancel(): Promise<void> {
+  if (!(await this.confirmDiscard())) return;
+  this.form.reset();
+  this.open.set(false);
+}
+```
+
+A service dialog takes the guard in its config: `open(EditUser, { canClose: () => this.confirmDiscard() })`.
+
+## Behavior
 
 - **Content:** `hx-dialog` creates its content when it opens and destroys it when it closes.
 - **Accessibility:** the CDK container has `role="dialog"`, `aria-modal` (modal only) and `aria-labelledby` pointing at

@@ -117,8 +117,13 @@ describe('helix-ui core.css content', () => {
     expect(undefinedVariables(core, buildTokens(styles))).toEqual([]);
   });
 
+  it('limits the line length of running text with .hx-measure (#1243)', () => {
+    expect(core).toMatch(/\.hx-measure \{\s*max-inline-size: var\(--h-measure-text\);\s*\}/);
+  });
+
   // a core component must not depend on a class only an excluded stylesheet styles (split-button on menu, …)
-  it.each(CORE_COMPONENTS.filter((n) => n !== 'cdk-overlay'))(
+  // `cdk-overlay` and the utility class stylesheet `measure` have no component sources
+  it.each(CORE_COMPONENTS.filter((n) => !['cdk-overlay', 'measure'].includes(n)))(
     'styles every hx- class the %s sources use that styles.css styles',
     (name) => {
       const dir = resolve(ROOT, 'projects/ui/src/lib', name);
@@ -128,7 +133,10 @@ describe('helix-ui core.css content', () => {
         .filter((f) => (f.endsWith('.ts') && !f.endsWith('.spec.ts')) || f.endsWith('.html'))
         .map((f) => readFileSync(join(dir, f), 'utf8'))
         .join('\n')
-        .replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->|\/\/.*$/gm, ''); // comments mention sibling components
+        .replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->|\/\/.*$/gm, '') // comments mention sibling components
+        // the controls `hx-field` finds: selectors of a control the app brings with its own styles, no dependency
+        .replace(/const COMPOSITE_CONTROLS\b[\s\S]*?\n\};/, '')
+        .replace(/const GROUP_CONTROL_SELECTOR\b.*;/, '');
       const full = buildStyles(styles);
       const styled = (css: string, c: string) => new RegExp(`\\.${c}(?![\\w-])`).test(css);
       const classes = [...new Set([...source.matchAll(/\b(hx-[a-z][\w-]*)/g)].map((m) => m[1]))];

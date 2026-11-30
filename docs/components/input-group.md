@@ -16,6 +16,7 @@ keep the radius; the group is as wide as its container. The addon reads the `--h
 
 - **Accessibility:** the group adds no role. Addon text is not part of the field's name; reference it with
   `aria-describedby` (give the addon an `id`) when it carries information, and label the field itself.
+  In an [`hx-field`](form-field.md#the-control) the field labels the first `input[hx-input]` of the group.
 
 ## Tokens
 

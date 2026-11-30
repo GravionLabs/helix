@@ -1,8 +1,8 @@
 # Platform
 
 Deep dive of the [UX style guide](STYLEGUIDE.md): read it when you show or handle a keyboard shortcut, write CSS for a
-desktop app, or change a Tauri app that runs on Linux (WebKitGTK) or Windows (WebView2). The platform switch is that
-of [Helix Desktop](../HELIX-DESKTOP.md) ([ADR 0005](../adr/0005-helix-desktop-package.md)), key caps are
+desktop app, set its window size, or change a Tauri app that runs on Linux (WebKitGTK) or Windows (WebView2). The
+platform switch is that of [Helix Desktop](../HELIX-DESKTOP.md) ([ADR 0005](../adr/0005-helix-desktop-package.md)), key caps are
 [`hx-kbd`](../components/kbd.md) ([ADR 0006](../adr/0006-key-cap-component-and-tooltip-shortcut.md)).
 
 ## Platform switch
@@ -13,10 +13,19 @@ of [Helix Desktop](../HELIX-DESKTOP.md) ([ADR 0005](../adr/0005-helix-desktop-pa
   `navigator.userAgent` or `navigator.platform` for this.
 - The shell is picked as in [HxMobileShell](../HELIX-DESKTOP.md#hxmobileshell-and-hxbottombar), never by window width.
 
+## Window size
+
+A Tauri app sets `minWidth` and `minHeight` of its main window to at least `HX_WINDOW_MIN_WIDTH` and
+`HX_WINDOW_MIN_HEIGHT`. From that size up no view scrolls horizontally; a wide table or code view scrolls inside its
+own region.
+
+The constants (720 and 480 CSS px) are exports of `@gravionlabs/helix-desktop`; the `tauri.conf.json` snippet is in
+[Helix Desktop](../HELIX-DESKTOP.md#window-size).
+
 ## Ctrl and Cmd
 
-"Apple" below means `getHxPlatform()` returns `macos` or `ios`. A browser build returns `web` on every operating
-system, so the switch decides this for Tauri apps only.
+"Apple" below means `data-platform` is `macos` or `ios`, or, without `data-platform` or with `web` (a browser build),
+the browser names a Mac, iPhone or iPad.
 
 | Key     | Label in `keys` on Apple | Label elsewhere | `aria-keyshortcuts` |
 | ------- | ------------------------ | --------------- | ------------------- |
@@ -25,15 +34,19 @@ system, so the switch decides this for Tauri apps only.
 | Alt     | `⌥`                      | `Alt`           | `Alt`               |
 | Shift   | `⇧`                      | `Shift`         | `Shift`             |
 
-- The main modifier of an app shortcut is Command on Apple and Control elsewhere. The label, `aria-keyshortcuts` and
-  the key handler (`event.metaKey` or `event.ctrlKey`) of one shortcut take it from the same `getHxPlatform()` value.
-- `keys` lists the modifiers before the key; on Apple in the order `⌃`, `⌥`, `⇧`, `⌘`.
-- The app sets no `separator` on `hx-kbd`: the default is none on macOS and `+` elsewhere.
+- A shortcut is one `hxShortcut('Mod+…')`: its `keys` go to `hx-kbd` or `hxTooltipShortcut`, its `aria` to
+  `aria-keyshortcuts`, its `matches` into the key handler; no app tests `metaKey` or `ctrlKey` itself.
+- `Mod` is the main modifier of an app shortcut: Command on Apple and Control elsewhere.
+- The app sets no `separator` on `hx-kbd`: the default is none on Apple and `+` elsewhere.
 
 ```ts
-const apple = ['macos', 'ios'].includes(getHxPlatform());
-const searchKeys = [apple ? '⌘' : 'Ctrl', 'K'];
-const searchAria = apple ? 'Meta+K' : 'Control+K';
+protected readonly searchShortcut = hxShortcut('Mod+K');
+
+protected onKeydown(event: KeyboardEvent): void {
+  if (!this.searchShortcut.matches(event)) return;
+  event.preventDefault();
+  this.search();
+}
 ```
 
 ## Shortcut labels
@@ -42,6 +55,8 @@ const searchAria = apple ? 'Meta+K' : 'Control+K';
   `hx-kbd`. No shortcut is written into a text, a label or a `title`.
 - Only an implemented shortcut is shown: each shown `keys` array has a handler that runs the action on that platform.
 - The control that runs the action has `aria-keyshortcuts` with the names of the table.
+- A menu item shows its shortcut through [`shortcut` of `HxMenuItem`](../components/menu.md#shortcuts); the app's
+  handler uses `hxShortcut(spec).matches` for the same spec.
 
 ```html
 <button
@@ -49,8 +64,8 @@ const searchAria = apple ? 'Meta+K' : 'Control+K';
   iconOnly
   aria-label="Search"
   hx-tooltip="Search"
-  [hxTooltipShortcut]="searchKeys"
-  [attr.aria-keyshortcuts]="searchAria"
+  [hxTooltipShortcut]="searchShortcut.keys"
+  [attr.aria-keyshortcuts]="searchShortcut.aria"
   (click)="search()"
 >
   <span class="hx-button-icon pi pi-search" aria-hidden="true"></span>
@@ -64,17 +79,20 @@ a shortcut can look right in one and wrong in another.
 
 ### Font rendering
 
-- An app with the `helix-shell` stylesheet loads the Inter font file (`@fontsource-variable/inter`) that
-  `--helix-font-sans` names first. Without it each system draws another fallback font.
+- `--h-font-family-sans` of `tokens.css` names Inter first. An app with the `helix-shell` stylesheet loads the font
+  file (`@fontsource-variable/inter`); without it each system draws another fallback font.
 - Font smoothing is set by the `globals.css` of `helix-shell`; app CSS sets no `-webkit-font-smoothing` and no
   `text-rendering`. `-webkit-font-smoothing` changes nothing on Linux and Windows.
 
 ### Scrollbars and native controls
 
-- `tokens.css` sets `color-scheme` for light and dark, so the scrollbars the web view draws follow the theme. App CSS
-  sets no `color-scheme`.
+- `tokens.css` sets `color-scheme` for light and dark, so the native controls the web view draws follow the theme. App
+  CSS sets no `color-scheme`.
+- A desktop app gets its scrollbars from the `@gravionlabs/helix-desktop` stylesheet; app CSS sets no `scrollbar-*`
+  property and no `::-webkit-scrollbar` rule; a different look overrides the
+  [`--h-scrollbar-*` tokens](../THEMING.md#scrollbars).
 
-Whether a scrollbar takes layout space differs between the web views and the system settings.
+Without that stylesheet, whether a scrollbar takes layout space differs between the web views and the system settings.
 
 ### Focus
 
@@ -104,15 +122,3 @@ Found in the Helix apps. They are notes, not rules.
 | WebView2  | Printing lays out the CSS `@page` size on the paper of the print settings.                                                                                | nixe                  |
 | WebView2  | A Mermaid flowchart exported from the command line was laid out far too wide on a CI runner.                                                              | nixe                  |
 | WKWebView | The native menu owns the Command shortcuts; a key handler of the page that also takes them runs the action twice.                                         | poimen                |
-
-## Not carried yet
-
-These have no Helix carrier and are therefore no rule yet:
-
-- Resolving Command or Control for labels, `aria-keyshortcuts` and handlers, also in a browser build:
-  [#1245](https://github.com/GravionLabs/helix/issues/1245).
-- A shortcut label on an `hx-menu` or `hx-menubar` item:
-  [#1259](https://github.com/GravionLabs/helix/issues/1259).
-- The width and color of scrollbars: [#1260](https://github.com/GravionLabs/helix/issues/1260).
-- A UI font for apps without the `helix-shell` stylesheet:
-  [#1247](https://github.com/GravionLabs/helix/issues/1247).

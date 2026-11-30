@@ -100,6 +100,58 @@
         <hx-select formControlName="city" placeholder="Select a city" [options]="cities" />
       </hx-field>
     </form>
+    <form class="fields" [formGroup]="booking">
+      <hx-field label="Guests" error="Enter the number of guests">
+        <hx-input-number formControlName="guests" showButtons [min]="1" [max]="9" />
+      </hx-field>
+      <hx-field label="Password" hint="At least one character" error="Enter a password">
+        <hx-password formControlName="password" autocomplete="new-password" toggleMask fluid />
+      </hx-field>
+      <hx-field label="Destination" error="Choose a destination">
+        <hx-auto-complete
+          formControlName="destination"
+          dropdown
+          forceSelection
+          [suggestions]="destinations()"
+          (complete)="search($event.query)"
+        />
+      </hx-field>
+      <hx-field label="Arrival" error="Choose a day">
+        <hx-date-picker formControlName="arrival" showIcon />
+      </hx-field>
+      <hx-field label="Check-in" error="Choose a day and time">
+        <hx-date-time-picker formControlName="checkIn" showIcon />
+      </hx-field>
+      <hx-field label="Wake-up call" error="Choose a time">
+        <hx-time-picker formControlName="wakeUp" showIcon />
+      </hx-field>
+      <hx-field label="Visited cities" error="Pick at least one city">
+        <hx-multi-select
+          formControlName="visited"
+          display="chip"
+          fluid
+          placeholder="Select cities"
+          [options]="cities"
+        />
+      </hx-field>
+      <hx-field label="Stay" error="Choose a range">
+        <hx-date-time-range-picker formControlName="stay" />
+      </hx-field>
+      <hx-field label="Theme" group error="Pick a theme">
+        <label class="cell"
+          ><input type="radio" hx-radio formControlName="theme" value="light" /> Light</label
+        >
+        <label class="cell"
+          ><input type="radio" hx-radio formControlName="theme" value="dark" /> Dark</label
+        >
+      </hx-field>
+      <hx-field label="Volume" group hint="In percent">
+        <hx-slider formControlName="volume" />
+      </hx-field>
+      <hx-field label="Seat" group error="Pick a seat">
+        <hx-select-button formControlName="seat" [options]="seats" />
+      </hx-field>
+    </form>
     <div class="fields">
       <hx-field label="Nickname" error="Enter a nickname">
         <input hx-input required name="nickname" [(ngModel)]="nickname" />

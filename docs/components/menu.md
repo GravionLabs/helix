@@ -10,12 +10,12 @@
 <hx-menu [model]="items" ariaLabel="Account" />
 ```
 
-| Input / output | Type           | Default | Description                                                                                          |
-| -------------- | -------------- | ------- | ---------------------------------------------------------------------------------------------------- |
-| `model`        | `HxMenuItem[]` | `[]`    | The entries: label, icon, `routerLink`, `url`, `command`, `disabled`, `separator`, `badge`, `items`. |
-| `popup`        | `boolean`      | `false` | Open in an overlay with `toggle(event)` / `show(event)`; otherwise inline.                           |
-| `ariaLabel`    | `string`       |         | Name of the menu.                                                                                    |
-| `(triggered)`  | `HxMenuItem`   |         | An item was activated (after its `command`).                                                         |
+| Input / output | Type           | Default | Description                                                                                                      |
+| -------------- | -------------- | ------- | ---------------------------------------------------------------------------------------------------------------- |
+| `model`        | `HxMenuItem[]` | `[]`    | The entries: label, icon, `routerLink`, `url`, `command`, `disabled`, `separator`, `badge`, `shortcut`, `items`. |
+| `popup`        | `boolean`      | `false` | Open in an overlay with `toggle(event)` / `show(event)`; otherwise inline.                                       |
+| `ariaLabel`    | `string`       |         | Name of the menu.                                                                                                |
+| `(triggered)`  | `HxMenuItem`   |         | An item was activated (after its `command`).                                                                     |
 
 `toggle(event)`, `show(event)` and `hide()` control a popup; it opens at the element of the event.
 
@@ -26,6 +26,27 @@
 - **Accessibility:** the WAI-ARIA menu from the CDK: `role="menu"`, `menuitem`, `separator`, `group`; submenu items
   have `aria-haspopup="menu"` and `aria-expanded`. Put `aria-haspopup="menu"` on the button that opens a popup, and
   name an icon-only item with `ariaLabel`.
+
+## Shortcuts
+
+`shortcut` of an item takes an [`hxShortcut`](kbd.md) spec such as `'Mod+S'`. The item shows it as
+[`hx-kbd`](kbd.md) key caps at its end, labelled for the platform of the user, and has `aria-keyshortcuts`.
+
+The menu does not run the shortcut. The app's key handler tests the same spec and calls the same `command`:
+
+```ts
+protected readonly items: HxMenuItem[] = [{ label: 'Save', shortcut: 'Mod+S', command: () => this.save() }];
+private readonly saveShortcut = hxShortcut('Mod+S');
+
+// host: { '(document:keydown)': 'onKeydown($event)' }
+protected onKeydown(event: KeyboardEvent): void {
+  if (!this.saveShortcut.matches(event)) return;
+  event.preventDefault();
+  this.save();
+}
+```
+
+A spec that `hxShortcut` rejects (an unknown modifier, no key) throws when the item is rendered.
 
 ## Tokens
 

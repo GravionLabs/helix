@@ -9,6 +9,8 @@ export interface HxFieldContext {
   readonly control: Signal<Element | null>;
   /** The id for the focusable element, unless the control was given one. */
   readonly controlId: string;
+  /** The id of the field's label, for a control a `<label for>` does not name; `null` without a label. */
+  readonly labelId: Signal<string | null>;
   /** The ids of the hint and error texts that are shown. */
   readonly describedBy: Signal<string | null>;
   /** Whether the control shows as invalid; `null` when the field knows nothing about it. */
@@ -17,3 +19,11 @@ export interface HxFieldContext {
 }
 
 export const HX_FIELD = new InjectionToken<HxFieldContext>('HX_FIELD');
+
+/** What an `form[hxForm]` hands to the `hx-field`s inside it. */
+export interface HxFormContext {
+  /** Whether the form was submitted since it was created or last reset. */
+  readonly submitted: Signal<boolean>;
+}
+
+export const HX_FORM = new InjectionToken<HxFormContext>('HX_FORM');

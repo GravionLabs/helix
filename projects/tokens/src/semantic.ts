@@ -1,6 +1,15 @@
 // Semantic tokens: what the primitives mean (primary, surface, text, form field, overlay …), with the light and dark colour schemes.
 // Originally extracted from the Helix preset of the former helix-core; this file is the source now.
-import type { FontSizeScale, SpaceScale, TokenTree } from './types.ts';
+import type {
+  FontFamilyTokens,
+  FontSizeScale,
+  MeasureTokens,
+  ScrollbarColorTokens,
+  ScrollbarTokens,
+  SpaceScale,
+  TargetSizeTokens,
+  TokenTree,
+} from './types.ts';
 
 export const semantic = {
   transitionDuration: '0.2s',
@@ -14,6 +23,11 @@ export const semantic = {
   disabledOpacity: '0.6',
   iconSize: '1rem',
   anchorGutter: '2px',
+  // one family for the UI and one for code (ADR 0018); the Inter file is loaded by the application
+  fontFamily: {
+    sans: '"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif',
+    mono: 'ui-monospace, "SF Mono", menlo, monaco, consolas, monospace',
+  } satisfies FontFamilyTokens,
   // the type scale and the spacing scale (ADR 0009): rem, so the density scales them
   fontSize: {
     xs: '0.75rem',
@@ -34,6 +48,18 @@ export const semantic = {
     7: '1.75rem',
     8: '2rem',
   } satisfies SpaceScale,
+  // the widest running text (ADR 0025): `ch`, so it follows the font size of the element that uses it
+  measure: {
+    text: '80ch',
+  } satisfies MeasureTokens,
+  // the smallest interactive target (ADR 0026): px, so the compact density cannot shrink it
+  targetSize: {
+    min: '24px',
+  } satisfies TargetSizeTokens,
+  // the scrollbars of a desktop app (ADR 0028): applied by the helix-desktop stylesheet
+  scrollbar: {
+    width: 'thin',
+  } satisfies ScrollbarTokens,
   primary: {
     50: '{indigo.50}',
     100: '{indigo.100}',
@@ -165,6 +191,10 @@ export const semantic = {
         color: '{primary.700}',
         focusColor: '{primary.800}',
       },
+      scrollbar: {
+        thumbColor: '{surface.400}',
+        trackColor: '{surface.50}',
+      } satisfies ScrollbarColorTokens,
       mask: {
         background: 'rgba(0,0,0,0.4)',
         color: '{surface.200}',
@@ -299,6 +329,10 @@ export const semantic = {
         color: 'rgba(255,255,255,.87)',
         focusColor: 'rgba(255,255,255,.87)',
       },
+      scrollbar: {
+        thumbColor: '{surface.500}',
+        trackColor: '{surface.900}',
+      } satisfies ScrollbarColorTokens,
       mask: {
         background: 'rgba(0,0,0,0.6)',
         color: '{surface.200}',

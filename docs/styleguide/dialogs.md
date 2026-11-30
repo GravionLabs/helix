@@ -20,28 +20,32 @@ how a dialog is built from Helix parts. The fields inside it follow [forms.md](f
 
 The actions of a dialog are `hx-button`s in the footer.
 
-- Each button has the `hxDialogFooter` attribute itself. No wrapper element holds them: `--h-dialog-footer-gap` spaces
-  only the direct children of the footer.
+- Each button has the `hxDialogFooter` (or `hxDialogFooterStart`) attribute itself. No wrapper element holds them:
+  `--h-dialog-footer-gap` spaces only the direct children of the footer and of its start group.
 - A footer has exactly one primary action: the one `hx-button` with the filled `variant` and the `primary` severity
   (both the defaults). Every other button takes the `variant` and `severity` of its job in the
   [button hierarchy](components.md#button-hierarchy), so none of them is `primary` and filled.
-- Order in the template, which is the order on screen: secondary actions first, the primary action last.
+- Order in the template, which is the order on screen: secondary actions first, the primary action last. The
+  `hxDialogFooterStart` element is always at the start.
 - Cancel is `variant="text"` and `severity="secondary"`, never `danger`.
-- A destructive action is `severity="danger"` and names what it does ("Delete"). Next to a primary action it is
-  `variant="outlined"` and the first button of the footer, so Cancel stands between it and the primary action. A
-  dialog whose main action is destructive is a [confirmation](#confirmations).
+- A destructive action is `severity="danger"` and names what it does ("Delete").
+- A destructive action next to a primary action is `severity="danger"`, `variant="outlined"` and carries
+  `hxDialogFooterStart`; it sits apart at the start of the footer.
+- A dialog whose main action is destructive is a [confirmation](#confirmations). So is more than one destructive
+  action: a footer has one start group.
 - Every button but a submit button is `type="button"`.
 - The gap above the footer is the bottom of `--h-dialog-content-padding`. The app adds no margin, padding or spacer
   between content and footer.
 
 ```html
 <hx-dialog [(visible)]="open" header="Edit profile" size="md">
-  <form id="profile-form" [formGroup]="form" (ngSubmit)="save()">
+  <form hxForm id="profile-form" [formGroup]="form" (ngSubmit)="save()">
     <hx-field label="Name" required>
       <input hx-input formControlName="name" />
     </hx-field>
   </form>
 
+  <button hxDialogFooterStart hx-button type="button" variant="outlined" severity="danger" (click)="remove()">Delete</button>
   <button hxDialogFooter hx-button type="button" variant="text" severity="secondary" (click)="cancel()">Cancel</button>
   <button hxDialogFooter hx-button type="submit" form="profile-form" [loading]="saving()">Save</button>
 </hx-dialog>
@@ -67,29 +71,40 @@ gives the focus back when it closes.
 
 ## Escape and unsaved changes
 
-- Escape and the close button close the dialog (`closeOnEscape` and `closable`, both on by default). The app switches
-  them off only while closing would lose something.
+- Escape and the close button close the dialog (`closeOnEscape` and `closable`, both on by default).
 - `dismissableMask` stays off for a dialog with a form.
-- While the dialog has unsaved changes, `closeOnEscape` and `closable` are `false`, and Cancel asks through
-  `HxConfirmationService` before it closes. Once nothing is unsaved, both are on again.
+- A dialog with unsaved changes keeps Escape and the close button on and sets
+  [`canClose`](../components/dialog.md#ask-before-closing), which asks through `HxConfirmationService`
+  (`confirmAsync`, accept label Discard, `acceptSeverity: 'danger'`); Cancel calls the same guard.
 
 ```html
-<hx-dialog [(visible)]="open" header="Edit profile" [closable]="!form.dirty" [closeOnEscape]="!form.dirty">
+<hx-dialog [(visible)]="open" header="Edit profile" [canClose]="confirmDiscard">
 ```
 
 ```ts
-async cancel(): Promise<void> {
-  const discard =
-    !this.form.dirty ||
-    (await this.confirmation.confirmAsync({
-      header: 'Discard changes',
-      message: 'Your changes are not saved.',
-      acceptLabel: 'Discard',
-      rejectLabel: 'Keep editing',
-      acceptSeverity: 'danger',
-    }));
-  if (!discard) return;
+private readonly hxForm = viewChild.required(HxForm);
+
+// Escape and the close button leave the form as it was changed and submitted: reset both when the dialog opens
+show(): void {
   this.form.reset();
+  this.hxForm().reset();
+  this.open.set(true);
+}
+
+readonly confirmDiscard = (): boolean | Promise<boolean> =>
+  !this.form.dirty ||
+  this.confirmation.confirmAsync({
+    header: 'Discard changes',
+    message: 'Your changes are not saved.',
+    acceptLabel: 'Discard',
+    rejectLabel: 'Keep editing',
+    acceptSeverity: 'danger',
+  });
+
+async cancel(): Promise<void> {
+  if (!(await this.confirmDiscard())) return;
+  this.form.reset();
+  this.hxForm().reset();
   this.open.set(false);
 }
 ```
@@ -108,16 +123,8 @@ async cancel(): Promise<void> {
 
 ## Service dialogs
 
-`HxDialogService` opens a component in a dialog. It has no `size`, its component cannot fill the footer, and its
-`closeOnEscape` and `closable` are fixed when it opens. A dialog with actions, a form or a size class is therefore an
-`hx-dialog` in a template.
-
-## Not carried yet
-
-ADR 0008, decision 3: what Helix does not carry is no rule here.
-
-- `hx-dialog` does not ask before Escape or the close button discard changes; they are off instead:
-  [#1253](https://github.com/GravionLabs/helix/issues/1253).
-- The footer has no separate place at its start for a destructive action:
-  [#1255](https://github.com/GravionLabs/helix/issues/1255).
-- `HxDialogService` has no footer and no `size`: [#1254](https://github.com/GravionLabs/helix/issues/1254).
+[`HxDialogService`](../components/dialog.md#dialog-service) opens a component in a dialog. A dialog of
+`HxDialogService` follows the same footer and size rules: its component marks its buttons `hxDialogFooter` (or
+`hxDialogFooterStart`) and the caller sets `size`. The component imports `HxDialogFooter`. Its `closeOnEscape` and `closable` are fixed when it
+opens: a dialog that changes them while open is an `hx-dialog` in a template. Its config takes `canClose` too;
+`HxDialogRef.close()` does not ask it.

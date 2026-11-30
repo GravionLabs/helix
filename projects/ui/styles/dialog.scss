@@ -68,7 +68,16 @@
   padding: var(--h-dialog-footer-padding);
 }
 
-.hx-dialog-footer:empty {
+// The group of `hxDialogFooterStart`, apart from the end-aligned actions.
+.hx-dialog-footer-start {
+  display: flex;
+  gap: var(--h-dialog-footer-gap);
+  margin-inline-end: auto;
+}
+
+// An empty start group takes no room, and a footer with nothing else is not shown.
+.hx-dialog-footer-start:empty,
+.hx-dialog-footer:has(> .hx-dialog-footer-start:empty:only-child) {
   display: none;
 }
 
