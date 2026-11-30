@@ -191,6 +191,83 @@ expect(await all.isIndeterminate()).toBe(false);
 The text of a wrapping `<label>` is read from the `labels` of the input, so it needs an environment that returns DOM
 nodes from `getProperty`, as `TestbedHarnessEnvironment` does.
 
+## HxButtonHarness
+
+The harness of [`button[hx-button]` and `a[hx-button]`](button.md). Host selector:
+`button[hx-button], a[hx-button]`. The accessible name is the `aria-label`, else the trimmed text, so an icon-only
+button is found by its label; `aria-labelledby` is not resolved.
+
+| Filter     | Type               | Description                        |
+| ---------- | ------------------ | ---------------------------------- |
+| `text`     | `string \| RegExp` | The accessible name of the button. |
+| `disabled` | `boolean`          | Whether the button is disabled.    |
+
+| Method         | Returns   | Description                                                       |
+| -------------- | --------- | ----------------------------------------------------------------- |
+| `getText()`    | `string`  | The accessible name of the button.                                |
+| `isDisabled()` | `boolean` | Whether the element carries `disabled` or `aria-disabled="true"`. |
+| `click()`      | `void`    | Clicks the button; a disabled button ignores the click.           |
+| `focus()`      | `void`    | Focuses the button.                                               |
+
+```ts
+const save = await loader.getHarness(HxButtonHarness.with({ text: 'Save' }));
+expect(await save.isDisabled()).toBe(false);
+await save.click();
+```
+
+## HxSelectButtonHarness
+
+The harness of [`hx-select-button`](select-button.md). Host selector: `hx-select-button`. An option is named by the
+`aria-label` of its button, else its trimmed text, so the options of an icon-only control (an option template) are
+found by their labels.
+
+| Filter  | Type               | Description                                                       |
+| ------- | ------------------ | ----------------------------------------------------------------- |
+| `label` | `string \| RegExp` | The `aria-label` of the group; `aria-labelledby` is not resolved. |
+
+| Method                   | Returns    | Description                                                                      |
+| ------------------------ | ---------- | -------------------------------------------------------------------------------- |
+| `getOptions()`           | `string[]` | The accessible names of the options, in their order.                             |
+| `getSelected()`          | `string[]` | The names of the options with `aria-pressed="true"`; `[]` when none is selected. |
+| `select(name)`           | `void`     | Clicks the first matching option; throws when there is none or it is disabled.   |
+| `isOptionDisabled(name)` | `boolean`  | Whether the first matching option is disabled; throws when there is none.        |
+| `isDisabled()`           | `boolean`  | Whether the whole control is disabled (`hx-select-button-disabled`).             |
+
+`select` is a click: with `multiple` it toggles the option, and with a single choice a click on the selected option
+clears it unless `allowEmpty` is off. `name` is a `string \| RegExp`.
+
+```ts
+const alignment = await loader.getHarness(HxSelectButtonHarness.with({ label: 'Text alignment' }));
+
+await alignment.select('Align center');
+expect(await alignment.getSelected()).toEqual(['Align center']);
+```
+
+## HxToggleButtonHarness
+
+The harness of [`hx-toggle-button`](toggle-button.md). Host selector: `hx-toggle-button`.
+
+| Filter  | Type               | Description                              |
+| ------- | ------------------ | ---------------------------------------- |
+| `label` | `string \| RegExp` | The accessible name of the inner button. |
+
+| Method         | Returns   | Description                                                                                     |
+| -------------- | --------- | ----------------------------------------------------------------------------------------------- |
+| `getLabel()`   | `string`  | The `aria-label` of the inner button, else its trimmed text; `aria-labelledby` is not resolved. |
+| `isPressed()`  | `boolean` | `aria-pressed` of the button.                                                                   |
+| `toggle()`     | `void`    | Clicks the button; a disabled button ignores the click.                                         |
+| `isDisabled()` | `boolean` | Whether the button is disabled.                                                                 |
+
+Without an `ariaLabel` the name is the text of the current state (`onLabel` or `offLabel`), so it changes with a
+toggle.
+
+```ts
+const bold = await loader.getHarness(HxToggleButtonHarness.with({ label: 'Bold' }));
+
+await bold.toggle();
+expect(await bold.isPressed()).toBe(true);
+```
+
 ## HxDialogHarness
 
 The harness of an open dialog: the box (`hx-dialog-frame`) of [`hx-dialog`](dialog.md) and of the dialogs opened with
