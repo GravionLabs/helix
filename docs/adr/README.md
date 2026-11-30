@@ -34,6 +34,7 @@ that status line and links to later records.
 | [0025](0025-measure-token-for-running-text.md)                               | A measure token for the line length of running text                                      | proposed |
 | [0026](0026-minimum-target-size-token.md)                                    | A token for the minimum interactive target size                                          | proposed |
 | [0027](0027-footer-and-size-for-service-dialogs.md)                          | Footer and size for dialogs of `HxDialogService`                                         | proposed |
+| [0028](0028-scrollbar-tokens-for-desktop-apps.md)                            | Scrollbar tokens for desktop apps                                                        | proposed |
 
 Template:
 

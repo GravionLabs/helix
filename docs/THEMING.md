@@ -137,6 +137,22 @@ The value is in px, so the [density](#density) does not shrink it. The styleshee
 inside `hx-mobile-shell`, its drawer and `hx-bottom-bar`. An element the app draws as a target takes
 `min-block-size: var(--h-target-size-min)` and `min-inline-size: var(--h-target-size-min)`.
 
+## Scrollbars
+
+Three tokens in the semantic layer, decided in [ADR 0028](adr/0028-scrollbar-tokens-for-desktop-apps.md). `tokens.css`
+of helix-ui declares them; the stylesheet of helix-desktop applies them. A web app on helix-ui alone keeps the
+scrollbars of the browser.
+
+| Token (`--h-*`)         | Used for                    | Light         | Dark          |
+| ----------------------- | --------------------------- | ------------- | ------------- |
+| `scrollbar-width`       | `scrollbar-width` (keyword) | `thin`        | `thin`        |
+| `scrollbar-thumb-color` | the thumb                   | `surface.400` | `surface.500` |
+| `scrollbar-track-color` | the track                   | `surface.50`  | `surface.900` |
+
+Where the web view supports `scrollbar-color` (WebView2), the stylesheet sets `scrollbar-width` and `scrollbar-color`.
+WebKitGTK and WKWebView without it get `::-webkit-scrollbar` rules: the colors are the same tokens, the width is
+`--h-space-2`, so `scrollbar-width` changes nothing there. Override the tokens on `:root`.
+
 ## Font families
 
 Two tokens in the semantic layer, decided in [ADR 0018](adr/0018-font-family-tokens.md). `tokens.css` of helix-ui

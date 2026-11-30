@@ -213,6 +213,9 @@ describe('helix-ui tokens', () => {
     );
     expect(tokens).toContain('--h-measure-text:80ch;');
     expect(tokens).toContain('--h-target-size-min:24px;');
+    expect(tokens).toContain('--h-scrollbar-width:thin;');
+    expect(tokens).toContain('--h-scrollbar-thumb-color:var(--h-surface-400);');
+    expect(tokens).toContain('--h-scrollbar-track-color:var(--h-surface-50);');
   });
 });
 

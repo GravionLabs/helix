@@ -119,6 +119,8 @@ export function colorSpec() {
     ['field-border-invalid', '--h-form-field-invalid-border-color', 'Input border when invalid.'],
     ['field-placeholder', '--h-form-field-placeholder-color', 'Placeholder text.'],
     ['mask', '--h-mask-background', 'Backdrop behind a modal dialog.'],
+    ['scrollbar-thumb', '--h-scrollbar-thumb-color', 'Scrollbar thumb of a desktop app.'],
+    ['scrollbar-track', '--h-scrollbar-track-color', 'Scrollbar track of a desktop app.'],
     ['secondary', '--h-button-secondary-background', 'Secondary button fill: a quiet neutral.'],
     ['secondary-text', '--h-button-secondary-color', 'Text on a secondary button.'],
     ['contrast', '--h-button-contrast-background', 'Contrast button fill: the strongest neutral (near-black on light, white on dark).'],
