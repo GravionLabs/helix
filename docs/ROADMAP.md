@@ -4,7 +4,7 @@ Angular 22 UI ecosystem: vanilla components (`@gravionlabs/helix-ui`), an applic
 apps, code and Git views, Zod forms, AG Grid helpers and a lint preset, all on the Helix design tokens. Every package
 is released together with one version that follows Angular's major (`22.x`); the current release is `v22.12.0`
 (2026-11-29). The decisions behind each package are in the [ADR index](adr/README.md); what changed per release is in
-the [changelog](https://github.com/GravionLabs/helix/blob/main/CHANGELOG.md).
+the notes of the [GitHub Releases](https://github.com/GravionLabs/helix/releases).
 
 ## Released
 
@@ -51,7 +51,7 @@ on every push to `main` (a release), to the public npm registry under the `@grav
 
 ## History
 
-- **PrimeNG fork (2026-06 to 2026-09).** The components started as a vendored fork of
+- **PrimeNG fork (2026-07 to 2026-10).** The components started as a vendored fork of
   [PrimeNG](https://github.com/primefaces/primeng) 21.1.9 (`@gravionlabs/helix-core`, epics #201, #421), the shell
   was scaffolded from [sakai-ng](https://github.com/primefaces/sakai-ng). The workspace moved to Angular 22 with
   signals first (#233, #297) and the fork was cleaned up and renamed into the `@gravionlabs/helix-*` packages (#358).
