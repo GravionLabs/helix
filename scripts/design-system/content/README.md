@@ -40,7 +40,7 @@ Colour means something: `success`, `info`, `warn`, `help` and `danger` (muted gr
 ## Iconography
 
 The components draw their own glyphs (chevrons, check, close, search, calendar, the severity icons, …): stroke icons on a 24px grid, 2 units thick with round caps and joins, rendered as a CSS mask so they take the text colour or a token. No icon font is needed for them.
-An application's own icons are passed as CSS classes (`icon="pi pi-home"`); the shell and the demo use the **PrimeIcons** font (MIT) for that, 1rem by default, inheriting the text colour. The Helix mark (`assets/Logos`) is the double strand: two heavy strands of a double helix, white in front of faded, with three cyan rungs on an indigo tile. It is the icon of the demo and the docs site and carries its own ground, so one file serves light and dark surfaces. The shell's navigation rail still shows a stock double-helix glyph when an application sets no brand icon.
+An application's own icons are passed as CSS classes (`icon="pi pi-home"`); the shell and the demo use the **PrimeIcons** font (MIT) for that, 1rem by default, inheriting the text colour. The Helix mark (`assets/Logos`) is the double strand: two heavy strands of a double helix, white in front of faded, with three cyan rungs on an indigo tile. It is the icon of the demo and the docs site and carries its own ground, so one file serves light and dark surfaces. The shell's navigation rail shows the same shape in one ink (`helix-mark.svg`, in the primary colour) when an application sets no brand icon.
 
 ## Using it
 

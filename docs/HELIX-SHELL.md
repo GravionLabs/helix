@@ -191,7 +191,7 @@ Top-level shell that composes the nav rail, the content panel (page header plus 
 | `topbarActions`     | `HelixTopbarActionConfig[]` | default toolbar | Actions of the page header with their zone. Without input the [default toolbar](#topbar-actions) renders; `[]` renders no actions                                                                |
 | `alerts`            | `AlertItem[]`               | `[]`            | Items of the `alerts` action; the default toolbar shows alerts when there are any                                                                                                                |
 | `searchPlaceholder` | `string`                    | `'Search'`      | Placeholder of the `search` action                                                                                                                                                               |
-| `brandIcon`         | `string`                    | —               | Nav-rail brand icon: inline SVG (`<svg>…</svg>`) or URL to an SVG file. Falls back to the default helix icon                                                                                     |
+| `brandIcon`         | `string`                    | —               | Nav-rail brand icon: inline SVG (`<svg>…</svg>`) or URL to an SVG file. Falls back to the Helix mark                                                                                             |
 | `navStyle`          | `'sections' \| 'tree'`      | `'sections'`    | How `menu` maps onto the rail: top-level items with children as always-open section headings (`'sections'`), or as expandable folders (`'tree'`). See [`helixNavGroupsFromMenu`](#helixnavgroup) |
 | `navGroups`         | `HelixNavGroup[]`           | —               | Explicit nav groups; win over the mapped `menu`                                                                                                                                                  |
 
@@ -440,7 +440,7 @@ expandable item opens its children in a flyout on hover and on keyboard focus (a
 kept inside the viewport. Sections without an icon list their items directly.
 
 The rail's brand icon is customizable via the `brandIcon` input — pass an inline SVG
-(`<svg>…</svg>`) or a URL to an SVG file. Falls back to the default helix icon when
+(`<svg>…</svg>`) or a URL to an SVG file. Falls back to the Helix mark when
 not provided. The app title (`appTitle`) renders alongside regardless.
 
 #### Inputs
@@ -449,7 +449,7 @@ not provided. The app title (`appTitle`) renders alongside regardless.
 | ----------- | ----------------- | --------- | --------------------------------------------------------------------------------------------------------------------- |
 | `model`     | `HelixNavGroup[]` | `[]`      | Grouped navigation model — each group has an optional uppercase `section` label and a `HelixRouteMenuItem[]` of items |
 | `appTitle`  | `string`          | `'Helix'` | Application title shown in the brand area. Hidden when nav is collapsed                                               |
-| `brandIcon` | `string`          | —         | Brand icon: inline SVG (`<svg>…</svg>`) or URL to an SVG file. Falls back to the default hardcoded icon               |
+| `brandIcon` | `string`          | —         | Brand icon: inline SVG (`<svg>…</svg>`) or URL to an SVG file. Falls back to the Helix mark                           |
 
 #### `HelixNavGroup`
 

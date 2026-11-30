@@ -19,6 +19,7 @@ import { filter, Subject, takeUntil } from 'rxjs';
 import type { HelixRouteMenuItem } from '../../route-menu.model';
 import { LayoutStore } from '../../store/layout.store';
 import { HelixNavRailItem } from '../nav-rail-item/nav-rail-item';
+import { HelixMark } from './helix-mark';
 import type { HelixNavGroup } from './nav-rail.model';
 
 const GROUPS_STORAGE_KEY = 'helix.nav-rail.collapsed-groups';
@@ -48,7 +49,7 @@ function filterItems(items: HelixRouteMenuItem[], query: string): HelixRouteMenu
 @Component({
   selector: 'helix-nav-rail',
   standalone: true,
-  imports: [CommonModule, HelixNavRailItem, HxTooltip, RouterModule],
+  imports: [CommonModule, HelixMark, HelixNavRailItem, HxTooltip, RouterModule],
   templateUrl: './nav-rail.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './nav-rail.scss',
@@ -70,7 +71,7 @@ export class HelixNavRail implements OnInit, OnDestroy {
 
   /**
    * Brand icon: inline SVG (`<svg>…</svg>`) or URL to an SVG file.
-   * Falls back to the default hardcoded icon when not provided.
+   * Falls back to the Helix mark (`helix-mark.svg`) when not provided.
    */
   brandIcon = input<string>();
 

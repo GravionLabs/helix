@@ -90,10 +90,19 @@ describe('HelixNavRail', () => {
     expect(brandEl?.textContent).toContain('Acme');
   });
 
-  it('renders default SVG icon when brandIcon is not set', () => {
+  it('renders the Helix mark when brandIcon is not set', () => {
     fixture.detectChanges();
-    const svg = fixture.nativeElement.querySelector('.helix-nav-rail-brand svg');
-    expect(svg).toBeTruthy();
+    const svg = fixture.nativeElement.querySelector('.helix-nav-rail-brand helix-mark svg');
+    expect(svg?.getAttribute('viewBox')).toBe('0 0 24 24');
+    expect(svg?.getAttribute('stroke')).toBe('currentColor');
+    expect(svg?.getAttribute('aria-hidden')).toBe('true');
+    expect(svg?.querySelectorAll('path')).toHaveLength(3);
+  });
+
+  it('replaces the Helix mark with the brandIcon of the app', () => {
+    fixture.componentRef.setInput('brandIcon', '/assets/logo.svg');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('helix-mark')).toBeNull();
   });
 
   it('renders an img tag when brandIcon is a URL', () => {

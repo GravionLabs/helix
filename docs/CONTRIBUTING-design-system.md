@@ -17,15 +17,15 @@ The output is deterministic: a second run writes the same bytes. `pnpm test:scri
 checks the files against the type's grammar and caps, and fails when a preview uses a class that
 `bundle.css` does not define.
 
-| File                            | Comes from                                                                                    |
-| ------------------------------- | --------------------------------------------------------------------------------------------- |
-| `tokens.json`                   | `dist/tokens/helix.json` (`scripts/design-system/tokens.mjs`); values follow the Helix tokens |
-| `README.md`                     | `scripts/design-system/content/README.md` (hand-written brand book; names tokens, no values)  |
-| `components/bundle.css`         | resolved `--h-*` tokens + the components' real structural CSS (`bundle.mjs`)                  |
-| `components/<Name>/…`           | `scripts/design-system/previews.mjs`: markup captured from the demo, guidelines, selector     |
-| `components/Cover/preview.html` | `build.mjs`: palette blocks, a helix of dots and the name, all in tokens                      |
-| `fonts/*.woff2`                 | `@fontsource-variable/inter` (latin, variable); code uses the system monospace                |
-| `assets/Logos/…`                | the double strand, read from `apps/helix-demo/public/favicon.svg` (the icon of demo and site) |
+| File                            | Comes from                                                                                                              |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `tokens.json`                   | `dist/tokens/helix.json` (`scripts/design-system/tokens.mjs`); values follow the Helix tokens                           |
+| `README.md`                     | `scripts/design-system/content/README.md` (hand-written brand book; names tokens, no values)                            |
+| `components/bundle.css`         | resolved `--h-*` tokens + the components' real structural CSS (`bundle.mjs`)                                            |
+| `components/<Name>/…`           | `scripts/design-system/previews.mjs`: markup captured from the demo, guidelines, selector                               |
+| `components/Cover/preview.html` | `build.mjs`: palette blocks, a helix of dots and the name, all in tokens                                                |
+| `fonts/*.woff2`                 | `@fontsource-variable/inter` (latin, variable); code uses the system monospace                                          |
+| `assets/Logos/…`                | the double strand: the tile from `apps/helix-demo/public/favicon.svg`, the single ink from the shell's `helix-mark.svg` |
 
 To add a component: capture its markup from the demo (class names only, no Angular attributes), add an entry
 to `PREVIEWS` with `css` (the stylesheets of `projects/ui/styles` it needs, e.g. `'button'`) and run the build;
@@ -40,7 +40,7 @@ folder.
 **The Design System artifact** (the type "Design System" of the Artifact tool; Claude does it from a session in
 this repository: "sync the Helix Design System"):
 
-1. Upload `assets/Logos/helix-icon.svg` as an asset of the artifact (it is named by a record in the index).
+1. Upload `assets/Logos/helix-icon.svg` and `assets/Logos/helix-mark.svg` as assets of the artifact (it is named by a record in the index).
 2. Publish every other file under `project/` in one call (`tokens.json`, `README.md`, `components/**`,
    `fonts/**`, `assets/Logos/README.md`), the index `project/design-system.json` last (title `Helix`, namespace
    `Helix`, `assetGroups.Logos` with the uploaded ids, `lastChange` with the commit).
