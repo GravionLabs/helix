@@ -5,6 +5,7 @@
  * the harnesses in their tests only; the harnesses read the DOM and import no component of `@gravionlabs/helix-ui`.
  */
 
+export { HxCheckboxHarness, type HxCheckboxHarnessFilters } from './checkbox-harness';
 export { HxFieldHarness, type HxFieldHarnessFilters } from './field-harness';
 export {
   HxSelectHarness,
@@ -12,3 +13,4 @@ export {
   HxSelectOptionHarness,
   type HxSelectOptionHarnessFilters,
 } from './select-harness';
+export { HxSwitchHarness, type HxSwitchHarnessFilters } from './switch-harness';
