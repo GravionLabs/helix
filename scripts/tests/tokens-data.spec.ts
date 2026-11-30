@@ -182,6 +182,12 @@ describe('line length (ADR 0025)', () => {
   });
 });
 
+describe('target size (ADR 0026)', () => {
+  it('is one semantic token in px, the smallest target of WCAG 2.2 (2.5.8)', () => {
+    expect((helixTokens.semantic as Tree).targetSize).toEqual({ min: '24px' });
+  });
+});
+
 describe('palettes', () => {
   it('mutes the Tailwind scales of tailwind.ts exactly as palettes.ts holds them', () => {
     const tailwind = auraPrimitive(readFileSync(join(SRC, 'tailwind.ts'), 'utf8'));

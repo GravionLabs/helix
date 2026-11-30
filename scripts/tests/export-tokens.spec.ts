@@ -74,6 +74,17 @@ describe('the Helix tokens (projects/tokens)', () => {
     rmSync(dir, { recursive: true });
   });
 
+  it.each([false, true])('export the minimum target size to CSS and JSON (base: %s)', (base) => {
+    const dir = mkdtempSync(join(tmpdir(), 'tokens-'));
+    const { stem } = exportPreset('helix', { outDir: dir, base });
+    const css = readFileSync(join(dir, `${stem}.css`), 'utf8');
+    const json = JSON.parse(readFileSync(join(dir, `${stem}.json`), 'utf8'));
+    expect(css).toContain('--h-target-size-min:24px;');
+    expect(json.light['--h-target-size-min']).toBe('24px');
+    expect(json.dark['--h-target-size-min']).toBeUndefined();
+    rmSync(dir, { recursive: true });
+  });
+
   it.each([false, true])(
     'export the type and spacing scales to CSS and JSON (base: %s)',
     (base) => {

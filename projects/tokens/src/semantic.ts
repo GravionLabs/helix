@@ -5,6 +5,7 @@ import type {
   FontSizeScale,
   MeasureTokens,
   SpaceScale,
+  TargetSizeTokens,
   TokenTree,
 } from './types.ts';
 
@@ -49,6 +50,10 @@ export const semantic = {
   measure: {
     text: '80ch',
   } satisfies MeasureTokens,
+  // the smallest interactive target (ADR 0026): px, so the compact density cannot shrink it
+  targetSize: {
+    min: '24px',
+  } satisfies TargetSizeTokens,
   primary: {
     50: '{indigo.50}',
     100: '{indigo.100}',

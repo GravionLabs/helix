@@ -52,6 +52,36 @@ describe('settings stylesheet: line length (#1243)', () => {
   });
 });
 
+describe('desktop stylesheet: touch targets of the mobile shell (#1246)', () => {
+  it.each(['.hx-mobile-shell', '.hx-mobile-shell-drawer', '.hx-bottom-bar'])(
+    'sets the minimum target size of %s to 44px',
+    (selector) => {
+      expect(declarations(selector)).toContain('--h-target-size-min: 44px');
+    },
+  );
+
+  it('keeps the top bar as high as the token plus the safe area', () => {
+    expect(declarations('.hx-mobile-shell-bar')).toContain(
+      'min-height: calc(var(--h-target-size-min) + env(safe-area-inset-top, 0px))',
+    );
+  });
+
+  it.each([
+    '.hx-mobile-shell-menu',
+    '.hx-mobile-shell-drawer-body button',
+    '.hx-mobile-shell-drawer-body a',
+    '.hx-bottom-bar-item',
+  ])('sizes %s with the token', (selector) => {
+    const rules = declarations(selector);
+    expect(rules).toContain('min-width: var(--h-target-size-min)');
+    expect(rules).toContain('min-height: var(--h-target-size-min)');
+  });
+
+  it('writes 44px only where it sets the token', () => {
+    expect(css.match(/[\w-]+:[^;{}]*\b44px/g)).toEqual(['--h-target-size-min: 44px']);
+  });
+});
+
 describe('desktop stylesheet: inset layout of HxAppShell', () => {
   it('takes gap and radius from the helix-shell tokens, with fallbacks', () => {
     const shell = declarations('.hx-app-shell');

@@ -156,7 +156,7 @@ The 26 px bar at the top with `start`, `centre` (title) and `end` slots. It carr
 
 ## HxMobileShell and HxBottomBar
 
-The phone layout: the same views, a different shell. A top bar with the menu button, the content, a bottom bar and a drawer (`HxDrawer` of helix-ui) for the sidebar views. There is no status bar and no hover tooltip; every touch target is at least 44 pt.
+The phone layout: the same views, a different shell. A top bar with the menu button, the content, a bottom bar and a drawer (`HxDrawer` of helix-ui) for the sidebar views. There is no status bar and no hover tooltip; every touch target is at least 44 pt (`--h-target-size-min`, [Theming](THEMING.md#target-size)).
 
 ```html
 <hx-mobile-shell #shell [items]="items" [(activeId)]="viewId" [(drawerOpen)]="drawer" heading="Helix">
