@@ -32,6 +32,8 @@ const COMPOSITE_CONTROLS: Readonly<Record<string, string>> = {
   'hx-date-picker': '.hx-date-picker-input',
   'hx-date-time-picker': '.hx-date-time-picker-input',
   'hx-time-picker': '.hx-time-picker-input',
+  'hx-multi-select': '.hx-multi-select-trigger',
+  'hx-date-time-range-picker': '.hx-date-picker-input',
 };
 
 /** In document order a composite host comes before the elements in its template. */
@@ -46,8 +48,8 @@ interface ControlState {
 
 /**
  * A form field around one control (`hx-input`, `hx-checkbox`, `hx-radio`, `hx-switch`, `hx-select`,
- * `hx-input-number`, `hx-password`, `hx-auto-complete`, `hx-date-picker`, `hx-date-time-picker` or
- * `hx-time-picker`): the label, the hint, the error and the required marker, with `id`/`for`, `aria-describedby`,
+ * `hx-input-number`, `hx-password`, `hx-auto-complete`, `hx-date-picker`, `hx-date-time-picker`,
+ * `hx-time-picker`, `hx-multi-select` or `hx-date-time-range-picker`): the label, the hint, the error and the required marker, with `id`/`for`, `aria-describedby`,
  * `aria-invalid` and `aria-required` wired for it. The control stays what it is, in template-driven, reactive and
  * signal forms.
  *
@@ -86,6 +88,7 @@ export class HxField implements HxFieldContext, AfterContentChecked {
   readonly required = input(false, { transform: booleanAttribute });
 
   readonly controlId = nextId('hx-field-control');
+  protected readonly labelElementId = nextId('hx-field-label');
   protected readonly hintId = nextId('hx-field-hint');
   protected readonly errorId = nextId('hx-field-error');
 
@@ -117,6 +120,8 @@ export class HxField implements HxFieldContext, AfterContentChecked {
       message: state.errors()[0]?.message,
     };
   });
+
+  readonly labelId = computed(() => (this.label() ? this.labelElementId : null));
 
   readonly invalid = computed(() => {
     const state = this.#state();

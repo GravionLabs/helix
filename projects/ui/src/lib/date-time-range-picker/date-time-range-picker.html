@@ -2,17 +2,17 @@
   class="hx-date-picker hx-date-picker-has-icon hx-date-time-range-picker-control"
   [class.hx-date-picker-open]="open()"
   [class.hx-date-picker-disabled]="isDisabled()"
-  [class.hx-date-picker-invalid]="invalid()"
+  [class.hx-date-picker-invalid]="showsInvalid()"
 >
   <div class="hx-date-picker-field" cdkOverlayOrigin #origin="cdkOverlayOrigin">
     <input
-      #field
+      #textField
       type="text"
       [readOnly]="!typeable()"
       class="hx-date-picker-input"
       autocomplete="off"
       aria-haspopup="dialog"
-      [attr.id]="inputId() ?? null"
+      [attr.id]="inputId() ?? field()?.controlId ?? null"
       [placeholder]="placeholder()"
       [disabled]="isDisabled()"
       [value]="text()"
@@ -20,7 +20,9 @@
       [attr.aria-controls]="open() ? popupId : null"
       [attr.aria-label]="ariaLabel() ?? null"
       [attr.aria-labelledby]="ariaLabelledby() ?? null"
-      [attr.aria-invalid]="invalid() ? 'true' : null"
+      [attr.aria-describedby]="describedBy()"
+      [attr.aria-invalid]="showsInvalid() ? 'true' : null"
+      [attr.aria-required]="field()?.isRequired() ? 'true' : null"
       (input)="onTyping($event)"
       (change)="commitTyping()"
       (click)="onFieldClick()"

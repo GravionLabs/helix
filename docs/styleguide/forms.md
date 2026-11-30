@@ -7,7 +7,7 @@ built from Helix parts. Dialog layout is in [dialogs.md](dialogs.md).
 
 [`hx-field`](../components/form-field.md) holds one field control: `hx-input` (input or textarea), `hx-checkbox`,
 `hx-radio`, `hx-switch`, `hx-select`, `hx-input-number`, `hx-password`, `hx-auto-complete`, `hx-date-picker`,
-`hx-date-time-picker` or `hx-time-picker`.
+`hx-date-time-picker`, `hx-time-picker`, `hx-multi-select` or `hx-date-time-range-picker`.
 
 - Each of these controls sits in its own `hx-field` with a `label`. The label is visible; `aria-label` does not
   replace it.
@@ -28,16 +28,18 @@ built from Helix parts. Dialog layout is in [dialogs.md](dialogs.md).
 
 ### Controls outside `hx-field`
 
-`hx-field` does not wire other controls, such as `hx-multi-select`, `hx-date-time-range-picker`, `hx-slider` or
-`hx-input-group`.
+`hx-field` does not wire other controls, such as `hx-slider` or `hx-input-group`.
 
 - Each has a visible `<label for>` that points at its `inputId` (a native `hx-input` in a group: at its `id`).
 - Its error is an `hx-message severity="error"` below it, shown while the control is invalid and touched.
 
 ```html
-<label for="scopes">Scopes</label>
-<hx-multi-select inputId="scopes" formControlName="scopes" [options]="scopes" />
-@if (form.controls.scopes.touched && form.controls.scopes.errors; as errors) {
+<label for="amount">Amount</label>
+<hx-input-group>
+  <hx-input-group-addon>EUR</hx-input-group-addon>
+  <input hx-input id="amount" formControlName="amount" />
+</hx-input-group>
+@if (form.controls.amount.touched && form.controls.amount.errors; as errors) {
   <hx-message severity="error" variant="simple" size="small">{{ errors['Required'] }}</hx-message>
 }
 ```

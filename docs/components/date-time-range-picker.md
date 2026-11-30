@@ -31,6 +31,7 @@ to) and, below it, a time picker for the start and one for the end. It is built 
 | `showButtonBar`                                           | `boolean`                 | `false`                                          | A Clear button (empties the range being edited) beside Cancel and Submit.                  |
 | `disabled`, `invalid`                                     | `boolean`                 | `false`                                          |                                                                                            |
 | `ariaLabel`, `ariaLabelledby`                             | `string`                  |                                                  | Name of the field and the popup.                                                           |
+| `ariaDescribedby`                                         | `string \| null`          |                                                  | Id of a text that describes the text field (`aria-describedby`).                           |
 
 ## Exports
 

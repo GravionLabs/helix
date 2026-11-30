@@ -9,6 +9,8 @@ export interface HxFieldContext {
   readonly control: Signal<Element | null>;
   /** The id for the focusable element, unless the control was given one. */
   readonly controlId: string;
+  /** The id of the field's label, for a control a `<label for>` does not name; `null` without a label. */
+  readonly labelId: Signal<string | null>;
   /** The ids of the hint and error texts that are shown. */
   readonly describedBy: Signal<string | null>;
   /** Whether the control shows as invalid; `null` when the field knows nothing about it. */
