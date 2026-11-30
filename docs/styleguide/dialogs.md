@@ -67,28 +67,35 @@ gives the focus back when it closes.
 
 ## Escape and unsaved changes
 
-- Escape and the close button close the dialog (`closeOnEscape` and `closable`, both on by default). The app switches
-  them off only while closing would lose something.
+- Escape and the close button close the dialog (`closeOnEscape` and `closable`, both on by default).
 - `dismissableMask` stays off for a dialog with a form.
-- While the dialog has unsaved changes, `closeOnEscape` and `closable` are `false`, and Cancel asks through
-  `HxConfirmationService` before it closes. Once nothing is unsaved, both are on again.
+- A dialog with unsaved changes keeps Escape and the close button on and sets
+  [`canClose`](../components/dialog.md#ask-before-closing), which asks through `HxConfirmationService`
+  (`confirmAsync`, accept label Discard, `acceptSeverity: 'danger'`); Cancel calls the same guard.
 
 ```html
-<hx-dialog [(visible)]="open" header="Edit profile" [closable]="!form.dirty" [closeOnEscape]="!form.dirty">
+<hx-dialog [(visible)]="open" header="Edit profile" [canClose]="confirmDiscard">
 ```
 
 ```ts
+// Escape and the close button leave the form as it was changed: reset it when the dialog opens
+show(): void {
+  this.form.reset();
+  this.open.set(true);
+}
+
+readonly confirmDiscard = (): boolean | Promise<boolean> =>
+  !this.form.dirty ||
+  this.confirmation.confirmAsync({
+    header: 'Discard changes',
+    message: 'Your changes are not saved.',
+    acceptLabel: 'Discard',
+    rejectLabel: 'Keep editing',
+    acceptSeverity: 'danger',
+  });
+
 async cancel(): Promise<void> {
-  const discard =
-    !this.form.dirty ||
-    (await this.confirmation.confirmAsync({
-      header: 'Discard changes',
-      message: 'Your changes are not saved.',
-      acceptLabel: 'Discard',
-      rejectLabel: 'Keep editing',
-      acceptSeverity: 'danger',
-    }));
-  if (!discard) return;
+  if (!(await this.confirmDiscard())) return;
   this.form.reset();
   this.open.set(false);
 }
@@ -110,14 +117,12 @@ async cancel(): Promise<void> {
 
 `HxDialogService` opens a component in a dialog. It has no `size`, its component cannot fill the footer, and its
 `closeOnEscape` and `closable` are fixed when it opens. A dialog with actions, a form or a size class is therefore an
-`hx-dialog` in a template.
+`hx-dialog` in a template. Its config takes `canClose` too; `HxDialogRef.close()` does not ask it.
 
 ## Not carried yet
 
 ADR 0008, decision 3: what Helix does not carry is no rule here.
 
-- `hx-dialog` does not ask before Escape or the close button discard changes; they are off instead:
-  [#1253](https://github.com/GravionLabs/helix/issues/1253).
 - The footer has no separate place at its start for a destructive action:
   [#1255](https://github.com/GravionLabs/helix/issues/1255).
 - `HxDialogService` has no footer and no `size`: [#1254](https://github.com/GravionLabs/helix/issues/1254).
