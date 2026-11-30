@@ -1,0 +1,19 @@
+:host {
+  display: block;
+}
+
+hx-button {
+  margin: 0;
+}
+
+.button {
+  margin: 0;
+}
+
+hx-select .input,
+#textarea,
+.x-progress,
+[aria-label='Close button'],
+hx-field::part(input) {
+  margin: 0;
+}
