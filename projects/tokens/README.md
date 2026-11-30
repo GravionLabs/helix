@@ -2,7 +2,7 @@
 
 The Helix design tokens as plain data. This is the source of every `--h-*` CSS variable of `helix-ui`, the
 docs site and the Design System: the token resolver turns this data into CSS and JSON at build time
-([retire-helix-core plan](../../docs/migrations/retire-helix-core.md), feature "Helix token source").
+(see [ADR 0002](../../docs/adr/0002-retire-helix-core.md)).
 It is not an npm package and has no build: Node scripts import the `.ts` files directly.
 
 ## Layers
@@ -11,7 +11,7 @@ It is not an npm package and has no build: Node scripts import the `.ts` files d
 | -------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/primitive.ts`         | primitive | radii, the colour scales (muted Helix scales from `palettes.ts`, the neutral scales of Aura)                                                       |
 | `src/semantic.ts`          | semantic  | what the primitives mean: `primary`, `surface`, `text`, `formField`, `overlay`, … with `colorScheme.light` and `colorScheme.dark`                  |
-| `src/components/<name>.ts` | component | the token set of one component (`button`, `select`, `datatable`, …), 88 in total; `components/index.ts` lists them in the order the CSS is emitted |
+| `src/components/<name>.ts` | component | the token set of one component (`button`, `select`, `datatable`, …), 91 in total; `components/index.ts` lists them in the order the CSS is emitted |
 | `src/palettes.ts`          | –         | the muted colour scales, **generated** (see below)                                                                                                 |
 | `src/tailwind.ts`          | –         | the unmuted Tailwind scales the generator reads                                                                                                    |
 | `src/index.ts`             | –         | `helixTokens = { primitive, semantic, components }` and `palettes`                                                                                 |
@@ -66,5 +66,5 @@ that order is part of the contract, because the CSS of the golden snapshot depen
 
 ```bash
 npx tsc -p projects/tokens     # types (pnpm lint:tokens)
-pnpm test:scripts              # data, palettes, equality with the preset
+pnpm test:scripts              # data, palettes, resolver output against the golden files
 ```

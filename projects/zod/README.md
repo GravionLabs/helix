@@ -3,29 +3,34 @@
 Zod v4 adapter for Helix forms. The validators and their keys come from `@gravionlabs/helix-ui/validators`. Two independent features:
 
 1. **Reactive-forms validator bridge** — `HelixZodValidators.fromZod()` converts a Zod field schema into an Angular `ValidatorFn` that emits `ValidatorKey`-keyed `ValidationErrors` — compatible with `HelixFormField` of `@gravionlabs/helix-shell` and anything else that reads `control.errors`.
-2. **Dynamic forms** — `HelixDynamicForm` generates a complete, validated form from a single annotated Zod object schema, built on Angular's experimental signal forms (`@angular/forms/signals`, requires Angular **≥ 21.2**).
+2. **Dynamic forms** — `HelixDynamicForm` generates a complete, validated form from a single annotated Zod object schema, built on Angular's signal forms (`@angular/forms/signals`).
 
 ---
 
+## Installation
+
+```bash
+npm install @gravionlabs/helix-zod zod
+```
+
 ## Peer Dependencies
 
-| Package                                                | Version                                  |
-| ------------------------------------------------------ | ---------------------------------------- |
-| `zod`                                                  | `^4.0.0`                                 |
-| `@gravionlabs/helix-ui`                                | `>=0.1.0` (the `validators` entry point) |
-| `@angular/core` / `@angular/common` / `@angular/forms` | `>=21` (dynamic forms: `>=21.2`)         |
+| Package                                                | Version   |
+| ------------------------------------------------------ | --------- |
+| `@angular/core` / `@angular/common` / `@angular/forms` | `>=22`    |
+| `@gravionlabs/helix-ui`                                | `>=0.1.0` |
+| `@gravionlabs/helix-shell`                             | `>=22`    |
+| `zod`                                                  | `^4.0.0`  |
 
 ---
 
 ## Styles
 
-The built-in widgets draw their fields with `@gravionlabs/helix-ui` (`input[hx-input]`, `hx-input-number`, `hx-select`, `input[hx-checkbox]`, `button[hx-button]`) and the field frame (label, hint, error) with `@gravionlabs/helix-shell`. They have no styles of their own for the controls: the app must load the helix-ui styles and tokens (`@gravionlabs/helix-ui/styles.css` and `tokens.css`, see the helix-ui README) or the fields render unstyled.
+The built-in widgets draw their fields with `@gravionlabs/helix-ui` (`input[hx-input]`, `hx-input-number`, `hx-select`, `input[hx-checkbox]`, `button[hx-button]`) and the field frame (label, hint, error) with `@gravionlabs/helix-shell`. They have no styles of their own for the controls: the app must load the helix-ui styles and tokens (`@gravionlabs/helix-ui/styles.css` and `tokens.css`, see the helix-ui README) or the fields render unstyled. The shell, a peer, also needs the PrimeIcons stylesheet for its own icons (see the helix-shell README).
 
 ---
 
 ## Dynamic Forms from Zod Schemas
-
-> Built on `@angular/forms/signals`, which is **experimental** — minor Angular releases may introduce breaking API changes.
 
 ### Quick start
 
@@ -64,7 +69,7 @@ Validation runs through signal forms' `validateStandardSchema` against the whole
 | `z.string()`               | `text` (`z.email()` → `email`)                                   |
 | `z.number()` / `z.int()`   | `number`                                                         |
 | `z.boolean()`              | `checkbox`                                                       |
-| `z.date()`                 | `date` (`Date                                                    | null` model) |
+| `z.date()`                 | `date` (`Date \| null` model)                                    |
 | `z.enum()` / `z.literal()` | `select`                                                         |
 | `z.array()`                | `array` (add/remove UI)                                          |
 | `z.object()`               | `object` (fieldset recursion)                                    |
@@ -99,23 +104,7 @@ Custom widgets extend `HelixFieldWidgetBase` (inputs `field` + `descriptor`, com
 
 ---
 
-## Installation
-
-This is a workspace library — no `npm install` needed. The path alias is already registered in `tsconfig.json`:
-
-```json
-"@gravionlabs/helix-zod": ["./projects/zod/src/public-api.ts"]
-```
-
-Import directly in your application:
-
-```ts
-import { HelixZodValidators } from '@gravionlabs/helix-zod';
-```
-
----
-
-## Quick Start
+## Reactive-Forms Bridge
 
 ```ts
 import { z } from 'zod';
@@ -369,29 +358,7 @@ Tests are written with [Vitest](https://vitest.dev) and cover all mapped issue c
 
 ---
 
-## Architecture Notes
+## Scope
 
-This library is the `@gravionlabs/helix-zod` portion of the broader Zod integration architecture documented in [`ZOD_ARCHITECTURE_HELIX.md`](../../ZOD_ARCHITECTURE_HELIX.md) at the repo root. The arch doc also covers:
-
-- App-level patterns: domain schemas, `UserSchema.shape`, schema composition
-- REST endpoint validation with `HttpClient` and `httpResource`
-- Luxon `IsoDateTime` transform schema
-- Environment config validation at startup
-- Generic `zodFieldValidator` (framework-agnostic, no `ValidatorKey` dependency)
-
-Those patterns live in your application (`src/app/schemas/`, `src/app/api/`, etc.) — this library provides only the Angular `ValidatorFn` bridge.
-
-### Implementation vs Architecture Plan
-
-The library fully implements the `helix-zod` scope defined in `ZOD_ARCHITECTURE_HELIX.md §6b`:
-
-| Plan item                                                 | Status                           |
-| --------------------------------------------------------- | -------------------------------- |
-| `ZodHelixOptions` interface (`fallbackKey`, `allowEmpty`) | Implemented                      |
-| `HelixZodValidators.fromZod()` factory                    | Implemented                      |
-| Full Zod v4 issue → `ValidatorKey` mapping                | Implemented                      |
-| `allowEmpty = true` default mirroring `Validators`        | Implemented                      |
-| `ngDevMode` throw on unmapped issue without `fallbackKey` | Implemented                      |
-| Silent skip in production builds                          | Implemented                      |
-| `z.array().min()` → `MinLength`                           | Implemented                      |
-| App-level patterns (schemas, API services, Luxon)         | Out of scope — application layer |
+App-level patterns (domain schemas, response validation, configuration checks at startup) live in your application; the
+reactive-forms bridge provides only the Angular `ValidatorFn`.

@@ -1,8 +1,7 @@
 # @gravionlabs/helix-shell
 
-Angular application shell for [Helix](../../README.md), extending
-[sakai-ng](https://github.com/primefaces/sakai-ng) with
-[NgRx Signal Store](https://ngrx.io/guide/signals) for state management.
+Angular application shell for [Helix](../../README.md): layout, pages and UI blocks built on
+`@gravionlabs/helix-ui`, with [NgRx Signal Store](https://ngrx.io/guide/signals) for state management.
 
 ## Features
 
@@ -11,6 +10,7 @@ Angular application shell for [Helix](../../README.md), extending
 - 🗃️ **NgRx Signal Store** — `LayoutStore` for theme, menu, and dark-mode state
 - 🔐 **Auth & error pages** — login, error, access-denied, not-found, with lazy route config
 - 🚀 **Landing widgets** — hero, features, highlights, pricing, footer sections
+- 🧱 **UI blocks** — `HelixPageHeader`, `HelixStatCard`, `HelixEmptyState`, `HelixBadge`, `HelixEnvironmentBadge`
 - 📝 **Form infrastructure** — `HelixFormField` (label, hint, touched-gated error); the validators come from `@gravionlabs/helix-ui/validators`
 - 🎨 **Helix theming** — dark mode, primary colour and surface through the theme service of helix-ui (`provideHxTheme`), with View Transitions
 - 📦 **Standalone components** — no NgModule required
@@ -18,13 +18,19 @@ Angular application shell for [Helix](../../README.md), extending
 ## Installation
 
 ```bash
-npm install @gravionlabs/helix-shell
+npm install @gravionlabs/helix-shell primeicons
 ```
 
 ### Peer Dependencies
 
-`@angular/core >=22`, `@angular/router >=22`, `@ngrx/signals >=21`, `@gravionlabs/helix-ui >=0.1.0` (and its own
-peers, `@angular/cdk` and `@angular/forms`), `primeicons >=7`.
+`@angular/common >=22`, `@angular/core >=22`, `@angular/router >=22`, `@ngrx/signals >=21`,
+`@gravionlabs/helix-ui >=0.1.0` (and its own peers, such as `@angular/cdk` and `@angular/forms`), `primeicons >=7`.
+
+### PrimeIcons
+
+The shell requires the PrimeIcons stylesheet, `primeicons/primeicons.css`: its templates draw their icons with
+`pi pi-*` classes, and the icons you pass to it (menu entries, stat cards, badges) use the same classes. The shell
+stylesheet does not include it; without it the icons are missing.
 
 ## Setup
 
@@ -45,6 +51,8 @@ export const appConfig: ApplicationConfig = {
 /* styles.css: the shell draws its buttons, fields, breadcrumb and tooltips with helix-ui */
 @import "@gravionlabs/helix-ui/styles.css";
 @import "@gravionlabs/helix-ui/tokens.css";
+/* the icon font of the shell */
+@import "primeicons/primeicons.css";
 ```
 
 ```typescript
@@ -72,6 +80,7 @@ app's global styles, since Tailwind's content scanning does not look inside
 "styles": [
   "node_modules/@gravionlabs/helix-shell/styles.css",
   "node_modules/@gravionlabs/helix-shell/globals.css",
+  "node_modules/primeicons/primeicons.css", // unless your stylesheet imports it, as above
   "src/styles.scss"
 ]
 ```
