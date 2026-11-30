@@ -25,6 +25,20 @@ const PANELS = [
   '.hx-app-shell-body > [slot="panel"]',
 ];
 
+describe('desktop stylesheet: UI font (#1247)', () => {
+  it('gives the body the font family token in the base layer', () => {
+    expect(css).toMatch(
+      /@layer base \{\s*body \{\s*font-family: var\(--h-font-family-sans\);\s*\}\s*\}/,
+    );
+  });
+
+  it('lets the font of the settings win, with an unlayered rule only while it is set', () => {
+    expect(declarations('html[style*="--hx-font-family"] body')).toContain(
+      'font-family: var(--hx-font-family)',
+    );
+  });
+});
+
 describe('desktop stylesheet: inset layout of HxAppShell', () => {
   it('takes gap and radius from the helix-shell tokens, with fallbacks', () => {
     const shell = declarations('.hx-app-shell');

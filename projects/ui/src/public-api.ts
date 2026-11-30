@@ -103,6 +103,7 @@ export {
 export {
   HX_DIALOG_DATA,
   HxDialog,
+  type HxDialogCloseReason,
   type HxDialogConfig,
   type HxDialogPosition,
   HxDialogRef,
@@ -162,7 +163,14 @@ export {
 } from './lib/internal/quick-select/quick-select';
 export { HxKbd, type HxKbdSeparator, type HxKbdSize } from './lib/kbd/kbd';
 export { type HxShortcut, hxShortcut } from './lib/kbd/shortcut';
-export { HxList, type HxListRole, HxListRow, type HxListRowCurrent } from './lib/list/list';
+export {
+  HxList,
+  HxListItem,
+  type HxListRole,
+  HxListRow,
+  HxListRowAction,
+  type HxListRowCurrent,
+} from './lib/list/list';
 export { HxListbox } from './lib/listbox/listbox';
 export { HxMenu, type HxMenuPoint } from './lib/menu/menu';
 export type { HxMenuItem, HxMenuItemCommandEvent } from './lib/menu-item';
@@ -257,7 +265,11 @@ export {
   type HxToastSeverity,
 } from './lib/toast/message-service';
 export { HxToast, HxToastItem, type HxToastPosition } from './lib/toast/toast';
-export { HxToggleButton, type HxToggleButtonSize } from './lib/toggle-button/toggle-button';
+export {
+  HxToggleButton,
+  HxToggleButtonIcon,
+  type HxToggleButtonSize,
+} from './lib/toggle-button/toggle-button';
 export { HxToolbar } from './lib/toolbar/toolbar';
 export { HxTooltip, type HxTooltipEvent, type HxTooltipPosition } from './lib/tooltip/tooltip';
 export {

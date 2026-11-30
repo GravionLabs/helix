@@ -31,7 +31,7 @@ A deviation needs a reason in the PR. Names are those of `@gravionlabs/helix-ui`
 
 ## Typography and spacing
 
-- UI text is `--helix-font-sans`, code `--helix-font-mono` (apps with the `helix-shell` stylesheet).
+- UI text is `--h-font-family-sans`, code `--h-font-family-mono`; no app sets another `font-family`.
 - Every `font-size` is a `--h-font-size-*` step; a screen uses at most four of them.
 - Body text is `--h-font-size-sm` or larger; `--h-font-size-xs` is for secondary text such as row meta.
 - Gaps, padding and margins are `--h-space-*` steps.
@@ -80,7 +80,7 @@ A deviation needs a reason in the PR. Names are those of `@gravionlabs/helix-ui`
 ## Enforcement
 
 - [`@gravionlabs/helix-lint`](../LINT.md) blocks in CI: Stylelint (no hex, no raw color functions, font sizes from
-  the scale) and the template rule `helix/no-raw-control`.
+  the scale, no raw control type selectors) and the template rule `helix/no-raw-control`.
 - Every exception is a `helixAllow` entry with a reason.
 - What lint cannot check is reviewed; a review finding blocks only when an acceptance criterion names it.
 - Read [ux-review-rubric.md](ux-review-rubric.md) when you review a UI change: its questions and fixed output.

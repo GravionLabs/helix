@@ -20,7 +20,7 @@ that follows the rules of [forms.md](forms.md) and [dialogs.md](dialogs.md); the
 | Two `hxDialogFooter` buttons: Cancel (text, secondary), then "Clone"       | [Footer](dialogs.md#footer)                                         |
 | The URL is the first tabbable element of the content, no `focus()` call    | [Default focus](dialogs.md#default-focus)                           |
 | `<form id>` and `type="submit"` with `form`: Enter submits                 | [Enter](dialogs.md#enter)                                           |
-| Escape closes; with changes it is off and Cancel asks                      | [Escape and unsaved changes](dialogs.md#escape-and-unsaved-changes) |
+| `canClose`: Escape, the close button and Cancel ask before changes go      | [Escape and unsaved changes](dialogs.md#escape-and-unsaved-changes) |
 | "Discard" and "Keep editing", `acceptSeverity: 'danger'`                   | [Confirmations](dialogs.md#confirmations)                           |
 | The result is a toast                                                      | [Which element for what](ux-rules.md#which-element-for-what)        |
 
@@ -34,8 +34,7 @@ The button that opens the dialog is `<button hx-button type="button" (click)="sh
   size="md"
   [visible]="open()"
   (visibleChange)="open.set($event)"
-  [closable]="!form.dirty"
-  [closeOnEscape]="!form.dirty"
+  [canClose]="confirmDiscard"
 >
   <form id="clone-vault-form" class="form" [formGroup]="form" (ngSubmit)="clone()">
     <hx-field
@@ -162,17 +161,24 @@ export class FormPatternsDemo {
     }, CLONE_DURATION_MS);
   }
 
-  async cancel(): Promise<void> {
-    const discard =
+  /** The `canClose` guard: Escape, the close button and Cancel all ask it. */
+  readonly confirmDiscard = (): boolean | Promise<boolean> => {
+    // a running clone cannot be discarded
+    if (this.saving()) return false;
+    return (
       !this.form.dirty ||
-      (await this.#confirmation.confirmAsync({
+      this.#confirmation.confirmAsync({
         header: 'Discard changes',
         message: 'The vault is not cloned yet.',
         acceptLabel: 'Discard',
         rejectLabel: 'Keep editing',
         acceptSeverity: 'danger',
-      }));
-    if (!discard) return;
+      })
+    );
+  };
+
+  async cancel(): Promise<void> {
+    if (!(await this.confirmDiscard())) return;
     this.form.reset();
     this.open.set(false);
   }

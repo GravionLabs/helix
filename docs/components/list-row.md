@@ -58,7 +58,46 @@ The list does not change `selected` or `current`: the app sets them, e.g. in the
 | `.hx-list-row-label` | The label; it truncates with an ellipsis                  |
 | `.hx-list-row-meta`  | Trailing text or [badge](badge.md)                        |
 
-A row is one button or link: put no other buttons, links or fields inside it.
+A row is one button or link: put no other buttons, links or fields inside it. A second action goes next to it, see
+[Row actions](#row-actions).
+
+## Row actions
+
+Wrap the row and its actions in an `hxListItem`. The row grows, the actions sit at the end of the line.
+
+```html
+<hx-list aria-label="Recent files">
+  @for (file of files(); track file) {
+    <div hxListItem>
+      <button hx-list-row type="button" (click)="open(file)">
+        <span class="hx-list-row-label">{{ file }}</span>
+      </button>
+      <button
+        hx-button
+        hxListRowAction
+        type="button"
+        iconOnly
+        size="small"
+        variant="text"
+        severity="danger"
+        [attr.aria-label]="'Remove ' + file"
+        [hx-tooltip]="'Remove ' + file"
+        (click)="remove(file)"
+      >
+        <span class="hx-button-icon pi pi-times" aria-hidden="true"></span>
+      </button>
+    </div>
+  }
+</hx-list>
+```
+
+- Import `HxListItem` and `HxListRowAction` with `HxList` and `HxListRow`. An item holds one row.
+- An action is an icon-only `hx-button` with an `aria-label` and an `hx-tooltip`. It gets `tabindex="-1"`: the
+  keyboard reaches it with Arrow Right.
+- Actions work only in an `hx-list` with `role="list"`. In a `listbox` they log an error in dev mode, because an
+  option cannot hold a button.
+- To hide a row with its actions, set `hidden` on the item.
+- An action that removes its row also removes the focus: move it to another row when the user should go on there.
 
 ## Keyboard
 
@@ -68,6 +107,18 @@ A row is one button or link: put no other buttons, links or fields inside it.
 | Arrow Down / Arrow Up | Moves to the next or previous row; no wrapping.         |
 | Home / End            | Moves to the first or last row.                         |
 | Enter / Space         | Activates the row (a link: Enter), as the element does. |
+
+With [row actions](#row-actions):
+
+| Key                   | Action                                                                  |
+| --------------------- | ----------------------------------------------------------------------- |
+| Arrow Right           | From the row to its first action, then to the next action; no wrapping. |
+| Arrow Left            | To the previous action; from the first action back to the row.          |
+| Escape                | From an action back to the row.                                         |
+| Arrow Down / Arrow Up | From an action to the next or previous row.                             |
+| Enter / Space         | On an action: activates it.                                             |
+
+Disabled and `hidden` actions are skipped. The keys are not mirrored in right-to-left layouts.
 
 The tab stop is the row focused last; before that the current row, else the selected row, else the first one.
 Rows that are `disabled`, `aria-disabled="true"` or `hidden` are skipped. For a disabled link, remove its `href` or

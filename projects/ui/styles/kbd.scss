@@ -39,7 +39,7 @@
   border-radius: var(--h-kbd-border-radius);
   background: var(--hx-kbd-background);
   color: var(--hx-kbd-color);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--h-font-family-mono);
   font-size: var(--hx-kbd-font-size);
   line-height: 1;
 }

@@ -1,6 +1,8 @@
-// The Stylelint config of the Helix lint preset (ADR 0008, ADR 0009): colors and font sizes come from the tokens.
+// The Stylelint config of the Helix lint preset (ADR 0008, ADR 0009): colors and font sizes come from the tokens, and
+// app styles do not select a raw form control by its type.
 // No `extends` and no formatting rules: an app adds the preset next to its own base config.
 import { assertAllowEntry } from './allow.mjs';
+import { HELIX_CONTROLS } from './rules/no-raw-control.mjs';
 
 /** A type scale token, without a fallback value. */
 const TOKEN = String.raw`var\(\s*--h-font-size-[a-z0-9]+\s*\)`;
@@ -14,12 +16,33 @@ const FONT_SIZES = [
   ),
 ];
 
+/**
+ * A raw control used as a type selector: at the start of a compound, so `.button`, `#input`, `hx-select`, `::part(button)`
+ * and attribute values pass. The first group is the element.
+ */
+const CONTROL_SELECTOR = new RegExp(
+  // skips attribute selectors as a whole
+  String.raw`^(?:\[(?:"[^"]*"|'[^']*'|[^\]"'])*\]|[^["'])*?` +
+    String.raw`(?<![^\s>+~,(])(?<!::part\()(${Object.keys(HELIX_CONTROLS).join('|')})(?![\w-])`,
+  'i',
+);
+
+/** Names the Helix primitives that replace the control (`HELIX_CONTROLS` of rules/no-raw-control.mjs). */
+function controlMessage(selector) {
+  const element = CONTROL_SELECTOR.exec(selector)[1].toLowerCase();
+  const { directives, component } = HELIX_CONTROLS[element];
+  const primitives = (component ? [component] : directives).map((name) => `\`${name}\``);
+  return `Raw \`${element}\` type selector in "${selector}": use ${primitives.join(' or ')} instead of styling the raw control.`;
+}
+
 /** @type {import('stylelint').Config} */
 export default {
   rules: {
     'color-no-hex': true,
     'function-disallowed-list': ['rgb', 'rgba', 'hsl', 'hsla'],
     'declaration-property-value-allowed-list': { 'font-size': FONT_SIZES },
+    // Stylelint has no list rule for type selectors, so a pattern over each selector of a list
+    'selector-disallowed-list': [[CONTROL_SELECTOR], { splitList: true, message: controlMessage }],
   },
 };
 

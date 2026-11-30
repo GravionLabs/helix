@@ -470,6 +470,13 @@
   }
 }
 
+/* The UI font of a desktop app (ADR 0018). In the base layer, so a `body` rule of the page wins. */
+@layer base {
+  body {
+    font-family: var(--h-font-family-sans);
+  }
+}
+
 /* The UI font chosen in the settings (`provideHxSettings`). Unlayered and only while it is set, so it wins over
    the font of the page and changes nothing otherwise. */
 html[style*="--hx-font-family"] body {

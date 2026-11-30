@@ -233,7 +233,7 @@ providers: [provideHxTheme({ storageKey: 'my-app-theme' }), provideHxSettings()]
 - Section "Theme": `Light` / `Dark` / `System` (`HxTheme.mode`) and the density `Comfortable` / `Compact`
   (`HxTheme.density`). `appearance.density: false` hides the density.
 - Section "Fonts": the UI font family (empty: the font of the app) and the root font size, 10 to 24 px. They are
-  written to `<html>` as `--hx-font-family` and `font-size`; the desktop `styles.css` gives the `body` that family. While no
+  written to `<html>` as `--hx-font-family` and `font-size`; the desktop `styles.css` gives the `body` that family instead of `--h-font-family-sans`, its default. While no
   size is chosen, nothing is written and the field shows the size of the density (14 or 13). A chosen size wins over the
   13 px root of `compact`.
 - The fonts are remembered under the `storageKey` of `HxTheme`, or under `fontStorageKey`. Without either, they are not

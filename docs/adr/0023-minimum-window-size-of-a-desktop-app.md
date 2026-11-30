@@ -1,4 +1,4 @@
-# ADR 0016: Minimum window size of a desktop app
+# ADR 0023: Minimum window size of a desktop app
 
 - Status: proposed
 - Date: 2026-11-29

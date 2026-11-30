@@ -6,9 +6,12 @@ import {
   HxBadge,
   HxButton,
   HxList,
+  HxListItem,
   HxListRow,
+  HxListRowAction,
   HxSelectButton,
   HxTag,
+  HxTooltip,
   type HxTagSeverity,
 } from '@gravionlabs/helix-ui';
 import { type Product, ProductService } from '@/app/pages/service/product.service';
@@ -17,7 +20,7 @@ import { SourceTabsComponent } from '../../../shared/source-tabs/source-tabs';
 type Layout = 'list' | 'grid';
 
 /**
- * List rows (`hx-list`: selected buttons, navigation links, a listbox) and a product list with a list/grid switch:
+ * List rows (`hx-list`: selected buttons, navigation links, row actions, a listbox) and a product list with a list/grid switch:
  * a plain list of cards with tags and buttons (no DataView).
  */
 @Component({
@@ -31,9 +34,12 @@ type Layout = 'list' | 'grid';
     HxBadge,
     HxButton,
     HxList,
+    HxListItem,
     HxListRow,
+    HxListRowAction,
     HxSelectButton,
     HxTag,
+    HxTooltip,
   ],
   templateUrl: './list-demo.html',
   styleUrl: './list-demo.scss',
@@ -54,6 +60,8 @@ export class ListDemo implements OnInit {
     { name: 'archive', updated: '1 y ago', locked: true },
   ];
   readonly branch = signal('main');
+  readonly files = signal(['README.md', 'package.json', 'angular.json']);
+  readonly openFile = signal('README.md');
   readonly results = [
     { title: 'Theming', hits: 12 },
     { title: 'Surface roles', hits: 4 },
@@ -64,6 +72,10 @@ export class ListDemo implements OnInit {
   readonly layout = signal<Layout>('list');
   readonly options: Layout[] = ['list', 'grid'];
   readonly products = signal<Product[]>([]);
+
+  removeFile(file: string) {
+    this.files.update((files) => files.filter((f) => f !== file));
+  }
 
   ngOnInit() {
     void this.#products.getProductsSmall().then((data) => this.products.set(data.slice(0, 6)));

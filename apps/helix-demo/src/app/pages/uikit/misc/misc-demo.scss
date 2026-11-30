@@ -1,3 +1,11 @@
 :host {
   display: block;
 }
+
+.demo-font-sans {
+  font-family: var(--h-font-family-sans);
+}
+
+.demo-font-mono {
+  font-family: var(--h-font-family-mono);
+}

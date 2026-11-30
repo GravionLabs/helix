@@ -1,13 +1,41 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, ErrorHandler, inject, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   HX_DIALOG_DATA,
   HxDialog,
+  type HxDialogCloseReason,
+  type HxDialogConfig,
   type HxDialogPosition,
   HxDialogRef,
   HxDialogService,
   type HxDialogSize,
 } from './dialog';
+
+const REASONS: HxDialogCloseReason[] = ['escape', 'close-button', 'backdrop'];
+type Guard = NonNullable<HxDialogConfig['canClose']>;
+
+/** Asks for a close the way the user does. */
+function userClose(reason: HxDialogCloseReason): void {
+  if (reason === 'escape') {
+    (document.activeElement ?? document.body).dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
+    return;
+  }
+  const selector = reason === 'backdrop' ? '.hx-dialog-backdrop' : '.hx-dialog-close';
+  (document.querySelector(selector) as HTMLElement).click();
+}
+
+/** A promise of a guard answer, resolved or rejected by the test. */
+function deferred() {
+  let resolve!: (allowed: boolean) => void;
+  let reject!: (error: unknown) => void;
+  const promise = new Promise<boolean>((yes, no) => {
+    resolve = yes;
+    reject = no;
+  });
+  return { promise, resolve, reject };
+}
 
 @Component({
   imports: [HxDialog],
@@ -23,6 +51,7 @@ import {
       [dismissableMask]="mask()"
       [closable]="closable()"
       [position]="position()"
+      [canClose]="guard()"
       (shown)="log.push('shown')"
       (hidden)="log.push('hidden')"
     >
@@ -42,6 +71,7 @@ class Host {
   closable = signal(true);
   position = signal<HxDialogPosition>('center');
   unnamed = signal(false);
+  guard = signal<HxDialogConfig['canClose']>(undefined);
   log: string[] = [];
 }
 
@@ -211,6 +241,119 @@ describe('HxDialog', () => {
     expect(host.open()).toBe(false);
   });
 
+  describe('canClose', () => {
+    const openWith = async (guard: HxDialogConfig['canClose']) => {
+      host.mask.set(true);
+      host.guard.set(guard);
+      host.open.set(true);
+      await settle();
+    };
+
+    it.each(REASONS)('false keeps it open on %s', async (reason) => {
+      const guard = vi.fn<Guard>(() => false);
+      await openWith(guard);
+      userClose(reason);
+      await settle();
+      expect(guard).toHaveBeenCalledExactlyOnceWith(reason);
+      expect(host.open()).toBe(true);
+      expect(frame()).toBeTruthy();
+      expect(host.log).toEqual(['shown']);
+    });
+
+    it.each(REASONS)('a promise of false keeps it open on %s', async (reason) => {
+      const guard = vi.fn<Guard>(() => Promise.resolve(false));
+      await openWith(guard);
+      userClose(reason);
+      await settle();
+      expect(guard).toHaveBeenCalledExactlyOnceWith(reason);
+      expect(host.open()).toBe(true);
+      expect(frame()).toBeTruthy();
+    });
+
+    it.each(REASONS)('true and a promise of true close it on %s', async (reason) => {
+      for (const answer of [true, Promise.resolve(true)]) {
+        await openWith(() => answer);
+        userClose(reason);
+        await settle();
+        expect(host.open()).toBe(false);
+        expect(frame()).toBeNull();
+      }
+    });
+
+    it('is not asked on a mask click without dismissableMask, nor on Escape without closeOnEscape', async () => {
+      const guard = vi.fn<Guard>(() => true);
+      host.closeOnEscape.set(false);
+      host.guard.set(guard);
+      host.open.set(true);
+      await settle();
+      userClose('backdrop');
+      userClose('escape');
+      await settle();
+      expect(guard).not.toHaveBeenCalled();
+      expect(host.open()).toBe(true);
+    });
+
+    it('is not asked when the app sets visible to false', async () => {
+      const guard = vi.fn<Guard>(() => false);
+      await openWith(guard);
+      host.open.set(false);
+      await settle();
+      expect(guard).not.toHaveBeenCalled();
+      expect(frame()).toBeNull();
+    });
+
+    it('ignores further requests while the promise is pending, and asks again afterwards', async () => {
+      const answer = deferred();
+      const guard = vi.fn<Guard>(() => answer.promise);
+      await openWith(guard);
+      REASONS.forEach(userClose);
+      userClose('escape');
+      expect(guard).toHaveBeenCalledExactlyOnceWith('escape');
+      answer.resolve(false);
+      await settle();
+      expect(host.open()).toBe(true);
+      userClose('close-button');
+      expect(guard).toHaveBeenCalledTimes(2);
+    });
+
+    it('a late answer does not close a dialog opened since', async () => {
+      const answer = deferred();
+      await openWith(() => answer.promise);
+      userClose('escape');
+      host.open.set(false);
+      await settle();
+      host.open.set(true);
+      await settle();
+      answer.resolve(true);
+      await settle();
+      expect(host.open()).toBe(true);
+      expect(frame()).toBeTruthy();
+    });
+
+    it.each([
+      [
+        'throws',
+        (error: Error) => {
+          throw error;
+        },
+      ],
+      ['rejects', (error: Error) => Promise.reject(error)],
+    ])('a guard that %s keeps it open and reports the error', async (_name, fail) => {
+      const handled = vi
+        .spyOn(TestBed.inject(ErrorHandler), 'handleError')
+        .mockImplementation(() => undefined);
+      const error = new Error('guard');
+      const guard = vi.fn<Guard>(() => fail(error));
+      await openWith(guard);
+      userClose('escape');
+      await settle();
+      expect(handled).toHaveBeenCalledWith(error);
+      expect(host.open()).toBe(true);
+      userClose('escape');
+      expect(guard).toHaveBeenCalledTimes(2);
+    });
+  });
+
   it('a non-modal dialog has no mask and is not aria-modal', async () => {
     host.modal.set(false);
     host.open.set(true);
@@ -293,5 +436,65 @@ describe('HxDialogService', () => {
     );
     await wait();
     expect(frame()).toBeNull();
+  });
+
+  describe('canClose', () => {
+    const openWith = async (canClose: HxDialogConfig['canClose']) => {
+      const ref = service.open<Dyn, string>(Dyn, {
+        data: { who: 'g' },
+        dismissableMask: true,
+        canClose,
+      });
+      const results: (string | undefined)[] = [];
+      ref.closed.subscribe((r) => results.push(r));
+      await wait();
+      return { ref, results };
+    };
+
+    it.each(REASONS)('false and a promise of false keep it open on %s', async (reason) => {
+      for (const answer of [false, Promise.resolve(false)]) {
+        const guard = vi.fn<Guard>(() => answer);
+        const { ref, results } = await openWith(guard);
+        userClose(reason);
+        await wait();
+        expect(guard).toHaveBeenCalledExactlyOnceWith(reason);
+        expect(results).toEqual([]);
+        expect(frame()).toBeTruthy();
+        ref.close();
+      }
+    });
+
+    it.each(REASONS)('true and a promise of true close it on %s', async (reason) => {
+      for (const answer of [true, Promise.resolve(true)]) {
+        const { results } = await openWith(() => answer);
+        userClose(reason);
+        await wait();
+        expect(results).toEqual([undefined]);
+        expect(frame()).toBeNull();
+      }
+    });
+
+    it('is not asked by HxDialogRef.close()', async () => {
+      const guard = vi.fn<Guard>(() => false);
+      const { ref, results } = await openWith(guard);
+      ref.close('saved');
+      await wait();
+      expect(guard).not.toHaveBeenCalled();
+      expect(results).toEqual(['saved']);
+      expect(frame()).toBeNull();
+    });
+
+    it('ignores a second Escape while the promise is pending', async () => {
+      const answer = deferred();
+      const guard = vi.fn<Guard>(() => answer.promise);
+      const { results } = await openWith(guard);
+      userClose('escape');
+      userClose('escape');
+      userClose('close-button');
+      expect(guard).toHaveBeenCalledExactlyOnceWith('escape');
+      answer.resolve(true);
+      await wait();
+      expect(results).toEqual([undefined]);
+    });
   });
 });

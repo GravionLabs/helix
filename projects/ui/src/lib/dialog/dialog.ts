@@ -7,6 +7,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ErrorHandler,
   effect,
   Injectable,
   InjectionToken,
@@ -36,6 +37,42 @@ export type HxDialogPosition =
 
 /** Width class of `hx-dialog`, by content: a confirmation, a form of a few fields, a wide form or table. */
 export type HxDialogSize = 'sm' | 'md' | 'lg';
+
+/** The user close paths of a dialog, as the `canClose` guard is told them. */
+export type HxDialogCloseReason = 'escape' | 'close-button' | 'backdrop';
+
+type CloseGuard = (reason: HxDialogCloseReason) => boolean | Promise<boolean>;
+
+/**
+ * The `requestClose` of one open dialog: runs the guard and calls `close` unless it says `false`. Requests that arrive
+ * while a guard promise is pending are ignored. A guard that throws or rejects keeps the dialog open.
+ */
+function closeRequest(
+  guard: () => CloseGuard | undefined,
+  close: () => void,
+  errors: ErrorHandler,
+): (reason: HxDialogCloseReason) => void {
+  let pending = false;
+  return (reason) => {
+    if (pending) return;
+    try {
+      const answer = guard()?.(reason) ?? true;
+      if (typeof answer === 'boolean') {
+        if (answer) close();
+        return;
+      }
+      pending = true;
+      answer
+        .then((allowed) => {
+          if (allowed) close();
+        })
+        .catch((error: unknown) => errors.handleError(error))
+        .finally(() => (pending = false));
+    } catch (error) {
+      errors.handleError(error);
+    }
+  };
+}
 
 /** Where a dialog sits on the screen, as a CDK global position strategy. */
 function positionStrategy(overlay: Overlay, position: HxDialogPosition): PositionStrategy {
@@ -86,10 +123,10 @@ export class HxDialogFrame {
  * </hx-dialog>
  * ```
  *
- * `visible` is two-way: closing from the close button, Escape or the mask sets it to `false`. While it is `true` the
- * dialog is open; the content is created when it opens and destroyed when it closes. A modal dialog puts a mask behind
- * it, traps the focus, hides the rest of the page from assistive technology, and gives the focus back to the element
- * that had it when the dialog closes.
+ * `visible` is two-way: closing from the close button, Escape or the mask sets it to `false`, unless the `canClose`
+ * guard says `false`. While it is `true` the dialog is open; the content is created when it opens and destroyed when
+ * it closes. A modal dialog puts a mask behind it, traps the focus, hides the rest of the page from assistive
+ * technology, and gives the focus back to the element that had it when the dialog closes.
  */
 @Component({
   selector: 'hx-dialog',
@@ -103,6 +140,7 @@ export class HxDialog {
   readonly #overlay = inject(Overlay);
   private readonly panel = viewChild<TemplateRef<unknown>>('panel');
   readonly #destroyRef = inject(DestroyRef);
+  readonly #errors = inject(ErrorHandler);
 
   /** Whether the dialog is open. */
   readonly visible = model(false);
@@ -114,6 +152,11 @@ export class HxDialog {
   readonly closeOnEscape = input(true, { transform: booleanAttribute });
   /** Clicking the mask closes a modal dialog. */
   readonly dismissableMask = input(false, { transform: booleanAttribute });
+  /**
+   * Asked before Escape, the close button or the mask close the dialog; `false` keeps it open. Setting `visible` to
+   * `false` does not ask.
+   */
+  readonly canClose = input<(reason: HxDialogCloseReason) => boolean | Promise<boolean>>();
   readonly position = input<HxDialogPosition>('center');
   /** Width class by content, from the `--h-dialog-<size>-width` tokens. */
   readonly size = input<HxDialogSize>('md');
@@ -134,6 +177,7 @@ export class HxDialog {
 
   protected readonly titleId = nextId('hx-dialog-title');
   #ref: DialogRef<unknown, unknown> | undefined;
+  #requestClose: ((reason: HxDialogCloseReason) => void) | undefined;
 
   constructor() {
     effect(() => {
@@ -145,6 +189,11 @@ export class HxDialog {
       });
     });
     this.#destroyRef.onDestroy(() => this.#close());
+  }
+
+  /** Every close the user asks for goes through here. */
+  protected requestClose(reason: HxDialogCloseReason): void {
+    this.#requestClose?.(reason);
   }
 
   #open(panel: TemplateRef<unknown>): void {
@@ -173,6 +222,14 @@ export class HxDialog {
       restoreFocus: true,
     });
     this.#ref = ref;
+    // one per opening: a guard that answers late does not close a dialog opened since
+    this.#requestClose = closeRequest(
+      () => this.canClose(),
+      () => {
+        if (this.#ref === ref) this.visible.set(false);
+      },
+      this.#errors,
+    );
     ref.keydownEvents.subscribe((event) => {
       if (
         event.key === 'Escape' &&
@@ -183,11 +240,11 @@ export class HxDialog {
         !event.metaKey
       ) {
         event.preventDefault();
-        this.visible.set(false);
+        this.requestClose('escape');
       }
     });
     ref.backdropClick.subscribe(() => {
-      if (this.dismissableMask()) this.visible.set(false);
+      if (this.dismissableMask()) this.requestClose('backdrop');
     });
     ref.closed.subscribe(() => {
       if (this.#ref === ref) {
@@ -234,6 +291,11 @@ export interface HxDialogConfig<D = unknown> {
   closable?: boolean;
   closeOnEscape?: boolean;
   dismissableMask?: boolean;
+  /**
+   * Asked before Escape, the close button or the mask close the dialog; `false` keeps it open. `HxDialogRef.close()`
+   * does not ask.
+   */
+  canClose?: (reason: HxDialogCloseReason) => boolean | Promise<boolean>;
   position?: HxDialogPosition;
   panelClass?: string | string[];
   closeLabel?: string;
@@ -246,6 +308,7 @@ interface HostData {
   config: HxDialogConfig;
   ref: HxDialogRef;
   titleId: string;
+  requestClose: (reason: HxDialogCloseReason) => void;
 }
 
 const HX_DIALOG_HOST_DATA = new InjectionToken<HostData>('HX_DIALOG_HOST_DATA');
@@ -284,13 +347,14 @@ export class HxDialogHost {
  * ```
  *
  * Inside `EditUser`: `inject(HX_DIALOG_DATA)` is the `data`, `inject(HxDialogRef).close(result)` closes the dialog
- * with a result. The options are those of `<hx-dialog>`; Escape and (with `dismissableMask`) the mask close it with
- * no result.
+ * with a result. The options are those of `<hx-dialog>`; Escape, the close button and (with `dismissableMask`) the
+ * mask close it with no result, unless `canClose` says `false`.
  */
 @Injectable({ providedIn: 'root' })
 export class HxDialogService {
   readonly #dialog = inject(Dialog);
   readonly #overlay = inject(Overlay);
+  readonly #errors = inject(ErrorHandler);
 
   open<C, R = unknown, D = unknown>(
     component: Type<C>,
@@ -299,6 +363,11 @@ export class HxDialogService {
     const modal = config.modal ?? true;
     const titleId = nextId('hx-dialog-title');
     let hxRef!: HxDialogRef<R, C>;
+    const requestClose = closeRequest(
+      () => config.canClose,
+      () => hxRef.close(),
+      this.#errors,
+    );
     const ref = this.#dialog.open<R, unknown, HxDialogHost>(HxDialogHost, {
       hasBackdrop: modal,
       backdropClass: 'hx-dialog-backdrop',
@@ -317,7 +386,10 @@ export class HxDialogService {
       providers: (cdkRef) => {
         hxRef = new HxDialogRef<R, C>(cdkRef as DialogRef<R, unknown>);
         return [
-          { provide: HX_DIALOG_HOST_DATA, useValue: { component, config, ref: hxRef, titleId } },
+          {
+            provide: HX_DIALOG_HOST_DATA,
+            useValue: { component, config, ref: hxRef, titleId, requestClose },
+          },
         ];
       },
     });
@@ -331,11 +403,11 @@ export class HxDialogService {
         !event.metaKey
       ) {
         event.preventDefault();
-        ref.close();
+        requestClose('escape');
       }
     });
     ref.backdropClick.subscribe(() => {
-      if (config.dismissableMask) ref.close();
+      if (config.dismissableMask) requestClose('backdrop');
     });
     return hxRef;
   }

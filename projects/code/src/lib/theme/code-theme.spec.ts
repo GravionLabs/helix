@@ -38,6 +38,6 @@ describe('hxCodeTheme', () => {
   it('takes font family and size from variables with defaults', () => {
     const css = mount();
     expect(css).toContain('var(--hx-code-font-size, 0.875rem)');
-    expect(css).toContain('var(--hx-code-font-family, ui-monospace');
+    expect(css).toContain('var(--hx-code-font-family, var(--h-font-family-mono, monospace))');
   });
 });

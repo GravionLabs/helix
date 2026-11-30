@@ -97,6 +97,13 @@ describe('type scale and spacing groups', () => {
     ]);
   });
 
+  it('takes the font families from the tokens', () => {
+    expect(tokens.type.families).toEqual({
+      sans: '"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif',
+      mono: 'ui-monospace, "SF Mono", menlo, monaco, consolas, monospace',
+    });
+  });
+
   it('keeps the field paddings and text sizes, which now reference the steps', () => {
     const spacing = tokens.spacing.tokens as { name: string; value: string }[];
     expect(spacing.find((t) => t.name === 'field-padding-x')?.value).toBe('10.5px');

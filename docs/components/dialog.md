@@ -25,6 +25,7 @@ ref.closed.subscribe((result) => console.log(result));
 | `closable`            | `boolean`                                                                                                            | `true`     | The close button.                                                      |
 | `closeOnEscape`       | `boolean`                                                                                                            | `true`     | Escape closes it.                                                      |
 | `dismissableMask`     | `boolean`                                                                                                            | `false`    | A click on the mask closes it.                                         |
+| `canClose`            | `(reason: HxDialogCloseReason) => boolean \| Promise<boolean>`                                                       |            | Guard of a user close, see [Ask before closing](#ask-before-closing).  |
 | `position`            | `'center' \| 'top' \| 'bottom' \| 'left' \| 'right' \| 'top-left' \| 'top-right' \| 'bottom-left' \| 'bottom-right'` | `'center'` | Where it sits.                                                         |
 | `size`                | `'sm' \| 'md' \| 'lg'`                                                                                               | `'md'`     | Width class by content, see [Sizes](#sizes).                           |
 | `width`, `height`     | CSS length                                                                                                           |            | Fixed size; `width` wins over `size`.                                  |
@@ -51,9 +52,63 @@ read when the dialog opens.
 ## Service
 
 `HxDialogService.open(Component, config)` takes the same options except `size` (`header`, `width`, `modal`, `closable`,
-`closeOnEscape`, `dismissableMask`, `position`, `panelClass`, `closeLabel`, `ariaLabel`) plus `data`. It returns an
+`closeOnEscape`, `dismissableMask`, `canClose`, `position`, `panelClass`, `closeLabel`, `ariaLabel`) plus `data`. It returns an
 `HxDialogRef` with `close(result)`, `closed` (emits the result, or `undefined` when closed some other way) and
 `componentInstance`.
+
+## Ask before closing
+
+`canClose` is asked before the user closes the dialog, with the way they chose: `HxDialogCloseReason` is `'escape'`,
+`'close-button'` or `'backdrop'` (with `dismissableMask`). It answers with a boolean or a promise of one; `false` keeps
+the dialog open. While a promise is pending, further requests are ignored. A guard that throws or rejects keeps the
+dialog open, and the error goes to the `ErrorHandler`.
+
+Closing in code (`visible` set to `false`, `HxDialogRef.close()`) does not ask, so Save and Cancel handlers stay in
+control. A Cancel button that should ask calls the same guard.
+
+To ask whether to discard unsaved changes, answer with
+[`HxConfirmationService.confirmAsync`](confirm.md) (the app has one `<hx-confirm-dialog />`):
+
+```html
+<hx-dialog [(visible)]="open" header="Edit profile" size="sm" [canClose]="confirmDiscard">
+  <form id="profile-form" [formGroup]="form" (ngSubmit)="save()">
+    <hx-field label="Name" required>
+      <input hx-input formControlName="name" />
+    </hx-field>
+  </form>
+  <button hxDialogFooter hx-button type="button" variant="text" severity="secondary" (click)="cancel()">Cancel</button>
+  <button hxDialogFooter hx-button type="submit" form="profile-form">Save</button>
+</hx-dialog>
+```
+
+```ts
+// Escape and the close button leave the form as it was changed: reset it when the dialog opens
+show(): void {
+  this.form.reset();
+  this.open.set(true);
+}
+
+// an arrow function, so that `this` is the component when the dialog calls it
+readonly confirmDiscard = (): boolean | Promise<boolean> =>
+  !this.form.dirty ||
+  this.confirmation.confirmAsync({
+    header: 'Discard changes',
+    message: 'Your changes are not saved.',
+    acceptLabel: 'Discard',
+    rejectLabel: 'Keep editing',
+    acceptSeverity: 'danger',
+  });
+
+async cancel(): Promise<void> {
+  if (!(await this.confirmDiscard())) return;
+  this.form.reset();
+  this.open.set(false);
+}
+```
+
+A service dialog takes the guard in its config: `open(EditUser, { canClose: () => this.confirmDiscard() })`.
+
+## Behavior
 
 - **Content:** `hx-dialog` creates its content when it opens and destroys it when it closes.
 - **Accessibility:** the CDK container has `role="dialog"`, `aria-modal` (modal only) and `aria-labelledby` pointing at
