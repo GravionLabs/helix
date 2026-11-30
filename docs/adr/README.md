@@ -33,6 +33,7 @@ that status line and links to later records.
 | [0024](0024-component-test-harnesses-in-helix-ui-testing.md)                 | Component test harnesses in `@gravionlabs/helix-ui/testing`                              | proposed |
 | [0025](0025-measure-token-for-running-text.md)                               | A measure token for the line length of running text                                      | proposed |
 | [0026](0026-minimum-target-size-token.md)                                    | A token for the minimum interactive target size                                          | proposed |
+| [0027](0027-scrollbar-tokens-for-desktop-apps.md)                            | Scrollbar tokens for desktop apps                                                        | proposed |
 
 Template:
 

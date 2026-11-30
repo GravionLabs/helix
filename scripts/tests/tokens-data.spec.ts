@@ -188,6 +188,22 @@ describe('target size (ADR 0026)', () => {
   });
 });
 
+describe('scrollbar (ADR 0027)', () => {
+  it('has one width and the colors of each scheme, from surface tokens', () => {
+    const semantic = helixTokens.semantic as Tree;
+    const scheme = semantic.colorScheme as Record<string, Tree>;
+    expect(semantic.scrollbar).toEqual({ width: 'thin' });
+    expect(scheme.light.scrollbar).toEqual({
+      thumbColor: '{surface.400}',
+      trackColor: '{surface.50}',
+    });
+    expect(scheme.dark.scrollbar).toEqual({
+      thumbColor: '{surface.500}',
+      trackColor: '{surface.900}',
+    });
+  });
+});
+
 describe('palettes', () => {
   it('mutes the Tailwind scales of tailwind.ts exactly as palettes.ts holds them', () => {
     const tailwind = auraPrimitive(readFileSync(join(SRC, 'tailwind.ts'), 'utf8'));

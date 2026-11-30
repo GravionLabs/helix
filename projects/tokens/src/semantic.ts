@@ -4,6 +4,8 @@ import type {
   FontFamilyTokens,
   FontSizeScale,
   MeasureTokens,
+  ScrollbarColorTokens,
+  ScrollbarTokens,
   SpaceScale,
   TargetSizeTokens,
   TokenTree,
@@ -54,6 +56,10 @@ export const semantic = {
   targetSize: {
     min: '24px',
   } satisfies TargetSizeTokens,
+  // the scrollbars of a desktop app (ADR 0027): applied by the helix-desktop stylesheet
+  scrollbar: {
+    width: 'thin',
+  } satisfies ScrollbarTokens,
   primary: {
     50: '{indigo.50}',
     100: '{indigo.100}',
@@ -185,6 +191,10 @@ export const semantic = {
         color: '{primary.700}',
         focusColor: '{primary.800}',
       },
+      scrollbar: {
+        thumbColor: '{surface.400}',
+        trackColor: '{surface.50}',
+      } satisfies ScrollbarColorTokens,
       mask: {
         background: 'rgba(0,0,0,0.4)',
         color: '{surface.200}',
@@ -319,6 +329,10 @@ export const semantic = {
         color: 'rgba(255,255,255,.87)',
         focusColor: 'rgba(255,255,255,.87)',
       },
+      scrollbar: {
+        thumbColor: '{surface.500}',
+        trackColor: '{surface.900}',
+      } satisfies ScrollbarColorTokens,
       mask: {
         background: 'rgba(0,0,0,0.6)',
         color: '{surface.200}',

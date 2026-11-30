@@ -85,6 +85,19 @@ describe('the Helix tokens (projects/tokens)', () => {
     rmSync(dir, { recursive: true });
   });
 
+  it.each([false, true])('export the scrollbar tokens to CSS and JSON (base: %s)', (base) => {
+    const dir = mkdtempSync(join(tmpdir(), 'tokens-'));
+    const { stem } = exportPreset('helix', { outDir: dir, base });
+    const json = JSON.parse(readFileSync(join(dir, `${stem}.json`), 'utf8'));
+    expect(json.light['--h-scrollbar-width']).toBe('thin');
+    expect(json.dark['--h-scrollbar-width']).toBeUndefined();
+    expect(json.light['--h-scrollbar-thumb-color']).toBe('var(--h-surface-400)');
+    expect(json.light['--h-scrollbar-track-color']).toBe('var(--h-surface-50)');
+    expect(json.dark['--h-scrollbar-thumb-color']).toBe('var(--h-surface-500)');
+    expect(json.dark['--h-scrollbar-track-color']).toBe('var(--h-surface-900)');
+    rmSync(dir, { recursive: true });
+  });
+
   it.each([false, true])(
     'export the type and spacing scales to CSS and JSON (base: %s)',
     (base) => {
