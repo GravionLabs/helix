@@ -6,7 +6,13 @@
  */
 
 export { HxCheckboxHarness, type HxCheckboxHarnessFilters } from './checkbox-harness';
+export { HxDialogHarness, type HxDialogHarnessFilters } from './dialog-harness';
 export { HxFieldHarness, type HxFieldHarnessFilters } from './field-harness';
+export {
+  HxMessageHarness,
+  type HxMessageHarnessFilters,
+  type HxMessageHarnessSeverity,
+} from './message-harness';
 export {
   HxSelectHarness,
   type HxSelectHarnessFilters,

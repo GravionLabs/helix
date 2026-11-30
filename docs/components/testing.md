@@ -190,3 +190,63 @@ expect(await all.isIndeterminate()).toBe(false);
 
 The text of a wrapping `<label>` is read from the `labels` of the input, so it needs an environment that returns DOM
 nodes from `getProperty`, as `TestbedHarnessEnvironment` does.
+
+## HxDialogHarness
+
+The harness of an open dialog: the box (`hx-dialog-frame`) of [`hx-dialog`](dialog.md) and of the dialogs opened with
+`HxDialogService`. Host selector: `hx-dialog-frame`. A dialog lives in the CDK overlay container, outside the
+component under test: load it with `TestbedHarnessEnvironment.documentRootLoader(fixture)`.
+
+| Filter  | Type               | Description                                  |
+| ------- | ------------------ | -------------------------------------------- |
+| `title` | `string \| RegExp` | The text of the header (`.hx-dialog-title`). |
+
+| Method                   | Returns          | Description                                                                                                                      |
+| ------------------------ | ---------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `getTitle()`             | `string \| null` | The text of the title; `null` without a header.                                                                                  |
+| `getContentText()`       | `string`         | The text of `.hx-dialog-content`, without the title and the footer.                                                              |
+| `isClosable()`           | `boolean`        | Whether the dialog shows the close button (`.hx-dialog-close`, named by `closeLabel`).                                           |
+| `close()`                | `void`           | Clicks the close button; throws when there is none. A [`canClose`](dialog.md#ask-before-closing) guard may keep the dialog open. |
+| `getHarness(query)`      | `T`              | The harness of a component inside the dialog (title, content or footer); throws when there is none.                              |
+| `getAllHarnesses(query)` | `T[]`            | All matching harnesses inside the dialog.                                                                                        |
+
+```ts
+const root = TestbedHarnessEnvironment.documentRootLoader(fixture);
+const profile = await root.getHarness(HxDialogHarness.with({ title: 'Edit profile' }));
+const error = await profile.getHarness(HxMessageHarness.with({ severity: 'error' }));
+expect(await error.getText()).toBe('Name is taken');
+
+await profile.close();
+expect(fixture.componentInstance.open()).toBe(false);
+```
+
+As every CDK content container, the harness also has `getHarnessOrNull`, `hasHarness` and `getChildLoader`.
+
+## HxMessageHarness
+
+The harness of [`hx-message`](message.md). Host selector: `hx-message`.
+
+| Filter     | Type                       | Description                                                                |
+| ---------- | -------------------------- | -------------------------------------------------------------------------- |
+| `severity` | `HxMessageHarnessSeverity` | `'success'`, `'info'`, `'warn'`, `'error'`, `'secondary'` or `'contrast'`. |
+| `text`     | `string \| RegExp`         | The text of the message (`.hx-message-text`).                              |
+
+| Method          | Returns                    | Description                                                       |
+| --------------- | -------------------------- | ----------------------------------------------------------------- |
+| `getSeverity()` | `HxMessageHarnessSeverity` | The severity, from the `hx-message-<severity>` class.             |
+| `getText()`     | `string`                   | The text of the message.                                          |
+| `getRole()`     | `string \| null`           | The `role`: `alert` for `error`, else `status`.                   |
+| `isClosable()`  | `boolean`                  | Whether the message shows the close button (`.hx-message-close`). |
+| `close()`       | `void`                     | Clicks the close button; throws when there is none.               |
+
+A closed message (by the button or by `life`) stays in the DOM with the `hidden` attribute, so a loader still finds
+it.
+
+```ts
+const error = await loader.getHarness(HxMessageHarness.with({ severity: 'error' }));
+expect(await error.getRole()).toBe('alert');
+expect(await error.getText()).toBe('The card was declined.');
+
+await error.close();
+expect(await (await error.host()).getAttribute('hidden')).not.toBeNull();
+```
