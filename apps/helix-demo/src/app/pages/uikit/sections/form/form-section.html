@@ -125,6 +125,17 @@
       <hx-field label="Wake-up call" error="Choose a time">
         <hx-time-picker formControlName="wakeUp" showIcon />
       </hx-field>
+      <hx-field label="Visited cities" error="Pick at least one city">
+        <hx-multi-select
+          formControlName="visited"
+          display="chip"
+          placeholder="Select cities"
+          [options]="cities"
+        />
+      </hx-field>
+      <hx-field label="Stay" error="Choose a range">
+        <hx-date-time-range-picker formControlName="stay" />
+      </hx-field>
     </form>
     <div class="fields">
       <hx-field label="Nickname" error="Enter a nickname">

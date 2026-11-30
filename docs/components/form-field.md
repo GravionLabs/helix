@@ -31,12 +31,14 @@ and does the wiring between them, so a form writes no `<label for>`, no message 
 ## The control
 
 Put exactly one control in the field: `hx-input` (input or textarea), `hx-checkbox`, `hx-radio`, `hx-switch`,
-`hx-select`, `hx-input-number`, `hx-password`, `hx-auto-complete`, `hx-date-picker`, `hx-date-time-picker` or
-`hx-time-picker`. A checkbox, radio or switch stands before the label on one line. Float label and input group are
+`hx-select`, `hx-input-number`, `hx-password`, `hx-auto-complete`, `hx-date-picker`, `hx-date-time-picker`,
+`hx-time-picker`, `hx-multi-select` or `hx-date-time-range-picker`. A checkbox, radio or switch stands before the label on one line. Float label and input group are
 not supported inside a field.
 
-The last seven are composite controls: the field writes nothing into them, and each binds the wiring below to its
-own focusable element (the text field; for `hx-select` the trigger). An inline picker has no text field: the field
+The last nine are composite controls: the field writes nothing into them, and each binds the wiring below to its
+own focusable element (the text field; for `hx-select` and `hx-multi-select` the trigger). The trigger of
+`hx-multi-select` is no labelable element, so it also gets the label as `aria-labelledby` unless you set `ariaLabel`
+or `ariaLabelledby`; a click on that label does not focus it. An inline picker has no text field: the field
 shows its label, hint and error, but the label points at nothing and no ARIA attribute is set, so name the calendar
 or time row with `ariaLabel`.
 

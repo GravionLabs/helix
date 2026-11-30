@@ -1,5 +1,5 @@
 @if (label()) {
-  <label class="hx-field-label" [attr.for]="labelFor()"
+  <label class="hx-field-label" [id]="labelElementId" [attr.for]="labelFor()"
     >{{ label() }}
     @if (isRequired()) {
       <span class="hx-field-required" aria-hidden="true">*</span>

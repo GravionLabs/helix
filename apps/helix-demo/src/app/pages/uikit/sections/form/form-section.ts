@@ -13,9 +13,12 @@ import {
   HxCheckbox,
   HxDatePicker,
   HxDateTimePicker,
+  HxDateTimeRangePicker,
+  type HxDateTimeRangeValue,
   HxField,
   HxInput,
   HxInputNumber,
+  HxMultiSelect,
   HxPassword,
   HxRadio,
   HxSelect,
@@ -52,6 +55,8 @@ interface Signup {
     HxDatePicker,
     HxDateTimePicker,
     HxTimePicker,
+    HxMultiSelect,
+    HxDateTimeRangePicker,
   ],
   templateUrl: './form-section.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -81,6 +86,8 @@ export class HxFormSection {
     arrival: new FormControl<Date | null>(null, Validators.required),
     checkIn: new FormControl<Date | null>(null, Validators.required),
     wakeUp: new FormControl<Date | null>(null, Validators.required),
+    visited: new FormControl<string[]>([], Validators.required),
+    stay: new FormControl<HxDateTimeRangeValue | null>(null, Validators.required),
   });
   /* oxlint-enable typescript/unbound-method */
 

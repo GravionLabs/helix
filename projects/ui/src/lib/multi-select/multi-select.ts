@@ -24,6 +24,7 @@ import {
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import type { FormValueControl } from '@angular/forms/signals';
 import { HxCheckbox } from '../checkbox/checkbox';
+import { HX_FIELD } from '../internal/field/context';
 import { nextId } from '../internal/ids';
 import { type Accessor, compareValues, type HxOption, resolveOptions } from '../internal/options';
 
@@ -43,7 +44,8 @@ export type HxMultiSelectDisplay = 'comma' | 'chip';
  *
  * `display="comma"` lists the labels, `chip` shows a removable chip per value; beyond `maxSelectedLabels` both show
  * `selectedItemsLabel` ("3 items selected"). It works with `ngModel`, reactive forms and signal forms
- * (`[formField]`). Give it a visible `<label for>` (with `inputId`) or an `ariaLabel`.
+ * (`[formField]`). Give it a visible `<label for>` (with `inputId`) or
+ * an `ariaLabel`, or put it in an `hx-field`.
  */
 @Component({
   selector: 'hx-multi-select',
@@ -62,7 +64,7 @@ export type HxMultiSelectDisplay = 'comma' | 'chip';
     '[class.hx-multi-select-fluid]': 'fluid()',
     '[class.hx-multi-select-disabled]': 'isDisabled()',
     '[class.hx-multi-select-has-clear]': 'canClear()',
-    '[class.hx-multi-select-invalid]': 'invalid()',
+    '[class.hx-multi-select-invalid]': 'showsInvalid()',
     '[class.hx-filled]': 'selected().length > 0',
     '(focusout)': 'onFocusOut($event)',
   },
@@ -99,6 +101,8 @@ export class HxMultiSelect<V = unknown> implements ControlValueAccessor, FormVal
   readonly inputId = input<string>();
   readonly ariaLabel = input<string>();
   readonly ariaLabelledby = input<string>();
+  /** The `id` of a text that describes the select (a message about the last choice). */
+  readonly ariaDescribedby = input<string | null>();
   /** How values are compared to find the selected options (default: `Object.is`). */
   readonly compareWith = input<(a: unknown, b: unknown) => boolean>(compareValues);
 
@@ -107,6 +111,23 @@ export class HxMultiSelect<V = unknown> implements ControlValueAccessor, FormVal
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly invalid = input(false, { transform: booleanAttribute });
   readonly touch = output<void>();
+
+  /** The surrounding `hx-field`, when this is the control it wires. */
+  readonly #field = inject(HX_FIELD, { optional: true });
+  protected readonly field = computed(() =>
+    this.#field?.control() === this.#host.nativeElement ? this.#field : null,
+  );
+  // inside a field the select shows as invalid with it (once touched), not as soon as the value is invalid
+  protected readonly showsInvalid = computed(() => this.field()?.invalid() ?? this.invalid());
+  protected readonly describedBy = computed(
+    () => [this.ariaDescribedby(), this.field()?.describedBy()].filter(Boolean).join(' ') || null,
+  );
+  /** A `<label for>` does not name the trigger (a `div`), so the field's label does, unless the app named it. */
+  protected readonly labelledBy = computed(() => {
+    const own = this.ariaLabelledby();
+    if (own || this.ariaLabel()) return own ?? null;
+    return this.field()?.labelId() ?? null;
+  });
 
   readonly open = signal(false);
   protected readonly query = signal('');

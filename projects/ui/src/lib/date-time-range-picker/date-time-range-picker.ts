@@ -30,6 +30,7 @@ import {
   hxResolvePreset,
 } from '../date-range-presets/date-range-presets';
 import { clampTime, isSameDay, isValidDate, startOfDay, withTime } from '../internal/dates';
+import { HX_FIELD } from '../internal/field/context';
 import { parseDateText, parseDateTimeText } from '../internal/field/date-text';
 import { nextId } from '../internal/ids';
 import { HxRangePresets } from '../internal/range-presets/range-presets';
@@ -64,7 +65,8 @@ const later = (a: Date | null, b: Date | null) => (a && b ? (a >= b ? a : b) : (
  *
  * It works with `ngModel`, reactive forms and signal forms (`[formField]`). The time options are those of
  * `hx-time-picker`. The popup is a dialog named by `ariaLabel` / `ariaLabelledby`; its time pickers are named
- * `fromLabel` / `toLabel`.
+ * `fromLabel` / `toLabel`. Give the field a visible `<label for>` (with `inputId`) or an `ariaLabel`, or put it in
+ * an `hx-field`.
  */
 @Component({
   selector: 'hx-date-time-range-picker',
@@ -126,6 +128,8 @@ export class HxDateTimeRangePicker
   readonly showButtonBar = input(false, { transform: booleanAttribute });
   readonly ariaLabel = input<string>();
   readonly ariaLabelledby = input<string>();
+  /** The `id` of a text that describes the field. */
+  readonly ariaDescribedby = input<string | null>();
   // The signal-forms contract (FormValueControl): value, disabled, invalid, touch.
   readonly value = model<HxDateTimeRangeValue>(EMPTY);
   readonly disabled = input(false, { transform: booleanAttribute });
@@ -134,6 +138,16 @@ export class HxDateTimeRangePicker
 
   readonly #host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly #injector = inject(Injector);
+  /** The surrounding `hx-field`, when this is the control it wires. */
+  readonly #field = inject(HX_FIELD, { optional: true });
+  protected readonly field = computed(() =>
+    this.#field?.control() === this.#host.nativeElement ? this.#field : null,
+  );
+  // inside a field the picker shows as invalid with it (once touched), not as soon as the value is invalid
+  protected readonly showsInvalid = computed(() => this.field()?.invalid() ?? this.invalid());
+  protected readonly describedBy = computed(
+    () => [this.ariaDescribedby(), this.field()?.describedBy()].filter(Boolean).join(' ') || null,
+  );
   readonly open = signal(false);
   /** The range being edited in the popup; Submit makes it the value, Cancel drops it. */
   protected readonly draft = signal<HxDateTimeRangeValue>(EMPTY);
@@ -156,7 +170,7 @@ export class HxDateTimeRangePicker
       offsetY: -2,
     },
   ];
-  private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
+  private readonly textField = viewChild<ElementRef<HTMLInputElement>>('textField');
   private readonly daysPicker = viewChild(HxDatePicker);
   private readonly timePicker = viewChild(HxTimePicker);
   /** The times of the last complete sides, kept while a side is empty (a range being chosen in the calendar). */
@@ -228,7 +242,7 @@ export class HxDateTimeRangePicker
 
   /** Focuses the text field (signal forms call this to focus the control). */
   focus(): void {
-    this.field()?.nativeElement.focus();
+    this.textField()?.nativeElement.focus();
   }
 
   protected show(): void {
@@ -246,7 +260,7 @@ export class HxDateTimeRangePicker
   protected close(refocus = false): void {
     if (!this.open()) return;
     this.open.set(false);
-    if (refocus) this.field()?.nativeElement.focus();
+    if (refocus) this.textField()?.nativeElement.focus();
   }
 
   protected onAttach(): void {
@@ -305,7 +319,7 @@ export class HxDateTimeRangePicker
 
   /** The binding does not change when the value stays: puts the field's text back by hand. */
   #showValue(): void {
-    const field = this.field();
+    const field = this.textField();
     if (field) field.nativeElement.value = this.text();
   }
 

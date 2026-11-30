@@ -25,7 +25,8 @@ open while choosing; Escape and a click outside close it. It works with `ngModel
   of the panel closes it. The chips' remove buttons are for the pointer; deselect with the keyboard in the list.
 - **Accessibility:** the trigger is a `combobox` with `aria-expanded` and `aria-controls`, the list a
   `listbox` with `aria-multiselectable="true"`; the select-all checkbox and the filter field have accessible names.
-  Give the field a visible label or `ariaLabel`.
+  Give the field a visible label or `ariaLabel`, or put it in an [`hx-field`](form-field.md); `ariaDescribedby`
+  names a text that describes the trigger.
 
 ## Tokens
 

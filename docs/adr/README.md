@@ -35,6 +35,7 @@ that status line and links to later records.
 | [0026](0026-minimum-target-size-token.md)                                    | A token for the minimum interactive target size                                          | proposed |
 | [0027](0027-footer-and-size-for-service-dialogs.md)                          | Footer and size for dialogs of `HxDialogService`                                         | proposed |
 | [0028](0028-scrollbar-tokens-for-desktop-apps.md)                            | Scrollbar tokens for desktop apps                                                        | proposed |
+| [0029](0029-hx-field-popup-list-composite-controls.md)                       | Popup-list composite controls in `hx-field`                                              | proposed |
 
 Template:
 

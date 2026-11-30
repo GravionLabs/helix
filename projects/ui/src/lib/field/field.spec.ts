@@ -12,8 +12,13 @@ import { HxAutoComplete } from '../auto-complete/auto-complete';
 import { HxCheckbox } from '../checkbox/checkbox';
 import { HxDatePicker } from '../date-picker/date-picker';
 import { HxDateTimePicker } from '../date-time-picker/date-time-picker';
+import {
+  HxDateTimeRangePicker,
+  type HxDateTimeRangeValue,
+} from '../date-time-range-picker/date-time-range-picker';
 import { HxInput } from '../input/input';
 import { HxInputNumber } from '../input-number/input-number';
+import { HxMultiSelect } from '../multi-select/multi-select';
 import { HxPassword } from '../password/password';
 import { HxSelect } from '../select/select';
 import { HxSwitch } from '../switch/switch';
@@ -273,9 +278,72 @@ class SignalCompositeHost {
       <hx-date-time-picker><input /></hx-date-time-picker>
     </hx-field>
     <hx-field label="g" error="Wrong" required><hx-time-picker><input /></hx-time-picker></hx-field>
+    <hx-field label="h" error="Wrong" required>
+      <hx-multi-select><input /></hx-multi-select>
+    </hx-field>
+    <hx-field label="i" error="Wrong" required>
+      <hx-date-time-range-picker><input /></hx-date-time-range-picker>
+    </hx-field>
   `,
 })
 class UnwiredCompositeHost {}
+
+@Component({
+  imports: [HxField, HxMultiSelect, HxDateTimeRangePicker, ReactiveFormsModule],
+  template: `
+    <form [formGroup]="form">
+      <hx-field data-test="many" label="Cities" hint="Help" error="Wrong">
+        <hx-multi-select formControlName="many" [options]="['Rome', 'Oslo']" showClear />
+      </hx-field>
+      <hx-field data-test="range" label="Period" hint="Help" error="Wrong">
+        <hx-date-time-range-picker formControlName="range" />
+      </hx-field>
+    </form>
+  `,
+})
+class ListAndRangeHost {
+  readonly form = new FormGroup({
+    many: new FormControl<string[] | null>(null, Validators.required),
+    range: new FormControl<HxDateTimeRangeValue | null>(null, Validators.required),
+  });
+}
+
+@Component({
+  imports: [HxField, HxMultiSelect, HxDateTimeRangePicker],
+  template: `
+    <hx-field data-test="many" label="Cities" hint="Help">
+      <hx-multi-select inputId="own-many" ariaDescribedby="elsewhere" [invalid]="true" />
+    </hx-field>
+    <hx-field data-test="range" label="Period" hint="Help">
+      <hx-date-time-range-picker inputId="own-range" ariaDescribedby="elsewhere" [invalid]="true" />
+    </hx-field>
+    <hx-field data-test="label" label="Cities">
+      <hx-multi-select ariaLabel="Visited cities" />
+    </hx-field>
+    <hx-field data-test="labelledby" label="Cities">
+      <hx-multi-select ariaLabelledby="heading" />
+    </hx-field>
+    <hx-field data-test="unlabelled"><hx-multi-select /></hx-field>
+  `,
+})
+class OwnListAndRangeHost {}
+
+const INVALID_LOOK = '.hx-multi-select-invalid, .hx-date-picker-invalid';
+
+/** The focusable element of the control in the field with the test id `name`. */
+function target(fixture: ComponentFixture<unknown>, name: 'many' | 'range') {
+  const selector = name === 'many' ? '[role="combobox"]' : 'input';
+  const field = (fixture.nativeElement as HTMLElement).querySelector(`[data-test="${name}"]`)!;
+  const control = field.querySelector<HTMLElement>(selector)!;
+  return {
+    field,
+    control,
+    label: field.querySelector('label')!,
+    hint: field.querySelector('.hx-field-hint')!,
+    error: field.querySelector('.hx-field-error')!,
+    attr: (attribute: string) => control.getAttribute(attribute),
+  };
+}
 
 describe('HxField', () => {
   afterEach(() => {
@@ -539,12 +607,73 @@ describe('HxField', () => {
     },
   );
 
+  it.each(['many', 'range'] as const)(
+    'wires the %s control in a reactive form, invalid once touched',
+    async (name) => {
+      const fixture = await render(ListAndRangeHost);
+      const { field, control, label, hint, error, attr } = target(fixture, name);
+      const host = field.querySelector('.hx-field-control')!.firstElementChild!;
+
+      expect(control.id).toMatch(/^hx-field-control-\d+$/);
+      expect(label.getAttribute('for')).toBe(control.id);
+      expect(attr('aria-required')).toBe('true');
+      expect(attr('aria-invalid')).toBeNull();
+      expect(attr('aria-describedby')).toBe(hint.id);
+      expect(field.querySelector(INVALID_LOOK)).toBeNull();
+
+      blur(control);
+      await fixture.whenStable();
+
+      expect(attr('aria-invalid')).toBe('true');
+      expect(attr('aria-describedby')).toBe(`${hint.id} ${error.id}`);
+      expect(field.querySelector(INVALID_LOOK)).not.toBeNull();
+      expect(host.getAttributeNames().filter((n) => /^(id|aria-)/.test(n))).toEqual([]);
+
+      fixture.componentInstance.form.get(name)!.clearValidators();
+      fixture.componentInstance.form.get(name)!.updateValueAndValidity();
+      await fixture.whenStable();
+
+      expect(attr('aria-invalid')).toBeNull();
+      expect(attr('aria-required')).toBeNull();
+      expect(attr('aria-describedby')).toBe(hint.id);
+    },
+  );
+
+  it.each(['many', 'range'] as const)(
+    'keeps the id, the description and the own invalid state of the %s control without a form',
+    async (name) => {
+      const { label, control, hint, attr } = target(await render(OwnListAndRangeHost), name);
+
+      expect(control.id).toBe(`own-${name}`);
+      expect(label.getAttribute('for')).toBe(`own-${name}`);
+      expect(attr('aria-describedby')).toBe(`elsewhere ${hint.id}`);
+      expect(attr('aria-invalid')).toBe('true');
+      expect(attr('aria-required')).toBeNull();
+    },
+  );
+
+  it('names the multi-select trigger with the label unless the app named it', async () => {
+    const fixture = await render(OwnListAndRangeHost);
+    const trigger = (name: string) =>
+      (fixture.nativeElement as HTMLElement).querySelector(
+        `[data-test="${name}"] [role="combobox"]`,
+      )!;
+    const label = target(fixture, 'many').label;
+
+    expect(label.id).toMatch(/^hx-field-label-\d+$/);
+    expect(trigger('many').getAttribute('aria-labelledby')).toBe(label.id);
+    expect(trigger('label').getAttribute('aria-labelledby')).toBeNull();
+    expect(trigger('label').getAttribute('aria-label')).toBe('Visited cities');
+    expect(trigger('labelledby').getAttribute('aria-labelledby')).toBe('heading');
+    expect(trigger('unlabelled').getAttribute('aria-labelledby')).toBeNull();
+  });
+
   it('writes no attribute into the template of a composite host', async () => {
     const fixture = await render(UnwiredCompositeHost);
     const root = fixture.nativeElement as HTMLElement;
     const inputs = [...root.querySelectorAll('input')];
 
-    expect(inputs).toHaveLength(7);
+    expect(inputs).toHaveLength(9);
     for (const input of inputs) expect(input.getAttributeNames()).toEqual([]);
     for (const control of root.querySelectorAll('.hx-field-control > *'))
       expect(control.getAttributeNames().filter((n) => /^(id|aria-)/.test(n))).toEqual([]);
