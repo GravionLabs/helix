@@ -20,7 +20,10 @@ import { HxInput } from '../input/input';
 import { HxInputNumber } from '../input-number/input-number';
 import { HxMultiSelect } from '../multi-select/multi-select';
 import { HxPassword } from '../password/password';
+import { HxRadio } from '../radio/radio';
 import { HxSelect } from '../select/select';
+import { HxSelectButton } from '../select-button/select-button';
+import { HxSlider } from '../slider/slider';
 import { HxSwitch } from '../switch/switch';
 import { HxTimePicker } from '../time-picker/time-picker';
 import { HxField } from './field';
@@ -677,5 +680,201 @@ describe('HxField', () => {
     for (const input of inputs) expect(input.getAttributeNames()).toEqual([]);
     for (const control of root.querySelectorAll('.hx-field-control > *'))
       expect(control.getAttributeNames().filter((n) => /^(id|aria-)/.test(n))).toEqual([]);
+  });
+});
+
+@Component({
+  imports: [HxField, HxRadio, HxSlider, HxSelectButton, ReactiveFormsModule],
+  template: `
+    <form [formGroup]="form">
+      <hx-field data-test="theme" label="Theme" group hint="For this device" error="Pick a theme">
+        <label><input type="radio" hx-radio formControlName="theme" value="light" /> Light</label>
+        <label><input type="radio" hx-radio formControlName="theme" value="dark" /> Dark</label>
+      </hx-field>
+      <hx-field data-test="volume" label="Volume" group hint="Percent" error="Too quiet">
+        <hx-slider formControlName="volume" />
+      </hx-field>
+      <hx-field data-test="price" label="Price" group hint="In euros" error="Narrow the range">
+        <hx-slider range ariaDescribedby="elsewhere" formControlName="price" />
+      </hx-field>
+      <hx-field data-test="align" label="Alignment" group hint="Of the text" error="Pick one">
+        <hx-select-button formControlName="align" [options]="['Left', 'Right']" />
+      </hx-field>
+    </form>
+  `,
+})
+class GroupHost {
+  readonly form = new FormGroup({
+    theme: new FormControl<string | null>(null, Validators.required),
+    volume: new FormControl(0, [Validators.required, Validators.min(1)]),
+    price: new FormControl<[number, number]>(
+      [0, 100],
+      [Validators.required, () => ({ wide: true })],
+    ),
+    align: new FormControl<string | null>(null, Validators.required),
+  });
+}
+
+@Component({
+  imports: [HxField, HxRadio, FormsModule],
+  template: `
+    <hx-field data-test="theme" label="Theme" group error="Pick a theme">
+      <label><input type="radio" hx-radio name="theme" value="light" required [(ngModel)]="theme" /> Light</label>
+      <label><input type="radio" hx-radio name="theme" value="dark" required [(ngModel)]="theme" /> Dark</label>
+    </hx-field>
+  `,
+})
+class TemplateRadiosHost {
+  theme: string | null = null;
+}
+
+@Component({
+  imports: [HxField, HxRadio, HxSlider, FormField],
+  template: `
+    <hx-field data-test="theme" label="Theme" group>
+      <label><input type="radio" hx-radio value="light" [formField]="settings.theme" /> Light</label>
+      <label><input type="radio" hx-radio value="dark" [formField]="settings.theme" /> Dark</label>
+    </hx-field>
+    <hx-field data-test="named" label="Price" group hint="In euros">
+      <hx-slider range ariaLabelStart="Lowest" ariaLabelEnd="Highest" [value]="[1, 2]" />
+    </hx-field>
+    <hx-field data-test="plain" hint="No label">
+      <hx-slider ariaLabel="Gain" />
+    </hx-field>
+  `,
+})
+class SignalGroupHost {
+  readonly model = signal({ theme: '' });
+  readonly settings = form(this.model, (path) => {
+    required(path.theme, { message: 'Theme is required' });
+  });
+}
+
+/** The parts of a `group` field: the group element, its texts and the focusable elements inside. */
+function groupParts(fixture: ComponentFixture<unknown>, name: string) {
+  const field = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
+    `[data-test="${name}"]`,
+  )!;
+  const group = field.querySelector<HTMLElement>('.hx-field-control')!;
+  return {
+    field,
+    group,
+    label: field.querySelector<HTMLElement>('.hx-field-label')!,
+    hint: field.querySelector<HTMLElement>('.hx-field-hint')!,
+    error: field.querySelector<HTMLElement>('.hx-field-error')!,
+    controls: [...group.querySelectorAll<HTMLElement>('input, button')],
+    attr: (attribute: string) => group.getAttribute(attribute),
+  };
+}
+
+describe('HxField with group', () => {
+  it('names a radiogroup around the radios and writes nothing into them', async () => {
+    const fixture = await render(GroupHost);
+    const { field, group, label, hint, error, controls, attr } = groupParts(fixture, 'theme');
+
+    expect(attr('role')).toBe('radiogroup');
+    expect(field.querySelector('label.hx-field-label')).toBeNull();
+    expect(label.id).toMatch(/^hx-field-label-\d+$/);
+    expect(attr('aria-labelledby')).toBe(label.id);
+    expect(attr('aria-describedby')).toBe(hint.id);
+    expect(attr('aria-required')).toBe('true');
+    expect(attr('aria-invalid')).toBeNull();
+    expect(label.querySelector('.hx-field-required')).not.toBeNull();
+
+    blur(controls[1]);
+    await fixture.whenStable();
+
+    expect(attr('aria-invalid')).toBe('true');
+    expect(attr('aria-describedby')).toBe(`${hint.id} ${error.id}`);
+    expect(error.textContent!.trim()).toBe('Pick a theme');
+    for (const radio of controls)
+      expect(radio.getAttributeNames().filter((n) => /^(id$|aria-)/.test(n))).toEqual([]);
+    expect(group.children).toHaveLength(2);
+
+    controls[0].click();
+    await fixture.whenStable();
+
+    expect(attr('aria-invalid')).toBeNull();
+    expect(attr('aria-describedby')).toBe(hint.id);
+  });
+
+  it('shows template-driven radios as invalid when any of them is left', async () => {
+    const fixture = await render(TemplateRadiosHost);
+    const { controls, attr } = groupParts(fixture, 'theme');
+
+    expect(attr('aria-required')).toBe('true');
+    expect(attr('aria-invalid')).toBeNull();
+
+    blur(controls[1]);
+    await fixture.whenStable();
+
+    expect(attr('aria-invalid')).toBe('true');
+  });
+
+  it('wires the radios of a signal form', async () => {
+    const fixture = await render(SignalGroupHost);
+    const { error, attr } = groupParts(fixture, 'theme');
+
+    expect(attr('role')).toBe('radiogroup');
+    expect(attr('aria-required')).toBe('true');
+    expect(attr('aria-invalid')).toBeNull();
+
+    fixture.componentInstance.settings.theme().markAsTouched();
+    await fixture.whenStable();
+
+    expect(attr('aria-invalid')).toBe('true');
+    expect(attr('aria-describedby')).toBe(error.id);
+    expect(error.textContent!.trim()).toBe('Theme is required');
+  });
+
+  it.each([
+    { name: 'volume', thumbs: 1, own: [] },
+    { name: 'price', thumbs: 2, own: ['elsewhere'] },
+    { name: 'align', thumbs: 2, own: [] },
+  ])('wires the $name control as a group', async ({ name, thumbs, own }) => {
+    const fixture = await render(GroupHost);
+    const { field, group, label, hint, error, controls, attr } = groupParts(fixture, name);
+    const host = group.firstElementChild!;
+    const described = () => controls.map((c) => c.getAttribute('aria-describedby'));
+
+    expect(controls).toHaveLength(thumbs);
+    expect(attr('role')).toBe('group');
+    expect(attr('aria-labelledby')).toBe(label.id);
+    expect(attr('aria-describedby')).toBe(hint.id);
+    expect(attr('aria-required')).toBe('true');
+    expect(attr('aria-invalid')).toBeNull();
+    expect(described()).toEqual(controls.map(() => [...own, hint.id].join(' ')));
+    expect(field.querySelector(INVALID_LOOK)).toBeNull();
+    expect(controls.map((c) => c.id)).toEqual(controls.map(() => ''));
+
+    blur(controls[0]);
+    await fixture.whenStable();
+
+    expect(attr('aria-invalid')).toBe('true');
+    expect(described()).toEqual(controls.map(() => [...own, hint.id, error.id].join(' ')));
+    expect(host.className).toMatch(/-invalid/);
+    expect(host.getAttribute('aria-describedby')).toBeNull();
+  });
+
+  it('names a slider thumb with the label unless the app named it', async () => {
+    const fixture = await render(GroupHost);
+    for (const name of ['volume', 'price']) {
+      const { label, controls } = groupParts(fixture, name);
+      for (const thumb of controls) expect(thumb.getAttribute('aria-labelledby')).toBe(label.id);
+    }
+
+    const named = groupParts(await render(SignalGroupHost), 'named');
+    expect(named.controls.map((c) => c.getAttribute('aria-labelledby'))).toEqual([null, null]);
+    expect(named.controls.map((c) => c.getAttribute('aria-describedby'))).toEqual([
+      named.hint.id,
+      named.hint.id,
+    ]);
+  });
+
+  it('leaves a field without group as it was', async () => {
+    const { group, hint, controls } = groupParts(await render(SignalGroupHost), 'plain');
+
+    expect(group.getAttributeNames().filter((n) => /^(role|aria-)/.test(n))).toEqual([]);
+    expect(controls[0].getAttribute('aria-describedby')).toBe(hint.id);
   });
 });

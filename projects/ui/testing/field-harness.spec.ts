@@ -5,6 +5,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HxField } from '../src/lib/field/field';
 import { HxInput } from '../src/lib/input/input';
+import { HxRadio } from '../src/lib/radio/radio';
 import { HxFieldHarness } from './field-harness';
 
 /** A minimal control harness, to find a harness nested in a field. */
@@ -132,5 +133,33 @@ describe('HxFieldHarness', () => {
     await expect((await field('Nickname')).getHarness(TestInputHarness)).rejects.toThrow(
       /Failed to find element/,
     );
+  });
+});
+
+@Component({
+  imports: [HxField, HxRadio, ReactiveFormsModule],
+  template: `
+    <hx-field label="Theme" group>
+      <label><input type="radio" hx-radio [formControl]="theme" value="light" /> Light</label>
+    </hx-field>
+  `,
+})
+class GroupHost {
+  readonly theme = new FormControl<string | null>(null, Validators.required);
+}
+
+describe('HxFieldHarness with a group field', () => {
+  it('reads the label and the state from the group element', async () => {
+    const fixture = TestBed.createComponent(GroupHost);
+    const field = await TestbedHarnessEnvironment.loader(fixture).getHarness(
+      HxFieldHarness.with({ label: 'Theme' }),
+    );
+
+    expect(await field.isRequired()).toBe(true);
+    expect(await field.isInvalid()).toBe(false);
+
+    fixture.componentInstance.theme.markAsTouched();
+
+    expect(await field.isInvalid()).toBe(true);
   });
 });

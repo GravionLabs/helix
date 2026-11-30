@@ -22,6 +22,8 @@ import {
   HxPassword,
   HxRadio,
   HxSelect,
+  HxSelectButton,
+  HxSlider,
   HxSwitch,
   HxTimePicker,
 } from '@gravionlabs/helix-ui';
@@ -57,6 +59,8 @@ interface Signup {
     HxTimePicker,
     HxMultiSelect,
     HxDateTimeRangePicker,
+    HxSelectButton,
+    HxSlider,
   ],
   templateUrl: './form-section.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -74,6 +78,7 @@ export class HxFormSection {
 
   // the reactive form
   readonly cities = ['Berlin', 'Oslo', 'Rome'];
+  readonly seats = ['Window', 'Aisle'];
   /* oxlint-disable typescript/unbound-method -- Angular's validators are static functions */
   readonly profile = new FormGroup({
     fullName: new FormControl('', Validators.required),
@@ -88,6 +93,9 @@ export class HxFormSection {
     wakeUp: new FormControl<Date | null>(null, Validators.required),
     visited: new FormControl<string[]>([], Validators.required),
     stay: new FormControl<HxDateTimeRangeValue | null>(null, Validators.required),
+    theme: new FormControl<string | null>(null, Validators.required),
+    volume: new FormControl(50, { nonNullable: true }),
+    seat: new FormControl<string | null>(null, Validators.required),
   });
   /* oxlint-enable typescript/unbound-method */
 

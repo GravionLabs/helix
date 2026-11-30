@@ -9,6 +9,8 @@ built from Helix parts. Dialog layout is in [dialogs.md](dialogs.md).
 `hx-radio`, `hx-switch`, `hx-select`, `hx-input-number`, `hx-password`, `hx-auto-complete`, `hx-date-picker`,
 `hx-date-time-picker`, `hx-time-picker`, `hx-multi-select` or `hx-date-time-range-picker`.
 
+- Radios of one question, a slider and a select button sit in one `hx-field` with
+  [`group`](../components/form-field.md#groups); no `<fieldset>` or `role` of the app.
 - Each of these controls sits in its own `hx-field` with a `label`. The label is visible; `aria-label` does not
   replace it.
 - Help text is the `hint` input: it shows below the control in `--h-text-muted-color`. The app writes no help
@@ -28,7 +30,7 @@ built from Helix parts. Dialog layout is in [dialogs.md](dialogs.md).
 
 ### Controls outside `hx-field`
 
-`hx-field` does not wire other controls, such as `hx-slider` or `hx-input-group`.
+`hx-field` does not wire other controls, such as `hx-input-group`.
 
 - Each has a visible `<label for>` that points at its `inputId` (a native `hx-input` in a group: at its `id`).
 - Its error is an `hx-message severity="error"` below it, shown while the control is invalid and touched.
@@ -76,15 +78,19 @@ group is that block alone.
 
 ## Groups
 
-- Fields that answer one question (an address, the choices of a radio group) sit in an
-  [`hx-fieldset`](../components/fieldset.md) with a `legend`. No heading element stands in for the legend.
+- Fields that answer one question (an address) sit in an [`hx-fieldset`](../components/fieldset.md) with a
+  `legend`. No heading element stands in for the legend. The choices of a radio group are one field with `group`
+  ([Field anatomy](#field-anatomy)).
 - A fieldset that holds a required field is not `toggleable`: a collapsed group hides its errors.
 
 ```html
-<hx-fieldset legend="Protocol">
+<hx-fieldset legend="Server">
   <div class="group">
-    <hx-field label="HTTPS"><input type="radio" hx-radio formControlName="protocol" value="https" /></hx-field>
-    <hx-field label="SSH"><input type="radio" hx-radio formControlName="protocol" value="ssh" /></hx-field>
+    <hx-field label="Host"><input hx-input formControlName="host" /></hx-field>
+    <hx-field label="Protocol" group>
+      <label><input type="radio" hx-radio formControlName="protocol" value="https" /> HTTPS</label>
+      <label><input type="radio" hx-radio formControlName="protocol" value="ssh" /> SSH</label>
+    </hx-field>
   </div>
 </hx-fieldset>
 ```
@@ -168,7 +174,7 @@ Reactive forms take the validators of
 | A number on a range, where roughly will do | [`hx-slider`](../components/slider.md)                                                   |
 | Yes or no, saved with the form             | `input[type=checkbox][hx-checkbox]`                                                      |
 | On or off, in effect at once               | `input[type=checkbox][hx-switch]`                                                        |
-| One of 2 to 5 choices, all visible         | `input[type=radio][hx-radio]` in an `hx-fieldset`                                        |
+| One of 2 to 5 choices, all visible         | `input[type=radio][hx-radio]` in an `hx-field` with `group`                              |
 | One of 6 or more, or of a loaded list      | [`hx-select`](../components/select.md), with `filter` from 10 options                    |
 | Several of a list                          | [`hx-multi-select`](../components/multi-select.md)                                       |
 | Free text with suggestions                 | [`hx-auto-complete`](../components/auto-complete.md)                                     |

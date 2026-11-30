@@ -6,6 +6,7 @@ import {
   Component,
   computed,
   contentChild,
+  contentChildren,
   DestroyRef,
   type ElementRef,
   forwardRef,
@@ -16,7 +17,7 @@ import {
 } from '@angular/core';
 import { type AbstractControl, NgControl, Validators } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import type { Subscription } from 'rxjs';
+import { merge, type Subscription } from 'rxjs';
 import { HX_FIELD, type HxFieldContext } from '../internal/field/context';
 import { nextId } from '../internal/ids';
 
@@ -35,6 +36,9 @@ const COMPOSITE_CONTROLS: Readonly<Record<string, string>> = {
   'hx-multi-select': '.hx-multi-select-trigger',
   'hx-date-time-range-picker': '.hx-date-picker-input',
 };
+
+/** The composite controls that take a `group` field as their group; each reads `HX_FIELD` like the ones above. */
+const GROUP_CONTROL_SELECTOR = 'hx-slider, hx-select-button';
 
 /** In document order a composite host comes before the elements in its template. */
 const CONTROL_SELECTOR = [...Object.keys(COMPOSITE_CONTROLS), 'input, textarea, select'].join(', ');
@@ -62,6 +66,16 @@ interface ControlState {
  * </hx-field>
  * ```
  *
+ * With `group` the field holds the controls of one question (several `input[hx-radio]`), an `hx-slider` or an
+ * `hx-select-button`: the label names a group element around them instead of pointing at one control.
+ *
+ * ```html
+ * <hx-field label="Theme" group error="Pick a theme">
+ *   <label><input type="radio" hx-radio value="light" formControlName="theme" /> Light</label>
+ *   <label><input type="radio" hx-radio value="dark" formControlName="theme" /> Dark</label>
+ * </hx-field>
+ * ```
+ *
  * With a form bound to the control, the control is invalid and the error shows once it is invalid and touched.
  * The error is `error`, else (signal forms) the `message` of the field's first error. Without a form, a set
  * `error` shows at once.
@@ -75,6 +89,7 @@ interface ControlState {
   host: {
     class: 'hx-field',
     '[class.hx-field-invalid]': 'invalid() === true',
+    '[class.hx-field-group]': 'group()',
   },
 })
 export class HxField implements HxFieldContext, AfterContentChecked {
@@ -86,6 +101,11 @@ export class HxField implements HxFieldContext, AfterContentChecked {
   readonly error = input<string | null>();
   /** Marks the control as required; a `required` validator or attribute of the control does so as well. */
   readonly required = input(false, { transform: booleanAttribute });
+  /**
+   * The label names a group around the controls, a `radiogroup` for `input[hx-radio]`, which gets the field's
+   * ARIA attributes; nothing is written into the controls.
+   */
+  readonly group = input(false, { transform: booleanAttribute });
 
   readonly controlId = nextId('hx-field-control');
   protected readonly labelElementId = nextId('hx-field-label');
@@ -93,7 +113,7 @@ export class HxField implements HxFieldContext, AfterContentChecked {
   protected readonly errorId = nextId('hx-field-error');
 
   private readonly formField = contentChild(FormField);
-  private readonly ngControl = contentChild(NgControl);
+  private readonly ngControls = contentChildren(NgControl, { descendants: true });
   private readonly box = viewChild.required<ElementRef<HTMLElement>>('box');
 
   /** The host element of the control. */
@@ -101,6 +121,8 @@ export class HxField implements HxFieldContext, AfterContentChecked {
   /** The id the label points at. */
   protected readonly labelFor = signal<string | null>(null);
   readonly #requiredAttribute = signal(false);
+  readonly #holdsRadios = signal(false);
+  protected readonly groupRole = computed(() => (this.#holdsRadios() ? 'radiogroup' : 'group'));
 
   readonly #reactiveState = signal<ControlState | null>(null, {
     equal: (a, b) =>
@@ -144,7 +166,7 @@ export class HxField implements HxFieldContext, AfterContentChecked {
         .join(' ') || null,
   );
 
-  #watched: AbstractControl | null = null;
+  #watched: readonly AbstractControl[] = [];
   #subscription?: Subscription;
   /** The attributes the field itself put on a native control: only those are taken away again. */
   readonly #written = new Set<string>();
@@ -156,37 +178,59 @@ export class HxField implements HxFieldContext, AfterContentChecked {
 
   ngAfterContentChecked(): void {
     // reactive and template-driven forms: the control may be set or replaced by any change detection
-    const control = this.formField() ? null : (this.ngControl()?.control ?? null);
-    if (control !== this.#watched) {
+    const controls = this.formField() ? [] : this.#boundControls();
+    if (
+      controls.length !== this.#watched.length ||
+      controls.some((control, i) => control !== this.#watched[i])
+    ) {
       this.#subscription?.unsubscribe();
-      this.#watched = control;
+      this.#watched = controls;
       // touched and status changes made in code (`markAllAsTouched`, `setErrors`) arrive here
-      this.#subscription = control?.events.subscribe(() => this.#read(control));
+      this.#subscription = merge(...controls.map((control) => control.events)).subscribe(() =>
+        this.#read(controls),
+      );
     }
-    this.#read(control);
+    this.#read(controls);
   }
 
-  #read(control: AbstractControl | null): void {
+  /**
+   * The form controls the field follows: the first one, or in a group all of them, as each template-driven radio
+   * has a control of its own and only the one the user leaves is touched.
+   */
+  #boundControls(): AbstractControl[] {
+    const directives = this.group() ? this.ngControls() : this.ngControls().slice(0, 1);
+    return directives.map((directive) => directive.control).filter((control) => !!control);
+  }
+
+  #read(controls: readonly AbstractControl[]): void {
     this.#reactiveState.set(
-      control && {
-        invalid: control.invalid,
-        touched: control.touched,
-        // oxlint-disable-next-line typescript/unbound-method -- static validator functions, compared by reference
-        required: [Validators.required, Validators.requiredTrue].some((v) =>
-          control.hasValidator(v),
-        ),
-      },
+      controls.length
+        ? {
+            invalid: controls.some((control) => control.invalid),
+            touched: controls.some((control) => control.touched),
+            required: controls.some((control) =>
+              // oxlint-disable-next-line typescript/unbound-method -- static validator functions, compared by reference
+              [Validators.required, Validators.requiredTrue].some((v) => control.hasValidator(v)),
+            ),
+          }
+        : null,
     );
   }
 
   #wire(): void {
-    const control = this.box().nativeElement.querySelector(CONTROL_SELECTOR);
+    const box = this.box().nativeElement;
+    const group = this.group();
+    const control = box.querySelector(group ? GROUP_CONTROL_SELECTOR : CONTROL_SELECTOR);
     if (control !== this.control()) {
       this.control.set(control);
       this.#written.clear();
     }
-    this.#requiredAttribute.set(!!control?.hasAttribute('required'));
-    if (!control) {
+    this.#holdsRadios.set(group && !!box.querySelector('input[hx-radio]'));
+    this.#requiredAttribute.set(
+      group ? !!box.querySelector('[required]') : !!control?.hasAttribute('required'),
+    );
+    // a group is named by `aria-labelledby`, a `<label for>` has nothing to point at
+    if (group || !control) {
       this.labelFor.set(null);
       return;
     }

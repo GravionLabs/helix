@@ -55,6 +55,16 @@ describe('HxTooltip', () => {
     expect(el('both').getAttribute('aria-describedby')).toBeNull();
   });
 
+  it('keeps the descriptions the host already has', async () => {
+    el('both').setAttribute('aria-describedby', 'elsewhere');
+    fire('both', 'mouseenter');
+    await settle();
+    expect(el('both').getAttribute('aria-describedby')).toBe(`elsewhere ${bubble()?.id}`);
+    fire('both', 'mouseleave');
+    await settle();
+    expect(el('both').getAttribute('aria-describedby')).toBe('elsewhere');
+  });
+
   it('shows on keyboard focus and closes with Escape', async () => {
     fire('both', 'focusin');
     await settle();

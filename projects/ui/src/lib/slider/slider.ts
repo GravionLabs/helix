@@ -3,7 +3,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   forwardRef,
+  inject,
   input,
   model,
   numberAttribute,
@@ -12,6 +14,7 @@ import {
 } from '@angular/core';
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import type { FormValueControl } from '@angular/forms/signals';
+import { HX_FIELD } from '../internal/field/context';
 
 export type HxSliderOrientation = 'horizontal' | 'vertical';
 export type HxSliderValue = number | readonly [number, number];
@@ -29,6 +32,9 @@ export type HxSliderValue = number | readonly [number, number];
  *
  * It works with `ngModel`, reactive forms and signal forms (`[formField]`). A range keeps the start thumb at or
  * below the end thumb.
+ *
+ * In an `<hx-field group>` the thumbs carry the field's hint and error as their description, and the field's label
+ * names a thumb that has no name of its own.
  */
 @Component({
   selector: 'hx-slider',
@@ -38,7 +44,7 @@ export type HxSliderValue = number | readonly [number, number];
     class: 'hx-slider',
     '[class.hx-slider-vertical]': "orientation() === 'vertical'",
     '[class.hx-slider-range-mode]': 'range()',
-    '[class.hx-slider-invalid]': 'invalid()',
+    '[class.hx-slider-invalid]': 'showsInvalid()',
     '[class.hx-slider-disabled]': 'isDisabled()',
     '[style.--hx-slider-start]': "startPercent() + '%'",
     '[style.--hx-slider-end]': "endPercent() + '%'",
@@ -62,6 +68,8 @@ export class HxSlider implements ControlValueAccessor, FormValueControl<any> {
   readonly ariaLabelStart = input<string>();
   readonly ariaLabelEnd = input<string>();
   readonly ariaLabelledby = input<string>();
+  /** The `id` of a text that describes the thumbs. */
+  readonly ariaDescribedby = input<string | null>();
 
   // The signal-forms contract (FormValueControl): value, disabled, invalid, touch.
   readonly value = model<HxSliderValue>(0);
@@ -71,6 +79,23 @@ export class HxSlider implements ControlValueAccessor, FormValueControl<any> {
 
   readonly #cvaDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.#cvaDisabled());
+
+  /** The surrounding `hx-field`, when this is the control it wires. */
+  readonly #field = inject(HX_FIELD, { optional: true });
+  readonly #host = inject<ElementRef<HTMLElement>>(ElementRef);
+  protected readonly field = computed(() =>
+    this.#field?.control() === this.#host.nativeElement ? this.#field : null,
+  );
+  // inside a field the slider shows as invalid with it (once touched), not as soon as the value is invalid
+  protected readonly showsInvalid = computed(() => this.field()?.invalid() ?? this.invalid());
+  protected readonly describedBy = computed(
+    () => [this.ariaDescribedby(), this.field()?.describedBy()].filter(Boolean).join(' ') || null,
+  );
+
+  /** The field's label names a thumb the app gave no name (`ownName`). */
+  protected labelledBy(ownName: string | undefined): string | null {
+    return this.ariaLabelledby() ?? (ownName ? null : (this.field()?.labelId() ?? null));
+  }
 
   /** The start thumb: the first of a range, the minimum for a single slider (it has no start thumb). */
   protected readonly lower = computed(() => this.min() ?? 0);
