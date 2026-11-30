@@ -534,12 +534,14 @@ template action, can reuse them.
 - **`HelixDarkModeAction`**: an icon button that calls `toggleDarkMode()` of the [layout store](#layout-store) and
   shows `pi-sun` in the light theme and `pi-moon` in the dark theme.
 - **`HelixConfiguratorAction`**: an icon button (`pi-palette`, `aria-label` from `label`) that opens and closes the
-  `HelixConfigurator` panel next to it; Escape and a click outside close it.
+  `HelixConfigurator` panel next to it; a click outside closes it, and so does Escape while the focus is on the
+  button (not from inside the panel).
 - **`HelixAlertAction`**: a bell button with the `count` as a badge (hidden at `0`). A click opens a list of the
   `alerts`, each a link to its `route`, coloured by `severity` (`'warn'`, `'error'`, `'success'`); leaving the
   button closes it.
 - **`HelixMobileMenuAction`**: an ellipsis icon button (`pi-ellipsis-v`, `aria-label` from `label`). `HelixTopbar`
-  does not render it; it draws the trigger only and has no panel of its own.
+  does not render it; it draws the trigger only, has no panel of its own and no output, so a click opens nothing.
+  An app that uses it listens to `(click)` on the element and opens its own menu.
 
 `AlertItem`:
 
@@ -554,30 +556,45 @@ interface AlertItem {
 
 #### Example
 
-A custom page header that reuses the built-in actions:
+A custom page header that reuses all five actions. `HelixMobileMenuAction` opens nothing by itself, so the
+header toggles its own menu on `(click)`:
 
 ```ts
 import { Component, signal } from '@angular/core';
 import {
   type AlertItem,
   HelixAlertAction,
+  HelixConfiguratorAction,
   HelixDarkModeAction,
+  HelixMobileMenuAction,
   HelixSearchAction,
 } from '@gravionlabs/helix-shell';
 
 @Component({
   selector: 'app-header',
-  imports: [HelixSearchAction, HelixDarkModeAction, HelixAlertAction],
+  imports: [
+    HelixSearchAction,
+    HelixDarkModeAction,
+    HelixConfiguratorAction,
+    HelixAlertAction,
+    HelixMobileMenuAction,
+  ],
   template: `
     <header class="app-header">
       <helix-search-action placeholder="Search orders" (search)="query.set($event)" />
       <helix-dark-mode-action />
+      <helix-configurator-action label="Theme settings" />
       <helix-alert-action [count]="alerts.length" [alerts]="alerts" />
+      <helix-mobile-menu-action label="More" (click)="menuOpen.set(!menuOpen())" />
     </header>
+    @if (menuOpen()) {
+      <nav class="app-header-menu">…</nav>
+    }
   `,
 })
 export class AppHeader {
   protected readonly query = signal('');
+  protected readonly menuOpen = signal(false);
   protected readonly alerts: AlertItem[] = [
     { id: 'disk', label: 'Disk almost full', severity: 'warn', route: '/admin/storage' },
   ];
@@ -1413,8 +1430,8 @@ Priority: `error()` input > control validation error (when touched + invalid) > 
 A native `<select>` with a chevron icon (`pi pi-chevron-down`), usable with `formControl`, `formControlName` and
 `ngModel` (it implements `ControlValueAccessor`). Options are objects, read through `optionLabel` and
 `optionValue`, or plain strings, which are label and value at once. The selected value is matched by value
-equality (`JSON.stringify`), so object values work too. For a select with search, groups or multiple values use
-`hx-select` of [helix-ui](HELIX-UI.md).
+equality (`JSON.stringify`), so object values work too. For a select with search use `hx-select` (its `filter`
+input), for several values `hx-multi-select`, both of [helix-ui](HELIX-UI.md).
 
 #### Inputs
 
