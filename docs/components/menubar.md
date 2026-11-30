@@ -19,8 +19,11 @@
 
 Content marked `hxMenubarStart` or `hxMenubarEnd` is placed before and after the items.
 
+- **Shortcuts:** an item of a submenu with `shortcut` shows it and has `aria-keyshortcuts`, as in
+  [`hx-menu`](menu.md#shortcuts); the menubar does not run it. A top-level item shows none while the bar is expanded.
 - **Collapsed:** below `breakpoint` the bar shows the start and end content and a button; the button opens the items as
-  an [`hx-menu`](menu.md) popup (group headings and nested submenus as there).
+  an [`hx-menu`](menu.md) popup (group headings, nested submenus and shortcuts as there, so a top-level item with a
+  `shortcut` shows it in this popup).
 - **Keyboard:** Left and Right move between the top items, Down or Enter opens a submenu and moves into it, Escape
   closes it and returns to the item, typing jumps by label.
 - **Accessibility:** `role="menubar"` with `menuitem`s; items with a submenu have `aria-haspopup="menu"` and

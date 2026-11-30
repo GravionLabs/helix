@@ -199,3 +199,107 @@ describe('HxMenu', () => {
     expect(document.activeElement).toBe(trigger());
   });
 });
+
+describe('HxMenu shortcuts', () => {
+  @Component({
+    imports: [HxMenu],
+    template: `<hx-menu ariaLabel="File" [model]="items" />`,
+  })
+  class ShortcutHost {
+    log: string[] = [];
+    items: HxMenuItem[] = [
+      { label: 'Save', shortcut: 'Mod+S', command: () => this.log.push('save') },
+      { label: 'Open', shortcut: 'Mod+O', routerLink: '/open' },
+      { label: 'Help', shortcut: 'F1', url: 'https://example.com/help' },
+      { label: 'Print', shortcut: 'Mod+P', disabled: true },
+      { label: 'Close', command: () => this.log.push('close') },
+      { label: 'Empty', shortcut: '' },
+      { label: 'Group', items: [{ label: 'Find', shortcut: 'Mod+Shift+F' }] },
+      {
+        label: 'Share',
+        command: () => undefined,
+        shortcut: 'Alt+S',
+        items: [{ label: 'Mail' }],
+      },
+    ];
+  }
+
+  const render = async (platform: string) => {
+    document.documentElement.setAttribute('data-platform', platform);
+    await TestBed.configureTestingModule({
+      imports: [ShortcutHost],
+      providers: [provideRouter([])],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(ShortcutHost);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const items = [...element.querySelectorAll<HTMLElement>('[role=menuitem]')];
+    return {
+      host: fixture.componentInstance,
+      items,
+      keys: items.map((item) =>
+        [...item.querySelectorAll('.hx-menu-shortcut > hx-kbd.hx-kbd-sm kbd')].map((key) =>
+          key.textContent?.trim(),
+        ),
+      ),
+      aria: items.map((item) => item.getAttribute('aria-keyshortcuts')),
+    };
+  };
+
+  afterEach(() => document.documentElement.removeAttribute('data-platform'));
+
+  it('shows the keys and sets aria-keyshortcuts on Apple', async () => {
+    const { keys, aria } = await render('macos');
+    expect(keys).toEqual([
+      ['⌘', 'S'],
+      ['⌘', 'O'],
+      ['F1'],
+      ['⌘', 'P'],
+      [],
+      [],
+      ['⇧', '⌘', 'F'],
+      ['⌥', 'S'],
+    ]);
+    expect(aria).toEqual(['Meta+S', 'Meta+O', 'F1', 'Meta+P', null, null, 'Shift+Meta+F', 'Alt+S']);
+  });
+
+  it('shows the keys and sets aria-keyshortcuts elsewhere', async () => {
+    const { keys, aria } = await render('windows');
+    expect(keys).toEqual([
+      ['Ctrl', 'S'],
+      ['Ctrl', 'O'],
+      ['F1'],
+      ['Ctrl', 'P'],
+      [],
+      [],
+      ['Ctrl', 'Shift', 'F'],
+      ['Alt', 'S'],
+    ]);
+    expect(aria).toEqual([
+      'Control+S',
+      'Control+O',
+      'F1',
+      'Control+P',
+      null,
+      null,
+      'Control+Shift+F',
+      'Alt+S',
+    ]);
+  });
+
+  it('renders no kbd and no wrapper for an item without a shortcut', async () => {
+    const { items } = await render('windows');
+    for (const item of [items[4], items[5]]) {
+      expect(item.querySelector('hx-kbd')).toBeNull();
+      expect(item.querySelector('.hx-menu-shortcut')).toBeNull();
+    }
+  });
+
+  it('does not run the command when the shortcut is pressed', async () => {
+    const { host, items } = await render('windows');
+    items[0].dispatchEvent(
+      new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true }),
+    );
+    expect(host.log).toEqual([]);
+  });
+});

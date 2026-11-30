@@ -13,3 +13,6 @@ export type SpaceStep = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 export type FontSizeScale = Record<FontSizeStep, string>;
 
 export type SpaceScale = Record<SpaceStep, string>;
+
+/** The font families (`--h-font-family-*`, ADR 0018): one for the UI, one for code. */
+export type FontFamilyTokens = Record<'sans' | 'mono', string>;

@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  Directive,
   forwardRef,
   input,
   model,
@@ -15,6 +16,20 @@ import type { FormValueControl } from '@angular/forms/signals';
 export type HxToggleButtonSize = 'small' | 'medium' | 'large';
 
 /**
+ * An icon of the app (usually an inline SVG that draws with `currentColor`) projected into
+ * `hx-toggle-button`. It takes the icon colors of the button and is hidden from assistive technology.
+ *
+ * ```html
+ * <hx-toggle-button ariaLabel="Pin" onLabel="" offLabel=""><svg hxIcon viewBox="0 0 24 24">…</svg></hx-toggle-button>
+ * ```
+ */
+@Directive({
+  selector: '[hxIcon]',
+  host: { class: 'hx-toggle-button-icon', 'aria-hidden': 'true' },
+})
+export class HxToggleButtonIcon {}
+
+/**
  * A two-state button with its own labels for on and off. It is a native `<button>` with `aria-pressed`, and
  * works with `ngModel`, reactive forms and signal forms (`[formField]`) like `hx-select`.
  *
@@ -22,6 +37,8 @@ export type HxToggleButtonSize = 'small' | 'medium' | 'large';
  * <hx-toggle-button onLabel="Subscribed" offLabel="Subscribe" onIcon="pi pi-check" [(ngModel)]="subscribed" />
  * <hx-toggle-button ariaLabel="Bold" onIcon="pi pi-bold" offIcon="pi pi-bold" onLabel="" offLabel="" [(value)]="bold" />
  * ```
+ *
+ * An app without an icon font projects its icons with `hxIcon` (`HxToggleButtonIcon`).
  *
  * With only icons, give `ariaLabel`. An `ariaLabel` is also the stable name when the labels change with the
  * state: `aria-pressed` already tells the state.

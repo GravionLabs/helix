@@ -23,6 +23,7 @@ import {
   type HxSliderValue,
   HxSwitch,
   HxToggleButton,
+  HxToggleButtonIcon,
 } from '@gravionlabs/helix-ui';
 import { CountryService } from '@/app/pages/service/country.service';
 import type { Country } from '@/app/pages/service/customer.service';
@@ -60,6 +61,7 @@ import { HxSelectSection } from '../sections/select/select-section';
     HxSelect,
     HxDatePicker,
     HxToggleButton,
+    HxToggleButtonIcon,
     HxMultiSelect,
     HxListbox,
   ],
@@ -109,6 +111,7 @@ export class InputDemo implements OnInit {
   multiselectSelected: string[] = [];
 
   toggleValue = false;
+  readonly muted = signal(false);
   readonly selectButtonValues = ['Option 1', 'Option 2', 'Option 3'];
   selectButtonValue: string | null = null;
   inputGroupValue = false;
