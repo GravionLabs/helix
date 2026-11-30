@@ -139,7 +139,7 @@ inside `hx-mobile-shell`, its drawer and `hx-bottom-bar`. An element the app dra
 
 ## Scrollbars
 
-Three tokens in the semantic layer, decided in [ADR 0027](adr/0027-scrollbar-tokens-for-desktop-apps.md). `tokens.css`
+Three tokens in the semantic layer, decided in [ADR 0028](adr/0028-scrollbar-tokens-for-desktop-apps.md). `tokens.css`
 of helix-ui declares them; the stylesheet of helix-desktop applies them. A web app on helix-ui alone keeps the
 scrollbars of the browser.
 

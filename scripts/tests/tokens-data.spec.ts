@@ -188,7 +188,7 @@ describe('target size (ADR 0026)', () => {
   });
 });
 
-describe('scrollbar (ADR 0027)', () => {
+describe('scrollbar (ADR 0028)', () => {
   it('has one width and the colors of each scheme, from surface tokens', () => {
     const semantic = helixTokens.semantic as Tree;
     const scheme = semantic.colorScheme as Record<string, Tree>;

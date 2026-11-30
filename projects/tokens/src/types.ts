@@ -23,8 +23,8 @@ export type MeasureTokens = Record<'text', string>;
 /** The target sizes (`--h-target-size-*`, ADR 0026): `min` is the smallest height and width of an interactive target. */
 export type TargetSizeTokens = Record<'min', string>;
 
-/** The scrollbar width (`--h-scrollbar-width`, ADR 0027): a `scrollbar-width` keyword. */
+/** The scrollbar width (`--h-scrollbar-width`, ADR 0028): a `scrollbar-width` keyword. */
 export type ScrollbarTokens = Record<'width', 'auto' | 'thin' | 'none'>;
 
-/** The scrollbar colors of a color scheme (`--h-scrollbar-*-color`, ADR 0027). */
+/** The scrollbar colors of a color scheme (`--h-scrollbar-*-color`, ADR 0028). */
 export type ScrollbarColorTokens = Record<'thumbColor' | 'trackColor', string>;

@@ -1,4 +1,4 @@
-# ADR 0027: Scrollbar tokens for desktop apps
+# ADR 0028: Scrollbar tokens for desktop apps
 
 - Status: Proposed
 - Date: 2026-11-30
