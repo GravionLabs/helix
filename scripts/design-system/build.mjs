@@ -6,7 +6,7 @@
 //   components/<Name>/…              README.md + preview.html per component (previews.mjs)
 //   components/Cover/preview.html    the cover, built from the tokens
 //   fonts/*.woff2                    Inter (latin, variable) from @fontsource-variable
-//   assets/Logos/…                   the Helix mark (the double strand of the demo and the site) and its usage note
+//   assets/Logos/…                   the Helix mark (the double strand: tile and single ink) and its usage note
 //
 // Everything is derived from the repository, nothing from the clock: a second run writes the same bytes.
 // The index (design-system.json) is written when the system is published, because it records the ids of
@@ -80,8 +80,16 @@ ${dots.join('\n')}
 /** The one source of the Helix mark: the double strand, the icon of the demo and the site. */
 const MARK_FILE = path.join(ROOT, 'apps/helix-demo/public/favicon.svg');
 
+/** The same mark in one ink, the default brand icon of the shell's navigation rail (ADR 0034). */
+const INK_MARK_FILE = path.join(ROOT, 'projects/shell/src/lib/layout/components/nav-rail/helix-mark.svg');
+
+const svgFile = (file) => `${fs.readFileSync(file, 'utf8').trim()}\n`;
+
 /** The Helix mark as a file of the system: the SVG of the repository, unchanged but for a final newline. */
-export const markOf = () => `${fs.readFileSync(MARK_FILE, 'utf8').trim()}\n`;
+export const markOf = () => svgFile(MARK_FILE);
+
+/** The single-ink mark as a file of the system, unchanged as well. */
+export const inkMarkOf = () => svgFile(INK_MARK_FILE);
 
 // ---------------------------------------------------------------------------------------- the folder
 
@@ -98,11 +106,13 @@ export async function buildSystem() {
     ...(await buildComponents()),
     'components/Cover/preview.html': coverOf(),
     'assets/Logos/helix-icon.svg': markOf(),
+    'assets/Logos/helix-mark.svg': inkMarkOf(),
     'assets/Logos/README.md': `The Helix mark: a double strand, two heavy strands of a double helix with three rungs. A white strand in front of a faded one, cyan rungs, on an indigo tile with rounded corners. It is the icon of the demo and the documentation site.
 
 - \`helix-icon.svg\`: the full-colour tile, 512 × 512. It carries its own ground, so it works on light and on dark surfaces.
+- \`helix-mark.svg\`: the same shape in one ink (\`currentColor\`), without the tile, drawn for 24px. The shell's navigation rail shows it in \`--primary-color\` when an application sets no brand icon.
 
-Use it at 16px or larger with clear space of one quarter of its size; do not recolour it, crop the tile or set the strands and rungs in \`primary\`. The colours of the tile are the mark's own and are not tokens of the system.
+Use it at 16px or larger with clear space of one quarter of its size; do not recolour the tile, crop it or set its strands and rungs in \`primary\`. The colours of the tile are the mark's own and are not tokens of the system.
 `,
   };
   for (const f of FONTS) {
