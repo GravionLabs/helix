@@ -9,6 +9,8 @@ export { HxButtonHarness, type HxButtonHarnessFilters } from './button-harness';
 export { HxCheckboxHarness, type HxCheckboxHarnessFilters } from './checkbox-harness';
 export { HxDialogHarness, type HxDialogHarnessFilters } from './dialog-harness';
 export { HxFieldHarness, type HxFieldHarnessFilters } from './field-harness';
+export { HxListHarness, type HxListHarnessFilters } from './list-harness';
+export { HxListRowHarness, type HxListRowHarnessFilters } from './list-row-harness';
 export {
   HxMessageHarness,
   type HxMessageHarnessFilters,

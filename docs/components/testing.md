@@ -327,3 +327,56 @@ expect(await error.getText()).toBe('The card was declined.');
 await error.close();
 expect(await (await error.host()).getAttribute('hidden')).not.toBeNull();
 ```
+
+## HxListHarness
+
+The harness of [`hx-list`](list-row.md). Host selector: `hx-list`.
+
+| Filter  | Type               | Description                                                   |
+| ------- | ------------------ | ------------------------------------------------------------- |
+| `label` | `string \| RegExp` | The `aria-label` of the list (`aria-labelledby` is not read). |
+
+| Method              | Returns                | Description                                                                                                  |
+| ------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `getRole()`         | `'group' \| 'listbox'` | The `role`: `group` for a list with `role="list"` (the default), else `listbox`.                             |
+| `getRows(filter?)`  | `HxListRowHarness[]`   | The rows inside the list, filtered as [`HxListRowHarness`](#hxlistrowharness); includes nested and `hidden`. |
+| `getSelectedRows()` | `HxListRowHarness[]`   | The rows with `isSelected()`.                                                                                |
+
+```ts
+const results = await loader.getHarness(HxListHarness.with({ label: 'Results' }));
+expect(await results.getRole()).toBe('listbox');
+
+const [hit] = await results.getRows({ text: 'Release notes' });
+await hit.click();
+
+expect(await hit.isSelected()).toBe(true);
+expect(await results.getSelectedRows()).toHaveLength(1);
+```
+
+## HxListRowHarness
+
+The harness of [`[hx-list-row]`](list-row.md). Host selector: `button[hx-list-row], a[hx-list-row]`.
+
+| Filter     | Type               | Description                                       |
+| ---------- | ------------------ | ------------------------------------------------- |
+| `text`     | `string \| RegExp` | The accessible name: `aria-label`, else the text. |
+| `selected` | `boolean`          | Whether the row is selected, as `isSelected()`.   |
+
+| Method         | Returns   | Description                                                                                        |
+| -------------- | --------- | -------------------------------------------------------------------------------------------------- |
+| `getText()`    | `string`  | The accessible name: `aria-label`, else the trimmed text of the row, `.hx-list-row-meta` included. |
+| `isSelected()` | `boolean` | `aria-selected` (in a listbox) or `aria-pressed` (a button in a list), whichever is set.           |
+| `isDisabled()` | `boolean` | A disabled button (also by a `<fieldset>`) or `aria-disabled="true"`.                              |
+| `click()`      | `void`    | Clicks the row; a disabled button emits no click, an `aria-disabled` row does.                     |
+| `focus()`      | `void`    | Focuses the row.                                                                                   |
+
+A selected link in a list carries `aria-current="true"` instead of `aria-selected` or `aria-pressed`, so
+`isSelected()` is `false` for it.
+
+```ts
+const main = await loader.getHarness(HxListRowHarness.with({ text: /^main/ }));
+expect(await main.isDisabled()).toBe(false);
+
+await main.click();
+expect(await main.isSelected()).toBe(true);
+```
