@@ -1,13 +1,24 @@
-@for (item of items(); track $index) {
+@for (item of items(); track $index; let i = $index) {
   <button
     type="button"
     class="hx-select-button-option"
     [class.hx-select-button-option-checked]="isChecked(item)"
     [attr.aria-pressed]="isChecked(item)"
+    [attr.aria-label]="optionTemplate() ? item.label : null"
+    [hx-tooltip]="optionTooltip() ? item.label : null"
     [disabled]="isDisabled() || item.disabled"
     (click)="toggle(item)"
     (blur)="onBlur()"
   >
-    <span class="hx-select-button-content">{{ item.label }}</span>
+    <span class="hx-select-button-content">
+      @if (optionTemplate(); as custom) {
+        <ng-container
+          [ngTemplateOutlet]="custom.template"
+          [ngTemplateOutletContext]="{ $implicit: options()[i], label: item.label, value: item.value, checked: isChecked(item) }"
+        />
+      } @else {
+        {{ item.label }}
+      }
+    </span>
   </button>
 }

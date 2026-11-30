@@ -1,19 +1,42 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
+  contentChild,
+  Directive,
   forwardRef,
+  inject,
   input,
   model,
   output,
   signal,
+  TemplateRef,
 } from '@angular/core';
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import type { FormValueControl } from '@angular/forms/signals';
 import { type Accessor, type HxOption, resolveOptions } from '../internal/options';
+import { HxTooltip } from '../tooltip/tooltip';
 
 export type HxSelectButtonSize = 'small' | 'medium' | 'large';
+
+export interface HxSelectButtonOptionContext {
+  /** The entry of `options` as the app passed it. */
+  $implicit: unknown;
+  label: string;
+  value: unknown;
+  checked: boolean;
+}
+
+/**
+ * Replaces the content of every option:
+ * `<ng-template hxSelectButtonOption let-option>…</ng-template>`.
+ */
+@Directive({ selector: 'ng-template[hxSelectButtonOption]' })
+export class HxSelectButtonOption {
+  readonly template = inject<TemplateRef<HxSelectButtonOptionContext>>(TemplateRef);
+}
 
 /**
  * A choice among a few options shown as a joined group of toggle buttons. Single choice by default,
@@ -22,9 +45,13 @@ export type HxSelectButtonSize = 'small' | 'medium' | 'large';
  * ```html
  * <hx-select-button [options]="['Left', 'Center', 'Right']" [(ngModel)]="align" [allowEmpty]="false" />
  * ```
+ *
+ * An `ng-template[hxSelectButtonOption]` replaces the label, for example with an SVG icon; each button then
+ * takes the option label as its `aria-label`.
  */
 @Component({
   selector: 'hx-select-button',
+  imports: [NgTemplateOutlet, HxTooltip],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HxSelectButton), multi: true },
@@ -55,6 +82,8 @@ export class HxSelectButton implements ControlValueAccessor, FormValueControl<un
   readonly fluid = input(false, { transform: booleanAttribute });
   readonly ariaLabel = input<string>();
   readonly ariaLabelledby = input<string>();
+  /** Each option shows its label in a tooltip on hover and keyboard focus. */
+  readonly optionTooltip = input(false, { transform: booleanAttribute });
 
   // The signal-forms contract (FormValueControl): value, disabled, invalid, touch.
   readonly value = model<unknown>(null);
@@ -64,6 +93,8 @@ export class HxSelectButton implements ControlValueAccessor, FormValueControl<un
 
   readonly #cvaDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.#cvaDisabled());
+
+  protected readonly optionTemplate = contentChild(HxSelectButtonOption);
 
   protected readonly items = computed<HxOption[]>(() =>
     resolveOptions(this.options(), this.optionLabel(), this.optionValue(), this.optionDisabled()),

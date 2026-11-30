@@ -19,6 +19,7 @@ import {
   HxRating,
   HxSelect,
   HxSelectButton,
+  HxSelectButtonOption,
   HxSlider,
   type HxSliderValue,
   HxSwitch,
@@ -49,6 +50,7 @@ import { HxSelectSection } from '../sections/select/select-section';
     HxRadio,
     HxSwitch,
     HxSelectButton,
+    HxSelectButtonOption,
     HxInputGroup,
     HxInputGroupAddon,
     HxIconField,
@@ -114,6 +116,12 @@ export class InputDemo implements OnInit {
   readonly muted = signal(false);
   readonly selectButtonValues = ['Option 1', 'Option 2', 'Option 3'];
   selectButtonValue: string | null = null;
+  readonly alignments = [
+    { label: 'Align left', value: 'left', icon: 'M3 6h18M3 12h12M3 18h15' },
+    { label: 'Align center', value: 'center', icon: 'M3 6h18M6 12h12M5 18h14' },
+    { label: 'Align right', value: 'right', icon: 'M3 6h18M9 12h12M6 18h15' },
+  ];
+  alignment = 'left';
   inputGroupValue = false;
 
   ngOnInit() {
