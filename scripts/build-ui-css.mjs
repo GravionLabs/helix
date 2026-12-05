@@ -142,6 +142,7 @@ export const CORE_COMPONENTS = [
   'select',
   'skeleton',
   'split-button',
+  'splitter',
   'switch',
   'tab-bar',
   'tabs',

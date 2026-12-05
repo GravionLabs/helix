@@ -20,6 +20,8 @@ The package builds, is tested and is published with the other packages. Componen
 @import "@gravionlabs/helix-desktop/styles.css";
 ```
 
+The shell's resizers are `hx-splitter` of helix-ui, styled by the helix-ui component CSS. Load `@gravionlabs/helix-ui/core.css` (or `styles.css`) as well, or the resizers collapse and cannot be dragged.
+
 Only `--h-*` tokens are read, so light and dark follow `HxTheme`.
 
 ## Tauri content security policy

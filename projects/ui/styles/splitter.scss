@@ -1,12 +1,13 @@
 /*
  * Splitter: `<hx-splitter>`. A gutter with a line on each side and a centered grip of three squares, from the
  * `--h-splitter-*` tokens. The grip shows on hover, keyboard focus and while dragging; `::before` widens the
- * hit area beyond the visible gutter. The size of the gutter is `--hx-splitter-size` (default 8px).
+ * hit area beyond the visible gutter. The gutter is a third of `--h-splitter-handle-size`; `--hx-splitter-size` overrides it.
  */
 .hx-splitter {
-  --hx-splitter-size: 8px;
-  --hx-splitter-hit: 4px;
-  --hx-splitter-grip-square: 2px;
+  /* all sizes derive from the handle token; `--hx-splitter-size` overrides the gutter size (no declaration here) */
+  --hx-splitter-hit: calc(var(--h-splitter-handle-size) / 6);
+  --hx-splitter-grip-square: calc(var(--h-splitter-handle-size) / 12);
+  --hx-splitter-line: calc(var(--h-splitter-handle-size) / 24);
   position: relative;
   flex: none;
   z-index: 1;
@@ -27,14 +28,14 @@
 }
 
 .hx-splitter-vertical {
-  width: var(--hx-splitter-size);
+  width: var(--hx-splitter-size, calc(var(--h-splitter-handle-size) / 3));
   cursor: col-resize;
   flex-direction: column;
   /* a line on each side */
   background-image:
     linear-gradient(var(--h-splitter-gutter-background), var(--h-splitter-gutter-background)),
     linear-gradient(var(--h-splitter-gutter-background), var(--h-splitter-gutter-background));
-  background-size: 1px 100%;
+  background-size: var(--hx-splitter-line) 100%;
   background-position:
     left top,
     right top;
@@ -47,12 +48,12 @@
 }
 
 .hx-splitter-horizontal {
-  height: var(--hx-splitter-size);
+  height: var(--hx-splitter-size, calc(var(--h-splitter-handle-size) / 3));
   cursor: row-resize;
   background-image:
     linear-gradient(var(--h-splitter-gutter-background), var(--h-splitter-gutter-background)),
     linear-gradient(var(--h-splitter-gutter-background), var(--h-splitter-gutter-background));
-  background-size: 100% 1px;
+  background-size: 100% var(--hx-splitter-line);
   background-position:
     left top,
     left bottom;
