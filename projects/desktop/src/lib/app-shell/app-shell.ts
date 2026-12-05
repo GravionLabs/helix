@@ -36,6 +36,9 @@ export interface HxSidebarState {
  * `role="separator"`: drag it, or use the arrow keys (Shift for a larger step), Home and End. The shell
  * has no tab logic: the unslotted content is the app's tab layout.
  *
+ * `slot="activity-end"` is a second activity bar at the right window edge, right of `slot="panel"`; give
+ * it `side="right"` (and `size="small"` for a narrow rail). It stays visible with or without the panel.
+ *
  * `slot="bottom"` is a panel below the content (not under the activity bar), for an output panel or the
  * panel of an editor. It shows when `bottomOpen` is true; its horizontal splitter resizes `bottomHeight`
  * with the pointer or the Up and Down keys (Shift for a larger step), Home and End.

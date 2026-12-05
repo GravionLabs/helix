@@ -24,7 +24,7 @@ export interface HxActivityBarItem extends Pick<HelixView, 'id' | 'label' | 'ico
 }
 
 /**
- * The narrow icon rail at the far left. It selects the sidebar view, opens tab views and holds actions.
+ * The narrow icon rail at the far left (or, with `side="right"`, the far right). It selects the sidebar view, opens tab views and holds actions.
  *
  * ```html
  * <hx-activity-bar [items]="items" [activeId]="activeId()" [expanded]="open()" (selected)="select($event)" />
@@ -41,6 +41,8 @@ export interface HxActivityBarItem extends Pick<HelixView, 'id' | 'label' | 'ico
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'hx-activity-bar',
+    '[class.hx-activity-bar-end]': "side() === 'right'",
+    '[class.hx-activity-bar-small]': "size() === 'small'",
     role: 'toolbar',
     'aria-orientation': 'vertical',
     '[attr.aria-label]': 'label()',
@@ -55,6 +57,10 @@ export class HxActivityBar {
   readonly activeId = input<string | null>(null);
   /** Whether the sidebar is open; the active view is marked only then. */
   readonly expanded = input(true);
+  /** The window edge the rail sits at: `right` puts the marker and the border on the other side. */
+  readonly side = input<'left' | 'right'>('left');
+  /** `small` draws a narrower rail with smaller items and icons (sizes: `--hx-activity-bar-*`). */
+  readonly size = input<'default' | 'small'>('default');
   /** The accessible name of the rail. */
   readonly label = input('Activity bar');
 

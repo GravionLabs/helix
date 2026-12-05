@@ -21,6 +21,21 @@
   </div>
 </div>
 
+<p>The right bar (<code>side="right"</code>) in the small size (<code>size="small"</code>):</p>
+<div
+  style="display: flex; justify-content: flex-end; height: 200px; border: 1px solid var(--h-content-border-color)"
+>
+  <div style="flex: 1; padding: 1rem">Right panel views: {{ rightId() }}</div>
+  <hx-activity-bar
+    side="right"
+    size="small"
+    label="Right activity bar"
+    [items]="rightItems"
+    [activeId]="rightId()"
+    (selected)="rightId.set($event)"
+  />
+</div>
+
 <h3>HxAppShell and HxAppToolbar</h3>
 <div style="height: 320px; border: 1px solid var(--h-content-border-color)">
   <hx-app-shell
@@ -50,6 +65,15 @@
       use the arrow keys.
     </div>
     <aside slot="panel" style="width: 120px; padding: 8px">Panel</aside>
+    <hx-activity-bar
+      slot="activity-end"
+      side="right"
+      size="small"
+      label="Right activity bar"
+      [items]="rightItems"
+      [activeId]="rightId()"
+      (selected)="rightId.set($event)"
+    />
     <hx-status-bar slot="status"><hx-status-item slot="start">Ready</hx-status-item></hx-status-bar>
   </hx-app-shell>
 </div>

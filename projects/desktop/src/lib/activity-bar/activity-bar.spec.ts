@@ -40,6 +40,72 @@ class TemplateHost {
   ]);
 }
 
+@Component({
+  imports: [HxActivityBar],
+  template: `
+    <hx-activity-bar [items]="items" activeId="search" [side]="side()" [size]="size()" />
+  `,
+})
+class SideHost {
+  readonly side = signal<'left' | 'right'>('right');
+  readonly size = signal<'default' | 'small'>('small');
+  readonly items: HxActivityBarItem[] = [
+    { id: 'files', label: 'Files', icon: 'pi pi-folder', position: 'top' },
+    { id: 'search', label: 'Changes', icon: 'pi pi-search', position: 'top' },
+    { id: 'checks', label: 'Checks', icon: 'pi pi-check', position: 'top' },
+  ];
+}
+
+describe('HxActivityBar side and size', () => {
+  const setup = () => {
+    const fixture = TestBed.createComponent(SideHost);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const bar = root.querySelector('hx-activity-bar') as HTMLElement;
+    return { fixture, root, bar, host: fixture.componentInstance };
+  };
+
+  it('has the left default look without the inputs', () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const bar = (fixture.nativeElement as HTMLElement).querySelector('hx-activity-bar')!;
+    expect(bar.classList).not.toContain('hx-activity-bar-end');
+    expect(bar.classList).not.toContain('hx-activity-bar-small');
+  });
+
+  it('follows side and size with classes', () => {
+    const { fixture, bar, host } = setup();
+    expect(bar.classList).toContain('hx-activity-bar-end');
+    expect(bar.classList).toContain('hx-activity-bar-small');
+    host.side.set('left');
+    host.size.set('default');
+    fixture.detectChanges();
+    expect(bar.classList).not.toContain('hx-activity-bar-end');
+    expect(bar.classList).not.toContain('hx-activity-bar-small');
+  });
+
+  it('marks the active item of several on the right bar', () => {
+    const { root } = setup();
+    const pressed = Array.from(root.querySelectorAll('button')).map((b) =>
+      b.getAttribute('aria-pressed'),
+    );
+    expect(pressed).toEqual(['false', 'true', 'false']);
+  });
+
+  it('moves focus with the keys on the right small bar', () => {
+    const { root, bar } = setup();
+    document.body.appendChild(root);
+    const buttons = Array.from(root.querySelectorAll('button'));
+    buttons[1]!.focus();
+    bar.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    expect(document.activeElement).toBe(buttons[2]);
+    bar.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+    expect(document.activeElement).toBe(buttons[0]);
+    expect(buttons.map((b) => b.tabIndex)).toEqual([-1, 0, -1]);
+    root.remove();
+  });
+});
+
 describe('HxActivityBar', () => {
   const setup = () => {
     const fixture = TestBed.createComponent(Host);

@@ -15,15 +15,33 @@
   }
 
   .hx-activity-bar {
+    /* Sizes of the default size; `small` overrides them. */
+    --hx-activity-bar-width: 48px;
+    --hx-activity-bar-item-width: 36px;
+    --hx-activity-bar-item-height: 40px;
+    --hx-activity-bar-icon-size: 20px;
+    --hx-activity-bar-marker-offset: -5px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     box-sizing: border-box;
-    width: 48px;
+    width: var(--hx-activity-bar-width);
     flex: none;
     padding: 4px 0;
     background: var(--h-surface-frame);
     border-inline-end: 1px solid var(--h-content-border-color);
+  }
+  .hx-activity-bar-small {
+    --hx-activity-bar-width: 36px;
+    --hx-activity-bar-item-width: 28px;
+    --hx-activity-bar-item-height: 32px;
+    --hx-activity-bar-icon-size: 16px;
+    --hx-activity-bar-marker-offset: -4px;
+  }
+  /* The right bar: the border faces the content. */
+  .hx-activity-bar-end {
+    border-inline-end: 0;
+    border-inline-start: 1px solid var(--h-content-border-color);
   }
   .hx-activity-bar-group {
     display: flex;
@@ -36,8 +54,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 40px;
+    width: var(--hx-activity-bar-item-width);
+    height: var(--hx-activity-bar-item-height);
     padding: 0;
     border: 0;
     border-radius: 6px;
@@ -64,25 +82,28 @@
     content: "";
     position: absolute;
     inset-block: 0;
-    inset-inline-start: -5px;
+    inset-inline-start: var(--hx-activity-bar-marker-offset);
     width: 3px;
     border-radius: 2px;
     background: var(--h-primary-color);
+  }
+  .hx-activity-bar-end .hx-activity-bar-active::before {
+    inset-inline: auto var(--hx-activity-bar-marker-offset);
   }
   /* One icon size for templates and named icons alike. */
   .hx-activity-bar-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 20px;
-    height: 20px;
-    font-size: 20px;
+    width: var(--hx-activity-bar-icon-size);
+    height: var(--hx-activity-bar-icon-size);
+    font-size: var(--hx-activity-bar-icon-size);
     line-height: 1;
   }
   .hx-activity-bar-icon > svg,
   .hx-activity-bar-icon > * > svg {
-    width: 20px;
-    height: 20px;
+    width: var(--hx-activity-bar-icon-size);
+    height: var(--hx-activity-bar-icon-size);
   }
   .hx-activity-bar-badge {
     position: absolute;
@@ -229,6 +250,9 @@
   }
   .hx-app-shell-body > .hx-activity-bar {
     margin-inline-end: var(--hx-panel-gap);
+  }
+  .hx-app-shell-body > .hx-activity-bar-end {
+    margin-inline: var(--hx-panel-gap) 0;
   }
   .hx-app-shell-sidebar {
     flex: none;
