@@ -1,14 +1,19 @@
 // Renovate keeps the npm packages (root, apps/site, the library manifests under projects/) and the GitHub Actions
-// current: a few grouped pull requests a week against the default branch, gated by CI, merged by a person (no automerge).
+// current: one grouped pull request a week against release/next (majors apart), gated by CI, merged by a person (no
+// automerge).
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
   // github>GravionLabs/ci: 7 days minimum release age (security fixes and GravionLabs/ci exempt), actions pinned to
   // commit SHAs. No minimum release age is set here.
+  // github>GravionLabs/ci:release-next: pull requests target release/next, so no back-merge of main after a dependency
+  // update; every minor, patch, pin and digest update and every security fix comes in one pull request, `all non-major
+  // dependencies`. No groupName of our own below: a later rule would split that group again.
   extends: [
     'config:recommended',
     ':semanticCommits',
     ':dependencyDashboard',
     'github>GravionLabs/ci',
+    'github>GravionLabs/ci:release-next',
   ],
   // `chore(deps): ...` keeps dependency updates out of the release notes.
   // Issue titles start with their level (.github/ISSUE_CONVENTIONS.md): the dashboard is a PBI.
@@ -25,28 +30,10 @@
   labels: ['dependencies'],
   enabledManagers: ['npm', 'github-actions'],
   ignorePaths: ['**/node_modules/**', '**/dist/**'],
-  // A known vulnerability gets a pull request at once, outside the schedule.
+  // A known vulnerability joins the grouped pull request at once, outside the schedule.
   vulnerabilityAlerts: { enabled: true, labels: ['security'], schedule: ['at any time'] },
   osvVulnerabilityAlerts: true,
   packageRules: [
-    {
-      groupName: 'angular',
-      // Angular pins the range of TypeScript it supports: they move together.
-      matchPackageNames: ['@angular/**', '@angular-devkit/**', '@schematics/angular', 'typescript'],
-    },
-    {
-      groupName: 'angular-eslint',
-      matchPackageNames: ['angular-eslint', '@angular-eslint/**'],
-    },
-    {
-      // oxlint loads @angular-eslint/eslint-plugin as an alpha JS plugin (ADR 0006 of GravionLabs/skills): the oxc tools
-      // move together, at exact versions, and an update must keep scripts/tests/lint-probe.spec.ts green.
-      groupName: 'oxc',
-      matchPackageNames: ['oxlint', 'oxfmt', 'oxlint-tsgolint'],
-    },
-    { groupName: 'tailwindcss', matchPackageNames: ['tailwindcss', '@tailwindcss/**'] },
-    { groupName: 'ag-grid', matchPackageNames: ['ag-grid-angular', 'ag-grid-community'] },
-    { groupName: 'vitest', matchPackageNames: ['vitest', '@vitest/**'] },
     {
       // The published libraries (@gravionlabs/helix-*) keep the wide ranges their consumers install against: a
       // range is only widened when a new version falls outside it, never raised to the newest version.
