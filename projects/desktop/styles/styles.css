@@ -261,36 +261,9 @@
   .hx-app-shell-sidebar[hidden] {
     display: none;
   }
-  /* The resize handle fills the gap between the sidebar and the content; ::before widens the hit area, so
-     the handle stays usable when the gap is 0. */
+  /* The splitter (hx-splitter of helix-ui) fills the gap between the sidebar and the content. */
   .hx-app-shell-resizer {
-    position: relative;
-    flex: none;
-    width: var(--hx-panel-gap);
-    z-index: 1;
-    cursor: col-resize;
-    touch-action: none;
-    background: transparent;
-  }
-  .hx-app-shell-resizer::before {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    inset-inline: -3px;
-  }
-  .hx-app-shell-resizer:hover,
-  .hx-app-shell-resizer:focus-visible {
-    background: var(--h-primary-color);
-    outline: none;
-  }
-  .hx-app-shell-resizer-bottom {
-    width: auto;
-    height: var(--hx-panel-gap);
-    cursor: row-resize;
-  }
-  .hx-app-shell-resizer-bottom::before {
-    inset-block: -3px;
-    inset-inline: 0;
+    --hx-splitter-size: var(--hx-panel-gap);
   }
   .hx-app-shell-main {
     flex: 1;

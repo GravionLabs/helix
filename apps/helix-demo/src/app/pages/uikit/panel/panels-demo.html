@@ -3,7 +3,7 @@
   library="helix-ui"
   directory="panel"
   componentName="panels-demo"
-  [docs]="['accordion', 'card', 'divider', 'fieldset', 'panel', 'tabs', 'toolbar']"
+  [docs]="['accordion', 'card', 'divider', 'splitter', 'fieldset', 'panel', 'tabs', 'toolbar']"
 >
   <div class="flex flex-col">
     <div class="card">
@@ -99,6 +99,22 @@
             }
           </hx-fieldset>
         </div>
+      </div>
+    </div>
+
+    <div class="card mt-6">
+      <h2 class="demo-title mb-2!">Splitter</h2>
+      <p>Drag the splitter, or focus it and use the arrow keys. Width: {{ splitWidth() }}px.</p>
+      <div class="flex" style="height: 160px; border: 1px solid var(--h-content-border-color)">
+        <div class="p-3" [style.width.px]="splitWidth()">Left area</div>
+        <hx-splitter
+          [value]="splitWidth()"
+          (valueChange)="splitWidth.set($event)"
+          [min]="80"
+          [max]="400"
+          label="Resize left area"
+        />
+        <div class="p-3 flex-1">Right area</div>
       </div>
     </div>
 
