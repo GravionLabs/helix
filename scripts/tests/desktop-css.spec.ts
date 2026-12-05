@@ -170,8 +170,11 @@ describe('desktop stylesheet: inset layout of HxAppShell', () => {
 describe('desktop stylesheet: active item of the activity bar (#1288)', () => {
   it('gives every item the same area, 36px wide and 40px high', () => {
     const item = declarations('.hx-activity-bar-item');
-    expect(item).toContain('width: 36px');
-    expect(item).toContain('height: 40px');
+    expect(item).toContain('width: var(--hx-activity-bar-item-width)');
+    expect(item).toContain('height: var(--hx-activity-bar-item-height)');
+    const bar = declarations('.hx-activity-bar');
+    expect(bar).toContain('--hx-activity-bar-item-width: 36px');
+    expect(bar).toContain('--hx-activity-bar-item-height: 40px');
   });
 
   it('tints the active item, also while hovered, and keeps the text colour', () => {
@@ -187,7 +190,8 @@ describe('desktop stylesheet: active item of the activity bar (#1288)', () => {
   it('marks it with a straight pill, as high as the area, 2px beside it', () => {
     const pill = declarations('.hx-activity-bar-active::before');
     expect(pill).toContain('inset-block: 0');
-    expect(pill).toContain('inset-inline-start: -5px');
+    expect(pill).toContain('inset-inline-start: var(--hx-activity-bar-marker-offset)');
+    expect(declarations('.hx-activity-bar')).toContain('--hx-activity-bar-marker-offset: -5px');
     expect(pill).toContain('width: 3px');
     expect(pill).toContain('border-radius: 2px');
     expect(pill).toContain('background: var(--h-primary-color)');
