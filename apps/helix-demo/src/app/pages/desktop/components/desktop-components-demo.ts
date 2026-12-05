@@ -64,6 +64,13 @@ export class DesktopComponentsDemo {
     { id: 'settings', label: 'Settings', icon: 'pi pi-cog', position: 'bottom' },
   ];
 
+  protected readonly rightId = signal<string>('files');
+  protected readonly rightItems: HxActivityBarItem[] = [
+    { id: 'files', label: 'Files', icon: 'pi pi-folder', position: 'top' },
+    { id: 'changes', label: 'Changes', icon: 'pi pi-pencil', position: 'top' },
+    { id: 'checks', label: 'Checks', icon: 'pi pi-check', position: 'top' },
+  ];
+
   protected select(id: string): void {
     this.last.set(id);
     if (this.items.find((i) => i.id === id)?.kind !== 'action') this.activeId.set(id);

@@ -1,33 +1,33 @@
 {
-  "version": 2,
   "skills": {
     "ng-ag-grid": {
-      "source": "GravionLabs/skills",
-      "sourceType": "github",
+      "commit": "b85be05ea4b4fead0fd35e76029ce4eb7a995c60",
+      "computedHash": "9978dd87a115eea12e2d1fbb19fc42b0f7b9e79042fd233f65f889396a6c9bad",
       "skillPath": "skills/ng/ng-ag-grid/SKILL.md",
-      "computedHash": "7c115ef8dfa92c0506929fabf657051112ab051bd35d174a6ded1f9291a9695b",
-      "commit": "f85912f9b6a678155a672b7fa05bcc1800c187a4"
+      "source": "GravionLabs/skills",
+      "sourceType": "github"
     },
     "ng-create-project": {
-      "source": "GravionLabs/skills",
-      "sourceType": "github",
+      "commit": "b85be05ea4b4fead0fd35e76029ce4eb7a995c60",
+      "computedHash": "bfce9efe56ffe35ab8222a4fb9a27ed09aa9dc5dd0225f1e0fe1ea8381ead4d6",
       "skillPath": "skills/ng/ng-create-project/SKILL.md",
-      "computedHash": "17b7569ad5f6b6c704cb13a21501bc24dfac11bfed3a26108b3e86d79c9df933",
-      "commit": "f85912f9b6a678155a672b7fa05bcc1800c187a4"
+      "source": "GravionLabs/skills",
+      "sourceType": "github"
     },
     "ng-implementation": {
-      "source": "GravionLabs/skills",
-      "sourceType": "github",
+      "commit": "b85be05ea4b4fead0fd35e76029ce4eb7a995c60",
+      "computedHash": "dd16a5ea9ad858d90c8469428794d9ecfd1306f040204507c894459852f5f5e1",
       "skillPath": "skills/ng/ng-implementation/SKILL.md",
-      "computedHash": "2b9aaed4e33abc7bc65e098a3e6d82ff8571e33a9e91f639b99e66c93ee9c669",
-      "commit": "f85912f9b6a678155a672b7fa05bcc1800c187a4"
+      "source": "GravionLabs/skills",
+      "sourceType": "github"
     },
     "ng-test": {
-      "source": "GravionLabs/skills",
-      "sourceType": "github",
+      "commit": "b85be05ea4b4fead0fd35e76029ce4eb7a995c60",
+      "computedHash": "13d5f323080ab57d3453a609822584b281247a45b87bdb04b4eab64003ac35c1",
       "skillPath": "skills/ng/ng-test/SKILL.md",
-      "computedHash": "8a4ecc0d4e80e99f15f1177ba0f2df8fbd1b200aa920700632d1043ef8b0e072",
-      "commit": "9b7fc4d772046f51878cfb874eb4a20eb9d32413"
+      "source": "GravionLabs/skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

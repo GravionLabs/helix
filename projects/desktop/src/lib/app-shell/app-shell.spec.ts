@@ -23,6 +23,7 @@ import { HxAppToolbar } from './app-toolbar';
       <nav slot="sidebar" id="sidebar">Sidebar</nav>
       <div id="content">Content</div>
       <aside slot="panel" id="panel">Panel</aside>
+      <nav slot="activity-end" id="activity-end">End</nav>
       <section slot="bottom" id="bottom">Bottom</section>
       <footer slot="status" id="status">Status</footer>
     </hx-app-shell>
@@ -167,6 +168,25 @@ describe('HxAppShell', () => {
     const { host, press } = setup();
     press('a');
     expect(host.width()).toBe(260);
+  });
+
+  it('projects slot activity-end after the panel', () => {
+    const { $ } = setup();
+    const end = $('#activity-end');
+    expect(end.parentElement?.classList).toContain('hx-app-shell-body');
+    expect(end.previousElementSibling).toBe($('#panel'));
+  });
+
+  it('shows slot activity-end without a panel', () => {
+    @Component({
+      imports: [HxAppShell],
+      template: `<hx-app-shell><nav slot="activity-end" id="end">End</nav></hx-app-shell>`,
+    })
+    class NoPanel {}
+    const fixture = TestBed.createComponent(NoPanel);
+    fixture.detectChanges();
+    const end = (fixture.nativeElement as HTMLElement).querySelector('#end');
+    expect(end?.parentElement?.classList).toContain('hx-app-shell-body');
   });
 });
 
