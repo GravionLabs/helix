@@ -1,0 +1,114 @@
+/*
+ * Splitter: `<hx-splitter>`. A gutter with a line on each side and a centered grip of three squares, from the
+ * `--h-splitter-*` tokens. The grip shows on hover, keyboard focus and while dragging; `::before` widens the
+ * hit area beyond the visible gutter. The size of the gutter is `--hx-splitter-size` (default 8px).
+ */
+.hx-splitter {
+  --hx-splitter-size: 8px;
+  --hx-splitter-hit: 4px;
+  --hx-splitter-grip-square: 2px;
+  position: relative;
+  flex: none;
+  z-index: 1;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  user-select: none;
+  background: var(--h-splitter-handle-background);
+  border-radius: var(--h-splitter-handle-border-radius);
+  transition: background-color var(--h-splitter-transition-duration);
+}
+
+.hx-splitter::before {
+  content: '';
+  position: absolute;
+}
+
+.hx-splitter-vertical {
+  width: var(--hx-splitter-size);
+  cursor: col-resize;
+  flex-direction: column;
+  /* a line on each side */
+  background-image:
+    linear-gradient(var(--h-splitter-gutter-background), var(--h-splitter-gutter-background)),
+    linear-gradient(var(--h-splitter-gutter-background), var(--h-splitter-gutter-background));
+  background-size: 1px 100%;
+  background-position:
+    left top,
+    right top;
+  background-repeat: no-repeat;
+}
+
+.hx-splitter-vertical::before {
+  inset-block: 0;
+  inset-inline: calc(-1 * var(--hx-splitter-hit));
+}
+
+.hx-splitter-horizontal {
+  height: var(--hx-splitter-size);
+  cursor: row-resize;
+  background-image:
+    linear-gradient(var(--h-splitter-gutter-background), var(--h-splitter-gutter-background)),
+    linear-gradient(var(--h-splitter-gutter-background), var(--h-splitter-gutter-background));
+  background-size: 100% 1px;
+  background-position:
+    left top,
+    left bottom;
+  background-repeat: no-repeat;
+}
+
+.hx-splitter-horizontal::before {
+  inset-inline: 0;
+  inset-block: calc(-1 * var(--hx-splitter-hit));
+}
+
+.hx-splitter-grip {
+  display: flex;
+  gap: var(--hx-splitter-grip-square);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--h-splitter-transition-duration);
+}
+
+.hx-splitter-vertical .hx-splitter-grip {
+  flex-direction: column;
+}
+
+.hx-splitter-grip > i {
+  display: block;
+  width: var(--hx-splitter-grip-square);
+  height: var(--hx-splitter-grip-square);
+  background: var(--h-primary-color);
+}
+
+.hx-splitter:hover,
+.hx-splitter:focus-visible,
+.hx-splitter-dragging {
+  background-color: color-mix(in srgb, var(--h-primary-color) 12%, transparent);
+}
+
+.hx-splitter:hover .hx-splitter-grip,
+.hx-splitter:focus-visible .hx-splitter-grip,
+.hx-splitter-dragging .hx-splitter-grip {
+  opacity: 1;
+}
+
+.hx-splitter:focus-visible {
+  outline: var(--h-splitter-handle-focus-ring-width) var(--h-splitter-handle-focus-ring-style)
+    var(--h-splitter-handle-focus-ring-color);
+  outline-offset: calc(-1 * var(--h-splitter-handle-focus-ring-width));
+}
+
+.hx-splitter-disabled {
+  cursor: default;
+}
+
+.hx-splitter-disabled:hover {
+  background-color: transparent;
+}
+
+.hx-splitter-disabled:hover .hx-splitter-grip {
+  opacity: 0;
+}

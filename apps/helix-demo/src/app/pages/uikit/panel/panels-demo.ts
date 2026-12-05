@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   HxAccordion,
@@ -14,6 +14,7 @@ import {
   type HxMenuItem,
   HxPanel,
   HxSplitButton,
+  HxSplitter,
   HxTab,
   HxTabList,
   HxTabPanel,
@@ -36,6 +37,7 @@ import { HxContainersSection } from '../sections/containers/containers-section';
     HxToolbar,
     HxButton,
     HxSplitButton,
+    HxSplitter,
     HxAccordion,
     HxAccordionPanel,
     HxAccordionHeader,
@@ -57,6 +59,7 @@ import { HxContainersSection } from '../sections/containers/containers-section';
   styleUrl: './panels-demo.scss',
 })
 export class PanelsDemo {
+  readonly splitWidth = signal(200);
   readonly items: HxMenuItem[] = [
     { label: 'Save', icon: 'pi pi-check' },
     { label: 'Update', icon: 'pi pi-upload' },

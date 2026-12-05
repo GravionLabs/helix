@@ -147,9 +147,8 @@ describe('desktop stylesheet: inset layout of HxAppShell', () => {
 
   it('lets the resizer fill the gap between the sidebar and the content', () => {
     const resizer = declarations('.hx-app-shell-resizer');
-    expect(resizer).toContain('width: var(--hx-panel-gap)');
+    expect(resizer).toContain('--hx-splitter-size: var(--hx-panel-gap)');
     expect(resizer).not.toContain('margin');
-    expect(declarations('.hx-app-shell-resizer::before')).toContain('inset-inline: -3px');
   });
 
   it('lets the main column shrink, so a wide child does not widen the window (#1244)', () => {

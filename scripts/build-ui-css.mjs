@@ -81,6 +81,7 @@ export const TOKEN_COMPONENTS = {
   select: ['select'],
   skeleton: ['skeleton'],
   slider: ['slider'],
+  splitter: ['splitter'],
   rating: ['rating'],
   'select-button': ['selectbutton', 'togglebutton'],
   chip: ['chip'],
