@@ -36,7 +36,7 @@ One page per component: usage, inputs and outputs, accessibility and tokens. The
 | [Rating](rating.md)                                   | `hx-rating` is a star rating.                                                                                                                                                                                                                                                                              |
 | [Slider](slider.md)                                   | `hx-slider` chooses a number, or with `range` a pair, on a track.                                                                                                                                                                                                                                          |
 
-## Containers (6)
+## Containers (7)
 
 | Component                 | Description                                                                                             |
 | ------------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -46,6 +46,7 @@ One page per component: usage, inputs and outputs, accessibility and tokens. The
 | [Accordion](accordion.md) | `hx-accordion` stacks panels of which one (or with `multiple` several) is open.                         |
 | [Toolbar](toolbar.md)     | `hx-toolbar` groups actions in a start, a center and an end area.                                       |
 | [Divider](divider.md)     | `hx-divider`: a line between content.                                                                   |
+| [Splitter](splitter.md)   | `hx-splitter`: a resize handle with a grip between two areas.                                           |
 
 ## Overlays and messages (7)
 

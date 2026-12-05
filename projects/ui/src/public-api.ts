@@ -163,6 +163,7 @@ export {
   hxResolveRangeExpression,
   hxResolveRangeSide,
 } from './lib/internal/quick-select/quick-select';
+export { HxSplitter, type HxSplitterOrientation } from './lib/splitter/splitter';
 export { HxKbd, type HxKbdSeparator, type HxKbdSize } from './lib/kbd/kbd';
 export { type HxShortcut, hxShortcut } from './lib/kbd/shortcut';
 export {

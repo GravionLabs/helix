@@ -5,40 +5,32 @@
     <ng-content select="[slot=sidebar]" />
   </div>
   @if (!collapsed()) {
-    <div
+    <hx-splitter
       class="hx-app-shell-resizer"
-      role="separator"
-      aria-orientation="vertical"
-      tabindex="0"
-      [attr.aria-label]="resizerLabel()"
-      [attr.aria-valuenow]="width()"
-      [attr.aria-valuemin]="minWidth()"
-      [attr.aria-valuemax]="maxWidth()"
-      (pointerdown)="onPointerDown($event)"
-      (pointermove)="onPointerMove($event)"
-      (pointerup)="onPointerEnd($event)"
-      (pointercancel)="onPointerEnd($event)"
-      (keydown)="onKeydown($event)"
-    ></div>
+      [value]="width()"
+      [min]="minWidth()"
+      [max]="maxWidth()"
+      [step]="step()"
+      [label]="resizerLabel()"
+      [disabled]="fixedWidth()"
+      (valueChange)="resizeTo($event)"
+    />
   }
   <div class="hx-app-shell-main">
     <main class="hx-app-shell-content"><ng-content /></main>
     @if (bottomOpen()) {
-      <div
+      <hx-splitter
         class="hx-app-shell-resizer hx-app-shell-resizer-bottom"
-        role="separator"
-        aria-orientation="horizontal"
-        tabindex="0"
-        [attr.aria-label]="bottomResizerLabel()"
-        [attr.aria-valuenow]="height()"
-        [attr.aria-valuemin]="minBottomHeight()"
-        [attr.aria-valuemax]="maxBottomHeight()"
-        (pointerdown)="onBottomPointerDown($event)"
-        (pointermove)="onBottomPointerMove($event)"
-        (pointerup)="onBottomPointerEnd($event)"
-        (pointercancel)="onBottomPointerEnd($event)"
-        (keydown)="onBottomKeydown($event)"
-      ></div>
+        orientation="horizontal"
+        inverse
+        [value]="height()"
+        [min]="minBottomHeight()"
+        [max]="maxBottomHeight()"
+        [step]="step()"
+        [label]="bottomResizerLabel()"
+        [disabled]="fixedWidth()"
+        (valueChange)="resizeBottomTo($event)"
+      />
     }
     <div class="hx-app-shell-bottom" [hidden]="!bottomOpen()" [style.height.px]="height()">
       <ng-content select="[slot=bottom]" />

@@ -8,6 +8,7 @@ import {
   numberAttribute,
   output,
 } from '@angular/core';
+import { HxSplitter } from '@gravionlabs/helix-ui';
 
 /** The width and the collapsed state of the sidebar, as the app stores them. */
 export interface HxSidebarState {
@@ -32,7 +33,7 @@ export interface HxSidebarState {
  * ```
  *
  * There is one sidebar: the app puts the view of `activeId` into it. `selectView` collapses the sidebar
- * when the active view is selected again and expands it for another one; `showView` only shows a view. The splitter is a
+ * when the active view is selected again and expands it for another one; `showView` only shows a view. The splitter (`hx-splitter`) is a
  * `role="separator"`: drag it, or use the arrow keys (Shift for a larger step), Home and End. The shell
  * has no tab logic: the unslotted content is the app's tab layout.
  *
@@ -46,6 +47,7 @@ export interface HxSidebarState {
 @Component({
   selector: 'hx-app-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [HxSplitter],
   host: { class: 'hx-app-shell' },
   templateUrl: './app-shell.html',
 })
@@ -77,13 +79,6 @@ export class HxAppShell {
 
   protected readonly width = computed(() => this.clamp(this.sidebarWidth()));
   protected readonly height = computed(() => this.clampHeight(this.bottomHeight()));
-
-  private dragStartX = 0;
-  private dragStartWidth = 0;
-  private dragging = false;
-  private dragStartY = 0;
-  private dragStartHeight = 0;
-  private draggingBottom = false;
 
   /**
    * Select a sidebar view: the active one collapses the sidebar (when open), any other shows it and
@@ -127,93 +122,6 @@ export class HxAppShell {
     const next = this.clampHeight(height);
     if (next === this.bottomHeight()) return;
     this.bottomHeight.set(next);
-  }
-
-  protected onBottomPointerDown(event: PointerEvent): void {
-    if (this.fixedWidth() || event.button > 0) return;
-    this.draggingBottom = true;
-    this.dragStartY = event.clientY;
-    this.dragStartHeight = this.height();
-    (event.target as HTMLElement).setPointerCapture?.(event.pointerId);
-    event.preventDefault();
-  }
-
-  protected onBottomPointerMove(event: PointerEvent): void {
-    if (!this.draggingBottom) return;
-    this.resizeBottomTo(this.dragStartHeight - (event.clientY - this.dragStartY));
-  }
-
-  protected onBottomPointerEnd(event: PointerEvent): void {
-    if (!this.draggingBottom) return;
-    this.draggingBottom = false;
-    (event.target as HTMLElement).releasePointerCapture?.(event.pointerId);
-  }
-
-  protected onBottomKeydown(event: KeyboardEvent): void {
-    if (this.fixedWidth()) return;
-    const step = this.step() * (event.shiftKey ? 4 : 1);
-    switch (event.key) {
-      case 'ArrowUp':
-        this.resizeBottomTo(this.height() + step);
-        break;
-      case 'ArrowDown':
-        this.resizeBottomTo(this.height() - step);
-        break;
-      case 'Home':
-        this.resizeBottomTo(this.minBottomHeight());
-        break;
-      case 'End':
-        this.resizeBottomTo(this.maxBottomHeight());
-        break;
-      default:
-        return;
-    }
-    event.preventDefault();
-  }
-
-  protected onPointerDown(event: PointerEvent): void {
-    if (this.fixedWidth() || event.button > 0) return;
-    this.dragging = true;
-    this.dragStartX = event.clientX;
-    this.dragStartWidth = this.width();
-    (event.target as HTMLElement).setPointerCapture?.(event.pointerId);
-    event.preventDefault();
-  }
-
-  protected onPointerMove(event: PointerEvent): void {
-    if (!this.dragging) return;
-    const rtl = getComputedStyle(event.target as HTMLElement).direction === 'rtl';
-    const delta = event.clientX - this.dragStartX;
-    this.resizeTo(this.dragStartWidth + (rtl ? -delta : delta));
-  }
-
-  protected onPointerEnd(event: PointerEvent): void {
-    if (!this.dragging) return;
-    this.dragging = false;
-    (event.target as HTMLElement).releasePointerCapture?.(event.pointerId);
-  }
-
-  protected onKeydown(event: KeyboardEvent): void {
-    if (this.fixedWidth()) return;
-    const step = this.step() * (event.shiftKey ? 4 : 1);
-    const rtl = getComputedStyle(event.target as HTMLElement).direction === 'rtl';
-    switch (event.key) {
-      case 'ArrowLeft':
-        this.resizeTo(this.width() + (rtl ? step : -step));
-        break;
-      case 'ArrowRight':
-        this.resizeTo(this.width() + (rtl ? -step : step));
-        break;
-      case 'Home':
-        this.resizeTo(this.minWidth());
-        break;
-      case 'End':
-        this.resizeTo(this.maxWidth());
-        break;
-      default:
-        return;
-    }
-    event.preventDefault();
   }
 
   private clamp(width: number): number {
