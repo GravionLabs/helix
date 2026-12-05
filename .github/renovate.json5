@@ -3,8 +3,8 @@
 // automerge).
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
-  // github>GravionLabs/ci: 7 days minimum release age (security fixes and GravionLabs/ci exempt), actions pinned to
-  // commit SHAs. No minimum release age is set here.
+  // github>GravionLabs/ci: 7 days minimum release age (security fixes and GravionLabs/ci exempt), external actions
+  // pinned to commit SHAs, GravionLabs/ci at @v1. No minimum release age is set here.
   // github>GravionLabs/ci:release-next: pull requests target release/next, so no back-merge of main after a dependency
   // update; every minor, patch, pin and digest update and every security fix comes in one pull request, `all non-major
   // dependencies`. No groupName of our own below: a later rule would split that group again.
