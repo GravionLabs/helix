@@ -129,7 +129,8 @@ The layout: toolbar, activity bar, one sidebar, content, an optional right panel
 </hx-app-shell>
 ```
 
-- Slots: `toolbar`, `activity`, `sidebar`, `panel`, `bottom`, `status`, and the default slot for content.
+- Slots: `toolbar`, `activity`, `sidebar`, `panel`, `activity-end`, `bottom`, `status`, and the default slot for content.
+- Right activity bar: `slot="activity-end"` renders an `hx-activity-bar` at the right window edge, right of `slot="panel"`, visible with or without the panel. Give the bar `side="right"` (marker on the right edge, border facing the content) and, for a narrow rail, `size="small"`. Sizes come from the `--hx-activity-bar-*` variables (width, item width and height, icon size, marker offset) in `styles.css`.
 - One sidebar: the app shows the view of `activeId` in it. `selectView(id)` collapses the sidebar when `id` is the active view, and otherwise makes it active and expands the sidebar. `showView(id)` never collapses: it activates the view and expands the sidebar, for links from outside the activity bar (status bar, notifications, commands). Both report through `sidebarChange`.
 - Models: `sidebarWidth` (px), `collapsed`, `activeId`. Inputs: `minWidth` (160), `maxWidth` (480), `step` (16), `resizerLabel`, `fixedWidth`. Output `sidebarChange` emits `{ width, collapsed }` so the app can store them.
 - The splitter is `role="separator"` with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`. Drag it, or use Left/Right (Shift: 4 times the step), Home and End.
