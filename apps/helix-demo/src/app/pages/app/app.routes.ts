@@ -4,6 +4,7 @@ import {
   HX_UPDATE_BACKEND,
   hxAppearanceStore,
   type HxUpdateBackend,
+  HxUpdateService,
   provideHxLayoutState,
   provideHxSettings,
   provideHxShortcuts,
@@ -68,6 +69,8 @@ const PROVIDERS: Record<string, Routes[number]['providers']> = {
     }),
     provideHxUpdateSettings({ storageKey: 'demo-settings-auto-update' }),
     { provide: HX_UPDATE_BACKEND, useValue: fakeUpdateBackend },
+    // The service is `providedIn: 'root'`: only an instance of this route sees the providers above.
+    HxUpdateService,
   ],
 };
 

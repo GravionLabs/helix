@@ -562,6 +562,8 @@ When such a scheme is left, call `theme.setMode(store.mode())`.
 
 `provideHxUpdateSettings(options?)` registers the page "Updates" (id `updates`, `HX_SETTINGS_PAGE_UPDATES`) in "General" and provides `HX_UPDATE_AUTO_CHECK`, so `HxUpdateService.start()` honours the toggle. It needs no Tauri: the service and `HX_APP_INFO` come from the main entry; provide `HX_UPDATE_BACKEND` for real checks.
 
+Put both into the root providers of the app. `HxUpdateService` is `providedIn: 'root'`, so from the providers of a route it sees neither the toggle nor the backend: `start()` would ignore the toggle.
+
 ```ts
 providers: [provideHxSettings(), provideHxUpdateSettings({ storageKey: 'my-app-auto-update' })];
 ```

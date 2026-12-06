@@ -88,6 +88,9 @@ const AUTO_CHECK_STORE = new InjectionToken<HxUpdateAutoCheckStore>('HX_UPDATE_A
  * restart" and "Check for updates on start". It also provides `HX_UPDATE_AUTO_CHECK` with the toggle, so
  * `HxUpdateService.start()` honours it.
  *
+ * Call it in the root providers of the app: `HxUpdateService` is `providedIn: 'root'` and does not see the
+ * providers of a route.
+ *
  * ```ts
  * providers: [provideHxSettings(), provideHxUpdateSettings({ storageKey: 'my-app-auto-update' })]
  * ```
