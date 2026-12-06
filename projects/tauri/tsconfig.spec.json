@@ -3,9 +3,9 @@
   "compilerOptions": {
     "outDir": "../../out-tsc/helix-tauri-spec",
     "rootDir": "../..",
-    "types": ["vitest/globals"]
+    "types": ["vitest/globals", "node"]
   },
-  "include": ["src/**/*.d.ts", "src/**/*.spec.ts"],
+  "include": ["src/**/*.d.ts", "src/**/*.spec.ts", "testing/**/*.spec.ts"],
   "angularCompilerOptions": {
     "extendedDiagnostics": {
       "checks": {
