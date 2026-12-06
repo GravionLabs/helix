@@ -81,7 +81,7 @@ export class HxIpcRegistry {
     }
     const answer = this.answers.get(command);
     try {
-      return (typeof answer === 'function' ? await answer(args) : answer) as T;
+      return (await (typeof answer === 'function' ? answer(args) : answer)) as T;
     } catch (reason) {
       throw reason instanceof HxCommandError ? reason : toCommandError(command, reason);
     }

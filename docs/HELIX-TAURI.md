@@ -166,6 +166,8 @@ expect(mock.calls("load")).toEqual([{ folder: "inbox" }]);
 A command without an answer rejects with an `HxCommandError` of code `no-answer` that names the command. A channel handler gets the channel argument and calls `send(message)` on it:
 
 ```ts
+import type { HxIpcRegistryChannel } from "@gravionlabs/helix-tauri";
+
 mock.answer("download", (args: { onEvent: HxIpcRegistryChannel<number> }) => {
   args.onEvent.send(50);
   return "/tmp/file";

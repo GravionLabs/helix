@@ -96,6 +96,11 @@ every platform. `HelixView` gains platform variants instead of a second registra
 - The Rust crate `tauri-plugin-helix` lives next to it (`projects/tauri/crate`, with a Cargo workspace at the
   repository root). It holds the commands the npm package calls: the settings file, the updater commands and, later,
   logging and tray helpers.
+- A test replaces the IPC tokens with one mock in the secondary entry `@gravionlabs/helix-tauri/testing`
+  (`provideHxIpcMock`, `HxIpcMock`). The entry imports nothing from `@tauri-apps/*` or Vitest, and the main entry
+  does not import it. The answer registry (`HxIpcRegistry`) is an export of the main entry, documented as internal,
+  because a secondary entry reaches the main entry only through the package name and the sample backend must reuse
+  it. A command without an answer rejects and names the command.
 - The crate has the version of the repository. Apps depend on it as a Git dependency with the release tag; publishing
   to crates.io comes when the crate is stable.
 
