@@ -2,7 +2,7 @@
 
 - Status: Proposed
 - Date: 2026-12-06
-- Issues: #1474
+- Issues: #1474, #1480
 - Builds on: [ADR 0035](0035-hx-splitter-shared-resize-handle.md), [ADR 0036](0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md)
 
 ## Context
@@ -37,7 +37,9 @@ is decided once here.
   the model follows poimen and nixe.
 - Close others, close to the right and close all work per group. A check (`canClose`) tells whether there is anything to
   close (nixe `closeOthers`, `closeToTheRight`, `closeAll`, `canClose`).
-- A group holds at most `MAX_TABS` = 50 tabs. The limit also applies when a snapshot is restored.
+- A group holds at most a tab limit of tabs. The app sets it with `provideHxEditorTabs({ tabLimit })`; without it there
+  is no limit (nixe sets 50, its `MAX_TABS`). An open beyond the limit is rejected and reported, not thrown. The limit
+  also applies when a snapshot is restored.
 
 ### Groups and layout
 
