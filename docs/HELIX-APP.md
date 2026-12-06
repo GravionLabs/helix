@@ -507,7 +507,28 @@ providers: [provideHxTheme({ storageKey: "my-app-theme" }), provideHxSettings()]
   remembered.
 - `appearance.extraSections` (`() => HxSettingsSection[]`) adds sections of the app after the built-in ones.
 
-An app that keeps these values in its own settings file passes `appearance.store`:
+An app whose settings live in an `HxSettingsStore` (see "Settings store") gets the page on that store with
+`hxAppearanceStore(store, keys?)`. `appearance.store` also takes a function, called in the injection context of the
+setup, so the store can be injected:
+
+```ts
+// app.config.ts: the store is loaded by an app initializer (root injector only)
+provideHxSettingsStore({ token: AppSettings, defaults, sanitize });
+
+// the route or the config
+provideHxSettings({
+  appearance: { store: () => hxAppearanceStore(inject(AppSettings)) },
+});
+```
+
+- The keys default to `mode`, `uiFontFamily`, `uiFontSize` and `density` of `T`; `keys` maps them to other names:
+  `hxAppearanceStore(settings, { mode: 'theme' })`. They are type-checked: `mode` holds an `HxColorMode`,
+  `uiFontSize` a number, `uiFontFamily` a string, `density` an `HxDensity | null`.
+- A `T` without a density key gives a store without `density`, so the page has no density item.
+- The stored mode is applied when the app initializer has finished, so the first render has it; a change of the store
+  from outside (the backend reports it) is applied without a reload.
+
+An app that keeps these values elsewhere writes the store by hand and passes it as an object (or a function):
 
 ```ts
 provideHxSettings({

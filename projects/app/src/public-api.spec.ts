@@ -41,6 +41,7 @@ describe('@gravionlabs/helix-app', () => {
       'getHxPlatform',
       'getHxPlatformKind',
       'hxAccelerator',
+      'hxAppearanceStore',
       'hxEditorGroupIds',
       'hxEffectiveBindings',
       'hxFilterSettings',

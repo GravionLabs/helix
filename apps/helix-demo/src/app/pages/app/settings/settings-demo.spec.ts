@@ -1,8 +1,16 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideHxSettings } from '@gravionlabs/helix-app';
+import { inject } from '@angular/core';
+import {
+  hxAppearanceStore,
+  hxLocalStorageBackend,
+  provideHxSettings,
+  provideHxSettingsStore,
+} from '@gravionlabs/helix-app';
+import { provideHxTheme } from '@gravionlabs/helix-ui';
 import { provideHighlightOptions } from 'ngx-highlightjs';
+import { DEMO_SETTINGS_OPTIONS, DemoSettings } from '../../../demo-settings';
 import { SettingsDemo } from './settings-demo';
 
 describe('SettingsDemo', () => {
@@ -25,9 +33,14 @@ describe('SettingsDemo', () => {
     );
 
   beforeEach(async () => {
+    localStorage.clear();
     TestBed.configureTestingModule({
       providers: [
-        provideHxSettings(),
+        provideHxTheme({ dark: false }),
+        provideHxSettingsStore({ ...DEMO_SETTINGS_OPTIONS, backend: hxLocalStorageBackend() }),
+        provideHxSettings({
+          appearance: { store: () => hxAppearanceStore(inject(DemoSettings)) },
+        }),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHighlightOptions({
@@ -36,10 +49,13 @@ describe('SettingsDemo', () => {
         }),
       ],
     });
+    await TestBed.inject(DemoSettings).load();
     fixture = TestBed.createComponent(SettingsDemo);
     root = fixture.nativeElement as HTMLElement;
     await render();
   });
+
+  afterEach(() => localStorage.clear());
 
   it('lists the group Workspace with its pages and the shared Appearance page', () => {
     expect(text()).toContain('Workspace');
@@ -96,5 +112,28 @@ describe('SettingsDemo', () => {
     button('retired id').click();
     await render();
     expect(text()).toContain('Open the last project');
+  });
+
+  it('keeps theme mode and font size across a reload, in localStorage', async () => {
+    const settings = TestBed.inject(DemoSettings);
+    settings.set('mode', 'dark');
+    settings.set('uiFontSize', 18);
+    await settings.flush();
+    expect(JSON.parse(localStorage.getItem(DEMO_SETTINGS_OPTIONS.key!)!)).toMatchObject({
+      mode: 'dark',
+      uiFontSize: 18,
+    });
+
+    // a reload: a new injector reads the same localStorage
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideHxTheme({ dark: false }),
+        provideHxSettingsStore({ ...DEMO_SETTINGS_OPTIONS, backend: hxLocalStorageBackend() }),
+      ],
+    });
+    const reloaded = TestBed.inject(DemoSettings);
+    await reloaded.load();
+    expect([reloaded.value().mode, reloaded.value().uiFontSize]).toEqual(['dark', 18]);
   });
 });

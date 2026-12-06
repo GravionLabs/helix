@@ -1,6 +1,7 @@
-import type { Type } from '@angular/core';
+import { inject, type Type } from '@angular/core';
 import type { Routes } from '@angular/router';
-import { provideHxSettings, provideHxShortcuts } from '@gravionlabs/helix-app';
+import { hxAppearanceStore, provideHxSettings, provideHxShortcuts } from '@gravionlabs/helix-app';
+import { DemoSettings } from '../../demo-settings';
 import { CommandsDemo } from './commands/commands-demo';
 import { DesktopComponentsDemo } from './components/desktop-components-demo';
 import { APP_MENU_ITEMS } from './app-menu-items';
@@ -19,7 +20,9 @@ const COMPONENTS: Record<string, Type<unknown>> = {
 /** The providers of a route, for the pages that need the settings of the shared groups. */
 const PROVIDERS: Record<string, Routes[number]['providers']> = {
   commands: [provideHxShortcuts()],
-  settings: [provideHxSettings()],
+  settings: [
+    provideHxSettings({ appearance: { store: () => hxAppearanceStore(inject(DemoSettings)) } }),
+  ],
 };
 
 export default [
