@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { HX_WINDOW_MIN_HEIGHT, HX_WINDOW_MIN_WIDTH } from '../../projects/app/src/lib/window';
@@ -321,5 +322,41 @@ describe('helix-lint tauri', () => {
         expect(result.stderr).toContain(bad.split('=')[0]);
       }
     });
+  });
+});
+
+describe('the Tauri settings of docs/HELIX-APP.md', () => {
+  const doc = readFileSync(join(ROOT, 'docs/HELIX-APP.md'), 'utf8');
+
+  // The JSON block (a fragment of an object) under a "## heading" of the doc.
+  const jsonBlock = (heading: string): string => {
+    const start = doc.indexOf(`\n## ${heading}\n`);
+    if (start < 0) throw new Error(`no section "${heading}"`);
+    const rest = doc.slice(start + heading.length + 5);
+    const next = rest.search(/\n## /);
+    const section = next < 0 ? rest : rest.slice(0, next);
+    const match = /```json\n([\s\S]*?)\n```/.exec(section);
+    if (!match) throw new Error(`no json block in "${heading}"`);
+    return match[1];
+  };
+
+  it('builds one config from the CSP and window size blocks that passes the check', () => {
+    const security = JSON.parse(`{${jsonBlock('Tauri content security policy')}}`).security;
+    const app = JSON.parse(`{${jsonBlock('Window size')}}`).app;
+    expect(checkTauriConfig({ app: { ...app, security } })).toEqual([]);
+  });
+
+  it('fails when the CSP block is removed', () => {
+    const app = JSON.parse(`{${jsonBlock('Window size')}}`).app;
+    expect(new Set(only({ app }).map((f) => f.rule))).toEqual(
+      new Set(['tauri/csp', 'tauri/style-src']),
+    );
+  });
+
+  it('fails when the window size block is removed', () => {
+    const security = JSON.parse(`{${jsonBlock('Tauri content security policy')}}`).security;
+    expect(only({ app: { security } })).toEqual([
+      { rule: 'tauri/window-min-size', key: 'app.windows' },
+    ]);
   });
 });
