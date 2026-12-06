@@ -13,6 +13,8 @@ export interface HxCommand {
   readonly detail?: string;
   /** The command can run only while this returns `true`; absent means always. Signals read here are tracked. */
   readonly enabled?: () => boolean;
+  /** The default key binding, an `hxShortcut` spec such as `Mod+K`; the user overrides it in `HxShortcutRegistry`. */
+  readonly shortcut?: string;
   /** What a thrown error or a rejected promise carries goes to Angular's `ErrorHandler`. */
   readonly run: () => unknown;
 }

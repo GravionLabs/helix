@@ -254,6 +254,7 @@ interface HxCommand {
   icon?: string; // CSS classes
   detail?: string; // a second, muted text
   enabled?: () => boolean; // absent: always
+  shortcut?: string; // default key binding, an hxShortcut spec such as "Mod+S"
   run: () => unknown;
 }
 ```
@@ -339,6 +340,55 @@ effect(() => localStorage.setItem("recent-commands", JSON.stringify(palette.rece
 ```
 
 The demo page "Commands" (`/app/commands`) registers commands in two groups, one with a condition, and a mode `#`.
+
+## Keyboard shortcuts
+
+A command's `shortcut` is its default binding, an `hxShortcut` spec of helix-ui (`Mod+K`, `Mod+Shift+ArrowLeft`, `F5`). `HxShortcutRegistry` (root service) adds the user's overrides and answers which binding a command has now and which commands collide. It reads the defaults from `HxCommandRegistry.commands()`.
+
+```ts
+const shortcuts = inject(HxShortcutRegistry);
+
+commands.register({ id: "search", title: "Search", shortcut: "Mod+K", run: () => search() });
+
+shortcuts.bindingOf("search"); // "Mod+K"
+shortcuts.assign("search", "Mod+J"); // overrides() is { search: "Mod+J" }
+shortcuts.assign("search", ""); // unbound: bindingOf is "", keysOf is []
+shortcuts.reset("search"); // back to "Mod+K", the key is removed
+```
+
+- `overrides` is a writable signal of `Record<commandId, binding>` and the only state: `''` means unbound, a missing id means the default. `bindings()`, `conflicts()` and `keysOf()` are computed from it and the registered commands.
+- `bindings()` holds the effective binding of every registered command (`''` without one); `bindingOf(id)` is `''` for an unknown id.
+- `assign(id, binding)` stores the override; a binding equal to the default is stored as no override. `reset(id)` drops the override. Each call writes `overrides` once. `isOverridden(id)` is `true` while `overrides` has the id.
+- `assign` takes the binding from no other command: two commands on one binding are a conflict. `conflicts()` lists the groups of commands whose bindings are equal by `hxCanonicalBinding`; `conflictsOf(id)` the other commands in the group of `id`. `Ctrl+K` and `Mod+K` conflict where Control is the main modifier, not on macOS.
+- An override of a command that is not registered is kept and applies once the command registers (a plugin command, for example).
+- `keysOf(id)` returns the labels for `hx-kbd` and `hxTooltipShortcut`, with the Apple symbols on macOS; the array stays the same instance while the binding is unchanged. `ariaOf(id)` is the value for `aria-keyshortcuts`. Both are empty without a binding or for a spec `hxShortcut` rejects.
+
+Helix stores nothing. An app restores `overrides` at start-up and saves it when it changes; `hxSanitizeBindings` keeps only the string values of what it read:
+
+```ts
+const shortcuts = inject(HxShortcutRegistry);
+
+shortcuts.overrides.set(hxSanitizeBindings(JSON.parse(localStorage.getItem("shortcuts") ?? "{}")));
+effect(() => localStorage.setItem("shortcuts", JSON.stringify(shortcuts.overrides())));
+```
+
+A button shows the current binding in its tooltip:
+
+```html
+<button
+  hx-button
+  hx-tooltip="Search"
+  [hxTooltipShortcut]="shortcuts.keysOf('search')"
+  [attr.aria-keyshortcuts]="shortcuts.ariaOf('search') || null"
+>
+```
+
+The pure functions behind the service are exported too:
+
+- `hxEffectiveBindings(defaults, overrides)`: the binding per id of `defaults`; an override replaces the default, `''` removes it.
+- `hxFindConflicts(bindings)`: the groups of ids with the same canonical binding; unbound ids never.
+- `hxSanitizeBindings(raw)`: `{}` for `null`, an array or a non-object; drops values that are not strings.
+- `hxAccelerator(binding)`: the native menu accelerator. `Mod` is `CmdOrCtrl`, `Meta` is `Super`, the arrow keys are `Left`, `Right`, `Up` and `Down`, `Ctrl`, `Alt`, `Shift` and the key stay: `Mod+Shift+ArrowLeft` gives `CmdOrCtrl+Shift+Left`, `''` gives `''`.
 
 ## Settings
 
