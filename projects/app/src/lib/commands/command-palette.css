@@ -1,0 +1,9 @@
+:host {
+  display: contents;
+}
+
+.hx-command-palette {
+  display: block;
+  min-width: 0;
+  color: var(--h-text-color);
+}

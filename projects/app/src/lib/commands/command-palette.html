@@ -1,0 +1,20 @@
+<hx-dialog
+  [visible]="palette.isOpen()"
+  (visibleChange)="onVisible($event)"
+  [closable]="false"
+  dismissableMask
+  position="top"
+  size="md"
+  panelClass="hx-command-palette-panel"
+  [ariaLabel]="ariaLabel()"
+>
+  <hx-quick-pick
+    class="hx-command-palette"
+    [items]="items()"
+    [query]="palette.query()"
+    (queryChange)="palette.setQuery($event)"
+    [placeholder]="placeholder()"
+    [ariaLabel]="ariaLabel()"
+    (picked)="onPicked($event)"
+  />
+</hx-dialog>
