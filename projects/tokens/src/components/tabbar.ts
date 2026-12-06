@@ -16,6 +16,7 @@ export const tabbar = {
     borderColor: '{content.border.color}',
     padding: '0 0.375rem 0 0.75rem',
     gap: '0.375rem',
+    minWidth: '9rem',
     maxWidth: '20rem',
     focusRing: {
       width: '{focus.ring.width}',

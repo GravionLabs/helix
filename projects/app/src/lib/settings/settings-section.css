@@ -49,3 +49,8 @@ h2 {
 .hx-settings-error {
   margin-top: var(--h-space-2);
 }
+
+.hx-settings-conflict {
+  color: var(--h-warn-color, var(--h-orange-700));
+  font-size: var(--h-font-size-xs);
+}

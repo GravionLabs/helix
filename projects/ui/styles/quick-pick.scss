@@ -1,0 +1,138 @@
+/*
+ * Quick pick: `<hx-quick-pick>`. A search field above a list of rows with headings. The focus stays in the field; the
+ * highlighted row is `aria-selected` and uses the focus colours of the listbox option. Matched characters are `<mark>`.
+ */
+.hx-quick-pick {
+  display: block;
+  box-sizing: border-box;
+  min-width: 10rem;
+  border: 1px solid var(--h-listbox-border-color);
+  border-radius: var(--h-listbox-border-radius);
+  background: var(--h-listbox-background);
+  color: var(--h-listbox-color);
+}
+
+.hx-quick-pick-input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--h-inputtext-padding-y) var(--h-inputtext-padding-x);
+  border: 0 none;
+  border-bottom: 1px solid var(--h-listbox-border-color);
+  border-radius: var(--h-listbox-border-radius) var(--h-listbox-border-radius) 0 0;
+  background: var(--h-inputtext-background);
+  color: var(--h-inputtext-color);
+  font: inherit;
+  outline: 0 none;
+}
+
+.hx-quick-pick-input::placeholder {
+  color: var(--h-inputtext-placeholder-color);
+}
+
+.hx-quick-pick-input:focus-visible {
+  outline: 1px solid var(--h-inputtext-focus-border-color);
+  outline-offset: -1px;
+}
+
+.hx-quick-pick-scroll {
+  overflow: auto;
+}
+
+.hx-quick-pick-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--h-listbox-list-gap);
+  padding: var(--h-listbox-list-padding);
+}
+
+.hx-quick-pick-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--h-listbox-list-gap);
+}
+
+.hx-quick-pick-heading {
+  padding: var(--h-listbox-option-padding);
+  color: var(--h-inputtext-placeholder-color);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.hx-quick-pick-option {
+  display: flex;
+  align-items: center;
+  gap: var(--h-listbox-checkmark-gutter-end);
+  padding: var(--h-listbox-option-padding);
+  border-radius: var(--h-listbox-option-border-radius);
+  color: var(--h-listbox-option-color);
+  cursor: pointer;
+  user-select: none;
+}
+
+.hx-quick-pick-option:hover,
+.hx-quick-pick-option[aria-selected='true'] {
+  background: var(--h-listbox-option-focus-background);
+  color: var(--h-listbox-option-focus-color);
+}
+
+.hx-quick-pick-option[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
+  pointer-events: none;
+}
+
+.hx-quick-pick-icon {
+  flex: none;
+}
+
+.hx-quick-pick-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hx-quick-pick-label mark {
+  background: transparent;
+  color: var(--h-listbox-option-selected-color);
+  font-weight: 700;
+}
+
+.hx-quick-pick-detail {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--h-inputtext-placeholder-color);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hx-quick-pick-hint {
+  margin-inline-start: auto;
+  color: var(--h-inputtext-placeholder-color);
+  white-space: nowrap;
+}
+
+.hx-quick-pick-keys {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.hx-quick-pick-hint + .hx-quick-pick-keys {
+  margin-inline-start: 0;
+}
+
+.hx-quick-pick-empty {
+  padding: var(--h-listbox-empty-message-padding);
+  color: var(--h-inputtext-placeholder-color);
+}
+
+/* the live region is read, not shown */
+.hx-quick-pick-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

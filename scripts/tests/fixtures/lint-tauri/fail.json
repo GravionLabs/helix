@@ -1,0 +1,6 @@
+{
+  "app": {
+    "security": { "csp": null, "devCsp": null, "dangerousDisableAssetCspModification": true },
+    "windows": [{ "minWidth": 600 }]
+  }
+}

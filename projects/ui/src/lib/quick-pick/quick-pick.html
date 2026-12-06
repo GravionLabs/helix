@@ -1,0 +1,80 @@
+<input
+  #field
+  type="text"
+  class="hx-quick-pick-input"
+  role="combobox"
+  autocomplete="off"
+  aria-autocomplete="list"
+  aria-expanded="true"
+  [attr.aria-controls]="listId"
+  [attr.aria-activedescendant]="activeRow()?.id ?? null"
+  [attr.aria-label]="ariaLabel() ?? null"
+  [placeholder]="placeholder()"
+  [value]="query()"
+  (input)="onInput($event)"
+  (keydown)="onKeydown($event)"
+/>
+<div class="hx-quick-pick-scroll" [style.max-height]="scrollHeight() ?? null">
+  <div
+    class="hx-quick-pick-list"
+    role="listbox"
+    [id]="listId"
+    [attr.aria-label]="ariaLabel() ?? null"
+    (mousedown)="$event.preventDefault()"
+  >
+    @for (section of sections(); track $index) {
+      @if (section.heading !== undefined) {
+        <div class="hx-quick-pick-group" role="group" [attr.aria-labelledby]="section.headingId">
+          <div class="hx-quick-pick-heading" [id]="section.headingId">
+            {{ section.heading }}
+          </div>
+          @for (row of section.rows; track row.item.id) {
+            <ng-container *ngTemplateOutlet="option; context: { $implicit: row }" />
+          }
+        </div>
+      } @else {
+        @for (row of section.rows; track row.item.id) {
+          <ng-container *ngTemplateOutlet="option; context: { $implicit: row }" />
+        }
+      }
+    }
+  </div>
+  @if (sections().length === 0) {
+    <div class="hx-quick-pick-empty">{{ emptyMessage() }}</div>
+  }
+</div>
+<span class="hx-quick-pick-status" role="status" aria-live="polite">{{ status() }}</span>
+
+<ng-template #option let-row>
+  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- listbox option: the input keeps the focus and handles the keys (aria-activedescendant) -->
+  <div
+    class="hx-quick-pick-option"
+    role="option"
+    [id]="row.id"
+    [attr.aria-selected]="row.id === activeRow()?.id"
+    [attr.aria-disabled]="row.item.disabled ? 'true' : null"
+    (click)="pick(row)"
+  >
+    @if (row.item.icon) {
+      <span [class]="'hx-quick-pick-icon ' + row.item.icon" aria-hidden="true"></span>
+    }
+    <span class="hx-quick-pick-label">
+      @for (seg of row.segments; track $index) {
+        @if (seg.mark) {
+          <mark>{{ seg.text }}</mark>
+        } @else {
+          <span>{{ seg.text }}</span>
+        }
+      }
+    </span>
+    @if (row.item.detail) {
+      <span class="hx-quick-pick-detail">{{ row.item.detail }}</span>
+    }
+    @if (row.item.hint) {
+      <span class="hx-quick-pick-hint">{{ row.item.hint }}</span>
+    }
+    @if (row.item.keys?.length) {
+      <hx-kbd class="hx-quick-pick-keys" size="sm" [keys]="row.item.keys" />
+    }
+  </div>
+</ng-template>

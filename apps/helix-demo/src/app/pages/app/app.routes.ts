@@ -1,19 +1,24 @@
 import type { Type } from '@angular/core';
 import type { Routes } from '@angular/router';
-import { provideHxSettings } from '@gravionlabs/helix-app';
+import { provideHxSettings, provideHxShortcuts } from '@gravionlabs/helix-app';
+import { CommandsDemo } from './commands/commands-demo';
 import { DesktopComponentsDemo } from './components/desktop-components-demo';
 import { APP_MENU_ITEMS } from './app-menu-items';
+import { EditorAreaDemo } from './editor-area/editor-area-demo';
 import { DesktopOverviewDemo } from './overview/desktop-overview-demo';
 import { SettingsDemo } from './settings/settings-demo';
 
 const COMPONENTS: Record<string, Type<unknown>> = {
   overview: DesktopOverviewDemo,
   components: DesktopComponentsDemo,
+  commands: CommandsDemo,
+  'editor-area': EditorAreaDemo,
   settings: SettingsDemo,
 };
 
 /** The providers of a route, for the pages that need the settings of the shared groups. */
 const PROVIDERS: Record<string, Routes[number]['providers']> = {
+  commands: [provideHxShortcuts()],
   settings: [provideHxSettings()],
 };
 

@@ -27,6 +27,10 @@ export interface HxTabBarItem {
   /** Identifies the tab; the `value` of the bar is the `id` of the active tab. */
   id: string;
   label: string;
+  /** CSS classes of an icon font (as `HxMenuItem.icon`), drawn before the label. */
+  icon?: string;
+  /** A quiet mark after the label; the text is its tooltip and accessible text. */
+  note?: string;
   /** Shown in capitals before the label, separated by a slash (e.g. the workspace). */
   group?: string;
   /** Shown in italics, as editors do for a preview tab. */
@@ -67,6 +71,14 @@ export interface HxTabBarReceive {
   index: number;
 }
 
+/**
+ * The width in px that each of `count` tabs gets of a strip `stripWidth` px wide (rounded down so the tabs never
+ * overflow because of the rounding). The bar clamps it between the tokens `tabbar.tab.minWidth` and `maxWidth`.
+ */
+export function tabShare(stripWidth: number, count: number): number {
+  return count > 0 && stripWidth > 0 ? Math.floor(stripWidth / count) : 0;
+}
+
 /** The tab being dragged, shared by all bars so another bar can accept it. */
 let activeDrag: { group: string; id: string } | null = null;
 
@@ -91,7 +103,8 @@ let activeDrag: { group: string; id: string } | null = null;
  * `value` is the `id` of the active tab; choosing a tab sets it. Closing, pinning (double click), moving and menu
  * actions are reported and the app changes `tabs`. The tab strip scrolls when the tabs overflow: buttons at its ends
  * (shared with `hx-tabs` `scrollable`) and the vertical mouse wheel scroll it, `allTabsButton` lists every tab in a
- * menu, and the active tab is scrolled into view.
+ * menu, and the active tab is scrolled into view when it changes (not when only `tabs` change). A tab added in
+ * the background is scrolled into view once the pointer is not over the strip.
  *
  * Keyboard (roving tabindex): Tab enters the strip at the active tab, Left/Right (Home/End) move to the previous/next
  * (first/last) tab and select it, Delete or Ctrl+W close the focused tab, the Menu key or Shift+F10 open its
@@ -126,8 +139,17 @@ export class HxTabBar {
   /** A button at the right end, while the tabs overflow, opens a menu of every tab. */
   readonly allTabsButton = input(false, { transform: booleanAttribute });
 
+  /**
+   * The tabs share the width of the strip: each is at most the strip width divided by the number of tabs, between
+   * the tokens `tabbar.tab.minWidth` and `maxWidth`, and labels are cut with an ellipsis. The strip scrolls only
+   * when all tabs are at the minimum.
+   */
+  readonly fitTabs = input(false, { transform: booleanAttribute });
+
   /** Accessible text of the dot of a tab with `modified`. */
   readonly modifiedLabel = input('Unsaved changes');
+  /** Accessible text of the unread mark of a tab with `unread`. */
+  readonly unreadLabel = input('Unread');
   /** Tooltip (and text in the all-tabs menu) of a tab with `missing`. */
   readonly missingTitle = input('File missing');
 
@@ -148,6 +170,11 @@ export class HxTabBar {
   private readonly tabMenu = viewChild.required<HxMenu>('tabMenu');
   protected readonly overflowing: Signal<boolean> = computed(() => this.scroller().overflowing());
 
+  /** The `--hx-tab-fit-width` of the tab list while `fitTabs`; null otherwise (no style at all). */
+  protected readonly fitWidth = computed(() =>
+    this.fitTabs() ? `${tabShare(this.scroller().width(), this.tabs().length)}px` : null,
+  );
+
   protected readonly dragging = signal<number | null>(null);
   protected readonly dropAt = signal<number | null>(null);
   /** Where a tab from another bar would land. */
@@ -164,8 +191,13 @@ export class HxTabBar {
   protected readonly allTabsModel = computed<HxMenuItem[]>(() =>
     this.tabs().map((tab) => ({
       label: tab.group ? `${tab.group} / ${tab.label}` : tab.label,
+      icon: tab.icon,
+      active: tab.id === this.value(),
       badge: this.menuBadge(tab),
-      ariaLabel: tab.attention || tab.modified || tab.missing ? this.tabName(tab) : undefined,
+      ariaLabel:
+        tab.attention || tab.modified || tab.missing || tab.note || tab.unread
+          ? this.tabName(tab)
+          : undefined,
       command: () => {
         this.select(tab.id);
         afterNextRender(() => this.revealActive(), { injector: this.#injector });
@@ -173,21 +205,66 @@ export class HxTabBar {
     })),
   );
 
+  /** The id of the active tab that was scrolled into view last; null once it is gone. */
+  #revealed: string | null = null;
+  /** The ids seen so far; null until the first render, whose tabs are not "added". */
+  #known: Set<string> | null = null;
+  /** Tabs added in the background that wait for the pointer to leave the strip. */
+  #waiting: string[] = [];
+  #hovering = false;
+
   constructor() {
-    // the active tab is always in view: after a selection and after the tabs change
+    // the active tab is revealed when the active id changes or it is rendered again, not on every `tabs` update;
+    // a tab added in the background is revealed once the pointer is not over the strip
     afterRenderEffect(() => {
-      this.value();
-      this.tabs();
-      this.revealActive();
+      const active = this.value();
+      const ids = this.tabs().map((tab) => tab.id);
+      const known = this.#known;
+      this.#known = new Set(ids);
+      if (known) {
+        for (const id of ids) if (!known.has(id) && id !== active) this.#waiting.push(id);
+      }
+      this.#waiting = this.#waiting.filter((id) => id !== active && ids.includes(id));
+      const at = active === null ? -1 : ids.indexOf(active);
+      if (at < 0) this.#revealed = null;
+      else if (this.#revealed !== active) {
+        this.#revealed = active;
+        this.revealAt(at);
+      }
+      this.flushWaiting();
     });
+  }
+
+  protected pointerEnter(): void {
+    this.#hovering = true;
+  }
+
+  protected pointerLeave(): void {
+    this.#hovering = false;
+    this.flushWaiting();
+  }
+
+  private flushWaiting(): void {
+    if (this.#hovering || this.#waiting.length === 0) return;
+    const ids = this.tabs().map((tab) => tab.id);
+    const last = this.#waiting.at(-1) as string;
+    this.#waiting = [];
+    this.revealAt(ids.indexOf(last));
+  }
+
+  private revealAt(index: number): void {
+    const el = this.tabElements()[index];
+    if (el) this.scroller().reveal(el);
   }
 
   protected tabName(tab: HxTabBarItem): string {
     const name = tab.group ? `${tab.group} / ${tab.label}` : tab.label;
     const marks = [
+      tab.note ?? '',
       tab.attention ? 'needs attention' : '',
       tab.modified ? this.modifiedLabel().toLowerCase() : '',
       tab.missing ? this.missingTitle().toLowerCase() : '',
+      tab.unread ? this.unreadLabel() : '',
     ].filter(Boolean);
     return marks.length ? `${name}, ${marks.join(', ')}` : name;
   }
@@ -197,6 +274,7 @@ export class HxTabBar {
       tab.attention ? '!' : '',
       tab.modified ? '●' : '',
       tab.missing ? this.missingTitle() : '',
+      tab.unread ? '○' : '',
     ].filter(Boolean);
     return marks.length ? marks.join(' ') : undefined;
   }

@@ -35,6 +35,8 @@ export class HxTabScroller {
   private readonly next = viewChild<ElementRef<HTMLElement>>('next');
   /** The tabs are wider than the row. */
   readonly overflowing = signal(false);
+  /** The visible width of the row in px, as measured last. */
+  readonly width = signal(0);
 
   constructor() {
     afterNextRender(() => {
@@ -57,7 +59,9 @@ export class HxTabScroller {
 
   measure(): void {
     const el = this.scroller()?.nativeElement;
-    if (el) this.overflowing.set(el.scrollWidth > el.clientWidth + 1);
+    if (!el) return;
+    this.overflowing.set(el.scrollWidth > el.clientWidth + 1);
+    this.width.set(el.clientWidth);
   }
 
   protected scroll(direction: 1 | -1): void {

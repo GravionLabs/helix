@@ -1,0 +1,425 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { HxShortcutRegistry } from '../shortcuts/shortcut-registry';
+import { HX_PALETTE_RECENT_LIMIT } from './palette-registry';
+import { HxCommandPalette } from './command-palette';
+import { type HxCommand, HxCommandRegistry } from './command-registry';
+import { type HxPaletteMode, HxPaletteRegistry, provideHxCommandPalette } from './palette-registry';
+import type { HxQuickPickItem } from '@gravionlabs/helix-ui';
+
+@Component({
+  imports: [HxCommandPalette],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<button id="opener">open</button><hx-command-palette />',
+})
+class Host {}
+
+function command(id: string, extra: Partial<HxCommand> = {}): HxCommand {
+  return { id, title: id, run: vi.fn<() => unknown>(), ...extra };
+}
+
+describe('HxCommandPalette', () => {
+  let fixture: ComponentFixture<Host>;
+  let commands: HxCommandRegistry;
+  let palette: HxPaletteRegistry;
+
+  const flush = async () => {
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await fixture.whenStable();
+  };
+  const field = () => document.querySelector<HTMLInputElement>('hx-quick-pick input');
+  const labels = () =>
+    [...document.querySelectorAll('hx-quick-pick [role="option"]')].map((e) =>
+      e.textContent?.trim(),
+    );
+  const headings = () =>
+    [...document.querySelectorAll('hx-quick-pick [role="group"]')].map((e) =>
+      document.getElementById(e.getAttribute('aria-labelledby') ?? '')?.textContent?.trim(),
+    );
+  const press = (key: string) =>
+    field()?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+
+  beforeEach(async () => {
+    // jsdom has no layout, so the CDK would find nothing visible to focus
+    vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([
+      {},
+    ] as unknown as DOMRectList);
+    fixture = TestBed.createComponent(Host);
+    commands = TestBed.inject(HxCommandRegistry);
+    palette = TestBed.inject(HxPaletteRegistry);
+    await flush();
+  });
+
+  afterEach(() => {
+    palette.close();
+    fixture.destroy();
+    vi.restoreAllMocks();
+  });
+
+  it('shows nothing while closed', () => {
+    expect(field()).toBeNull();
+  });
+
+  it('runs the command on Enter after closing the palette', async () => {
+    let openWhenRun: boolean | undefined;
+    commands.register(command('a', { run: () => (openWhenRun = palette.isOpen()) }));
+    palette.open();
+    await flush();
+    press('Enter');
+    await flush();
+
+    expect(openWhenRun).toBe(false);
+    expect(palette.isOpen()).toBe(false);
+    expect(field()).toBeNull();
+  });
+
+  it('runs the command on a click', async () => {
+    const run = vi.fn<() => unknown>();
+    commands.register(command('a', { run }));
+    palette.open();
+    await flush();
+    document.querySelector<HTMLElement>('hx-quick-pick [role="option"]')?.click();
+    await flush();
+
+    expect(run).toHaveBeenCalledOnce();
+    expect(palette.isOpen()).toBe(false);
+  });
+
+  it('lists a command again after its condition becomes true and the palette is opened again', async () => {
+    let allowed = false;
+    commands.register(command('a', { enabled: () => allowed }));
+    palette.open();
+    await flush();
+    expect(labels()).toEqual([]);
+
+    palette.close();
+    await flush();
+    allowed = true;
+    palette.open();
+    await flush();
+
+    expect(labels()).toEqual(['a']);
+  });
+
+  it('follows a signal condition', async () => {
+    const on = signal(false);
+    commands.register(command('a', { enabled: on }));
+    palette.open();
+    await flush();
+    expect(labels()).toEqual([]);
+    on.set(true);
+    await flush();
+    expect(labels()).toEqual(['a']);
+  });
+
+  it('narrows the list with the match highlighted', async () => {
+    commands.register(command('open-file', { title: 'Open file' }));
+    commands.register(command('close-tab', { title: 'Close tab' }));
+    palette.open('opf');
+    await flush();
+
+    expect(labels()).toEqual(['Open file']);
+    expect(document.querySelector('hx-quick-pick mark')).not.toBeNull();
+  });
+
+  it('puts ungrouped commands first, then groups in the order of first registration', async () => {
+    commands.register(command('a', { group: 'View' }));
+    commands.register(command('b', { group: 'File' }));
+    commands.register(command('c'));
+    commands.register(command('d', { group: 'View' }));
+    palette.open();
+    await flush();
+
+    expect(labels()).toEqual(['c', 'a', 'd', 'b']);
+    expect(headings()).toEqual(['View', 'File']);
+  });
+
+  it('focuses the empty field on open and starts with the given text', async () => {
+    commands.register(command('release'));
+    palette.open();
+    await flush();
+    expect(document.activeElement).toBe(field());
+    expect(field()?.value).toBe('');
+
+    palette.close();
+    await flush();
+    palette.open('rel');
+    await flush();
+    expect(field()?.value).toBe('rel');
+  });
+
+  it('closes on Escape, on a mask click and on close(), and returns the focus', async () => {
+    const opener = document.getElementById('opener') as HTMLButtonElement;
+    for (const close of [
+      () => press('Escape'),
+      () => document.querySelector<HTMLElement>('.hx-dialog-backdrop')?.click(),
+      () => palette.close(),
+    ]) {
+      opener.focus();
+      palette.open();
+      await flush();
+      expect(field()).not.toBeNull();
+      close();
+      await flush();
+      expect(palette.isOpen()).toBe(false);
+      expect(field()).toBeNull();
+      expect(document.activeElement).toBe(opener);
+    }
+  });
+
+  it('toggles', async () => {
+    palette.toggle();
+    expect(palette.isOpen()).toBe(true);
+    palette.toggle();
+    expect(palette.isOpen()).toBe(false);
+  });
+
+  it('names the dialog and sets the placeholder', async () => {
+    palette.open();
+    await flush();
+    expect(document.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe(
+      'Command palette',
+    );
+    expect(field()?.placeholder).toBe('Type a command');
+  });
+
+  describe('modes', () => {
+    const item = (id: string): HxQuickPickItem => ({ id, label: id });
+    const headings = (extra: Partial<HxPaletteMode> = {}): HxPaletteMode => ({
+      id: 'headings',
+      prefix: '#',
+      label: 'headings',
+      items: () => [item('intro'), item('outro')],
+      run: vi.fn<(i: HxQuickPickItem) => void>(),
+      ...extra,
+    });
+
+    it('lists the items of a mode for the text and runs the picked item', async () => {
+      const seen: string[] = [];
+      const mode = headings({
+        items: (text) => {
+          seen.push(text);
+          return [item('intro'), item('other')];
+        },
+      });
+      palette.registerMode(mode);
+      palette.open('#intro');
+      await flush();
+
+      expect(seen).toContain('intro');
+      expect(labels()).toEqual(['intro']);
+      press('Enter');
+      await flush();
+      expect(mode.run).toHaveBeenCalledWith(expect.objectContaining({ id: 'intro' }));
+      expect(palette.isOpen()).toBe(false);
+    });
+
+    it('keeps the given order with filter false', async () => {
+      palette.registerMode(
+        headings({ filter: false, items: () => [item('b'), item('a'), item('c')] }),
+      );
+      palette.open('#zzz');
+      await flush();
+      expect(labels()).toEqual(['b', 'a', 'c']);
+    });
+
+    it('updates the items when a signal read in items changes', async () => {
+      const source = signal([item('one')]);
+      palette.registerMode(headings({ items: () => source() }));
+      palette.open('#');
+      await flush();
+      expect(labels()).toEqual(['one']);
+      source.set([item('one'), item('two')]);
+      await flush();
+      expect(labels()).toEqual(['one', 'two']);
+    });
+
+    it('lists the app mode for open() and the commands for open(">")', async () => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [provideHxCommandPalette({ commandPrefix: '>' })],
+      });
+      fixture = TestBed.createComponent(Host);
+      commands = TestBed.inject(HxCommandRegistry);
+      palette = TestBed.inject(HxPaletteRegistry);
+      commands.register(command('a-command'));
+      palette.registerMode(headings({ id: 'notes', prefix: '', items: () => [item('a-note')] }));
+      palette.open();
+      await flush();
+      expect(labels()).toEqual(['a-note']);
+      palette.close();
+      await flush();
+      palette.open('>');
+      await flush();
+      expect(labels()).toEqual(['a-command']);
+    });
+
+    it('treats the prefix as text after the mode is removed', async () => {
+      const remove = palette.registerMode(headings());
+      remove();
+      commands.register(command('#x'));
+      palette.open('#x');
+      await flush();
+      expect(labels()).toEqual(['#x']);
+    });
+
+    it('uses the placeholder and empty message of the mode', async () => {
+      palette.registerMode(
+        headings({ placeholder: 'Find a heading', emptyMessage: 'No headings', items: () => [] }),
+      );
+      palette.open('#');
+      await flush();
+      expect(field()?.placeholder).toBe('Find a heading');
+      expect(document.querySelector('.hx-quick-pick-empty')?.textContent?.trim()).toBe(
+        'No headings',
+      );
+    });
+
+    it('describes the field when the mode was registered before the palette opens', async () => {
+      palette.registerMode(headings());
+      await flush();
+      palette.open();
+      await flush();
+      const hints = document.querySelector('.hx-command-palette-hints');
+      expect(hints).not.toBeNull();
+      expect(field()?.getAttribute('aria-describedby')).toBe(hints?.id);
+    });
+
+    it('shows the hints with an empty query and describes the field with them', async () => {
+      palette.registerMode(headings());
+      palette.open();
+      await flush();
+      const hints = document.querySelector('.hx-command-palette-hints');
+      expect(hints?.textContent?.trim()).toBe('# headings');
+      expect(field()?.getAttribute('aria-describedby')).toBe(hints?.id);
+
+      palette.setQuery('x');
+      await flush();
+      expect(document.querySelector('.hx-command-palette-hints')).toBeNull();
+      expect(field()?.getAttribute('aria-describedby')).toBeNull();
+    });
+  });
+
+  describe('recently used', () => {
+    const runFromPalette = async (label: string) => {
+      palette.open();
+      await flush();
+      [...document.querySelectorAll<HTMLElement>('hx-quick-pick [role="option"]')]
+        .find((e) => e.textContent?.trim() === label)
+        ?.click();
+      await flush();
+    };
+    const register = () => {
+      for (const id of ['a', 'b', 'c', 'd']) commands.register(command(id, { group: 'G' }));
+    };
+
+    it('lists the commands run last first, without repeating them', async () => {
+      register();
+      await runFromPalette('b');
+      await runFromPalette('a');
+      palette.open();
+      await flush();
+
+      expect(palette.recent()).toEqual(['a', 'b']);
+      expect(headings()).toEqual(['Recently used', 'G']);
+      expect(labels()).toEqual(['a', 'b', 'c', 'd']);
+    });
+
+    it('keeps at most the limit without duplicates', async () => {
+      for (let n = 0; n < 10; n++) commands.register(command(`c${n}`));
+      for (let n = 0; n < 10; n++) await runFromPalette(`c${n}`);
+      await runFromPalette('c5');
+
+      expect(palette.recent()).toHaveLength(HX_PALETTE_RECENT_LIMIT);
+      expect(palette.recent()[0]).toBe('c5');
+      expect(new Set(palette.recent()).size).toBe(HX_PALETTE_RECENT_LIMIT);
+    });
+
+    it('does not list ids that are not registered or enabled, and keeps them', async () => {
+      commands.register(command('a'));
+      commands.register(command('off', { enabled: () => false }));
+      palette.recent.set(['gone', 'off', 'a']);
+      palette.open();
+      await flush();
+
+      expect(labels()).toEqual(['a']);
+      expect(palette.recent()).toEqual(['gone', 'off', 'a']);
+    });
+
+    it('follows a recent list set from outside', async () => {
+      register();
+      palette.recent.set(['c', 'd']);
+      palette.open();
+      await flush();
+      expect(labels()).toEqual(['c', 'd', 'a', 'b']);
+
+      palette.recent.set(['b']);
+      await flush();
+      expect(labels()).toEqual(['b', 'a', 'c', 'd']);
+    });
+
+    it('is not changed by execute from elsewhere', () => {
+      register();
+      commands.execute('a');
+      expect(palette.recent()).toEqual([]);
+    });
+
+    it('orders equal scores by recency with a query', async () => {
+      commands.register(command('item one'));
+      commands.register(command('item two'));
+      palette.recent.set(['item two']);
+      palette.open('item');
+      await flush();
+
+      expect(labels()).toEqual(['item two', 'item one']);
+      expect(headings()).toEqual([]);
+    });
+  });
+
+  describe('key caps', () => {
+    const caps = (title: string) =>
+      [...(rowOf(title)?.querySelectorAll('hx-kbd kbd') ?? [])].map((k) => k.textContent?.trim());
+    const rowOf = (title: string) =>
+      [...document.querySelectorAll<HTMLElement>('hx-quick-pick [role="option"]')].find((r) =>
+        r.textContent?.includes(title),
+      );
+    const platform = (name: string) => document.documentElement.setAttribute('data-platform', name);
+
+    afterEach(() => document.documentElement.removeAttribute('data-platform'));
+
+    it('shows the caps of the binding per platform and none without one', async () => {
+      platform('linux');
+      commands.register(command('bound', { shortcut: 'Mod+K' }));
+      commands.register(command('free'));
+      palette.open();
+      await flush();
+      expect(caps('bound')).toEqual(['Ctrl', 'K']);
+      expect(rowOf('free')?.querySelector('hx-kbd')).toBeNull();
+    });
+
+    it('shows the Apple symbols on macos', async () => {
+      platform('macos');
+      commands.register(command('bound', { shortcut: 'Mod+K' }));
+      palette.open();
+      await flush();
+      expect(caps('bound')).toEqual(['⌘', 'K']);
+    });
+
+    it('follows an override while the palette is open', async () => {
+      platform('linux');
+      commands.register(command('bound', { shortcut: 'Mod+K' }));
+      const shortcuts = TestBed.inject(HxShortcutRegistry);
+      palette.open();
+      await flush();
+
+      shortcuts.assign('bound', 'Mod+J');
+      await flush();
+      expect(caps('bound')).toEqual(['Ctrl', 'J']);
+
+      shortcuts.assign('bound', '');
+      await flush();
+      expect(rowOf('bound')?.querySelector('hx-kbd')).toBeNull();
+    });
+  });
+});

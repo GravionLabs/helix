@@ -2,7 +2,7 @@
 
 - Status: Proposed
 - Date: 2026-12-06
-- Issues: #1409
+- Issues: #1409, #1457
 - Supersedes: [ADR 0005](0005-helix-desktop-package.md) in part (package name, the `/tauri` entry, the view contract)
 - Builds on: [ADR 0014](0014-settings-view-in-helix-desktop.md), [ADR 0035](0035-hx-splitter-shared-resize-handle.md)
 
@@ -37,14 +37,21 @@ and names the new package.
 - helix-app depends on helix-ui, never the other way. A web app on helix-shell may import helix-app for its services
   without using the frame.
 
-| Topic           | helix-ui                                                        | helix-app                                                        |
-| --------------- | --------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Splits          | `hx-splitter`                                                   | the split tree of the editor area                                |
-| Tabs            | `hx-tab-bar`                                                    | the tab model: groups, preview, pinned, close others             |
-| Commands        | a pick list with a search field, fuzzy matching                 | `HxCommandRegistry`, the palette bound to it                     |
-| Shortcuts       | `hx-kbd`, formatting of a binding, a recorder as a form control | registry, dispatch, user overrides, conflicts, the settings item |
-| Settings        | the controls                                                    | `HxSettingsRegistry`, `HxSettingsView`, the settings store       |
-| Layout and zoom | none                                                            | remembered layout state, the zoom service                        |
+| Topic           | helix-ui                                                        | helix-app                                                                    |
+| --------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Splits          | `hx-splitter`                                                   | the split tree of the editor area                                            |
+| Tabs            | `hx-tab-bar`                                                    | the tab model: groups, preview, pinned, close others                         |
+| Commands        | a pick list with a search field, fuzzy matching                 | `HxCommandRegistry`, the palette bound to it                                 |
+| Shortcuts       | `hx-kbd`, formatting of a binding, a recorder as a form control | `HxShortcutRegistry`, dispatch, user overrides, conflicts, the settings item |
+| Settings        | the controls                                                    | `HxSettingsRegistry`, `HxSettingsView`, the settings store                   |
+| Layout and zoom | none                                                            | remembered layout state, the zoom service                                    |
+
+The shortcut part of helix-app: `HxCommand` carries an optional default `shortcut`; `HxShortcutRegistry` computes the
+effective bindings, labels, ARIA values and conflicts from one `overrides` map (`Record<commandId, binding>`, `''` is
+unbound, a missing key is the default), which the app persists. The pure functions `hxEffectiveBindings`,
+`hxFindConflicts`, `hxSanitizeBindings` and `hxAccelerator` are exported with it; labels and the comparison come from
+`hxShortcut` and `hxCanonicalBinding` of helix-ui. `provideHxShortcuts()` installs the one `keydown` listener that
+runs the bound command (`HxShortcutRegistry.handle`); `HxShortcutsOptions` offers `repeat` and a `shouldHandle` veto.
 
 ### Entry points
 

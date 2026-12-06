@@ -1,0 +1,27 @@
+<hx-dialog
+  [visible]="palette.isOpen()"
+  (visibleChange)="onVisible($event)"
+  [closable]="false"
+  dismissableMask
+  position="top"
+  size="md"
+  panelClass="hx-command-palette-panel"
+  [ariaLabel]="ariaLabel()"
+>
+  <hx-quick-pick
+    class="hx-command-palette"
+    [items]="items()"
+    [filter]="false"
+    [query]="palette.query()"
+    (queryChange)="palette.setQuery($event)"
+    [placeholder]="modePlaceholder()"
+    [emptyMessage]="emptyMessage()"
+    [ariaLabel]="ariaLabel()"
+    (picked)="onPicked($event)"
+  />
+  @if (hints().length > 0) {
+    <p class="hx-command-palette-hints" [id]="describedBy()">
+      {{ hintText() }}
+    </p>
+  }
+</hx-dialog>

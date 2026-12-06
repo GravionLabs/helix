@@ -5,6 +5,7 @@ The lint preset of Helix: a Stylelint config and an ESLint flat config that enfo
 
 - `@gravionlabs/helix-lint/stylelint`: the Stylelint config.
 - `@gravionlabs/helix-lint/eslint`: the ESLint flat config.
+- `@gravionlabs/helix-lint/tauri`: `checkTauriConfig`, the Tauri config check (no peer dependency).
 
 `stylelint`, `eslint` and `@angular-eslint/template-parser` are peer dependencies.
 
@@ -18,6 +19,9 @@ pnpm add -D @gravionlabs/helix-lint stylelint eslint @angular-eslint/template-pa
 stylelint "**/*.{css,scss}"
 eslint "**/*.html"
 ```
+
+`helix-lint tauri [file [variant...]]` checks `src-tauri/tauri.conf.json` (CSP, `style-src` and the window size); see
+[Tauri config](https://github.com/GravionLabs/helix/blob/main/docs/LINT.md#tauri-config).
 
 ## Stylelint
 

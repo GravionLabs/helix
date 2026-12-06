@@ -51,9 +51,19 @@ A Tauri app on Helix needs this `app.security` block in `src-tauri/tauri.conf.js
     "font-src": "'self' data:",
     "connect-src": "ipc: http://ipc.localhost"
   },
+  "devCsp": {
+    "default-src": "'self'",
+    "script-src": "'self'",
+    "style-src": "'self' 'unsafe-inline'",
+    "img-src": "'self' data:",
+    "font-src": "'self' data:",
+    "connect-src": "ipc: http://ipc.localhost ws://localhost:1420"
+  },
   "dangerousDisableAssetCspModification": ["style-src"]
 }
 ```
+
+`helix-lint tauri` checks both policies and the `dangerousDisableAssetCspModification` setting; see [Tauri config](LINT.md#tauri-config).
 
 **Why:** when Tauri serves the bundled assets it adds hashes and nonces to `script-src` and `style-src`, for example for the critical CSS Angular inlines into `index.html`. Once a directive carries a hash or a nonce, browsers ignore `'unsafe-inline'` in it. Every `<style>` element inserted at runtime is then blocked: the Angular component styles and the CSS that the AG Grid Theming API (`helixGridTheme` of `@gravionlabs/helix-ag-grid`) injects. Turning the rewriting off for `style-src` only keeps the automatic hashes of `script-src`, so inline scripts stay blocked. Tauri only rewrites `style-src` when `index.html` holds a `<style>` element, so an app that builds with `"inlineCritical": false` works without the setting by accident; set it anyway, the next inline style breaks the app.
 
@@ -77,7 +87,7 @@ A Tauri app on Helix needs this `app.security` block in `src-tauri/tauri.conf.js
 }
 ```
 
-The rule for apps is in the [style guide](styleguide/platform.md#window-size).
+The rule for apps is in the [style guide](styleguide/platform.md#window-size). `helix-lint tauri` checks the values; see [Tauri config](LINT.md#tauri-config).
 
 ## HxActivityBar
 
@@ -130,7 +140,7 @@ The 22 px bottom bar with a start and an end group. Items are projected, not con
 
 ## HxAppShell
 
-The layout: toolbar, activity bar, one sidebar, content, an optional right panel and the status bar. Project each part with a `slot` attribute; unslotted content is the main area and takes the app's tab layout (the shell has no tab logic).
+The layout: toolbar, activity bar, one sidebar, content, an optional right panel and the status bar. Project each part with a `slot` attribute; unslotted content is the main area and takes the app's tab layout (the shell has no tab logic; see [Editor area](#editor-area)).
 
 ```html
 <hx-app-shell #shell [views]="VIEWS" [(sidebarWidth)]="width" [(collapsed)]="collapsed" [(activeId)]="viewId" (sidebarChange)="store($event)">
@@ -217,6 +227,200 @@ const views = [
 hxViewsFor(views); // no terminal on ios, android and web
 ```
 
+### HxViewOutlet
+
+`<hx-view-outlet [views]="views" [activeId]="id" />` (main entry) renders the content of the active view, so an app needs no `@if` or `@case` per view. Inputs: `views` (required), `activeId` (`string | null`, default `null`) and `platform` (default `getHxPlatform()`). It finds the view among `hxViewsFor(views, platform)` and renders `hxViewContent(view, platform)` with `NgComponentOutlet`.
+
+- A component type renders directly. A lazy loader is called once per loader; the resolved type is kept for the life of the outlet. Latest wins: a loader that resolves after `activeId` moved on never renders.
+- Placeholder: while a loader runs, when the view has no content, is not on the platform or `activeId` is `null`, the outlet projects its own content (`<ng-content />`).
+- Output `loadFailed` (`{ id, error }`): a loader rejected. The outlet shows the placeholder; a rejection is not cached, so the next activation of the view calls the loader again.
+- The rendered component gets no inputs and no outputs are wired: it takes its data from DI. The host is `display: contents`.
+
+```html
+<hx-view-outlet [views]="views" [activeId]="shell.shownView()" (loadFailed)="report($event)">
+  <hx-spinner />
+</hx-view-outlet>
+```
+
+## Commands
+
+`HxCommandRegistry` (root service) holds the commands of the app: an app registers a command once, and the palette, shortcuts, the native menu and buttons run it by id.
+
+```ts
+interface HxCommand {
+  id: string;
+  title: string;
+  group?: string; // heading in the palette
+  icon?: string; // CSS classes
+  detail?: string; // a second, muted text
+  enabled?: () => boolean; // absent: always
+  shortcut?: string; // default key binding, an hxShortcut spec such as "Mod+S"
+  run: () => unknown;
+}
+```
+
+```ts
+const commands = inject(HxCommandRegistry);
+
+const unregister = commands.register({
+  id: "file.save",
+  title: "Save",
+  group: "File",
+  icon: "ti ti-device-floppy",
+  enabled: () => editor.dirty(),
+  run: () => editor.save(),
+});
+
+commands.execute("file.save"); // false while nothing is dirty
+```
+
+- `register(command)` replaces a command with the same id in its place and returns a function that removes it. That function does nothing when another command has taken the id since.
+- `commands()` is a signal of all commands in registration order. `available()` holds those whose `enabled` returns `true`; signals read in `enabled` are tracked, so it updates when they change.
+- `get(id)` returns the command or `undefined`; `isEnabled(id)` is `false` for an unknown id.
+- `execute(id)` runs the command and returns `true`. For an unknown id or a false condition it returns `false` and does not run it.
+- `execute` never throws and never waits: what `run` throws, and what a promise returned by `run` rejects with, goes to Angular's `ErrorHandler` once. The command stays registered and can run again.
+
+### Command palette
+
+`<hx-command-palette />` shows the commands in a dialog at the top of the screen. Place it once in the app, for example in the root template, and open it with `HxPaletteRegistry`.
+
+```html
+<hx-command-palette />
+```
+
+```ts
+const palette = inject(HxPaletteRegistry);
+
+palette.open(); // the commands
+palette.open("#"); // opens with a query, here the mode "#"
+palette.toggle(); // opens the closed palette, closes the open one
+palette.close();
+```
+
+Enter or a click closes the palette and then runs the command; commands whose `enabled` returns `false` are not listed. `ariaLabel`, `placeholder` and `recentLabel` are inputs of the component.
+
+#### Modes by prefix
+
+The first character of the query selects a mode. The built-in mode `commands` has no prefix. An app adds a mode with `registerMode`, which returns a function that removes it. A mode with a taken prefix replaces that mode; a prefix has at most one character.
+
+```ts
+const palette = inject(HxPaletteRegistry);
+
+const remove = palette.registerMode({
+  id: "headings",
+  prefix: "#",
+  label: "headings", // the hint "# headings" in the empty field
+  placeholder: "Go to a heading",
+  items: () => headings().map((h) => ({ id: h.id, label: h.title })),
+  run: (item) => scrollTo(item.id),
+});
+```
+
+`items(text)` gets the text after the prefix and is read inside a computed, so signals it reads are tracked. The palette ranks the items by `text`; set `filter: false` when the mode ranks itself.
+
+`provideHxCommandPalette({ commandPrefix: ">" })` moves the commands to a prefix, so a mode of the app can take the empty prefix.
+
+```ts
+bootstrapApplication(App, {
+  providers: [provideHxCommandPalette({ commandPrefix: ">" })],
+});
+```
+
+#### Recently used
+
+`HxPaletteRegistry.recent` is a signal of the ids of the commands run from the palette, newest first, at most `HX_PALETTE_RECENT_LIMIT` (8). While the query is empty the palette lists them first under "Recently used" (`recentLabel`). Ids of commands that are unregistered or not enabled stay in the list and are not shown. Running a command with `HxCommandRegistry.execute` does not change it.
+
+Helix stores nothing. An app sets `recent` at start-up from its own store and saves it when it changes:
+
+```ts
+const palette = inject(HxPaletteRegistry);
+
+palette.recent.set(JSON.parse(localStorage.getItem("recent-commands") ?? "[]"));
+effect(() => localStorage.setItem("recent-commands", JSON.stringify(palette.recent())));
+```
+
+The demo page "Commands" (`/app/commands`) registers commands in two groups, one with a condition, and a mode `#`.
+
+## Keyboard shortcuts
+
+A command's `shortcut` is its default binding, an `hxShortcut` spec of helix-ui (`Mod+K`, `Mod+Shift+ArrowLeft`, `F5`). `HxShortcutRegistry` (root service) adds the user's overrides and answers which binding a command has now and which commands collide. It reads the defaults from `HxCommandRegistry.commands()`.
+
+```ts
+const shortcuts = inject(HxShortcutRegistry);
+
+commands.register({ id: "search", title: "Search", shortcut: "Mod+K", run: () => search() });
+
+shortcuts.bindingOf("search"); // "Mod+K"
+shortcuts.assign("search", "Mod+J"); // overrides() is { search: "Mod+J" }
+shortcuts.assign("search", ""); // unbound: bindingOf is "", keysOf is []
+shortcuts.reset("search"); // back to "Mod+K", the key is removed
+```
+
+- `overrides` is a writable signal of `Record<commandId, binding>` and the only state: `''` means unbound, a missing id means the default. `bindings()`, `conflicts()` and `keysOf()` are computed from it and the registered commands.
+- `bindings()` holds the effective binding of every registered command (`''` without one); `bindingOf(id)` is `''` for an unknown id.
+- `assign(id, binding)` stores the override; a binding equal to the default is stored as no override. `reset(id)` drops the override. Each call writes `overrides` once. `isOverridden(id)` is `true` while `overrides` has the id.
+- `assign` takes the binding from no other command: two commands on one binding are a conflict. `conflicts()` lists the groups of commands whose bindings are equal by `hxCanonicalBinding`; `conflictsOf(id)` the other commands in the group of `id`. `Ctrl+K` and `Mod+K` conflict where Control is the main modifier, not on macOS.
+- An override of a command that is not registered is kept and applies once the command registers (a plugin command, for example).
+- `keysOf(id)` returns the labels for `hx-kbd` and `hxTooltipShortcut`, with the Apple symbols on macOS; the array stays the same instance while the binding is unchanged. `ariaOf(id)` is the value for `aria-keyshortcuts`. Both are empty without a binding or for a spec `hxShortcut` rejects.
+
+Helix stores nothing. An app restores `overrides` at start-up and saves it when it changes; `hxSanitizeBindings` keeps only the string values of what it read:
+
+```ts
+const shortcuts = inject(HxShortcutRegistry);
+
+shortcuts.overrides.set(hxSanitizeBindings(JSON.parse(localStorage.getItem("shortcuts") ?? "{}")));
+effect(() => localStorage.setItem("shortcuts", JSON.stringify(shortcuts.overrides())));
+```
+
+### Running the commands on key presses
+
+`provideHxShortcuts(options?)` installs one `keydown` listener on `document` that runs the command bound to the key. Without it nothing listens; an app that dispatches key events itself calls `HxShortcutRegistry.handle(event)`.
+
+```ts
+bootstrapApplication(App, {
+  providers: [provideHxShortcuts({ shouldHandle: (event, command) => !inTerminal(event) })],
+});
+```
+
+- `commandFor(event)` returns the enabled command whose effective binding matches the event; with a conflict the command registered first wins, and a disabled command is skipped so the next one on the binding can match. `handle(event)` runs it through `HxCommandRegistry.execute`, calls `preventDefault()` and returns `true`; otherwise it does nothing and returns `false`. The listener removes itself when the injector is destroyed.
+- The listener skips an event that is `defaultPrevented`, an IME composition, a key repeat (unless the option `repeat` is `true`), and an event inside an editable target (`input`, `textarea`, `select`, `contenteditable`) whose binding has no Ctrl, Alt or Meta/Command (`Mod` counts) and is no function key. `Mod+K` and `F5` run in a text field, `?` and `Shift+A` do not.
+- `shouldHandle(event, command)` lets the app veto, for example inside a terminal or for Command shortcuts the native menu already runs on macOS; `false` leaves the event untouched.
+
+A button shows the current binding in its tooltip:
+
+```html
+<button
+  hx-button
+  hx-tooltip="Search"
+  [hxTooltipShortcut]="shortcuts.keysOf('search')"
+  [attr.aria-keyshortcuts]="shortcuts.ariaOf('search') || null"
+>
+```
+
+### Showing a shortcut
+
+Wherever a command appears, its current binding appears with it. All of these read the effective binding, so an override changes them without a reload.
+
+- **Palette:** `hx-command-palette` passes `keysOf(command.id)` as `keys` of each row, so a bound command ends with key caps and an unbound one has none. Items of a mode you register yourself set `keys` themselves.
+- **Tooltip:** `[hxTooltipShortcut]="shortcuts.keysOf(id)"` on a button with `hx-tooltip` (the example above).
+- **`aria-keyshortcuts`:** `[attr.aria-keyshortcuts]="shortcuts.ariaOf(id) || null"`; the tooltip only shows the caps.
+- **Menu:** `HxMenuItem.shortcut` takes the binding spec, so feed it from `bindingOf(id)`:
+
+```ts
+const items = computed<HxMenuItem[]>(() => [
+  { id: "search", label: "Search", shortcut: shortcuts.bindingOf("search") || undefined },
+]);
+```
+
+The demo page "Commands" binds its commands by default, shows the caps in the palette and in tooltips, and opens the palette with `Mod+Shift+P`.
+
+The pure functions behind the service are exported too:
+
+- `hxEffectiveBindings(defaults, overrides)`: the binding per id of `defaults`; an override replaces the default, `''` removes it.
+- `hxFindConflicts(bindings)`: the groups of ids with the same canonical binding; unbound ids never.
+- `hxSanitizeBindings(raw)`: `{}` for `null`, an array or a non-object; drops values that are not strings.
+- `hxAccelerator(binding)`: the native menu accelerator. `Mod` is `CmdOrCtrl`, `Meta` is `Super`, the arrow keys are `Left`, `Right`, `Up` and `Down`, `Ctrl`, `Alt`, `Shift` and the key stay: `Mod+Shift+ArrowLeft` gives `CmdOrCtrl+Shift+Left`, `''` gives `''`.
+
 ## Settings
 
 The settings view ([ADR 0036](https://github.com/GravionLabs/helix/blob/main/docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md)): the model, `HxSettingsRegistry`, the search and the view `HxSettingsView`.
@@ -239,12 +443,33 @@ const unregister = settings.registerPage({
 ```
 
 - Hierarchy: `HxSettingsGroup` → `HxSettingsPage` (`group`, `title`, `order`, `wide`, `sections()`) → `HxSettingsSection` (`title`, `description`, `items`, optional `form` with `dirty()` and `save()`) → `HxSettingItem`.
-- Item kinds: `toggle`, `select` and `segmented` (`options`), `text` (`placeholder`), `number` (`min`, `max`, `step`), `action` (`buttonLabel`, `run`, `severity`), `readonly` (`value()`, optional `source()` as a secondary line) and `custom` (`template`, `keywords` required). Every item has `id`, `label` and optionally `description`, `keywords` and `disabled()`. The value kinds read and write through `get()` and `set(value)`; the app owns the storage.
+- Item kinds: `toggle`, `select` and `segmented` (`options`), `text` (`placeholder`), `number` (`min`, `max`, `step`), `action` (`buttonLabel`, `run`, `severity`), `readonly` (`value()`, optional `source()` as a secondary line), `shortcut` (`commandId`) and `custom` (`template`, `keywords` required). Every item has `id`, `label` and optionally `description`, `keywords` and `disabled()`. The value kinds read and write through `get()` and `set(value)`; the app owns the storage.
 - Shared groups: `HX_SETTINGS_GROUP_APPEARANCE` ("Appearance & Behavior", order 0) and `HX_SETTINGS_GROUP_GENERAL` ("General", order 1000) are registered from the start; apps add pages to them and register own groups in between. Without `order` an entry has order 100; equal orders sort by title.
 - `registerGroup` and `registerPage` replace an entry with the same id and return an unregister function. `registerPage` throws for a group that is not registered. The pages of a removed group are not listed.
 - `groups()` is a signal of the groups with their pages, including groups without pages.
 - `retire(oldId, newId)` maps a retired page id; `resolve(pageId)` follows it and falls back to the first page.
 - `hxFilterSettings(groups, query)`: every word must appear (ignoring case) in the group title, page title, section title, item label, description or keywords. Only matching groups, pages, sections and items are returned; a page whose title matches keeps all its items.
+
+### Shortcut items
+
+A `shortcut` item is the row of one command in `HxShortcutRegistry`: the recorder shows the effective binding (`Not set` without one); a recorded binding calls `assign(commandId, binding)`, clearing calls `assign(commandId, '')`. `Reset` appears while `isOverridden(commandId)` and calls `reset`. While `conflictsOf(commandId)` is not empty the row shows `Also used by <titles>` (`role="status"`), on every row of the conflict; the binding is saved anyway. `disabled()` disables the recorder and `Reset`; a `commandId` that is not registered renders a disabled recorder. The search finds the row by label, description and keywords.
+
+`HxSettingKind` has the new member `'shortcut'`: an exhaustive `switch` over the kind needs the case.
+
+`hxShortcutSettingsSections(commands)` builds the page from the commands: one section per command `group` (in the order the groups first appear) with one item per command in registration order (label `title`, keywords the id and the default binding); commands without a group form a first section without title.
+
+```ts
+const commands = inject(HxCommandRegistry);
+
+settings.registerPage({
+  id: "keyboard-shortcuts",
+  group: HX_SETTINGS_GROUP_APPEARANCE,
+  title: "Keyboard shortcuts",
+  sections: () => hxShortcutSettingsSections(commands.commands()),
+});
+```
+
+The app stores `HxShortcutRegistry.overrides` itself.
 
 ### HxSettingsView
 
@@ -258,7 +483,7 @@ The frame: a 240 px navigation with the search field and the tree of groups and 
 - Groups without pages are not listed. Each section of the page is a `<section>` with its title as `<h2>` and its description; a `wide` page raises the page width from 800 to 1200 px.
 - The tree is an [`hx-tree`](components/tree.md), so it has its keyboard support. Enter, Space or a click on a group opens or closes it, on a page selects it. The current page has the look of a current list row: grey background, bold text and a bar at its start.
 - Ctrl/Cmd+F inside the view focuses the search, Escape clears it. A search lists the matching pages with every group open and says "No settings match." when there is none; the current page stays.
-- Items: each is an `hx-field` row with the label, the description as hint and the control of its kind: `toggle` a switch, `select` an `hx-select`, `segmented` an `hx-select-button`, `text` an input, `number` an `hx-input-number`, `action` a button, `readonly` the value and its source. The template of a `custom` item gets the item as `$implicit`. An `<ng-template hxSettingItem let-item>` inside the view renders every item instead of the rows.
+- Items: each is an `hx-field` row with the label, the description as hint and the control of its kind: `toggle` a switch, `select` an `hx-select`, `segmented` an `hx-select-button`, `text` an input, `number` an `hx-input-number`, `action` a button, `readonly` the value and its source, `shortcut` an `hx-shortcut-recorder` (see below). The template of a `custom` item gets the item as `$implicit`. An `<ng-template hxSettingItem let-item>` inside the view renders every item instead of the rows.
 - A change calls `set`; a text field calls it on change or blur, not per keystroke. `disabled()` disables the control (a `custom` template applies it itself). During a search the labels of the matching rows are highlighted.
 - A section with a `form` has a Save button, enabled while `dirty()`, that calls `save()`. There `set` only stages the value, so `get` has to return the staged value. What `set` or `save` throw is shown as an error message in the section; outside a form, what `set` throws goes to Angular's `ErrorHandler`.
 
@@ -318,6 +543,70 @@ effect(() => {
 ```
 
 When such a scheme is left, call `theme.setMode(store.mode())`.
+
+## Editor area
+
+The tabs of an editor window, in groups that sit beside or below each other. `HxEditorTabs` is the model (it owns the tabs, the groups and the layout), `hx-editor-area` renders it. The shell has no tab logic: put `hx-editor-area` in its main area. Both are in the main entry.
+
+### HxEditorTabs
+
+A root service; no tab id is open in two groups. The state is replaced, never changed in place, and a call that changes nothing leaves every signal as it was.
+
+- Signals: `groups` (each `{ id, tabs: { id, pinned }[], activeId }`, in reading order), `focusedId`, `layout` (a tree of splits whose leaves are group ids, each split with `dir` `row` or `column` and `sizes` that sum to 1), `tabs` and `activeId` of the focused group, `openIds`, and `state` (the serialisable state).
+- Open: `open(id, { pin?, groupId? })` opens a preview tab (the next preview open replaces it) or, with `pin`, a permanent one; an open id is only activated. `openToSide(id, { dir, groupId?, ratio?, pin? })` opens in a new group beside another. `pin(id)` keeps a preview tab.
+- Arrange: `activate`, `cycle(delta)`, `move(from, to, groupId?)` within a group, `split(id, dir)` moves a tab into a new group right of or below its own, `moveToGroup(id, groupId, index?)`, `focusGroup`, `setSizes(splitId, sizes)`, `replace(oldId, newId)` for a renamed item.
+- Close: `close`, `closeOthers`, `closeToTheRight`, `closeAll(groupId?)` return the ids they closed, so the app can drop what it keeps per tab; `canClose(scope, id?)` tells whether a command has anything to do. A group that loses its last tab is removed unless it is the only one.
+- `provideHxEditorTabs({ tabLimit })` limits the tabs per group; an open beyond it returns `status: 'rejected'`.
+- `snapshot()` is the state as plain JSON; `restore(raw, { keep? })` replaces the state with a stored one and returns `false`, changing nothing, when the value is not usable. `keep(id)` drops the tabs the app no longer knows. Stored state is read defensively (`parseHxEditorState`): another `version`, a tab in two places or sizes that do not sum to 1 give `false`.
+
+```ts
+const tabs = inject(HxEditorTabs);
+
+// restore on start, before the first render
+tabs.restore(JSON.parse(localStorage.getItem("editors") ?? "null"), {
+  keep: (id) => files.exists(id),
+});
+// store after every change: `state` has a new value only when something changed
+effect(() => localStorage.setItem("editors", JSON.stringify(tabs.state())));
+```
+
+### hx-editor-area
+
+Renders the layout of `HxEditorTabs`: a split lays its children out in a row or a column by their shares with an `hx-splitter` between neighbours, a group is an `hx-tab-bar` with the content of its active tab below. A click, close, double click (pin), reorder, drop from another group, focus and resize go to `HxEditorTabs`.
+
+- Inputs: `tabItem` (a function from the tab id to `label`, `icon` and the marks of `HxTabBarItem`; the id is the label without it), `menu` (the app's own entries of the tab context menu, `HxTabBarMenuItem[]`, shown after the built-in ones), `menuLabels` (replaces the text of any built-in entry, e.g. for a translation), `builtInMenu` (default `true`; `false` leaves only the app's entries), `ariaLabel`.
+- Built-in menu: Close, Close Others, Close to the Right, Close All, Keep Open (preview tabs), Split Right and Split Down. The area runs them on `HxEditorTabs` itself and does not report them. An app entry with the same `action` as a built-in one (`hx-editor-area:close`, `hx-editor-area:close-others`, `hx-editor-area:close-to-the-right`, `hx-editor-area:close-all`, `hx-editor-area:keep-open`, `hx-editor-area:split-right`, `hx-editor-area:split-down`) replaces it and is reported instead.
+- Output: `menuAction` emits `{ id, action }` for a chosen entry of the app's own `menu`; the app runs it.
+- Templates: `<ng-template hxEditorTab let-id let-group="group">` is the content of the active tab of each group; `<ng-template hxEditorEmpty>` is what a group without tabs shows.
+- Only the active tab of a group is rendered, and two areas on one page do not accept each other's tabs.
+
+```html
+<hx-editor-area [tabItem]="item" [menu]="menu" (menuAction)="run($event)">
+  <ng-template hxEditorTab let-id><app-file [path]="id" /></ng-template>
+  <ng-template hxEditorEmpty>Open a file</ng-template>
+</hx-editor-area>
+```
+
+### What the app still does
+
+- The content of a tab and the data per tab (text, scroll position, undo history). Drop it for the ids the close methods return.
+- The prompt for unsaved changes: ask before `close*` and mark the tab with `modified` in `tabItem`.
+- Its own menu entries and their commands (`menu`, `menuAction`), and the shortcuts that run the model methods. The built-in entries need nothing.
+
+### What it replaces in the apps
+
+| App        | Replaced by the editor area                                                                 |
+| ---------- | ------------------------------------------------------------------------------------------- |
+| poimen     | `helix-candidates/tab-bar` and `split-pane`, `core/editor-tabs.ts`, `core/editor-layout.ts` |
+| nixe       | `tabs.service.ts` (the model part: open, preview, pin, order, close) and `tabs/layout.ts`   |
+| mcp-studio | `WorkspaceTabsService`                                                                      |
+
+The gaps found in the comparison with poimen's candidates (as of 2026-12-06) are closed in `hx-tab-bar` (T1 to T6) or stay out of scope:
+
+- `hx-tab-bar` has what the poimen tab bar has (preview and pinned tabs, drag between bars, menu, scroll buttons, all-tabs menu, middle click, keys), and `modified`, `missing`, Home/End, Ctrl+W, the menu key and focus on the neighbour after a close besides.
+- Closed in `hx-tab-bar`: T1 `icon` and T2 `note` on `HxTabBarItem` (#1475); T3 an unread tab is named in its accessible name (#1475); T4 the all-tabs menu marks the active and the unread tab (#1476); T5 the strip shares its width before it scrolls (#1477); T6 the scroll position is kept on a change of `tabs` and background tabs are revealed (#1478).
+- Still out of scope: the tooltip only when the label is truncated (`hx-tab-bar` uses a native `title`) and a menu entry disabled with a reason.
+- Splits: poimen's `app-split-pane` (N panes, fractions) is closed by the editor area, which renders the split tree and converts the share to px with the measured extent. `hx-splitter` is unchanged, so its keyboard step is `step` px (4 times with Shift) instead of 2 % and 10 %, `aria-valuenow` is in px, and the grip is the one of ADR 0035.
 
 ## The tauri entry
 

@@ -18,4 +18,67 @@ describe('DesktopComponentsDemo', () => {
     expect(root.querySelector('hx-mobile-shell .hx-bottom-bar')).not.toBeNull();
     expect(root.querySelectorAll('hx-mobile-shell .hx-bottom-bar-item').length).toBe(3);
   });
+
+  function setup() {
+    const fixture = TestBed.createComponent(DesktopComponentsDemo);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const phone = root.querySelector('hx-mobile-shell') as HTMLElement;
+    const desktop = root.querySelector('hx-app-shell') as HTMLElement;
+    const click = (el: Element | null): void => {
+      (el as HTMLElement).click();
+      fixture.detectChanges();
+    };
+    return { fixture, root, phone, desktop, click };
+  }
+
+  const text = (el: Element): string => el.textContent?.replace(/\s+/g, ' ') ?? '';
+
+  it('shows the three bar views in barOrder and the others in the drawer without the desktop-only one', async () => {
+    const { fixture, phone } = setup();
+    const bar = [...phone.querySelectorAll('.hx-bottom-bar-item')].map((e) => text(e).trim());
+    expect(bar).toEqual(['Search', 'Notes', 'Files']);
+    (phone.querySelector('.hx-mobile-shell-menu') as HTMLElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const drawer = [...document.querySelectorAll('.hx-mobile-shell-drawer-item')].map((e) =>
+      text(e).trim(),
+    );
+    expect(drawer).toEqual(['Settings']);
+  });
+
+  it('renders the mobile content of a view on the phone and the shared content on the desktop', () => {
+    const { phone, desktop, click } = setup();
+    click(desktop.querySelector('hx-activity-bar [data-id="search"]'));
+    expect(text(desktop)).toContain('Search on the desktop');
+    click(
+      [...phone.querySelectorAll('.hx-bottom-bar-item')].find((e) => text(e).includes('Search')) ??
+        null,
+    );
+    expect(text(phone)).toContain('Search on the phone');
+  });
+
+  it('shows the lazy view after it was chosen', async () => {
+    const { fixture, phone, click } = setup();
+    expect(text(phone)).not.toContain('Notes (loaded');
+    click(
+      [...phone.querySelectorAll('.hx-bottom-bar-item')].find((e) => text(e).includes('Notes')) ??
+        null,
+    );
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(text(phone)).toContain('Notes (loaded on first use)');
+    });
+  });
+
+  it('the button shows the desktop-only view on the desktop and changes nothing on the phone', () => {
+    const { root, desktop, phone, click } = setup();
+    click(root.querySelector('#show-desktop-only'));
+    expect(text(desktop)).toContain('Terminal (desktop only)');
+    const before = text(phone);
+    click(root.querySelector('#show-desktop-only-mobile'));
+    expect(text(phone)).toBe(before);
+    expect(text(phone)).not.toContain('Terminal (desktop only)');
+  });
 });
