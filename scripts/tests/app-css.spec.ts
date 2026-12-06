@@ -3,10 +3,13 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 // The inset layout of HxAppShell (#1103): the stylesheet is plain CSS, so the rules are checked as text.
-const css = readFileSync(
-  resolve(__dirname, '../../projects/app/styles/styles.css'),
-  'utf8',
-).replace(/\/\*[\s\S]*?\*\//g, '');
+const strip = (file: string) =>
+  readFileSync(resolve(__dirname, '../../projects/app/styles', file), 'utf8').replace(
+    /\/\*[\s\S]*?\*\//g,
+    '',
+  );
+const css = strip('frame.css');
+const mainCss = strip('styles.css');
 
 /** The declarations of every rule whose selector list contains `selector`, joined. */
 function declarations(selector: string): string {
@@ -33,9 +36,32 @@ describe('desktop stylesheet: UI font (#1247)', () => {
   });
 
   it('lets the font of the settings win, with an unlayered rule only while it is set', () => {
-    expect(declarations('html[style*="--hx-font-family"] body')).toContain(
-      'font-family: var(--hx-font-family)',
+    expect(mainCss).toMatch(
+      /html\[style\*="--hx-font-family"\] body \{\s*font-family: var\(--hx-font-family\);/,
     );
+  });
+});
+
+describe('stylesheet split (ADR 0036)', () => {
+  it('keeps every selector of the frame out of styles.css', () => {
+    const selectors = [...mainCss.matchAll(/([^{}]+)\{/g)].flatMap((m) =>
+      m[1].split(',').map((s) => s.trim()),
+    );
+    const frame =
+      /^(?:\[[^\]]*\]\s*|button)?\.?(hx-app-shell|hx-app-toolbar|hx-activity-bar|hx-status-|hx-mobile-shell|hx-bottom-bar|hx-desktop-frame)/;
+    expect(selectors.filter((s) => frame.test(s))).toEqual([]);
+    expect(mainCss).not.toMatch(
+      /\.hx-(app-shell|app-toolbar|activity-bar|status-|mobile-shell|bottom-bar|desktop-frame)/,
+    );
+  });
+
+  it('keeps the layer order in both files', () => {
+    expect(mainCss).toContain('@layer theme, base, components, utilities;');
+    expect(css).toContain('@layer theme, base, components, utilities;');
+  });
+
+  it('keeps the page-wide base rules out of styles.css', () => {
+    expect(mainCss).not.toMatch(/scrollbar|@layer base/);
   });
 });
 
