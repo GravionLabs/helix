@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import type { HxQuickPickItem } from '@gravionlabs/helix-ui';
 import { type HxCommand, HxCommandRegistry } from './command-registry';
+import { HxShortcutRegistry } from '../shortcuts/shortcut-registry';
 
 /**
  * A way the palette searches: the prefix character picks it, `items` lists what the rest of the query finds.
@@ -62,14 +63,15 @@ export const HX_PALETTE_MODE_COMMANDS = 'commands';
 /** The most command ids `HxPaletteRegistry.recent` keeps. */
 export const HX_PALETTE_RECENT_LIMIT = 8;
 
-/** The row of a command. One place, so later PBIs can add the key caps. */
-function toItem(command: HxCommand): HxQuickPickItem {
+/** The row of a command; `keys` are the caps of its effective binding, none for an unbound command. */
+function toItem(command: HxCommand, keys: readonly string[]): HxQuickPickItem {
   return {
     id: command.id,
     label: command.title,
     detail: command.detail,
     icon: command.icon,
     group: command.group,
+    keys: keys.length > 0 ? keys : undefined,
   };
 }
 
@@ -84,6 +86,7 @@ function groupOrder(commands: readonly HxCommand[]): HxCommand[] {
 @Injectable({ providedIn: 'root' })
 export class HxPaletteRegistry {
   private readonly commands = inject(HxCommandRegistry);
+  private readonly shortcuts = inject(HxShortcutRegistry);
   private readonly openState = signal(false);
   private readonly queryState = signal('');
   private readonly openings = signal(0);
@@ -121,8 +124,8 @@ export class HxPaletteRegistry {
       items: () => {
         // opening reads the conditions again, also those that read no signal
         this.opened();
-        return groupOrder(this.commands.commands().filter((c) => c.enabled?.() ?? true)).map(
-          toItem,
+        return groupOrder(this.commands.commands().filter((c) => c.enabled?.() ?? true)).map((c) =>
+          toItem(c, this.shortcuts.keysOf(c.id)),
         );
       },
       run: (item) => {

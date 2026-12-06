@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { HxShortcutRegistry } from '../shortcuts/shortcut-registry';
 import { HX_PALETTE_RECENT_LIMIT } from './palette-registry';
 import { HxCommandPalette } from './command-palette';
 import { type HxCommand, HxCommandRegistry } from './command-registry';
@@ -373,6 +374,52 @@ describe('HxCommandPalette', () => {
 
       expect(labels()).toEqual(['item two', 'item one']);
       expect(headings()).toEqual([]);
+    });
+  });
+
+  describe('key caps', () => {
+    const caps = (title: string) =>
+      [...(rowOf(title)?.querySelectorAll('hx-kbd kbd') ?? [])].map((k) => k.textContent?.trim());
+    const rowOf = (title: string) =>
+      [...document.querySelectorAll<HTMLElement>('hx-quick-pick [role="option"]')].find((r) =>
+        r.textContent?.includes(title),
+      );
+    const platform = (name: string) => document.documentElement.setAttribute('data-platform', name);
+
+    afterEach(() => document.documentElement.removeAttribute('data-platform'));
+
+    it('shows the caps of the binding per platform and none without one', async () => {
+      platform('linux');
+      commands.register(command('bound', { shortcut: 'Mod+K' }));
+      commands.register(command('free'));
+      palette.open();
+      await flush();
+      expect(caps('bound')).toEqual(['Ctrl', 'K']);
+      expect(rowOf('free')?.querySelector('hx-kbd')).toBeNull();
+    });
+
+    it('shows the Apple symbols on macos', async () => {
+      platform('macos');
+      commands.register(command('bound', { shortcut: 'Mod+K' }));
+      palette.open();
+      await flush();
+      expect(caps('bound')).toEqual(['⌘', 'K']);
+    });
+
+    it('follows an override while the palette is open', async () => {
+      platform('linux');
+      commands.register(command('bound', { shortcut: 'Mod+K' }));
+      const shortcuts = TestBed.inject(HxShortcutRegistry);
+      palette.open();
+      await flush();
+
+      shortcuts.assign('bound', 'Mod+J');
+      await flush();
+      expect(caps('bound')).toEqual(['Ctrl', 'J']);
+
+      shortcuts.assign('bound', '');
+      await flush();
+      expect(rowOf('bound')?.querySelector('hx-kbd')).toBeNull();
     });
   });
 });
