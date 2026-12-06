@@ -142,6 +142,40 @@ const invoke = vi.fn<() => Promise<string>>().mockResolvedValue("/tmp/file");
 TestBed.configureTestingModule({ providers: [{ provide: HX_IPC_INVOKE, useValue: invoke }] });
 ```
 
+A test that wants answers, a record of the calls and events uses the mock of the entry `@gravionlabs/helix-tauri/testing`. It imports nothing from `@tauri-apps/*` or Vitest, and the main entry does not import it. `provideHxIpcMock(answers?)` provides `HxIpcMock` and the three tokens on it:
+
+```ts
+import { provideHxIpcMock, HxIpcMock } from "@gravionlabs/helix-tauri/testing";
+
+TestBed.configureTestingModule({ providers: [provideHxIpcMock()] });
+const mock = TestBed.inject(HxIpcMock);
+mock.answer("load", [1]);
+
+expect(await TestBed.inject(Notes).load()).toEqual([1]);
+expect(mock.calls("load")).toEqual([{ folder: "inbox" }]);
+```
+
+| Member                         | Purpose                                                                                                                 |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `answer(command, valueOrFn)`   | The answer of a command. A function gets the arguments and may return a promise or throw.                               |
+| `fail(command, error)`         | The command rejects with an `HxCommandError` (`{ code, message, detail? }`).                                            |
+| `calls(command)`, `commands()` | The arguments of every call of a command, in order; every called command.                                               |
+| `emit(event, payload)`         | Calls the handlers registered through `HX_IPC_LISTEN`, also those of `eventSignal`. `listeners(event)` is their number. |
+| `reset()`                      | Clears answers, calls and listeners.                                                                                    |
+
+A command without an answer rejects with an `HxCommandError` of code `no-answer` that names the command. A channel handler gets the channel argument and calls `send(message)` on it:
+
+```ts
+import type { HxIpcRegistryChannel } from "@gravionlabs/helix-tauri";
+
+mock.answer("download", (args: { onEvent: HxIpcRegistryChannel<number> }) => {
+  args.onEvent.send(50);
+  return "/tmp/file";
+});
+```
+
+`HxIpcRegistry` of the main entry is the class under `HxIpcMock`; it is internal, for other fake backends.
+
 ## Content security policy
 
 A Tauri app also needs the `app.security` block in `tauri.conf.json`. It is about the app's config, not about this package, so it stays on the app page: [Tauri content security policy](HELIX-APP.md#tauri-content-security-policy). `helix-lint tauri` checks it ([Tauri config](LINT.md#tauri-config)).

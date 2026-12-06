@@ -12,6 +12,7 @@ describe('@gravionlabs/helix-tauri', () => {
       'HX_IPC_INVOKE',
       'HX_IPC_LISTEN',
       'HxCommandError',
+      'HxIpcRegistry',
       'defaultUpdateBackend',
       'detectHxOs',
       'eventSignal',

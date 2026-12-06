@@ -248,7 +248,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/tauri/tsconfig.spec.json"
+            "tsConfig": "projects/tauri/tsconfig.spec.json",
+            "include": ["**/*.spec.ts", "../testing/**/*.spec.ts"]
           },
           "configurations": {
             "ci": {

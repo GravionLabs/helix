@@ -19,6 +19,7 @@
       "@gravionlabs/helix-app/frame": ["./projects/app/frame/public_api.ts"],
       "@gravionlabs/helix-code/git": ["./projects/code/git/src/public-api.ts"],
       "@gravionlabs/helix-code": ["./projects/code/src/public-api.ts"],
+      "@gravionlabs/helix-tauri/testing": ["./projects/tauri/testing/public_api.ts"],
       "@gravionlabs/helix-tauri": ["./projects/tauri/src/public-api.ts"],
       "@gravionlabs/helix-ui": ["./dist/ui"],
       "@gravionlabs/helix-ui/validators": ["./dist/ui/validators"],

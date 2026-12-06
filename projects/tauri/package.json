@@ -37,6 +37,7 @@
     }
   },
   "exports": {
-    ".": "./src/public-api.ts"
+    ".": "./src/public-api.ts",
+    "./testing": "./testing/public_api.ts"
   }
 }
