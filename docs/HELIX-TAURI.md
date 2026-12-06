@@ -35,6 +35,7 @@ Optional, for the updater only: `@tauri-apps/plugin-updater` and `@tauri-apps/pl
 | `tauriUpdateBackend()`, `defaultUpdateBackend()`   | The `HxUpdateBackend` on the Tauri plugins; the one for the current environment.                                  |
 | `isTauri()`                                        | Whether the app runs inside a Tauri webview.                                                                      |
 | `HX_IPC_INVOKE`, `HX_IPC_LISTEN`, `HX_IPC_CHANNEL` | Call commands, listen to events and open channels, see [IPC](#ipc).                                               |
+| `eventSignal(event, options?)`                     | The last payload of a backend event as a signal, see [Events as a signal](#events-as-a-signal).                   |
 | `HxCommandError`, `isHxCommandError()`             | A failed command.                                                                                                 |
 | `HELIX_TAURI_VERSION`                              | The version of the package.                                                                                       |
 
@@ -65,6 +66,18 @@ export class Downloads {
   onRemoved(handler: (id: number) => void): Promise<() => void> {
     return this.listen<number>("download-removed", handler);
   }
+}
+```
+
+### Events as a signal
+
+`eventSignal<T>(event, { initialValue?, injector? })` returns a `Signal<T | undefined>` with the last payload. It listens through `HX_IPC_LISTEN` and stops when the injector is destroyed, also when that happens before the registration finished. It needs an injection context or `options.injector`. A rejected registration leaves the initial value.
+
+```ts
+@Component({/* … */})
+export class Downloads {
+  readonly removed = eventSignal<number>("download-removed");
+  readonly progress = eventSignal<number>("download-progress", { initialValue: 0 });
 }
 ```
 

@@ -14,6 +14,7 @@ describe('@gravionlabs/helix-tauri', () => {
       'HxCommandError',
       'defaultUpdateBackend',
       'detectHxOs',
+      'eventSignal',
       'isHxCommandError',
       'isTauri',
       'providePlatform',
