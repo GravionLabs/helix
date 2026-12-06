@@ -180,6 +180,8 @@ export class DesktopOverviewDemo {
   protected readonly collapsed = signal(false);
   protected readonly sidebarWidth = signal(300);
   protected readonly outputOpen = signal(false);
+  protected readonly inspectorOpen = signal(true);
+  protected readonly inspectorWidth = signal(280);
   /** The state of the settings view, kept while its tab is closed. */
   protected readonly settingsPage = signal('appearance-demo');
   protected readonly settingsCollapsed = signal<readonly string[]>([]);

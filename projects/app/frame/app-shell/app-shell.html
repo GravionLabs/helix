@@ -36,7 +36,27 @@
       <ng-content select="[slot=bottom]" />
     </div>
   </div>
-  <ng-content select="[slot=panel]" />
+  <ng-template #panelSlot><ng-content select="[slot=panel]" /></ng-template>
+  @if (panelResizable()) {
+    @if (panelOpen()) {
+      <hx-splitter
+        class="hx-app-shell-resizer hx-app-shell-resizer-panel"
+        inverse
+        [value]="panelPx()"
+        [min]="minPanelWidth()"
+        [max]="maxPanelWidth()"
+        [step]="step()"
+        [label]="panelResizerLabel()"
+        [disabled]="fixedWidth()"
+        (valueChange)="resizePanelTo($event)"
+      />
+    }
+    <div class="hx-app-shell-panel" [hidden]="!panelOpen()" [style.width.px]="panelPx()">
+      <ng-container [ngTemplateOutlet]="panelSlot" />
+    </div>
+  } @else {
+    <ng-container [ngTemplateOutlet]="panelSlot" />
+  }
   <ng-content select="[slot=activity-end]" />
 </div>
 <ng-content select="[slot=status]" />
