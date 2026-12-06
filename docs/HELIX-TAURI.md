@@ -319,6 +319,12 @@ On desktop the plugin has two commands. They do not exist in a mobile build.
 
 The channel gets the percent from 0 to 100, or `null` while the size of the download is unknown. Both commands fail with a message (a string). After a failed install the version stays kept: call `update_install` again, without a new check.
 
+After the install the app restarts:
+
+- On macOS, inside an `.app` bundle, `update_install` starts a detached `/bin/sh` helper that waits until the app has ended and then runs `/usr/bin/open <bundle>`, and exits the app. Tauri's own restart opens a second instance while the old one still runs, which gives a second Dock icon.
+- Outside a bundle, and on Linux and Windows, it is `app.restart()`.
+- When the helper cannot be started, the app stays open and the command fails with a message that the update is installed and the app has to be restarted by hand.
+
 The app writes three things:
 
 1. The registration. The plugin sets `tauri-plugin-updater` up itself, so the app does not add it. `provideTauriUpdater()` calls `plugin:helix|update_check` and `plugin:helix|update_install`, so the app needs no JS updater or process plugin and no permission of `tauri-plugin-updater`.
