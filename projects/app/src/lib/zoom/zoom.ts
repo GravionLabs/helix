@@ -1,14 +1,17 @@
 import {
   computed,
+  DestroyRef,
   type EnvironmentProviders,
   ErrorHandler,
   inject,
   Injectable,
   makeEnvironmentProviders,
   provideAppInitializer,
+  provideEnvironmentInitializer,
   signal,
   untracked,
 } from '@angular/core';
+import { HxCommandRegistry } from '../commands/command-registry';
 import { HX_STORAGE_BACKEND } from '../storage/storage-backend';
 import type { HxStorageBackend } from '../storage/storage-model';
 import { type HxStorageWriter, hxStorageWriter } from '../storage/storage-writer';
@@ -27,7 +30,16 @@ export interface HxZoomOptions {
   readonly key?: string;
   /** By default `HX_STORAGE_BACKEND`. */
   readonly storage?: HxStorageBackend;
+  /** Register the commands `view.zoomIn`, `view.zoomOut` and `view.zoomReset`. By default `true`. */
+  readonly commands?: boolean;
 }
+
+/** The id of the command that zooms in; default shortcut `Mod+=`. */
+export const HX_ZOOM_IN_COMMAND = 'view.zoomIn';
+/** The id of the command that zooms out; default shortcut `Mod+-`. */
+export const HX_ZOOM_OUT_COMMAND = 'view.zoomOut';
+/** The id of the command that resets the zoom; default shortcut `Mod+0`. */
+export const HX_ZOOM_RESET_COMMAND = 'view.zoomReset';
 
 /**
  * The zoom of the app in percent, remembered in a storage backend and applied through `HX_ZOOM_BACKEND`.
@@ -177,5 +189,40 @@ export function provideHxZoom(options: HxZoomOptions = {}): EnvironmentProviders
   return makeEnvironmentProviders([
     { provide: HxZoom, useFactory: () => new HxZoom(options) },
     provideAppInitializer(() => inject(HxZoom).load()),
+    ...(options.commands === false
+      ? []
+      : [provideEnvironmentInitializer(() => registerZoomCommands())]),
   ]);
+}
+
+function registerZoomCommands(): void {
+  const zoom = inject(HxZoom);
+  const registry = inject(HxCommandRegistry);
+  const group = 'View';
+  const unregister = [
+    registry.register({
+      id: HX_ZOOM_IN_COMMAND,
+      title: 'Zoom In',
+      group,
+      enabled: () => zoom.canZoomIn(),
+      shortcut: 'Mod+=',
+      run: () => zoom.zoomIn(),
+    }),
+    registry.register({
+      id: HX_ZOOM_OUT_COMMAND,
+      title: 'Zoom Out',
+      group,
+      enabled: () => zoom.canZoomOut(),
+      shortcut: 'Mod+-',
+      run: () => zoom.zoomOut(),
+    }),
+    registry.register({
+      id: HX_ZOOM_RESET_COMMAND,
+      title: 'Reset Zoom',
+      group,
+      shortcut: 'Mod+0',
+      run: () => zoom.reset(),
+    }),
+  ];
+  inject(DestroyRef).onDestroy(() => unregister.forEach((fn) => fn()));
 }

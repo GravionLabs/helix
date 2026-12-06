@@ -134,7 +134,7 @@ The 22 px bottom bar with a start and an end group. Items are projected, not con
   </hx-status-bar>
   ```
 
-- `HxStatusZoom`: `value` (two-way, percent), `min`, `max`, `step`, `reset`. The percentage resets.
+- `HxStatusZoom`: `value` (two-way, percent), `min`, `max`, `step`, `reset`. The percentage resets. With `bound` it uses `HxZoom` instead (see [Zoom](#zoom)).
 - `HxStatusVersion`: `version` and an optional `channel` badge.
 
 ## HxAppShell
@@ -220,8 +220,8 @@ A flag like `desktopOnly` and an own `availableViews()` become `platforms: ['des
 
 ```ts
 const views = [
-  { id: 'files', label: 'Files', icon: 'files', placement: 'sidebar', position: 'top', mobilePlacement: 'bar', barOrder: 1 },
-  { id: 'terminal', label: 'Terminal', icon: 'terminal', placement: 'tab', position: 'bottom', platforms: ['desktop'] },
+  { id: "files", label: "Files", icon: "files", placement: "sidebar", position: "top", mobilePlacement: "bar", barOrder: 1 },
+  { id: "terminal", label: "Terminal", icon: "terminal", placement: "tab", position: "bottom", platforms: ["desktop"] },
 ] satisfies HelixView[];
 
 hxViewsFor(views); // no terminal on ios, android and web
@@ -389,12 +389,7 @@ bootstrapApplication(App, {
 A button shows the current binding in its tooltip:
 
 ```html
-<button
-  hx-button
-  hx-tooltip="Search"
-  [hxTooltipShortcut]="shortcuts.keysOf('search')"
-  [attr.aria-keyshortcuts]="shortcuts.ariaOf('search') || null"
->
+<button hx-button hx-tooltip="Search" [hxTooltipShortcut]="shortcuts.keysOf('search')" [attr.aria-keyshortcuts]="shortcuts.ariaOf('search') || null"></button>
 ```
 
 ### Showing a shortcut
@@ -407,9 +402,7 @@ Wherever a command appears, its current binding appears with it. All of these re
 - **Menu:** `HxMenuItem.shortcut` takes the binding spec, so feed it from `bindingOf(id)`:
 
 ```ts
-const items = computed<HxMenuItem[]>(() => [
-  { id: "search", label: "Search", shortcut: shortcuts.bindingOf("search") || undefined },
-]);
+const items = computed<HxMenuItem[]>(() => [{ id: "search", label: "Search", shortcut: shortcuts.bindingOf("search") || undefined }]);
 ```
 
 The demo page "Commands" binds its commands by default, shows the caps in the palette and in tooltips, and opens the palette with `Mod+Shift+P`.
@@ -576,10 +569,7 @@ interface HxStorageBackend {
   watch?(key: string, listener: () => void): () => void;
 }
 
-type HxStorageRead =
-  | { state: 'missing' }
-  | { state: 'ok'; value: Record<string, unknown> }
-  | { state: 'damaged' };
+type HxStorageRead = { state: "missing" } | { state: "ok"; value: Record<string, unknown> } | { state: "damaged" };
 ```
 
 `damaged` means something is stored, but it is no JSON object. `write` rejects when the document cannot be stored. The optional `watch` reports a change made by someone else; the returned function stops it.
@@ -591,11 +581,9 @@ type HxStorageRead =
 | `hxStorageWriter(backend, key, { onError? })` | Writes one document, one write at a time. While a write runs, later values replace each other, so only the last is written next. A failed write goes to `onError` (by default to the console) and does not stop later ones. |
 
 ```ts
-providers: [
-  { provide: HX_STORAGE_BACKEND, useFactory: () => hxLocalStorageBackend({ prefix: 'my-app.' }) },
-];
+providers: [{ provide: HX_STORAGE_BACKEND, useFactory: () => hxLocalStorageBackend({ prefix: "my-app." }) }];
 
-const writer = hxStorageWriter(inject(HX_STORAGE_BACKEND), 'layout');
+const writer = hxStorageWriter(inject(HX_STORAGE_BACKEND), "layout");
 writer.write({ sidebar: 240 }); // queued; do not change the object afterwards
 writer.pending(); // true while a write is queued or running
 await writer.flush(); // resolves when nothing is queued or running
@@ -722,9 +710,7 @@ imports: [HxAppShell, HxLayoutStateBinding]; // from '@gravionlabs/helix-app/fra
 ```
 
 ```html
-<hx-app-shell #shell hxLayoutState [hxLayoutStateViews]="['files', 'search']" [maxWidth]="480">
-  ...
-</hx-app-shell>
+<hx-app-shell #shell hxLayoutState [hxLayoutStateViews]="['files', 'search']" [maxWidth]="480"> ... </hx-app-shell>
 ```
 
 ```ts
@@ -754,19 +740,22 @@ zoom.reset(); // 100
 
 `value` is a read-only signal; `min`, `max`, `step` and `resetValue` are numbers; `canZoomIn` and `canZoomOut` are signals. A value is rounded to whole percent and kept between `min` and `max`.
 
-| Option    | Default              | Description                                    |
-| --------- | -------------------- | ---------------------------------------------- |
-| `min`     | `50`                 | The lowest zoom in percent                     |
-| `max`     | `200`                | The highest zoom in percent                    |
-| `step`    | `10`                 | What `zoomIn()` and `zoomOut()` change         |
-| `reset`   | `100`                | The zoom of `reset()` and while nothing is set |
-| `key`     | `'zoom'`             | The key of the document in the storage backend |
-| `storage` | `HX_STORAGE_BACKEND` | Where the document (`{ value }`) is kept       |
+| Option     | Default              | Description                                    |
+| ---------- | -------------------- | ---------------------------------------------- |
+| `min`      | `50`                 | The lowest zoom in percent                     |
+| `max`      | `200`                | The highest zoom in percent                    |
+| `step`     | `10`                 | What `zoomIn()` and `zoomOut()` change         |
+| `reset`    | `100`                | The zoom of `reset()` and while nothing is set |
+| `key`      | `'zoom'`             | The key of the document in the storage backend |
+| `storage`  | `HX_STORAGE_BACKEND` | Where the document (`{ value }`) is kept       |
+| `commands` | `true`               | `false` registers no zoom commands             |
 
 - The backend is `HX_ZOOM_BACKEND`: `HxZoomBackend` has `apply(percent): void | Promise<void>`. The default is `hxCssZoomBackend()`, which sets the CSS `zoom` of `<html>` to `percent / 100`, removes it at 100 and does nothing on the server. Provide another one for a webview zoom.
 - The value changes first; `apply` and the write follow, one write at a time. A backend that throws or rejects leaves the value and is reported once to `ErrorHandler`.
 - A stored value that is no number is the reset value; one outside the limits is clamped. A value set before the stored one was read wins.
-- `HxZoom` listens to no keys. The keys (`Mod+=`, `Mod+-`, `Mod+0`) are the `shortcut` values of the zoom commands (sibling PBI), run by `provideHxShortcuts()` and rebindable in the shortcuts settings.
+- `HxZoom` listens to no keys. The keys (`Mod+=`, `Mod+-`, `Mod+0`) are the `shortcut` values of the zoom commands (below), run by `provideHxShortcuts()` and rebindable in the shortcuts settings.
+- `provideHxZoom()` registers three commands in `HxCommandRegistry`, group "View"; `commands: false` registers none, and destroying the injector unregisters them. The ids are the constants `HX_ZOOM_IN_COMMAND` (`view.zoomIn`, "Zoom In", `Mod+=`), `HX_ZOOM_OUT_COMMAND` (`view.zoomOut`, "Zoom Out", `Mod+-`) and `HX_ZOOM_RESET_COMMAND` (`view.zoomReset`, "Reset Zoom", `Mod+0`). Zoom in is available only below `max`, zoom out only above `min`.
+- `<hx-status-zoom bound />` shows `HxZoom.value()`, takes `min`, `max`, `step` and the reset value from the service, and its buttons call it. Without `bound` it works on `value` as before.
 
 ## Editor area
 
@@ -838,7 +827,7 @@ The update calls sit behind `HxUpdateBackend` (`check`, `install`, `relaunch`); 
 
 ```ts
 bootstrapApplication(App, {
-  providers: [provideHxAppInfo({ version: '1.4.0' })],
+  providers: [provideHxAppInfo({ version: "1.4.0" })],
 });
 ```
 

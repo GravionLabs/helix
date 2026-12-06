@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { HELIX_DESKTOP_VERSION, HxViewOutlet, hxViewsFor } from '@gravionlabs/helix-app';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { HELIX_DESKTOP_VERSION, HxViewOutlet, HxZoom, hxViewsFor } from '@gravionlabs/helix-app';
 import {
   HxActivityBar,
   type HxActivityBarItem,
@@ -38,7 +38,7 @@ export class DesktopComponentsDemo {
   protected readonly activeId = signal<string | null>('files');
   protected readonly expanded = signal(true);
   protected readonly last = signal('none');
-  protected readonly zoom = signal(100);
+  protected readonly zoom = inject(HxZoom);
   protected readonly sidebarWidth = signal(220);
   protected readonly collapsed = signal(false);
   protected readonly viewId = signal<string | null>('files');
@@ -47,6 +47,12 @@ export class DesktopComponentsDemo {
   protected readonly mobileView = signal<string | null>('files');
   protected readonly drawerOpen = signal(false);
   protected readonly views = DEMO_VIEWS;
+
+  constructor() {
+    // The route providers have no app initializer: read the remembered zoom here.
+    void this.zoom.load();
+  }
+
   protected readonly desktopViews = hxViewsFor(DEMO_VIEWS, 'desktop');
   protected readonly desktopOnlyId = DESKTOP_ONLY_VIEW_ID;
   protected readonly items: HxActivityBarItem[] = [
