@@ -9,6 +9,8 @@ describe('@gravionlabs/helix-app', () => {
     expect(Object.keys(api).sort()).toEqual([
       'HELIX_DESKTOP_VERSION',
       'HX_BOTTOM_BAR_MAX_ITEMS',
+      'HX_PALETTE_MODE_COMMANDS',
+      'HX_PALETTE_RECENT_LIMIT',
       'HX_SETTINGS_GROUP_APPEARANCE',
       'HX_SETTINGS_GROUP_GENERAL',
       'HX_SETTINGS_PAGE_APPEARANCE',
