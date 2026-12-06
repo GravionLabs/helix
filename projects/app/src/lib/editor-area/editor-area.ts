@@ -92,6 +92,7 @@ export class HxEditorSplitExtent {
   /** The number of children: a new splitter changes the extent without changing the size of the split. */
   readonly count = input(0);
   readonly measured = output<number>();
+  private readonly destroyRef = inject(DestroyRef);
   private last = -1;
 
   constructor() {
@@ -104,7 +105,7 @@ export class HxEditorSplitExtent {
       if (typeof ResizeObserver === 'undefined') return;
       const observer = new ResizeObserver(() => this.measure());
       observer.observe(this.host);
-      inject(DestroyRef).onDestroy(() => observer.disconnect());
+      this.destroyRef.onDestroy(() => observer.disconnect());
     });
   }
 

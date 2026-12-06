@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { HxEditorArea, HxEditorEmptyTemplate, HxEditorTabTemplate } from './editor-area';
@@ -310,5 +311,33 @@ describe('HxEditorArea', () => {
     entry!.click();
     await update();
     expect(host.actions).toEqual([{ id: 'a', action: 'close' }]);
+  });
+
+  it('observes the size of a split and disconnects when the split goes away', async () => {
+    const observers: { observe: Mock<() => void>; disconnect: Mock<() => void> }[] = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = vi.fn<() => void>();
+        disconnect = vi.fn<() => void>();
+        constructor() {
+          observers.push(this);
+        }
+      },
+    );
+    try {
+      stubExtent();
+      setup();
+      tabs.open('a', { pin: true });
+      tabs.open('b', { pin: true });
+      tabs.split('b', 'row');
+      await update();
+      expect(observers.length).toBeGreaterThan(0);
+      expect(observers.every((o) => o.observe.mock.calls.length === 1)).toBe(true);
+      fixture.destroy();
+      expect(observers.every((o) => o.disconnect.mock.calls.length === 1)).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
