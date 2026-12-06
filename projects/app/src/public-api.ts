@@ -2,7 +2,7 @@
  * Public API Surface of @gravionlabs/helix-app
  *
  * The view contract, the platform switch, the window, the settings, the commands and their shortcuts, the
- * storage backends, the app info and the update service (ADR 0005, ADR 0036). This entry imports
+ * storage backends, the layout state, the app info and the update service (ADR 0005, ADR 0036). This entry imports
  * nothing from `@tauri-apps/*` and nothing of the frame components: those are in
  * `@gravionlabs/helix-tauri` and in the secondary entry point `/frame` of this package.
  */
@@ -21,6 +21,7 @@ export {
   parseHxEditorState,
 } from './lib/editor-area/editor-state';
 export * from './lib/editor-area/editor-tabs';
+export * from './lib/layout/layout-state';
 export * from './lib/platform';
 export * from './lib/settings/appearance-store';
 export * from './lib/settings/provide-settings';

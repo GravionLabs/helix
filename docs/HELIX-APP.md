@@ -673,6 +673,42 @@ inject(HxSettingsRegistry).registerPage({
 });
 ```
 
+## Layout state
+
+`HxLayoutState` holds the layout of the app frame as signals and remembers it in a [storage backend](#storage-backends). `provideHxLayoutState()` belongs in the application config; it loads the stored values before the first render.
+
+```ts
+providers: [provideHxLayoutState({ defaults: { sidebarWidth: 300, activeId: "files" } })];
+
+const layout = inject(HxLayoutState);
+layout.sidebarWidth(); // 300, or what is stored
+layout.setSidebarWidth(320);
+layout.patch({ bottomOpen: true, bottomHeight: 240 }); // several at once
+await layout.flush(); // everything is written
+```
+
+| Signal         | Setter            | Type             | Default |
+| -------------- | ----------------- | ---------------- | ------- |
+| `sidebarWidth` | `setSidebarWidth` | `number` (px)    | `260`   |
+| `collapsed`    | `setCollapsed`    | `boolean`        | `false` |
+| `activeId`     | `setActiveId`     | `string \| null` | `null`  |
+| `bottomOpen`   | `setBottomOpen`   | `boolean`        | `false` |
+| `bottomHeight` | `setBottomHeight` | `number` (px)    | `200`   |
+| `panelOpen`    | `setPanelOpen`    | `boolean`        | `false` |
+| `panelWidth`   | `setPanelWidth`   | `number` (px)    | `320`   |
+
+| Option     | Default              | Description                                    |
+| ---------- | -------------------- | ---------------------------------------------- |
+| `defaults` | the table above      | Any subset of the values                       |
+| `key`      | `'layout'`           | The key of the document in the storage backend |
+| `backend`  | `HX_STORAGE_BACKEND` | Where the document is kept                     |
+
+- A stored value of the wrong type, or a size that is not positive and finite, becomes its default; the others are kept. A setter ignores such a value.
+- A damaged document gives the defaults and is replaced by the next write.
+- Every change is written, one write at a time; while one runs, only the last change waits. So a drag can set the width on every pointer move.
+- A failed read or write goes to Angular's `ErrorHandler`, only the first time. The signals keep their values.
+- `activeId` is returned as stored: the app checks that the view still exists. Sizes are not limited to the `minWidth` and `maxWidth` of the shell.
+
 ## Editor area
 
 The tabs of an editor window, in groups that sit beside or below each other. `HxEditorTabs` is the model (it owns the tabs, the groups and the layout), `hx-editor-area` renders it. The shell has no tab logic: put `hx-editor-area` in its main area. Both are in the main entry.
