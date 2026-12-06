@@ -119,6 +119,30 @@
         "helix/no-decorator-api": "off",
         "typescript/unbound-method": "off"
       }
+    },
+    {
+      // ADR 0036: the frame entry imports the main entry, never the other way. The main entry of helix-app must not
+      // import its frame, neither by package name nor by a relative path into projects/app/frame.
+      "files": ["projects/app/src/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@gravionlabs/helix-app/frame",
+                "message": "ADR 0036: the main entry of helix-app must not import its frame entry (the frame imports the main entry, never the other way)."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["@gravionlabs/helix-app/frame/**", "**/frame", "**/frame/**"],
+                "message": "ADR 0036: the main entry of helix-app must not import projects/app/frame (the frame imports the main entry, never the other way)."
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }
