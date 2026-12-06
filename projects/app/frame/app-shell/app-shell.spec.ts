@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { HxAppShell, type HxSidebarState } from './app-shell';
 import { HxAppToolbar } from './app-toolbar';
+import type { HelixView } from '@gravionlabs/helix-app';
 
 @Component({
   imports: [HxAppShell, HxAppToolbar],
@@ -294,5 +295,70 @@ describe('HxAppToolbar', () => {
     expect(
       (fixture.nativeElement as HTMLElement).querySelector('hx-app-toolbar')?.classList,
     ).toContain('hx-app-toolbar-inset');
+  });
+});
+
+describe('HxAppShell views', () => {
+  const view = (id: string, platforms?: HelixView['platforms']): HelixView => ({
+    id,
+    label: id,
+    icon: id,
+    placement: 'sidebar',
+    position: 'top',
+    platforms,
+  });
+
+  @Component({
+    imports: [HxAppShell],
+    template: `
+      <hx-app-shell
+        #shell
+        [views]="views"
+        platform="macos"
+        [(collapsed)]="collapsed"
+        [(activeId)]="activeId"
+        (sidebarChange)="changes.push($event)"
+      >
+        <button id="select" (click)="shell.selectView(target)">Select</button>
+        <button id="show" (click)="shell.showView(target)">Show</button>
+      </hx-app-shell>
+    `,
+  })
+  class ViewsHost {
+    readonly views = [view('files'), view('phone', ['mobile'])];
+    readonly collapsed = signal(true);
+    readonly activeId = signal<string | null>('files');
+    readonly changes: HxSidebarState[] = [];
+    target = 'files';
+  }
+
+  const run = (target: string, button: 'select' | 'show') => {
+    const fixture = TestBed.createComponent(ViewsHost);
+    fixture.componentInstance.target = target;
+    fixture.detectChanges();
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(`#${button}`)!.click();
+    fixture.detectChanges();
+    return fixture.componentInstance;
+  };
+
+  it.each(['select', 'show'] as const)('%s ignores a view not on the platform', (button) => {
+    const host = run('phone', button);
+    expect(host.activeId()).toBe('files');
+    expect(host.collapsed()).toBe(true);
+    expect(host.changes).toEqual([]);
+  });
+
+  it.each(['select', 'show'] as const)('%s ignores an id in no view', (button) => {
+    const host = run('nope', button);
+    expect(host.activeId()).toBe('files');
+    expect(host.collapsed()).toBe(true);
+    expect(host.changes).toEqual([]);
+  });
+
+  it('showView activates a view of the platform and expands the sidebar', () => {
+    const host = run('files', 'show');
+    expect(host.activeId()).toBe('files');
+    expect(host.collapsed()).toBe(false);
+    expect(host.changes).toHaveLength(1);
   });
 });

@@ -8,6 +8,7 @@ describe('@gravionlabs/helix-app', () => {
   it('exports exactly these names', () => {
     expect(Object.keys(api).sort()).toEqual([
       'HELIX_DESKTOP_VERSION',
+      'HX_BOTTOM_BAR_MAX_ITEMS',
       'HX_SETTINGS_GROUP_APPEARANCE',
       'HX_SETTINGS_GROUP_GENERAL',
       'HX_SETTINGS_PAGE_APPEARANCE',
@@ -19,6 +20,9 @@ describe('@gravionlabs/helix-app', () => {
       'getHxPlatform',
       'getHxPlatformKind',
       'hxFilterSettings',
+      'hxMobileViews',
+      'hxViewContent',
+      'hxViewsFor',
       'provideHxSettings',
       'setHxPlatform',
     ]);
