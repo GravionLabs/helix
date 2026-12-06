@@ -31,11 +31,12 @@ export class HxLayoutStateBinding {
   constructor() {
     if (!this.loaded()) void this.layout.load().then(() => this.loaded.set(true));
 
-    // service -> shell; the first run is the restore
+    // service -> shell; the first run is the restore. Only what changed in the service since the last run is
+    // applied, so a shell model changed in the same tick is not reset before it was written back.
     effect(() => {
       if (!this.loaded()) return;
       const layout = this.layout;
-      const values = {
+      const values: Values = {
         sidebarWidth: layout.sidebarWidth(),
         collapsed: layout.collapsed(),
         activeId: layout.activeId(),
@@ -44,8 +45,7 @@ export class HxLayoutStateBinding {
         panelOpen: layout.panelOpen(),
         panelWidth: layout.panelWidth(),
       };
-      const views = this.hxLayoutStateViews();
-      untracked(() => this.toShell(values, views));
+      untracked(() => this.toShell(values, this.hxLayoutStateViews()));
     });
 
     // shell -> service
@@ -65,20 +65,16 @@ export class HxLayoutStateBinding {
     });
   }
 
-  private toShell(
-    values: {
-      sidebarWidth: number;
-      collapsed: boolean;
-      activeId: string | null;
-      bottomOpen: boolean;
-      bottomHeight: number;
-      panelOpen: boolean;
-      panelWidth: number;
-    },
-    views: readonly string[] | undefined,
-  ): void {
+  /** The service values of the last sync. */
+  private last: Values | undefined;
+
+  private toShell(values: Values, views: readonly string[] | undefined): void {
     const shell = this.shell;
-    const first = !this.restored();
+    const last = this.last;
+    const first = last === undefined;
+    const changed = (key: keyof Values): boolean => first || values[key] !== last[key];
+    this.last = values;
+
     const sidebarWidth = clamp(values.sidebarWidth, shell.minWidth(), shell.maxWidth());
     const bottomHeight = clamp(
       values.bottomHeight,
@@ -92,18 +88,36 @@ export class HxLayoutStateBinding {
     const activeId =
       unknown || (first && values.activeId === null) ? shell.activeId() : values.activeId;
 
-    if (shell.sidebarWidth() !== sidebarWidth) shell.sidebarWidth.set(sidebarWidth);
-    if (shell.collapsed() !== values.collapsed) shell.collapsed.set(values.collapsed);
-    if (shell.activeId() !== activeId) shell.activeId.set(activeId);
-    if (shell.bottomOpen() !== values.bottomOpen) shell.bottomOpen.set(values.bottomOpen);
-    if (shell.bottomHeight() !== bottomHeight) shell.bottomHeight.set(bottomHeight);
-    if (shell.panelOpen() !== values.panelOpen) shell.panelOpen.set(values.panelOpen);
-    if (shell.panelWidth() !== panelWidth) shell.panelWidth.set(panelWidth);
+    if (changed('sidebarWidth') && shell.sidebarWidth() !== sidebarWidth)
+      shell.sidebarWidth.set(sidebarWidth);
+    if (changed('collapsed') && shell.collapsed() !== values.collapsed)
+      shell.collapsed.set(values.collapsed);
+    if (changed('activeId') && shell.activeId() !== activeId) shell.activeId.set(activeId);
+    if (changed('bottomOpen') && shell.bottomOpen() !== values.bottomOpen)
+      shell.bottomOpen.set(values.bottomOpen);
+    if (changed('bottomHeight') && shell.bottomHeight() !== bottomHeight)
+      shell.bottomHeight.set(bottomHeight);
+    if (changed('panelOpen') && shell.panelOpen() !== values.panelOpen)
+      shell.panelOpen.set(values.panelOpen);
+    if (changed('panelWidth') && shell.panelWidth() !== panelWidth)
+      shell.panelWidth.set(panelWidth);
 
-    // What the service holds is what the shell shows.
-    this.layout.patch({ sidebarWidth, bottomHeight, panelWidth, activeId });
-    if (first) this.restored.set(true);
+    // What the service holds is what the shell shows (the restore only).
+    if (first) {
+      this.layout.patch({ sidebarWidth, bottomHeight, panelWidth, activeId });
+      this.restored.set(true);
+    }
   }
+}
+
+interface Values {
+  sidebarWidth: number;
+  collapsed: boolean;
+  activeId: string | null;
+  bottomOpen: boolean;
+  bottomHeight: number;
+  panelOpen: boolean;
+  panelWidth: number;
 }
 
 function clamp(value: number, min: number, max: number): number {

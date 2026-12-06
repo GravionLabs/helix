@@ -121,6 +121,27 @@ describe('HxLayoutStateBinding', () => {
     expect(shell.collapsed()).toBe(true);
   });
 
+  it('keeps a shell change made in the same tick as a change of the views', async () => {
+    const { fixture, shell, layout } = await create({ activeId: 'a' });
+    fixture.componentInstance.views.set(['a', 'b']);
+    shell.showView('b');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(shell.activeId()).toBe('b');
+    expect(layout.activeId()).toBe('b');
+  });
+
+  it('keeps a shell change made in the same tick as a change of the service', async () => {
+    const { fixture, shell, layout } = await create({ activeId: 'a' });
+    layout.setBottomOpen(true);
+    shell.showView('b');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(shell.bottomOpen()).toBe(true);
+    expect(shell.activeId()).toBe('b');
+    expect(layout.activeId()).toBe('b');
+  });
+
   it('keeps the active view of the shell when the stored one is not listed', async () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
