@@ -178,6 +178,31 @@ The phone layout: the same views, a different shell. A top bar with the menu but
 @if (platform === 'mobile') { <hx-mobile-shell ...> } @else { <hx-app-shell ...> }
 ```
 
+## The view contract
+
+`HelixView` declares a view once for every platform. Besides `id`, `label`, `icon`, `placement` (desktop and web) and `position`, it has optional members:
+
+- `platforms`: the platforms the view exists on; absent means all. An entry matches the current platform when it equals it (`ios`) or its kind (`mobile` for `ios` and `android`, `desktop` for `macos`, `windows` and `linux`, `web` for `web`). `web` is its own kind: list `['desktop', 'web']` for both.
+- `mobilePlacement` (`'bar'` or `'drawer'`, default drawer) and `barOrder`: where the view sits in the mobile shell and its order in the bottom bar.
+- `content` and `platformContent` (`desktop`, `mobile`, `web`): a component type or a lazy loader `() => Promise<Type<unknown>>`.
+
+Pure functions, generic over `V extends HelixView` so that fields an app adds stay on the result; the platform defaults to `getHxPlatform()`:
+
+- `hxViewsFor(views, platform)`: the views that exist on the platform, in list order.
+- `hxMobileViews(views, platform)`: `{ bar, drawer }`. `bar` holds the views with `mobilePlacement: 'bar'` sorted by `barOrder` (stable, views without one last), at most `HX_BOTTOM_BAR_MAX_ITEMS`; `drawer` holds the rest in list order.
+- `hxViewContent(view, platform)`: `platformContent` of the platform's kind, else `content`, else `undefined`.
+
+A flag like `desktopOnly` and an own `availableViews()` become `platforms: ['desktop']` and `hxViewsFor(views)`:
+
+```ts
+const views = [
+  { id: 'files', label: 'Files', icon: 'files', placement: 'sidebar', position: 'top', mobilePlacement: 'bar', barOrder: 1 },
+  { id: 'terminal', label: 'Terminal', icon: 'terminal', placement: 'tab', position: 'bottom', platforms: ['desktop'] },
+] satisfies HelixView[];
+
+hxViewsFor(views); // no terminal on ios, android and web
+```
+
 ## Settings
 
 The settings view ([ADR 0014](https://github.com/GravionLabs/helix/blob/main/docs/adr/0014-settings-view-in-helix-desktop.md)): the model, `HxSettingsRegistry`, the search and the view `HxSettingsView`.
