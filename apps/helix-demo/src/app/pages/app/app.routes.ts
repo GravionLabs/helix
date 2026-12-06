@@ -5,6 +5,7 @@ import {
   provideHxLayoutState,
   provideHxSettings,
   provideHxShortcuts,
+  provideHxZoom,
 } from '@gravionlabs/helix-app';
 import { DemoSettings } from '../../demo-settings';
 import { CommandsDemo } from './commands/commands-demo';
@@ -27,12 +28,20 @@ const PROVIDERS: Record<string, Routes[number]['providers']> = {
   overview: [
     provideHxLayoutState({
       key: 'demo-overview-layout',
-      defaults: { sidebarWidth: 300, activeId: 'spaces', panelOpen: true, panelWidth: 280 },
+      defaults: {
+        sidebarWidth: 300,
+        activeId: 'spaces',
+        panelOpen: true,
+        panelWidth: 280,
+      },
     }),
   ],
+  components: [provideHxShortcuts(), provideHxZoom({ key: 'demo-components-zoom' })],
   commands: [provideHxShortcuts()],
   settings: [
-    provideHxSettings({ appearance: { store: () => hxAppearanceStore(inject(DemoSettings)) } }),
+    provideHxSettings({
+      appearance: { store: () => hxAppearanceStore(inject(DemoSettings)) },
+    }),
   ],
 };
 
