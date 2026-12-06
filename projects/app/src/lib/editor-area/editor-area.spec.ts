@@ -9,7 +9,9 @@ import { HxEditorTabs } from './editor-tabs';
   template: `
     <hx-editor-area
       [tabItem]="item"
-      [menu]="menu"
+      [menu]="menu()"
+      [menuLabels]="labels()"
+      [builtInMenu]="builtIn()"
       ariaLabel="Editors"
       (menuAction)="actions.push($event)"
     >
@@ -22,7 +24,9 @@ import { HxEditorTabs } from './editor-tabs';
 })
 class Host {
   readonly actions: { id: string; action: string }[] = [];
-  readonly menu = [{ action: 'close', label: 'Close' }];
+  readonly menu = signal([{ action: 'rename', label: 'Rename' }]);
+  readonly labels = signal({});
+  readonly builtIn = signal(true);
   readonly icon = signal('pi pi-file');
   readonly item = (id: string) => ({ label: id.toUpperCase(), icon: this.icon() });
 }
@@ -305,12 +309,143 @@ describe('HxEditorArea', () => {
     tab.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
     await update();
     const entry = Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]')).find(
-      (e) => e.textContent?.includes('Close'),
+      (e) => e.textContent?.includes('Rename'),
     );
     expect(entry).toBeDefined();
     entry!.click();
     await update();
-    expect(host.actions).toEqual([{ id: 'a', action: 'close' }]);
+    expect(host.actions).toEqual([{ id: 'a', action: 'rename' }]);
+  });
+
+  describe('tab menu', () => {
+    async function openMenu(id: string, bar = 0): Promise<void> {
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      const tab = tabEls(bars()[bar]).find((t) => t.textContent?.trim() === id.toUpperCase())!;
+      tab.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+      await update();
+    }
+    const entries = () => Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]'));
+    const labels = () => entries().map((e) => e.textContent!.trim());
+    const entry = (label: string) => entries().find((e) => e.textContent!.trim() === label)!;
+    const disabled = (label: string) =>
+      entry(label).getAttribute('aria-disabled') === 'true' ||
+      entry(label).hasAttribute('data-disabled');
+
+    it('lists the built-in entries, then the entries of menu', async () => {
+      setup();
+      tabs.open('a', { pin: true });
+      tabs.open('b', { pin: true });
+      await update();
+      await openMenu('a');
+      expect(labels()).toEqual([
+        'Close',
+        'Close Others',
+        'Close to the Right',
+        'Close All',
+        'Split Right',
+        'Split Down',
+        'Rename',
+      ]);
+    });
+
+    it('disables entries that cannot apply and offers Keep Open for a preview tab', async () => {
+      setup();
+      tabs.open('a');
+      await update();
+      await openMenu('a');
+      expect(labels()).toContain('Keep Open');
+      expect(disabled('Close Others')).toBe(true);
+      expect(disabled('Close to the Right')).toBe(true);
+      expect(disabled('Split Right')).toBe(true);
+      expect(disabled('Split Down')).toBe(true);
+      tabs.open('b', { pin: true });
+      await update();
+      await openMenu('b');
+      expect(labels()).not.toContain('Keep Open');
+      expect(disabled('Close Others')).toBe(false);
+      expect(disabled('Close to the Right')).toBe(true);
+      expect(disabled('Split Right')).toBe(false);
+      await openMenu('a');
+      expect(disabled('Close to the Right')).toBe(false);
+    });
+
+    it('runs the model method and does not report a built-in action', async () => {
+      setup();
+      for (const id of ['a', 'b', 'c']) tabs.open(id, { pin: true });
+      await update();
+      await openMenu('b');
+      entry('Close to the Right').click();
+      await update();
+      expect(tabs.tabs().map((t) => t.id)).toEqual(['a', 'b']);
+      await openMenu('b');
+      entry('Split Right').click();
+      await update();
+      expect(tabs.groups().length).toBe(2);
+      expect(fixture.componentInstance.actions).toEqual([]);
+      await openMenu('b', 1);
+      entry('Close').click();
+      await update();
+      expect(tabs.groups().length).toBe(1);
+      await openMenu('a');
+      entry('Close All').click();
+      await update();
+      expect(tabs.openIds().size).toBe(0);
+    });
+
+    it('pins a preview tab with Keep Open and closes others', async () => {
+      setup();
+      tabs.open('a', { pin: true });
+      tabs.open('b');
+      await update();
+      await openMenu('b');
+      entry('Keep Open').click();
+      await update();
+      expect(tabs.tabs().every((t) => t.pinned)).toBe(true);
+      await openMenu('b');
+      entry('Close Others').click();
+      await update();
+      expect(tabs.tabs().map((t) => t.id)).toEqual(['b']);
+    });
+
+    it('replaces the texts with menuLabels', async () => {
+      setup();
+      tabs.open('a', { pin: true });
+      fixture.componentInstance.labels.set({ close: 'Schließen' });
+      await update();
+      await openMenu('a');
+      expect(labels()[0]).toBe('Schließen');
+      expect(labels()[1]).toBe('Close Others');
+    });
+
+    it('shows only the entries of the app without builtInMenu and none leaves the browser menu', async () => {
+      setup();
+      tabs.open('a', { pin: true });
+      fixture.componentInstance.builtIn.set(false);
+      await update();
+      await openMenu('a');
+      expect(labels()).toEqual(['Rename']);
+      fixture.componentInstance.menu.set([]);
+      await update();
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+      tabEls(bars()[0])[0].dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
+    });
+
+    it('reports an app entry with the action of a built-in one and runs nothing', async () => {
+      setup();
+      tabs.open('a', { pin: true });
+      fixture.componentInstance.menu.set([{ action: 'hx-editor-area:close', label: 'My Close' }]);
+      await update();
+      await openMenu('a');
+      expect(labels().filter((l) => l.includes('Close') && l !== 'My Close').length).toBe(3);
+      entry('My Close').click();
+      await update();
+      expect(fixture.componentInstance.actions).toEqual([
+        { id: 'a', action: 'hx-editor-area:close' },
+      ]);
+      expect(tabs.openIds().has('a')).toBe(true);
+    });
   });
 
   it('observes the size of a split and disconnects when the split goes away', async () => {
