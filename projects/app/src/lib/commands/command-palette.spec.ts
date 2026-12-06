@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { HX_PALETTE_RECENT_LIMIT } from './palette-registry';
 import { HxCommandPalette } from './command-palette';
 import { type HxCommand, HxCommandRegistry } from './command-registry';
 import { type HxPaletteMode, HxPaletteRegistry, provideHxCommandPalette } from './palette-registry';
@@ -296,6 +297,82 @@ describe('HxCommandPalette', () => {
       await flush();
       expect(document.querySelector('.hx-command-palette-hints')).toBeNull();
       expect(field()?.getAttribute('aria-describedby')).toBeNull();
+    });
+  });
+
+  describe('recently used', () => {
+    const runFromPalette = async (label: string) => {
+      palette.open();
+      await flush();
+      [...document.querySelectorAll<HTMLElement>('hx-quick-pick [role="option"]')]
+        .find((e) => e.textContent?.trim() === label)
+        ?.click();
+      await flush();
+    };
+    const register = () => {
+      for (const id of ['a', 'b', 'c', 'd']) commands.register(command(id, { group: 'G' }));
+    };
+
+    it('lists the commands run last first, without repeating them', async () => {
+      register();
+      await runFromPalette('b');
+      await runFromPalette('a');
+      palette.open();
+      await flush();
+
+      expect(palette.recent()).toEqual(['a', 'b']);
+      expect(headings()).toEqual(['Recently used', 'G']);
+      expect(labels()).toEqual(['a', 'b', 'c', 'd']);
+    });
+
+    it('keeps at most the limit without duplicates', async () => {
+      for (let n = 0; n < 10; n++) commands.register(command(`c${n}`));
+      for (let n = 0; n < 10; n++) await runFromPalette(`c${n}`);
+      await runFromPalette('c5');
+
+      expect(palette.recent()).toHaveLength(HX_PALETTE_RECENT_LIMIT);
+      expect(palette.recent()[0]).toBe('c5');
+      expect(new Set(palette.recent()).size).toBe(HX_PALETTE_RECENT_LIMIT);
+    });
+
+    it('does not list ids that are not registered or enabled, and keeps them', async () => {
+      commands.register(command('a'));
+      commands.register(command('off', { enabled: () => false }));
+      palette.recent.set(['gone', 'off', 'a']);
+      palette.open();
+      await flush();
+
+      expect(labels()).toEqual(['a']);
+      expect(palette.recent()).toEqual(['gone', 'off', 'a']);
+    });
+
+    it('follows a recent list set from outside', async () => {
+      register();
+      palette.recent.set(['c', 'd']);
+      palette.open();
+      await flush();
+      expect(labels()).toEqual(['c', 'd', 'a', 'b']);
+
+      palette.recent.set(['b']);
+      await flush();
+      expect(labels()).toEqual(['b', 'a', 'c', 'd']);
+    });
+
+    it('is not changed by execute from elsewhere', () => {
+      register();
+      commands.execute('a');
+      expect(palette.recent()).toEqual([]);
+    });
+
+    it('orders equal scores by recency with a query', async () => {
+      commands.register(command('item one'));
+      commands.register(command('item two'));
+      palette.recent.set(['item two']);
+      palette.open('item');
+      await flush();
+
+      expect(labels()).toEqual(['item two', 'item one']);
+      expect(headings()).toEqual([]);
     });
   });
 });

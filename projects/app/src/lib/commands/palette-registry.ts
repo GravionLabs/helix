@@ -57,7 +57,10 @@ export function provideHxCommandPalette(
 }
 
 /** The id of the built-in mode that lists the commands. */
-const HX_PALETTE_MODE_COMMANDS = 'commands';
+export const HX_PALETTE_MODE_COMMANDS = 'commands';
+
+/** The most command ids `HxPaletteRegistry.recent` keeps. */
+export const HX_PALETTE_RECENT_LIMIT = 8;
 
 /** The row of a command. One place, so later PBIs can add the key caps. */
 function toItem(command: HxCommand): HxQuickPickItem {
@@ -85,6 +88,14 @@ export class HxPaletteRegistry {
   private readonly queryState = signal('');
   private readonly openings = signal(0);
   private readonly modeList = signal<readonly HxPaletteMode[]>([]);
+
+  /**
+   * The ids of the commands run from the palette, newest first, at most `HX_PALETTE_RECENT_LIMIT`. The palette
+   * lists them first. Helix stores nothing: an app sets it at start-up from its store and saves it when it changes.
+   * Ids of commands that are not registered or not enabled stay in the list and are not shown. Running a command
+   * through `HxCommandRegistry.execute` does not change it.
+   */
+  readonly recent = signal<readonly string[]>([]);
 
   /** Whether the palette is open. */
   readonly isOpen = this.openState.asReadonly();
@@ -114,7 +125,12 @@ export class HxPaletteRegistry {
           toItem,
         );
       },
-      run: (item) => this.commands.execute(item.id),
+      run: (item) => {
+        this.recent.update((ids) =>
+          [item.id, ...ids.filter((id) => id !== item.id)].slice(0, HX_PALETTE_RECENT_LIMIT),
+        );
+        return this.commands.execute(item.id);
+      },
     });
   }
 

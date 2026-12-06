@@ -8,7 +8,7 @@ import {
   input,
 } from '@angular/core';
 import { HxDialog, hxFuzzyRank, HxQuickPick, type HxQuickPickItem } from '@gravionlabs/helix-ui';
-import { HxPaletteRegistry } from './palette-registry';
+import { HX_PALETTE_MODE_COMMANDS, HxPaletteRegistry } from './palette-registry';
 
 /**
  * The command palette: the commands of `HxCommandRegistry` in a dialog at the top of the screen. Place it once in the
@@ -37,6 +37,8 @@ export class HxCommandPalette {
   readonly ariaLabel = input('Command palette');
   /** The placeholder of a mode without one of its own. */
   readonly placeholder = input('Type a command');
+  /** The heading of the commands run last, shown first while the query is empty. */
+  readonly recentLabel = input('Recently used');
 
   protected readonly parsed = computed(() => this.palette.parse(this.palette.query()));
   protected readonly mode = computed(() => this.parsed().mode);
@@ -54,7 +56,20 @@ export class HxCommandPalette {
   protected readonly items = computed<readonly HxQuickPickItem[]>(() => {
     const { mode, text } = this.parsed();
     if (!mode) return [];
-    const items = mode.items(text);
+    let items = mode.items(text);
+    if (mode.id === HX_PALETTE_MODE_COMMANDS) {
+      const byId = new Map(items.map((i) => [i.id, i]));
+      const recent = this.palette
+        .recent()
+        .map((id) => byId.get(id))
+        .filter((i): i is HxQuickPickItem => i !== undefined);
+      const rest = items.filter((i) => !recent.includes(i));
+      // recent first: of two equal scores the ranking keeps this order
+      items =
+        text.trim() === ''
+          ? [...recent.map((i) => ({ ...i, group: this.recentLabel() })), ...rest]
+          : [...recent, ...rest];
+    }
     if (mode.filter === false || text.trim() === '') return items;
     return hxFuzzyRank(items, text, (i) => i.label).map(({ item, ranges }) => ({
       ...item,
