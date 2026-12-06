@@ -77,7 +77,7 @@ export default {
     },
     helixAllow({
       files: [
-        'apps/helix-demo/src/app/pages/desktop/overview/desktop-overview-demo.scss',
+        'apps/helix-demo/src/app/pages/app/overview/desktop-overview-demo.scss',
         'apps/helix-demo/src/app/pages/uikit/dynamicform-json/dynamic-form-json-demo.scss',
         'apps/helix-demo/src/app/shared/source-tabs/source-tabs.scss',
         'projects/app/styles/styles.css',
@@ -99,7 +99,7 @@ export default {
     }),
     helixAllow({
       files: [
-        'apps/helix-demo/src/app/pages/desktop/overview/desktop-overview-demo.scss',
+        'apps/helix-demo/src/app/pages/app/overview/desktop-overview-demo.scss',
         'apps/helix-demo/src/app/pages/uikit/sections/form/form-section.scss',
       ],
       rules: [CONTROL_SELECTOR],

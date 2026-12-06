@@ -3,7 +3,7 @@ import { AG_GRID_MENU_ITEMS } from '../pages/ag-grid/ag-grid-menu-items';
 import { CHARTS_MENU_ITEMS } from '../pages/charts/charts-menu-items';
 import { CODE_MENU_ITEMS } from '../pages/code/code-menu-items';
 import { Dashboard } from '../pages/dashboard/dashboard';
-import { DESKTOP_MENU_ITEMS } from '../pages/desktop/desktop-menu-items';
+import { APP_MENU_ITEMS } from '../pages/app/app-menu-items';
 import { Documentation } from '../pages/documentation/documentation';
 import { PAGES_MENU_ITEMS } from '../pages/pages-menu-items';
 import { UIKIT_MENU_ITEMS } from '../pages/uikit/uikit-menu-items';
@@ -42,12 +42,12 @@ export const DEMO_MENU_MODEL: HelixRouteMenuItem[] = [
     items: helixMenuLinksFrom(CHARTS_MENU_ITEMS, '/charts'),
   },
   {
-    label: 'Desktop',
+    label: 'App',
     icon: 'pi pi-fw pi-desktop',
-    breadcrumb: 'Desktop',
-    path: 'desktop',
-    loadChildren: () => import('../pages/desktop/desktop.routes'),
-    items: helixMenuLinksFrom(DESKTOP_MENU_ITEMS, '/desktop'),
+    breadcrumb: 'App',
+    path: 'app',
+    loadChildren: () => import('../pages/app/app.routes'),
+    items: helixMenuLinksFrom(APP_MENU_ITEMS, '/app'),
   },
   {
     label: 'Code',

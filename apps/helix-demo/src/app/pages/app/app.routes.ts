@@ -2,7 +2,7 @@ import type { Type } from '@angular/core';
 import type { Routes } from '@angular/router';
 import { provideHxSettings } from '@gravionlabs/helix-app';
 import { DesktopComponentsDemo } from './components/desktop-components-demo';
-import { DESKTOP_MENU_ITEMS } from './desktop-menu-items';
+import { APP_MENU_ITEMS } from './app-menu-items';
 import { DesktopOverviewDemo } from './overview/desktop-overview-demo';
 import { SettingsDemo } from './settings/settings-demo';
 
@@ -19,13 +19,11 @@ const PROVIDERS: Record<string, Routes[number]['providers']> = {
 
 export default [
   { path: '', redirectTo: 'overview', pathMatch: 'full' },
-  ...DESKTOP_MENU_ITEMS.filter((item) => item.path != null && COMPONENTS[item.path]).map(
-    (item) => ({
-      path: item.path!,
-      component: COMPONENTS[item.path!],
-      data: { breadcrumb: item.label },
-      providers: PROVIDERS[item.path!],
-    }),
-  ),
+  ...APP_MENU_ITEMS.filter((item) => item.path != null && COMPONENTS[item.path]).map((item) => ({
+    path: item.path!,
+    component: COMPONENTS[item.path!],
+    data: { breadcrumb: item.label },
+    providers: PROVIDERS[item.path!],
+  })),
   { path: '**', redirectTo: '/notfound' },
 ] as Routes;
