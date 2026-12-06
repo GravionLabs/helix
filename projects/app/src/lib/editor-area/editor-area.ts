@@ -128,6 +128,38 @@ export class HxEditorSplitExtent {
 
 let nextAreaId = 0;
 
+/** The actions of the built-in menu entries; the prefix keeps them apart from the app's. */
+const BUILT_IN = {
+  close: 'hx-editor-area:close',
+  closeOthers: 'hx-editor-area:close-others',
+  closeToTheRight: 'hx-editor-area:close-to-the-right',
+  closeAll: 'hx-editor-area:close-all',
+  keepOpen: 'hx-editor-area:keep-open',
+  splitRight: 'hx-editor-area:split-right',
+  splitDown: 'hx-editor-area:split-down',
+} as const;
+
+/** The texts of the built-in entries of the tab menu; `menuLabels` replaces any of them. */
+export interface HxEditorMenuLabels {
+  close: string;
+  closeOthers: string;
+  closeToTheRight: string;
+  closeAll: string;
+  keepOpen: string;
+  splitRight: string;
+  splitDown: string;
+}
+
+const DEFAULT_LABELS: HxEditorMenuLabels = {
+  close: 'Close',
+  closeOthers: 'Close Others',
+  closeToTheRight: 'Close to the Right',
+  closeAll: 'Close All',
+  keepOpen: 'Keep Open',
+  splitRight: 'Split Right',
+  splitDown: 'Split Down',
+};
+
 /** A split of the layout. */
 type Split = Extract<HxEditorLayoutNode, { kind: 'split' }>;
 
@@ -165,11 +197,15 @@ export class HxEditorArea {
 
   /** The label, icon and marks of a tab; the id is the label while this gives none. */
   readonly tabItem = input<(id: string) => HxEditorTabItem>(() => ({}));
-  /** The entries of the context menu of a tab. */
+  /** The entries of the context menu of a tab, after the built-in ones. */
   readonly menu = input<readonly HxTabBarMenuItem[]>([]);
+  /** Replaces the English texts of the built-in entries of the tab menu. */
+  readonly menuLabels = input<Partial<HxEditorMenuLabels>>({});
+  /** Whether the area offers its own entries (close, close others, ..., split) in the tab menu. */
+  readonly builtInMenu = input(true);
   /** The accessible name of each tab strip. */
   readonly ariaLabel = input<string>();
-  /** A menu entry was chosen for the tab `id`. */
+  /** An entry of `menu` was chosen for the tab `id`; the built-in entries are not reported. */
   readonly menuAction = output<{ id: string; action: string }>();
 
   protected readonly content = contentChild(HxEditorTabTemplate);
@@ -178,8 +214,90 @@ export class HxEditorArea {
   private readonly extents = signal<ReadonlyMap<number, number>>(new Map());
   private readonly byId = computed(() => new Map(this.model.groups().map((g) => [g.id, g])));
 
+  /** The menu of each group: the built-in entries, then the app's. An app entry shadows a built-in one of its action. */
+  protected readonly menus = computed(() => {
+    const app = this.menu();
+    const taken = new Set(app.map((entry) => entry.action));
+    const labels = { ...DEFAULT_LABELS, ...this.menuLabels() };
+    const menus = new Map<number, readonly HxTabBarMenuItem[]>();
+    for (const g of this.model.groups()) {
+      const builtIn = this.builtInMenu() ? this.builtInEntries(g, labels) : [];
+      menus.set(g.id, [...builtIn.filter((entry) => !taken.has(entry.action)), ...app]);
+    }
+    return menus;
+  });
+
   protected group(id: number): HxEditorGroup | undefined {
     return this.byId().get(id);
+  }
+
+  protected menuOf(groupId: number): readonly HxTabBarMenuItem[] {
+    return this.menus().get(groupId) ?? this.menu();
+  }
+
+  protected onMenuAction(event: { id: string; action: string }): void {
+    if (!this.menu().some((entry) => entry.action === event.action) && this.runBuiltIn(event)) {
+      return;
+    }
+    this.menuAction.emit(event);
+  }
+
+  private builtInEntries(group: HxEditorGroup, labels: HxEditorMenuLabels): HxTabBarMenuItem[] {
+    const last = group.tabs[group.tabs.length - 1]?.id;
+    const preview = new Set(group.tabs.filter((t) => !t.pinned).map((t) => t.id));
+    const single = group.tabs.length < 2;
+    const entry = (
+      action: string,
+      label: string,
+      extra: Partial<HxTabBarMenuItem> = {},
+    ): HxTabBarMenuItem => ({ action, label, ...extra });
+    return [
+      entry(BUILT_IN.close, labels.close),
+      entry(BUILT_IN.closeOthers, labels.closeOthers, { disabled: single }),
+      // the tab bar takes `disabled` per entry, so the last tab gets a disabled twin
+      entry(BUILT_IN.closeToTheRight, labels.closeToTheRight, {
+        appliesTo: (id) => id !== last,
+      }),
+      entry(BUILT_IN.closeToTheRight, labels.closeToTheRight, {
+        disabled: true,
+        appliesTo: (id) => id === last,
+      }),
+      entry(BUILT_IN.closeAll, labels.closeAll),
+      entry(BUILT_IN.keepOpen, labels.keepOpen, { appliesTo: (id) => preview.has(id) }),
+      entry(BUILT_IN.splitRight, labels.splitRight, { disabled: single }),
+      entry(BUILT_IN.splitDown, labels.splitDown, { disabled: single }),
+    ];
+  }
+
+  private runBuiltIn(event: { id: string; action: string }): boolean {
+    const { id } = event;
+    switch (event.action) {
+      case BUILT_IN.close:
+        this.model.close(id);
+        return true;
+      case BUILT_IN.closeOthers:
+        this.model.closeOthers(id);
+        return true;
+      case BUILT_IN.closeToTheRight:
+        this.model.closeToTheRight(id);
+        return true;
+      case BUILT_IN.closeAll: {
+        const group = this.model.groupOf(id);
+        if (group) this.model.closeAll(group.id);
+        return true;
+      }
+      case BUILT_IN.keepOpen:
+        this.model.pin(id);
+        return true;
+      case BUILT_IN.splitRight:
+        this.model.split(id, 'row');
+        return true;
+      case BUILT_IN.splitDown:
+        this.model.split(id, 'column');
+        return true;
+      default:
+        return false;
+    }
   }
 
   protected barId(groupId: number): string {
