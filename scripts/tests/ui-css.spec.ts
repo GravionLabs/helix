@@ -139,6 +139,7 @@ describe('helix-ui styles', () => {
     ['password', 'password/password.ts'],
     ['select', 'select/select.ts'],
     ['rating', 'rating/rating.ts'],
+    ['shortcut-recorder', 'shortcut-recorder/shortcut-recorder.ts'],
     ['select-button', 'select-button/select-button.ts'],
     ['skeleton', 'skeleton/skeleton.ts'],
     ['slider', 'slider/slider.ts'],

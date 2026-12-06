@@ -12,7 +12,7 @@ One page per component: usage, inputs and outputs, accessibility and tokens. The
 | [Toggle button](toggle-button.md) | `hx-toggle-button` is a two-state button with its own labels, the look of one Select button segment.                                                    |
 | [Select button](select-button.md) | `hx-select-button` is a choice among a few options as a joined group of toggle buttons: native buttons with `aria-pressed` in a `role="group"`.         |
 
-## Form controls (20)
+## Form controls (21)
 
 | Component                                             | Description                                                                                                                                                                                                                                                                                                |
 | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -35,6 +35,7 @@ One page per component: usage, inputs and outputs, accessibility and tokens. The
 | [Time picker](time-picker.md)                         | `hx-time-picker` is a time field that opens a time row (hour, minute, second, AM/PM), or with `[inline]="true"` the row alone.                                                                                                                                                                             |
 | [File upload](file-upload.md)                         | `hx-file-upload` collects files and emits them; there is no HTTP in it, the app uploads.                                                                                                                                                                                                                   |
 | [Rating](rating.md)                                   | `hx-rating` is a star rating.                                                                                                                                                                                                                                                                              |
+| [Shortcut recorder](shortcut-recorder.md)             | `hx-shortcut-recorder` records a keyboard shortcut: press a combination, shown as key caps; a form control.                                                                                                                                                                                                |
 | [Slider](slider.md)                                   | `hx-slider` chooses a number, or with `range` a pair, on a track.                                                                                                                                                                                                                                          |
 
 ## Containers (7)
