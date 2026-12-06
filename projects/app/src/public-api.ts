@@ -1,7 +1,7 @@
 /*
  * Public API Surface of @gravionlabs/helix-app
  *
- * The view contract, the platform switch, the window, the settings and the commands (ADR 0005, ADR 0036). This entry imports
+ * The view contract, the platform switch, the window, the settings, the commands and their shortcuts (ADR 0005, ADR 0036). This entry imports
  * nothing from `@tauri-apps/*` and nothing of the frame components: those are in the secondary entry points
  * `/tauri` and `/frame` of this package.
  */
@@ -18,6 +18,8 @@ export * from './lib/settings/provide-settings';
 export * from './lib/settings/settings-model';
 export * from './lib/settings/settings-registry';
 export * from './lib/settings/settings-view';
+export * from './lib/shortcuts/shortcut-bindings';
+export * from './lib/shortcuts/shortcut-registry';
 export * from './lib/view';
 export * from './lib/view-outlet/view-outlet';
 export * from './lib/window';
