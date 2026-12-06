@@ -2,7 +2,7 @@
 
 - Status: Proposed
 - Date: 2026-12-06
-- Issues: #1409, #1457
+- Issues: #1409, #1457, #1461
 - Supersedes: [ADR 0005](0005-helix-desktop-package.md) in part (package name, the `/tauri` entry, the view contract)
 - Builds on: [ADR 0014](0014-settings-view-in-helix-desktop.md), [ADR 0035](0035-hx-splitter-shared-resize-handle.md)
 
@@ -52,6 +52,14 @@ unbound, a missing key is the default), which the app persists. The pure functio
 `hxFindConflicts`, `hxSanitizeBindings` and `hxAccelerator` are exported with it; labels and the comparison come from
 `hxShortcut` and `hxCanonicalBinding` of helix-ui. `provideHxShortcuts()` installs the one `keydown` listener that
 runs the bound command (`HxShortcutRegistry.handle`); `HxShortcutsOptions` offers `repeat` and a `shouldHandle` veto.
+
+The storage part of helix-app: `HxStorageBackend` keeps one JSON object per key and is the one backend interface of
+the settings store, the layout state and the zoom. It is asynchronous because the Tauri backend is. `read` tells
+`missing` from `damaged` (something is stored, but it is no JSON object), `write` rejects when the document cannot be
+stored, and the optional `watch` reports a change made by someone else. The token `HX_STORAGE_BACKEND` is
+`hxLocalStorageBackend()` in the browser and `hxMemoryStorageBackend()` on the server until the app provides another.
+`hxStorageWriter(backend, key)` orders the writes of one key: one at a time, the last value is written last, and a
+failed write does not stop later ones. `HxTheme` keeps its own `storageKey`.
 
 ### Entry points
 
