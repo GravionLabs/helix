@@ -11,11 +11,10 @@ pnpm add @gravionlabs/helix-tauri
 ```
 
 ```ts
-import { provideHxAppInfo } from "@gravionlabs/helix-app";
-import { providePlatform, provideTauriUpdater, readTauriVersion } from "@gravionlabs/helix-tauri";
+import { providePlatform, provideTauriAppInfo, provideTauriUpdater } from "@gravionlabs/helix-tauri";
 
 bootstrapApplication(App, {
-  providers: [providePlatform(), provideTauriUpdater(), provideHxAppInfo({ version: await readTauriVersion("") })],
+  providers: [providePlatform(), provideTauriUpdater(), provideTauriAppInfo()],
 });
 ```
 
@@ -25,12 +24,35 @@ Required: `@angular/core` and `@angular/common` (`>=22`), `@gravionlabs/helix-ap
 
 The updater needs no JS plugin: `provideTauriUpdater()` calls the commands of `tauri-plugin-helix`, so the app registers that plugin (see [the plugin](#the-crate-tauri-plugin-helix)) and may remove `@tauri-apps/plugin-updater` and `@tauri-apps/plugin-process`.
 
+## Version and channel
+
+`provideTauriAppInfo({ channel?, fallbackVersion? })` provides `HX_APP_INFO` of [helix-app](HELIX-APP.md#update-service-and-app-info). An app initializer reads `getVersion()` and `getIdentifier()`, and Angular waits for it before the first render, so the app does not have to read them before `bootstrapApplication`. `core:default` includes both permissions.
+
+- The channel is `channel` when given; else `rc` when the bundle identifier ends in `.rc` or the version is an `-rc` one; else `stable`.
+- Outside Tauri, or when a call fails, the version is `fallbackVersion` (default empty) and the channel `stable` (a given `channel` still wins). Outside Tauri no `@tauri-apps/*` module is loaded.
+
+Provider order matters: initializers run in the order of their providers, and until this one has finished the info is the fallback. An initializer of the app that calls `HxUpdateService.start()` comes **after** `provideTauriAppInfo()`, otherwise an RC build would be seen as `stable` and check for updates:
+
+```ts
+bootstrapApplication(App, {
+  providers: [
+    provideTauriUpdater(),
+    provideTauriAppInfo(),
+    provideAppInitializer(() => {
+      void inject(HxUpdateService).start();
+    }),
+  ],
+});
+```
+
 ## API
 
 | Export                                                               | Purpose                                                                                                           |
 | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `providePlatform()`, `detectHxOs()`                                  | Set `data-platform` on the root element to `macos`, `windows`, `linux`, `ios`, `android`, or `web` outside Tauri. |
+| `provideTauriAppInfo(options?)`                                      | `HX_APP_INFO` from the running app, see [Version and channel](#version-and-channel).                              |
 | `readTauriVersion(fallback)`                                         | The version of the running app; `fallback` outside Tauri.                                                         |
+| `readTauriIdentifier(fallback)`                                      | The bundle identifier of the running app; `fallback` outside Tauri.                                               |
 | `provideHxTauriZoom()`, `tauriZoomBackend()`, `defaultZoomBackend()` | `HxZoom` of [helix-app](HELIX-APP.md) zooms the webview, see [Zoom](#zoom).                                       |
 | `provideTauriUpdater()`                                              | Let `HxUpdateService` of [helix-app](HELIX-APP.md#update-service-and-app-info) update the app through Tauri.      |
 | `tauriUpdateBackend()`, `defaultUpdateBackend()`                     | The `HxUpdateBackend` on the Tauri plugins; the one for the current environment.                                  |
