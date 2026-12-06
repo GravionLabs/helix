@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { HxPaletteRegistry } from '@gravionlabs/helix-app';
+import { HxPaletteRegistry, HxShortcutRegistry, provideHxShortcuts } from '@gravionlabs/helix-app';
 import { provideHighlightOptions } from 'ngx-highlightjs';
 import { CommandsDemo } from './commands-demo';
 
@@ -24,6 +24,7 @@ describe('CommandsDemo', () => {
     ] as unknown as DOMRectList);
     TestBed.configureTestingModule({
       providers: [
+        provideHxShortcuts(),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHighlightOptions({
@@ -71,5 +72,43 @@ describe('CommandsDemo', () => {
     await render();
     expect(row('Installation')).toBeDefined();
     expect(row('Save file')).toBeUndefined();
+  });
+
+  it('shows the same caps in the tooltip as in the palette row', async () => {
+    document.documentElement.setAttribute('data-platform', 'linux');
+    const save = root.querySelector<HTMLElement>('#demo\\.save')!;
+    save.dispatchEvent(new Event('mouseenter'));
+    save.dispatchEvent(new Event('focus'));
+    await render();
+    const tip = [...document.querySelectorAll('[role="tooltip"] kbd')].map((k) =>
+      k.textContent?.trim(),
+    );
+    TestBed.inject(HxPaletteRegistry).open();
+    await render();
+    const rowCaps = [...(row('Save file')?.querySelectorAll('hx-kbd kbd') ?? [])].map((k) =>
+      k.textContent?.trim(),
+    );
+    expect(rowCaps).toEqual(['Ctrl', 'S']);
+    expect(tip).toEqual(rowCaps);
+    expect(save.getAttribute('aria-keyshortcuts')).toBe(
+      TestBed.inject(HxShortcutRegistry).ariaOf('demo.save'),
+    );
+    document.documentElement.removeAttribute('data-platform');
+  });
+
+  it('runs a command on its binding and opens the palette on Mod+Shift+P', async () => {
+    document.documentElement.setAttribute('data-platform', 'linux');
+    const key = (init: KeyboardEventInit) =>
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }),
+      );
+    key({ key: 's', ctrlKey: true });
+    await render();
+    expect(root.querySelector('.last-run')?.textContent).toContain('Save file');
+
+    key({ key: 'P', ctrlKey: true, shiftKey: true });
+    await render();
+    expect(TestBed.inject(HxPaletteRegistry).isOpen()).toBe(true);
+    document.documentElement.removeAttribute('data-platform');
   });
 });

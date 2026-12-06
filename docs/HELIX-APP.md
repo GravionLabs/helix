@@ -397,6 +397,23 @@ A button shows the current binding in its tooltip:
 >
 ```
 
+### Showing a shortcut
+
+Wherever a command appears, its current binding appears with it. All of these read the effective binding, so an override changes them without a reload.
+
+- **Palette:** `hx-command-palette` passes `keysOf(command.id)` as `keys` of each row, so a bound command ends with key caps and an unbound one has none. Items of a mode you register yourself set `keys` themselves.
+- **Tooltip:** `[hxTooltipShortcut]="shortcuts.keysOf(id)"` on a button with `hx-tooltip` (the example above).
+- **`aria-keyshortcuts`:** `[attr.aria-keyshortcuts]="shortcuts.ariaOf(id) || null"`; the tooltip only shows the caps.
+- **Menu:** `HxMenuItem.shortcut` takes the binding spec, so feed it from `bindingOf(id)`:
+
+```ts
+const items = computed<HxMenuItem[]>(() => [
+  { id: "search", label: "Search", shortcut: shortcuts.bindingOf("search") || undefined },
+]);
+```
+
+The demo page "Commands" binds its commands by default, shows the caps in the palette and in tooltips, and opens the palette with `Mod+Shift+P`.
+
 The pure functions behind the service are exported too:
 
 - `hxEffectiveBindings(defaults, overrides)`: the binding per id of `defaults`; an override replaces the default, `''` removes it.

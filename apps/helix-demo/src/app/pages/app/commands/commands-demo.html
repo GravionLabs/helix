@@ -20,6 +20,22 @@
     </label>
   </p>
 
+  <p class="buttons">
+    @for (b of buttons; track b.id) {
+      <button
+        hx-button
+        type="button"
+        [id]="b.id"
+        [hx-tooltip]="b.title"
+        [hxTooltipShortcut]="shortcuts.keysOf(b.id)"
+        [attr.aria-keyshortcuts]="shortcuts.ariaOf(b.id) || null"
+        (click)="run(b.id)"
+      >
+        {{ b.title }}
+      </button>
+    }
+  </p>
+
   <p>
     Last command run: <code class="last-run">{{ lastRun() }}</code>
   </p>
