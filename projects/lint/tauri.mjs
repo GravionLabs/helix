@@ -1,0 +1,81 @@
+// The Tauri config check of the Helix lint preset: the settings docs/HELIX-DESKTOP.md asks for.
+// Plain ESM, Node built-ins only: the entry imports neither eslint nor stylelint.
+
+/** Minimum width of the main window, equal to `HX_WINDOW_MIN_WIDTH` of `projects/app/src/lib/window.ts`. */
+export const MIN_WINDOW_WIDTH = 720;
+/** Minimum height of the main window, equal to `HX_WINDOW_MIN_HEIGHT` of `projects/app/src/lib/window.ts`. */
+export const MIN_WINDOW_HEIGHT = 480;
+
+/** The rule ids of the check. */
+export const TAURI_RULES = [
+  "tauri/csp",
+  "tauri/style-src",
+  "tauri/window-min-size",
+];
+
+/**
+ * @typedef {{ rule: string, key: string, message: string }} TauriFinding
+ */
+
+const isSet = (value) => value !== undefined && value !== null;
+
+/**
+ * Checks a parsed `tauri.conf.json`.
+ *
+ * @param {unknown} config
+ * @returns {TauriFinding[]}
+ */
+export function checkTauriConfig(config) {
+  /** @type {TauriFinding[]} */
+  const findings = [];
+  const app = /** @type {any} */ (config)?.app;
+  const security = app?.security;
+
+  for (const name of ["csp", "devCsp"]) {
+    if (!isSet(security?.[name])) {
+      findings.push({
+        rule: "tauri/csp",
+        key: `app.security.${name}`,
+        message: `\`app.security.${name}\` is ${security?.[name] === null ? "null" : "missing"}; set a policy.`,
+      });
+    }
+  }
+
+  const disabled = security?.dangerousDisableAssetCspModification;
+  if (!Array.isArray(disabled) || !disabled.includes("style-src")) {
+    findings.push({
+      rule: "tauri/style-src",
+      key: "app.security.dangerousDisableAssetCspModification",
+      message:
+        '`app.security.dangerousDisableAssetCspModification` must be a list that holds "style-src".',
+    });
+  }
+
+  const windows = Array.isArray(app?.windows) ? app.windows : [];
+  const index = windows.findIndex(
+    (w) => w && (w.label === undefined || w.label === "main"),
+  );
+  if (index < 0) {
+    findings.push({
+      rule: "tauri/window-min-size",
+      key: "app.windows",
+      message:
+        '`app.windows` has no main window (label "main" or without a label).',
+    });
+  } else {
+    for (const [name, min] of [
+      ["minWidth", MIN_WINDOW_WIDTH],
+      ["minHeight", MIN_WINDOW_HEIGHT],
+    ]) {
+      const value = windows[index][name];
+      if (typeof value !== "number" || !(value >= min)) {
+        findings.push({
+          rule: "tauri/window-min-size",
+          key: `app.windows[${index}].${name}`,
+          message: `\`app.windows[${index}].${name}\` is ${value === undefined ? "missing" : value}; the minimum is ${min}.`,
+        });
+      }
+    }
+  }
+  return findings;
+}

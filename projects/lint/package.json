@@ -19,6 +19,9 @@
   "publishConfig": {
     "access": "public"
   },
+  "bin": {
+    "helix-lint": "./bin/helix-lint.mjs"
+  },
   "peerDependencies": {
     "@angular-eslint/template-parser": "^22",
     "eslint": "^10",
@@ -27,12 +30,15 @@
   "exports": {
     "./stylelint": "./stylelint.mjs",
     "./eslint": "./eslint.mjs",
+    "./tauri": "./tauri.mjs",
     "./package.json": "./package.json"
   },
   "files": [
     "stylelint.mjs",
     "eslint.mjs",
     "allow.mjs",
+    "tauri.mjs",
+    "bin",
     "rules",
     "README.md",
     "LICENSE.md"
