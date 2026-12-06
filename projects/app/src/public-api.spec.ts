@@ -17,6 +17,7 @@ describe('@gravionlabs/helix-app', () => {
       'HX_SETTINGS_GROUP_GENERAL',
       'HX_SETTINGS_PAGE_APPEARANCE',
       'HX_STORAGE_BACKEND',
+      'HX_UPDATE_AUTO_CHECK',
       'HX_UPDATE_BACKEND',
       'HX_UPDATE_BEFORE_INSTALL',
       'HX_UPDATE_CURRENT_MS',
