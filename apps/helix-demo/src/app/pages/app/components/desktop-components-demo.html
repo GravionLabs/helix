@@ -21,16 +21,11 @@
   <div style="padding: 1rem">
     <p>
       Selected: {{ activeId() }}. Last: {{ last() }}. Sidebar
-      {{ expanded() ?
-      'open' : 'collapsed'
-
-
-
-
-
-
-
-      }}.
+      @if (expanded()) {
+        open.
+      } @else {
+        collapsed.
+      }
     </p>
     <button type="button" (click)="expanded.set(!expanded())">Toggle sidebar</button>
   </div>
