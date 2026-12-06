@@ -27,18 +27,19 @@ Optional, for the updater only: `@tauri-apps/plugin-updater` and `@tauri-apps/pl
 
 ## API
 
-| Export                                                           | Purpose                                                                                                           |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `providePlatform()`, `detectHxOs()`                              | Set `data-platform` on the root element to `macos`, `windows`, `linux`, `ios`, `android`, or `web` outside Tauri. |
-| `readTauriVersion(fallback)`                                     | The version of the running app; `fallback` outside Tauri.                                                         |
-| `provideTauriUpdater()`                                          | Let `HxUpdateService` of [helix-app](HELIX-APP.md#update-service-and-app-info) update the app through Tauri.      |
-| `tauriUpdateBackend()`, `defaultUpdateBackend()`                 | The `HxUpdateBackend` on the Tauri plugins; the one for the current environment.                                  |
-| `isTauri()`                                                      | Whether the app runs inside a Tauri webview.                                                                      |
-| `HX_IPC_INVOKE`, `HX_IPC_LISTEN`, `HX_IPC_CHANNEL`               | Call commands, listen to events and open channels, see [IPC](#ipc).                                               |
-| `provideHxIpc({ sample?, expose? })`, `hxSampleBackend(options)` | Choose the IPC: Tauri, or sample answers in a browser, see [Browser sample](#browser-sample).                     |
-| `eventSignal(event, options?)`                                   | The last payload of a backend event as a signal, see [Events as a signal](#events-as-a-signal).                   |
-| `HxCommandError`, `isHxCommandError()`                           | A failed command.                                                                                                 |
-| `HELIX_TAURI_VERSION`                                            | The version of the package.                                                                                       |
+| Export                                                               | Purpose                                                                                                           |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `providePlatform()`, `detectHxOs()`                                  | Set `data-platform` on the root element to `macos`, `windows`, `linux`, `ios`, `android`, or `web` outside Tauri. |
+| `readTauriVersion(fallback)`                                         | The version of the running app; `fallback` outside Tauri.                                                         |
+| `provideHxTauriZoom()`, `tauriZoomBackend()`, `defaultZoomBackend()` | `HxZoom` of [helix-app](HELIX-APP.md) zooms the webview, see [Zoom](#zoom).                                       |
+| `provideTauriUpdater()`                                              | Let `HxUpdateService` of [helix-app](HELIX-APP.md#update-service-and-app-info) update the app through Tauri.      |
+| `tauriUpdateBackend()`, `defaultUpdateBackend()`                     | The `HxUpdateBackend` on the Tauri plugins; the one for the current environment.                                  |
+| `isTauri()`                                                          | Whether the app runs inside a Tauri webview.                                                                      |
+| `HX_IPC_INVOKE`, `HX_IPC_LISTEN`, `HX_IPC_CHANNEL`                   | Call commands, listen to events and open channels, see [IPC](#ipc).                                               |
+| `provideHxIpc({ sample?, expose? })`, `hxSampleBackend(options)`     | Choose the IPC: Tauri, or sample answers in a browser, see [Browser sample](#browser-sample).                     |
+| `eventSignal(event, options?)`                                       | The last payload of a backend event as a signal, see [Events as a signal](#events-as-a-signal).                   |
+| `HxCommandError`, `isHxCommandError()`                               | A failed command.                                                                                                 |
+| `HELIX_TAURI_VERSION`                                                | The version of the package.                                                                                       |
 
 Without `provideTauriUpdater()` the update service uses `noopUpdateBackend` and never finds an update.
 
@@ -204,6 +205,26 @@ mock.answer("download", (args: { onEvent: HxIpcRegistryChannel<number> }) => {
 ```
 
 `HxIpcRegistry` of the main entry is the class under `HxIpcMock`; it is internal, for other fake backends.
+
+## Zoom
+
+`provideHxTauriZoom()` makes the zoom of `HxZoom` the zoom of the webview, as the zoom of the browser: sharper than a CSS zoom and without layout side effects. Inside Tauri it provides `HX_ZOOM_BACKEND` as `tauriZoomBackend()`, which calls `getCurrentWebview().setZoom(percent / 100)` (the module is loaded on first use). Outside Tauri the CSS backend stays and no `@tauri-apps/*` module is loaded.
+
+```ts
+bootstrapApplication(App, { providers: [provideHxTauriZoom()] });
+```
+
+The webview needs a permission in `src-tauri/capabilities/default.json`; `core:default` does not include it:
+
+```json
+{
+  "identifier": "default",
+  "windows": ["main"],
+  "permissions": ["core:default", "core:webview:allow-set-webview-zoom"]
+}
+```
+
+Without it `apply` rejects with the message of Tauri, and `HxZoom` reports it.
 
 ## Content security policy
 

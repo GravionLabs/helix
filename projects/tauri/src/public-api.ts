@@ -28,3 +28,4 @@ export {
 export * from './lib/platform';
 export * from './lib/update-backend';
 export * from './lib/version';
+export * from './lib/zoom-backend';
