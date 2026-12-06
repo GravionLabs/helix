@@ -1,6 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { type HxShortcut, hxShortcut } from '@gravionlabs/helix-ui';
-import { HxCommandRegistry } from '../commands/command-registry';
+import { type HxCommand, HxCommandRegistry } from '../commands/command-registry';
 import { type HxBindings, hxEffectiveBindings, hxFindConflicts } from './shortcut-bindings';
 
 const NONE: readonly string[] = Object.freeze([]);
@@ -35,6 +35,43 @@ export class HxShortcutRegistry {
 
   /** Resolved shortcuts by binding, so `keysOf` returns the same array while a binding is unchanged. */
   private readonly resolved = new Map<string, HxShortcut | null>();
+
+  /** The commands with a valid binding in registration order, with the parsed binding (once per change). */
+  private readonly matchers = computed(() => {
+    const bindings = this.bindings();
+    const parsed = new Map<string, HxShortcut | null>();
+    const result: { command: HxCommand; shortcut: HxShortcut }[] = [];
+    for (const command of this.commands.commands()) {
+      const binding = bindings[command.id] ?? '';
+      if (binding === '') continue;
+      if (!parsed.has(binding)) parsed.set(binding, parse(binding));
+      const shortcut = parsed.get(binding);
+      if (shortcut) result.push({ command, shortcut });
+    }
+    return result;
+  });
+
+  /**
+   * The enabled command whose effective binding matches the event. With a conflict the command registered first
+   * wins; a disabled command is skipped, so the next one on the binding can match.
+   */
+  commandFor(event: KeyboardEvent): HxCommand | undefined {
+    return this.matchers().find(
+      ({ command, shortcut }) => (command.enabled?.() ?? true) && shortcut.matches(event),
+    )?.command;
+  }
+
+  /**
+   * Runs the command bound to the event, calls `preventDefault()` and returns `true`; without one it does
+   * nothing and returns `false`. For an app that dispatches key events itself; `provideHxShortcuts` adds the
+   * rules for text fields, repeats and a veto.
+   */
+  handle(event: KeyboardEvent): boolean {
+    const command = this.commandFor(event);
+    if (!command || !this.commands.execute(command.id)) return false;
+    event.preventDefault();
+    return true;
+  }
 
   /** The effective binding of the command; `''` when it has none or is not registered. */
   bindingOf(id: string): string {
