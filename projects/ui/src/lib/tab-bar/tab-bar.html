@@ -42,7 +42,18 @@
         @if (tab.group) {
           <span class="hx-tab-bar-group">{{ tab.group }} /</span>
         }
+        @if (tab.icon) {
+          <span class="hx-tab-bar-icon" [class]="tab.icon" aria-hidden="true"></span>
+        }
         <span class="hx-tab-bar-label">{{ tab.label }}</span>
+        @if (tab.note) {
+          <span
+            class="hx-tab-bar-note"
+            role="img"
+            [attr.aria-label]="tab.note"
+            [title]="tab.note"
+          ></span>
+        }
         @if (tab.unread) {
           <span class="hx-tab-bar-unread" aria-hidden="true"></span>
         }

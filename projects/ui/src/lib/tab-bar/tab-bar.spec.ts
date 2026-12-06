@@ -11,6 +11,7 @@ import { HxTabBar, type HxTabBarItem, type HxTabBarMenuItem } from './tab-bar';
       ariaLabel="Editors"
       allTabsButton
       [modifiedLabel]="dotLabel()"
+      [unreadLabel]="unreadText()"
       [missingTitle]="missingText()"
       [tabs]="left()"
       [(value)]="active"
@@ -36,6 +37,7 @@ import { HxTabBar, type HxTabBarItem, type HxTabBarMenuItem } from './tab-bar';
 class Host {
   log: string[] = [];
   dotLabel = signal('Unsaved changes');
+  unreadText = signal('Unread');
   missingText = signal('File missing');
   active = signal<string | null>('b');
   left = signal<HxTabBarItem[]>([
@@ -164,8 +166,33 @@ describe('HxTabBar', () => {
         'ws / beta',
         'gamma',
         'delta, needs attention',
-        'epsilon',
+        'epsilon, Unread',
       ]);
+    });
+
+    it('draws an icon before the label and a note after it, both part of the tab', async () => {
+      host.left.set([
+        { id: 'a', label: 'one', icon: 'pi pi-file' },
+        { id: 'b', label: 'two', note: 'Controlled elsewhere', unread: true },
+      ]);
+      await settle();
+      const [one, two] = tabs();
+      const icon = one.querySelector('.hx-tab-bar-icon');
+      expect(icon?.classList.contains('pi-file')).toBe(true);
+      expect(icon?.getAttribute('aria-hidden')).toBe('true');
+      expect(icon?.nextElementSibling?.classList.contains('hx-tab-bar-label')).toBe(true);
+      expect(two.querySelector('.hx-tab-bar-icon')).toBeNull();
+      const note = two.querySelector('.hx-tab-bar-note');
+      expect(note?.getAttribute('role')).toBe('img');
+      expect(note?.getAttribute('aria-label')).toBe('Controlled elsewhere');
+      expect(note?.getAttribute('title')).toBe('Controlled elsewhere');
+      expect(two.getAttribute('aria-label')).toBe('two, Controlled elsewhere, Unread');
+    });
+
+    it('names an unread tab with the text of unreadLabel', async () => {
+      host.unreadText.set('Ungelesen');
+      await settle();
+      expect(tabs()[4].getAttribute('aria-label')).toBe('epsilon, Ungelesen');
     });
 
     it('names the close button with the group so equal labels differ', async () => {
@@ -226,7 +253,7 @@ describe('HxTabBar', () => {
       const other = tabs()[2];
       expect(other.classList.contains('hx-tab-bar-tab-attention')).toBe(true);
       expect(other.querySelector('.hx-tab-bar-unread')).not.toBeNull();
-      expect(other.getAttribute('aria-label')).toBe('gamma, needs attention');
+      expect(other.getAttribute('aria-label')).toBe('gamma, needs attention, Unread');
       (other.querySelector('.hx-tab-bar-close') as HTMLElement).click();
       expect(host.log).toContain('closed:c');
     });
