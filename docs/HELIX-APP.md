@@ -580,6 +580,78 @@ writer.pending(); // true while a write is queued or running
 await writer.flush(); // resolves when nothing is queued or running
 ```
 
+## Settings store
+
+`HxSettingsStore<T>` keeps the settings of an app as signals and stores them as one document of a [storage backend](#storage-backends). The app declares the type, the defaults, a `sanitize` function and a token; loading and the order of the writes are handled by the store.
+
+```ts
+interface Settings {
+  theme: "light" | "dark";
+  fontSize: number;
+}
+
+export const AppSettings = new InjectionToken<HxSettingsStore<Settings>>("AppSettings");
+
+function sanitize(raw: unknown, defaults: Settings): Settings {
+  const value = (raw ?? {}) as Partial<Settings>;
+  return {
+    theme: value.theme === "light" || value.theme === "dark" ? value.theme : defaults.theme,
+    fontSize: typeof value.fontSize === "number" ? value.fontSize : defaults.fontSize,
+  };
+}
+
+// in the application config, not in a route: the store is loaded in an app initializer, before the first render
+providers: [
+  provideHxSettingsStore({
+    token: AppSettings,
+    defaults: { theme: "light", fontSize: 14 },
+    sanitize,
+  }),
+];
+```
+
+| Option     | What it is                                                                                                                                                                               |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `token`    | The app's `InjectionToken<HxSettingsStore<T>>`. One injector can hold several stores, each with its own token and `key`.                                                                 |
+| `defaults` | The settings while nothing is stored.                                                                                                                                                    |
+| `sanitize` | `(raw, defaults) => T`: makes valid settings of a stored document, of every change, and of `undefined` when nothing is stored.                                                           |
+| `key`      | The key of the document in the backend, by default `'settings'`.                                                                                                                         |
+| `backend`  | By default `HX_STORAGE_BACKEND`.                                                                                                                                                         |
+| `legacy`   | `() => unknown`: reads the settings from an older place. Called once, when nothing is stored at the start; what it returns (not `null` or `undefined`) is sanitized and written at once. |
+
+- Read: `value()` is the whole object, `select(key)` a signal of one key. `loaded()` is true once the stored values are in.
+- Write: `set(key, value)` and `update(patch)` change the signals at once and queue one write of the whole object. A value that is already set writes nothing. `flush()` resolves when everything is written.
+- `error()` is what the last read or write failed with, `null` after a later one succeeded. A failed write keeps the new value in the signals.
+- A change from outside (`watch` of the backend) updates the signals and writes nothing. It is read after pending writes have ended.
+- `damaged()`: the stored document is no JSON object. The store does not overwrite it, so the user can repair it; changes apply in memory only. Damaged at the start: the defaults are used, and nothing is written until the app restarts, so `damaged()` stays true. Damaged later by a change from outside: the signals stay, and the next valid change from outside clears `damaged()` and allows writing again.
+- A document that cannot be read is not overwritten either: after a failed read nothing is written until a change from outside is read successfully or the app restarts.
+
+With a page of the settings view:
+
+```ts
+const settings = inject(AppSettings);
+
+inject(HxSettingsRegistry).registerPage({
+  id: "editor",
+  group: HX_SETTINGS_GROUP_GENERAL,
+  title: "Editor",
+  sections: () => [
+    {
+      id: "text",
+      items: [
+        {
+          id: "font-size",
+          kind: "number",
+          label: "Font size",
+          get: settings.select("fontSize"),
+          set: (value) => settings.set("fontSize", value),
+        },
+      ],
+    },
+  ],
+});
+```
+
 ## Editor area
 
 The tabs of an editor window, in groups that sit beside or below each other. `HxEditorTabs` is the model (it owns the tabs, the groups and the layout), `hx-editor-area` renders it. The shell has no tab logic: put `hx-editor-area` in its main area. Both are in the main entry.

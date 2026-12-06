@@ -32,6 +32,7 @@ describe('@gravionlabs/helix-app', () => {
       'HxPaletteRegistry',
       'HxSettingItemTemplate',
       'HxSettingsRegistry',
+      'HxSettingsStore',
       'HxSettingsView',
       'HxShortcutRegistry',
       'HxUpdateService',
@@ -63,6 +64,7 @@ describe('@gravionlabs/helix-app', () => {
       'provideHxCommandPalette',
       'provideHxEditorTabs',
       'provideHxSettings',
+      'provideHxSettingsStore',
       'provideHxShortcuts',
       'setHxPlatform',
     ]);
