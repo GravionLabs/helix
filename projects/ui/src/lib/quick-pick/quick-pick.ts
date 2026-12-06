@@ -165,7 +165,8 @@ export class HxQuickPick {
       const query = this.query();
       const rows = this.rows();
       untracked(() => {
-        const changed = query !== this.lastQuery;
+        // the first run keeps an `active` the host bound up front
+        const changed = this.lastQuery !== undefined && query !== this.lastQuery;
         this.lastQuery = query;
         const current = this.active();
         const kept = current !== undefined && rows.some((r) => r.item.id === current);

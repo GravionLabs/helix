@@ -23,8 +23,7 @@
     (mousedown)="$event.preventDefault()"
   >
     @for (section of sections(); track $index) {
-      @if (section.heading !==
-    undefined) {
+      @if (section.heading !== undefined) {
         <div class="hx-quick-pick-group" role="group" [attr.aria-labelledby]="section.headingId">
           <div class="hx-quick-pick-heading" [id]="section.headingId">
             {{ section.heading }}

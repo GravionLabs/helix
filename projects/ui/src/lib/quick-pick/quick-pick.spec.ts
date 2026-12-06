@@ -76,6 +76,18 @@ describe('HxQuickPick', () => {
     await fixture.whenStable();
   });
 
+  it('keeps an `active` the host bound before the first render', async () => {
+    const f = TestBed.createComponent(Host);
+    f.componentInstance.active.set('theme');
+    await f.whenStable();
+    const input = (f.nativeElement as HTMLElement).querySelector('input')!;
+    const opt = (f.nativeElement as HTMLElement).querySelector(
+      `[id="${input.getAttribute('aria-activedescendant')}"]`,
+    );
+    expect(f.componentInstance.active()).toBe('theme');
+    expect(opt?.textContent).toContain('Toggle theme');
+  });
+
   it('shows the items under group headings with an empty query, nothing marked', () => {
     const groups = [...el().querySelectorAll<HTMLElement>('[role=group]')];
     expect(groups.map((g) => g.getAttribute('aria-labelledby')).every(Boolean)).toBe(true);
