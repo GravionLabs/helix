@@ -1,0 +1,27 @@
+<app-source-tabs library="helix-tauri" directory="tauri/ipc" componentName="ipc-demo">
+  <h2>IPC</h2>
+  <p>
+    <code>HX_IPC_INVOKE</code> and <code>eventSignal</code> of
+    <code>&#64;gravionlabs/helix-tauri</code>. The browser has no Tauri: the route provides
+    <code>provideHxIpc({{ '{' }} sample {{ '}' }})</code>, so the commands answer from a sample
+    backend.
+  </p>
+
+  <h3>A command that answers</h3>
+  <p>
+    <button hx-button type="button" id="greet" (click)="greet()">Call greet</button>
+    Answer: <code id="answer">{{ answer() ?? '—' }}</code>
+  </p>
+
+  <h3>A command that fails</h3>
+  <p>
+    <button hx-button type="button" id="fail" (click)="fail()">Call open-project</button>
+    Error code: <code id="error-code">{{ errorCode() ?? '—' }}</code>
+  </p>
+
+  <h3>An event</h3>
+  <p>
+    <button hx-button type="button" id="emit" (click)="emit()">Emit demo:tick</button>
+    Last value: <code id="tick">{{ tick() ?? '—' }}</code>
+  </p>
+</app-source-tabs>

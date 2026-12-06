@@ -18,7 +18,8 @@ describe('DEMO_MENU_MODEL charts group', () => {
     expect(labels.indexOf('Charts')).toBe(labels.indexOf('AG Grid') + 1);
     expect(labels.indexOf('App')).toBe(labels.indexOf('Charts') + 1);
     expect(labels.indexOf('Code')).toBe(labels.indexOf('App') + 1);
-    expect(labels.indexOf('Pages')).toBe(labels.indexOf('Code') + 1);
+    expect(labels.indexOf('Tauri')).toBe(labels.indexOf('Code') + 1);
+    expect(labels.indexOf('Pages')).toBe(labels.indexOf('Tauri') + 1);
   });
 
   it('links one item per chart type under /charts', () => {
@@ -126,6 +127,7 @@ describe('DEMO_MENU_MODEL AG Grid group', () => {
       'Charts',
       'App',
       'Code',
+      'Tauri',
       'Pages',
       'Resources',
     ]);
@@ -192,6 +194,14 @@ describe('lazy group routes', () => {
     const loaded = (await group('Charts')?.loadChildren?.()) as { default: unknown };
     expect(loaded.default).toBe(chartsRoutes);
     expect(chartsRoutes.find((r) => r.path === 'line')?.component).toBe(LineChartDemo);
+  });
+});
+
+describe('DEMO_MENU_MODEL tauri group', () => {
+  it('lists the IPC page under /tauri', () => {
+    const group = DEMO_MENU_MODEL.find((item) => item.label === 'Tauri');
+    expect(group?.path).toBe('tauri');
+    expect(group?.items?.map((i) => [i.label, i.routerLink])).toEqual([['IPC', ['/tauri/ipc']]]);
   });
 });
 

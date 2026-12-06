@@ -24,6 +24,7 @@ const LIBRARIES = [
   'helix-zod',
   'helix-app',
   'helix-code',
+  'helix-tauri',
 ];
 
 function* htmlFiles(dir: string): Generator<string> {
