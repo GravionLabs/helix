@@ -11,14 +11,14 @@
           [tabs]="items(g)"
           [value]="g.activeId"
           [groupId]="barId(g.id)"
-          [menu]="menu()"
+          [menu]="menuOf(g.id)"
           [ariaLabel]="ariaLabel()"
           (valueChange)="choose($event ?? '')"
           (closed)="model.close($event)"
           (pinned)="model.pin($event)"
           (moved)="move(g.id, $event)"
           (received)="receive(g.id, $event)"
-          (menuAction)="menuAction.emit($event)"
+          (menuAction)="onMenuAction($event)"
         />
         <div class="hx-editor-group-content">
           @if (g.activeId === null) {
