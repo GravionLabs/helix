@@ -1,5 +1,4 @@
 import { InjectionToken, type Provider } from '@angular/core';
-import { isTauri } from './update-backend';
 
 /** `stable`, or `rc` for a release candidate. */
 export type HxChannel = 'stable' | 'rc';
@@ -25,15 +24,4 @@ export function provideHxAppInfo(info: { version: string; channel?: HxChannel })
     provide: HX_APP_INFO,
     useValue: { version: info.version, channel: info.channel ?? channelOfVersion(info.version) },
   };
-}
-
-/** Read the version from Tauri (`getVersion`); outside Tauri it resolves to `fallback`. */
-export async function readTauriVersion(fallback = ''): Promise<string> {
-  if (!isTauri()) return fallback;
-  try {
-    const { getVersion } = await import('@tauri-apps/api/app');
-    return await getVersion();
-  } catch {
-    return fallback;
-  }
 }

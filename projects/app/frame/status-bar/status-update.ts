@@ -1,8 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { getHxPlatform, getHxPlatformKind } from '@gravionlabs/helix-app';
-import { HxStatusItem, HxStatusPopover, type HxStatusTone } from '@gravionlabs/helix-app/frame';
-import { HxUpdateService } from './update.service';
+import { getHxPlatform, getHxPlatformKind, HxUpdateService } from '@gravionlabs/helix-app';
+import { HxStatusItem, HxStatusPopover, type HxStatusTone } from './status-item';
 
 /**
  * The update state as a status item; the version, the notes and "Install and restart" are in its popover.

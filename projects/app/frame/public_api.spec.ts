@@ -9,9 +9,11 @@ describe('@gravionlabs/helix-app/frame', () => {
       'HxAppToolbar',
       'HxBottomBar',
       'HxMobileShell',
+      'HxStatusAppVersion',
       'HxStatusBar',
       'HxStatusItem',
       'HxStatusPopover',
+      'HxStatusUpdate',
       'HxStatusVersion',
       'HxStatusZoom',
     ]);
