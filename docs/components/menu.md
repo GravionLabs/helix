@@ -10,17 +10,18 @@
 <hx-menu [model]="items" ariaLabel="Account" />
 ```
 
-| Input / output | Type           | Default | Description                                                                                                      |
-| -------------- | -------------- | ------- | ---------------------------------------------------------------------------------------------------------------- |
-| `model`        | `HxMenuItem[]` | `[]`    | The entries: label, icon, `routerLink`, `url`, `command`, `disabled`, `separator`, `badge`, `shortcut`, `items`. |
-| `popup`        | `boolean`      | `false` | Open in an overlay with `toggle(event)` / `show(event)`; otherwise inline.                                       |
-| `ariaLabel`    | `string`       |         | Name of the menu.                                                                                                |
-| `(triggered)`  | `HxMenuItem`   |         | An item was activated (after its `command`).                                                                     |
+| Input / output | Type           | Default | Description                                                                                                                |
+| -------------- | -------------- | ------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `model`        | `HxMenuItem[]` | `[]`    | The entries: label, icon, `routerLink`, `url`, `command`, `disabled`, `separator`, `badge`, `shortcut`, `active`, `items`. |
+| `popup`        | `boolean`      | `false` | Open in an overlay with `toggle(event)` / `show(event)`; otherwise inline.                                                 |
+| `ariaLabel`    | `string`       |         | Name of the menu.                                                                                                          |
+| `(triggered)`  | `HxMenuItem`   |         | An item was activated (after its `command`).                                                                               |
 
 `toggle(event)`, `show(event)` and `hide()` control a popup; it opens at the element of the event.
 
 - **Items:** an item at the first level that has `items` and no action of its own is a group heading above its
   children; deeper levels open as submenus. A disabled item runs nothing; a hidden one (`visible: false`) is left out.
+- **Active entry:** `active: true` marks the current entry: `aria-current="true"` and a bolder label. Only `hx-menu` renders it; `hx-menubar`, `hx-split-button` and `hx-breadcrumb` ignore it.
 - **Keyboard:** Arrow Down/Up and Home/End move, typing jumps by label, Right or Enter opens a submenu and Left closes
   it, Enter or Space activates, Escape closes the menu and returns the focus to the element that opened it.
 - **Accessibility:** the WAI-ARIA menu from the CDK: `role="menu"`, `menuitem`, `separator`, `group`; submenu items

@@ -618,7 +618,7 @@ describe('HxTabBar', () => {
         'ws / beta',
         'gamma',
         'delta!',
-        'epsilon',
+        'epsilon○',
       ]);
       expect(menuItems()[3].getAttribute('aria-label')).toBe('delta, needs attention');
       menuItems()[4].click();
@@ -638,6 +638,25 @@ describe('HxTabBar', () => {
       expect(menuItems().map((i) => i.textContent?.trim())).toEqual(['alpha●', 'betaFile missing']);
       expect(menuItems()[0].getAttribute('aria-label')).toBe('alpha, unsaved changes');
       expect(menuItems()[1].getAttribute('aria-label')).toBe('beta, file missing');
+    });
+
+    it('marks the active tab, the unread mark and the icon in the all-tabs menu', async () => {
+      host.left.set([
+        { id: 'a', label: 'alpha', icon: 'pi pi-file', unread: true },
+        { id: 'b', label: 'beta', attention: true, unread: true },
+        { id: 'c', label: 'gamma' },
+      ]);
+      host.active.set('c');
+      await overflow(1200);
+      (allButton() as HTMLElement).click();
+      await settle();
+      const items = menuItems();
+      expect(items.map((i) => i.getAttribute('aria-current'))).toEqual([null, null, 'true']);
+      expect(items[0].textContent).toContain('○');
+      expect(items[0].getAttribute('aria-label')).toBe('alpha, Unread');
+      expect(items[1].querySelector('.hx-menu-badge')?.textContent?.trim()).toBe('! ○');
+      expect(items[0].querySelector('.hx-menu-icon')?.classList).toContain('pi-file');
+      expect(items[2].querySelector('.hx-menu-icon')).toBeNull();
     });
 
     it('scrolls the active tab into view when it changes', async () => {

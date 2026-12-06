@@ -35,6 +35,11 @@ export interface HxMenuItem {
   id?: string;
   /** Accessible name when the label is missing or not enough (icon-only entries). */
   ariaLabel?: string;
+  /**
+   * Marks the entry of the current place or choice: `hx-menu` sets `aria-current="true"` and draws it bolder.
+   * `hx-menubar`, `hx-split-button` and `hx-breadcrumb` read the item but do not render it.
+   */
+  active?: boolean;
   /** A short text shown next to the label, e.g. a count. */
   badge?: string;
   /**

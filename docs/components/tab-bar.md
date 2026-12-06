@@ -60,6 +60,8 @@ The bar reports, the app changes `tabs`: remove the tab on `closed`, reorder on 
 
 **Unsaved and missing files:** `modified` shows a dot in the slot of the close button (hovering or focusing the tab shows the button instead), so the tab width never changes when the dot appears or goes; the dot has the accessible text `modifiedLabel`. `missing` strikes the label through and sets the tooltip to `missingTitle`. Both marks are part of the tab name and show in the all-tabs menu (`●` and the `missingTitle` text).
 
+**All-tabs menu marks:** the entry of the active tab has `aria-current="true"` and a bolder label; the entry shows the `icon` of the tab; `attention` (`!`) comes first in the badge, then `●`, the `missingTitle` text and `○` for `unread`, and `unreadLabel` ends the accessible name of an unread tab.
+
 `HxTabBarMenuItem`: `action`, `label`, and optional `shortcut` (shown next to the label), `disabled` and `appliesTo(tabId)` (the entry is offered only for tabs where it returns `true`).
 
 **Content:** `<ng-template #tabContent let-tab>` renders extra content (a mode badge, an icon) before the label of every tab; projected content sits at the right end of the bar.

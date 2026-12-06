@@ -170,6 +170,8 @@ export class HxTabBar {
   protected readonly allTabsModel = computed<HxMenuItem[]>(() =>
     this.tabs().map((tab) => ({
       label: tab.group ? `${tab.group} / ${tab.label}` : tab.label,
+      icon: tab.icon,
+      active: tab.id === this.value(),
       badge: this.menuBadge(tab),
       ariaLabel:
         tab.attention || tab.modified || tab.missing || tab.note || tab.unread
@@ -208,6 +210,7 @@ export class HxTabBar {
       tab.attention ? '!' : '',
       tab.modified ? '●' : '',
       tab.missing ? this.missingTitle() : '',
+      tab.unread ? '○' : '',
     ].filter(Boolean);
     return marks.length ? marks.join(' ') : undefined;
   }
