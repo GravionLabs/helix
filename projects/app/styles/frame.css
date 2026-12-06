@@ -241,6 +241,7 @@
   .hx-app-shell-sidebar,
   .hx-app-shell-content,
   .hx-app-shell-bottom,
+  .hx-app-shell-panel,
   .hx-app-shell-body > [slot="panel"] {
     box-sizing: border-box;
     border: 1px solid var(--h-content-border-color);
@@ -291,6 +292,19 @@
   .hx-app-shell-body > [slot="panel"] {
     flex: none;
     margin-inline-start: var(--hx-panel-gap);
+  }
+  .hx-app-shell-panel {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+  }
+  .hx-app-shell-panel[hidden] {
+    display: none;
+  }
+  .hx-app-shell-panel > [slot="panel"] {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
   }
   .hx-app-shell > .hx-status-bar {
     border-block-start: 0;

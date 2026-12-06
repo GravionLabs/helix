@@ -32,6 +32,9 @@
         [(activeId)]="view"
         [minWidth]="220"
         [(bottomOpen)]="outputOpen"
+        panelResizable
+        [(panelOpen)]="inspectorOpen"
+        [(panelWidth)]="inspectorWidth"
       >
         <hx-app-toolbar slot="toolbar">
           <button slot="start" type="button" class="bar-button">Plugins</button>
@@ -45,6 +48,16 @@
             (click)="outputOpen.set(!outputOpen())"
           >
             Output
+          </button>
+          <button
+            slot="end"
+            type="button"
+            class="bar-button"
+            title="Toggle the inspector"
+            [attr.aria-pressed]="inspectorOpen()"
+            (click)="shell.togglePanel()"
+          >
+            Inspector
           </button>
         </hx-app-toolbar>
 
@@ -183,6 +196,11 @@
             </div>
           }
         </div>
+
+        <aside slot="panel" class="inspector" aria-label="Inspector">
+          <header>Inspector</header>
+          <p>{{ inspectorWidth() }} px</p>
+        </aside>
 
         <section slot="bottom" class="output" aria-label="Output">
           <header>Output</header>

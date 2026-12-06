@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
@@ -45,6 +46,10 @@ export interface HxSidebarState {
  * `slot="activity-end"` is a second activity bar at the right window edge, right of `slot="panel"`; give
  * it `side="right"` (and `size="small"` for a narrow rail). It stays visible with or without the panel.
  *
+ * `slot="panel"` is projected as it is. With `panelResizable` the shell wraps it in an element of
+ * `panelWidth` px with an `inverse` splitter at its left edge, and `panelOpen` false hides both
+ * (`togglePanel()`, `resizePanelTo()`). `fixedWidth` disables this splitter too.
+ *
  * `slot="bottom"` is a panel below the content (not under the activity bar), for an output panel or the
  * panel of an editor. It shows when `bottomOpen` is true; its horizontal splitter resizes `bottomHeight`
  * with the pointer or the Up and Down keys (Shift for a larger step), Home and End.
@@ -52,7 +57,7 @@ export interface HxSidebarState {
 @Component({
   selector: 'hx-app-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HxSplitter],
+  imports: [HxSplitter, NgTemplateOutlet],
   host: { class: 'hx-app-shell' },
   templateUrl: './app-shell.html',
 })
@@ -83,11 +88,23 @@ export class HxAppShell {
   readonly maxBottomHeight = input(480, { transform: numberAttribute });
   readonly bottomResizerLabel = input('Resize bottom panel');
 
+  /** The width in px of the right panel (two-way); it is kept between `minPanelWidth` and `maxPanelWidth`. */
+  readonly panelWidth = model(320);
+  /** Whether the right panel (`slot="panel"`) is open (two-way); only with `panelResizable`. */
+  readonly panelOpen = model(true);
+  readonly minPanelWidth = input(180, { transform: numberAttribute });
+  readonly maxPanelWidth = input(640, { transform: numberAttribute });
+  readonly panelResizerLabel = input('Resize panel');
+  /** Set to let the shell size the panel: it wraps `slot="panel"` and adds a splitter. Off, the slot renders as is. */
+  readonly panelResizable = input(false, { transform: booleanAttribute });
+
   /** Emits the width and the collapsed state whenever either changes through the shell. */
   readonly sidebarChange = output<HxSidebarState>();
 
   protected readonly width = computed(() => this.clamp(this.sidebarWidth()));
   protected readonly height = computed(() => this.clampHeight(this.bottomHeight()));
+
+  protected readonly panelPx = computed(() => this.clampPanel(this.panelWidth()));
 
   /**
    * Select a sidebar view: the active one collapses the sidebar (when open), any other shows it and
@@ -135,6 +152,18 @@ export class HxAppShell {
     this.bottomHeight.set(next);
   }
 
+  /** Open the right panel when it is closed and close it when it is open. */
+  togglePanel(): void {
+    this.panelOpen.update((open) => !open);
+  }
+
+  /** Set the width of the right panel, clamped to the minimum and the maximum. */
+  resizePanelTo(width: number): void {
+    const next = this.clampPanel(width);
+    if (next === this.panelWidth()) return;
+    this.panelWidth.set(next);
+  }
+
   private isKnown(id: string): boolean {
     const views = this.views();
     return !views || hxViewsFor(views, this.platform()).some((v) => v.id === id);
@@ -146,6 +175,10 @@ export class HxAppShell {
 
   private clampHeight(height: number): number {
     return Math.min(this.maxBottomHeight(), Math.max(this.minBottomHeight(), Math.round(height)));
+  }
+
+  private clampPanel(width: number): number {
+    return Math.min(this.maxPanelWidth(), Math.max(this.minPanelWidth(), Math.round(width)));
   }
 
   private report(): void {

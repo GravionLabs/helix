@@ -160,6 +160,7 @@ The layout: toolbar, activity bar, one sidebar, content, an optional right panel
 - Models: `sidebarWidth` (px), `collapsed`, `activeId`. Inputs: `minWidth` (160), `maxWidth` (480), `step` (16), `resizerLabel`, `fixedWidth`. Output `sidebarChange` emits `{ width, collapsed }` so the app can store them.
 - The splitter is `role="separator"` with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`. Drag it, or use Left/Right (Shift: 4 times the step), Home and End.
 - Bottom panel: `slot="bottom"` lies below the content, next to the sidebar and not under the activity bar. Models: `bottomOpen` (closed hides the slot and its splitter; `toggleBottom()` flips it) and `bottomHeight` (px). Inputs: `minBottomHeight` (80), `maxBottomHeight` (480), `bottomResizerLabel`. Its splitter is a horizontal `role="separator"`: drag it, or use Up/Down (Shift: 4 times the step), Home and End.
+- Right panel: `slot="panel"` renders as it is unless the boolean input `panelResizable` is set. Then the shell wraps it in an element of `panelWidth` px with an `inverse` splitter at its left edge. Models: `panelOpen` (default `true`; closed hides the panel and its splitter; `togglePanel()` flips it) and `panelWidth` (default 320, px). Inputs: `minPanelWidth` (180), `maxPanelWidth` (640), `panelResizerLabel` (`'Resize panel'`), `panelResizable` (`false`). `resizePanelTo(width)` clamps. Dragging the splitter to the left widens the panel; Left/Right (Shift: 4 times the step), Home and End work, and RTL is respected. `fixedWidth` disables it too.
 
 ### Inset layout (frame and panels)
 

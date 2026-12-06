@@ -163,4 +163,16 @@ describe('DesktopOverviewDemo', () => {
     await render();
     expect(root.querySelector<HTMLElement>('.hx-app-shell-bottom')?.hidden).toBe(true);
   });
+
+  it('toggles the resizable inspector panel from the toolbar', async () => {
+    const btn = [...root.querySelectorAll<HTMLButtonElement>('hx-app-toolbar button')].find((b) =>
+      b.textContent?.includes('Inspector'),
+    )!;
+    expect(root.querySelector<HTMLElement>('.hx-app-shell-panel')?.hidden).toBe(false);
+    expect(root.querySelector('.hx-app-shell-resizer-panel')).not.toBeNull();
+    btn.click();
+    await render();
+    expect(root.querySelector<HTMLElement>('.hx-app-shell-panel')?.hidden).toBe(true);
+    expect(root.querySelector('.hx-app-shell-resizer-panel')).toBeNull();
+  });
 });
