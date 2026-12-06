@@ -41,6 +41,7 @@ export * from './lib/storage/memory-storage-backend';
 export * from './lib/storage/storage-backend';
 export type { HxStorageBackend, HxStorageRead } from './lib/storage/storage-model';
 export * from './lib/storage/storage-writer';
+export * from './lib/update/provide-update-settings';
 export * from './lib/update/update.service';
 export * from './lib/update/update-backend';
 export * from './lib/view';

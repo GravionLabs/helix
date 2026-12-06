@@ -16,6 +16,7 @@ describe('@gravionlabs/helix-app', () => {
       'HX_SETTINGS_GROUP_APPEARANCE',
       'HX_SETTINGS_GROUP_GENERAL',
       'HX_SETTINGS_PAGE_APPEARANCE',
+      'HX_SETTINGS_PAGE_UPDATES',
       'HX_STORAGE_BACKEND',
       'HX_UPDATE_AUTO_CHECK',
       'HX_UPDATE_BACKEND',
@@ -76,6 +77,7 @@ describe('@gravionlabs/helix-app', () => {
       'provideHxSettings',
       'provideHxSettingsStore',
       'provideHxShortcuts',
+      'provideHxUpdateSettings',
       'provideHxZoom',
       'setHxPlatform',
     ]);

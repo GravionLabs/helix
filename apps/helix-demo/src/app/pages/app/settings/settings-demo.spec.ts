@@ -3,10 +3,12 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { inject } from '@angular/core';
 import {
+  HX_UPDATE_BACKEND,
   hxAppearanceStore,
   hxLocalStorageBackend,
   provideHxSettings,
   provideHxSettingsStore,
+  provideHxUpdateSettings,
 } from '@gravionlabs/helix-app';
 import { provideHxTheme } from '@gravionlabs/helix-ui';
 import { provideHighlightOptions } from 'ngx-highlightjs';
@@ -41,6 +43,15 @@ describe('SettingsDemo', () => {
         provideHxSettings({
           appearance: { store: () => hxAppearanceStore(inject(DemoSettings)) },
         }),
+        provideHxUpdateSettings(),
+        {
+          provide: HX_UPDATE_BACKEND,
+          useValue: {
+            check: () => Promise.resolve(null),
+            install: () => Promise.resolve(),
+            relaunch: () => Promise.resolve(),
+          },
+        },
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHighlightOptions({
@@ -62,6 +73,15 @@ describe('SettingsDemo', () => {
     expect(text()).toContain('Projects');
     expect(text()).toContain('Editor');
     expect(text()).toContain('Appearance');
+  });
+
+  it('lists the page Updates under General and shows its items', async () => {
+    expect(text()).toContain('Updates');
+    fixture.componentInstance['page'].set('updates');
+    await render();
+    expect(text()).toContain('Check for updates on start');
+    expect(text()).toContain('Check now');
+    expect(text()).toContain('Install and restart');
   });
 
   it('shows every item kind of Projects', () => {

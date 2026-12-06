@@ -6,10 +6,10 @@ The package builds, is tested and is published with the other packages. Componen
 
 ## Entry points
 
-| Entry                          | Exported symbols                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@gravionlabs/helix-app`       | `HelixView`, `HelixViewPlacement`, `HelixViewPosition`; `getHxPlatform`, `setHxPlatform`, `getHxPlatformKind`, `HxPlatform`, `HxOs`; `HX_WINDOW_MIN_WIDTH`, `HX_WINDOW_MIN_HEIGHT`; the update service (`HxUpdateService`, `HxUpdateBackend`, `HX_UPDATE_AUTO_CHECK`, `HX_UPDATE_BACKEND`, `HX_UPDATE_BEFORE_INSTALL`, `noopUpdateBackend`) and the app info (`provideHxAppInfo`, `HX_APP_INFO`); the settings: `provideHxSettings`, `HxSettingsRegistry`, `HxSettingsView`, `hxFilterSettings`, `HX_SETTINGS_GROUP_*`, `HX_SETTINGS_PAGE_APPEARANCE` and the settings model types |
-| `@gravionlabs/helix-app/frame` | `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`, `HxStatusBar`, `HxStatusItem`, `HxStatusVersion`, `HxStatusZoom`, `HxStatusUpdate`, `HxStatusAppVersion` and their types and constants                                                                                                                                                                                                                                                                                                                                                              |
+| Entry                          | Exported symbols                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@gravionlabs/helix-app`       | `HelixView`, `HelixViewPlacement`, `HelixViewPosition`; `getHxPlatform`, `setHxPlatform`, `getHxPlatformKind`, `HxPlatform`, `HxOs`; `HX_WINDOW_MIN_WIDTH`, `HX_WINDOW_MIN_HEIGHT`; the update service (`HxUpdateService`, `HxUpdateBackend`, `HX_UPDATE_AUTO_CHECK`, `HX_UPDATE_BACKEND`, `HX_UPDATE_BEFORE_INSTALL`, `noopUpdateBackend`) and the app info (`provideHxAppInfo`, `HX_APP_INFO`); the settings: `provideHxSettings`, `HxSettingsRegistry`, `HxSettingsView`, `hxFilterSettings`, `HX_SETTINGS_GROUP_*`, `HX_SETTINGS_PAGE_APPEARANCE`, `provideHxUpdateSettings`, `HX_SETTINGS_PAGE_UPDATES` and the settings model types |
+| `@gravionlabs/helix-app/frame` | `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`, `HxStatusBar`, `HxStatusItem`, `HxStatusVersion`, `HxStatusZoom`, `HxStatusUpdate`, `HxStatusAppVersion` and their types and constants                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 - The main entry imports nothing from `@tauri-apps/*` and nothing of the frame components, so an app that uses only the view contract, the platform switch and the settings does not load the frames.
 - `/frame` imports the main entry by its package name.
@@ -557,6 +557,19 @@ effect(() => {
 ```
 
 When such a scheme is left, call `theme.setMode(store.mode())`.
+
+### Updates settings
+
+`provideHxUpdateSettings(options?)` registers the page "Updates" (id `updates`, `HX_SETTINGS_PAGE_UPDATES`) in "General" and provides `HX_UPDATE_AUTO_CHECK`, so `HxUpdateService.start()` honours the toggle. It needs no Tauri: the service and `HX_APP_INFO` come from the main entry; provide `HX_UPDATE_BACKEND` for real checks.
+
+```ts
+providers: [provideHxSettings(), provideHxUpdateSettings({ storageKey: 'my-app-auto-update' })];
+```
+
+- One section with: version and channel (read-only; "RC" on a release candidate), the status (checking, up to date, update `<version>` available, installing with percent, error with message), "Check now" (runs `check({ manual: true })`, also with the toggle off), "Install and restart" (disabled unless an update is available or an install failed) and the toggle "Check for updates on start".
+- `autoCheck` (`{ get: () => boolean; set(value): void | Promise<void> }`): the app keeps the toggle in its own settings; the page reads and writes only this store. Without it, `storageKey` keeps the value in `localStorage` (a reload keeps it); without both it lives in memory. Default: on.
+- On an RC build the toggle is disabled and its description says that an RC build never checks by itself.
+- `texts`: every label, description and status text, with English defaults (`available`, `installing` and `error` are functions).
 
 ## Storage backends
 
