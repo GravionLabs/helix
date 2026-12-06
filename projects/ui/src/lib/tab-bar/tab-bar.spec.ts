@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { HxTabBar, type HxTabBarItem, type HxTabBarMenuItem } from './tab-bar';
+import { HxTabBar, type HxTabBarItem, type HxTabBarMenuItem, tabShare } from './tab-bar';
 
 @Component({
   imports: [HxTabBar],
@@ -32,6 +32,7 @@ import { HxTabBar, type HxTabBarItem, type HxTabBarMenuItem } from './tab-bar';
       (received)="log.push('b-received:' + $event.from + ':' + $event.id + '@' + $event.index)"
     />
     <hx-tab-bar id="plain" [tabs]="left()" />
+    <hx-tab-bar id="fit" fitTabs [tabs]="fit()" />
   `,
 })
 class Host {
@@ -48,6 +49,7 @@ class Host {
     { id: 'e', label: 'epsilon', unread: true },
   ]);
   right = signal<HxTabBarItem[]>([{ id: 'x', label: 'xi' }]);
+  fit = signal<HxTabBarItem[]>(['a', 'b', 'c', 'd'].map((id) => ({ id, label: `tab ${id}` })));
   menu: HxTabBarMenuItem[] = [
     { action: 'close', label: 'Close', shortcut: 'Ctrl+W' },
     { action: 'only-c', label: 'Only gamma', appliesTo: (id) => id === 'c' },
@@ -559,6 +561,52 @@ describe('HxTabBar', () => {
       const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
       tabs('plain')[0].dispatchEvent(event);
       expect(event.defaultPrevented).toBe(false);
+    });
+  });
+
+  describe('fitTabs', () => {
+    const list = (id: string) => bar(id).querySelector('.hx-tab-bar-tabs') as HTMLElement;
+    const items = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({ id: `t${i}`, label: `t${i}` }));
+
+    it('divides the strip between the tabs, rounded down', () => {
+      expect(tabShare(800, 4)).toBe(200);
+      expect(tabShare(800, 2)).toBe(400);
+      expect(tabShare(800, 10)).toBe(80);
+      expect(tabShare(100, 3)).toBe(33);
+      expect(tabShare(800, 0)).toBe(0);
+      expect(tabShare(0, 4)).toBe(0);
+    });
+
+    it('sets the share of the strip on the tab list', async () => {
+      await overflow(100, 'fit');
+      expect(list('fit').style.getPropertyValue('--hx-tab-fit-width')).toBe('75px');
+      expect(list('fit').classList).toContain('hx-tab-bar-fit');
+    });
+
+    it('recomputes when the strip is resized or a tab is added or removed', async () => {
+      const el = scroller('fit');
+      Object.defineProperty(el, 'scrollWidth', { configurable: true, value: 100 });
+      Object.defineProperty(el, 'clientWidth', { configurable: true, value: 800 });
+      el.dispatchEvent(new Event('scroll'));
+      await settle();
+      expect(list('fit').style.getPropertyValue('--hx-tab-fit-width')).toBe('200px');
+      host.fit.set(items(2));
+      await settle();
+      el.dispatchEvent(new Event('scroll'));
+      await settle();
+      expect(list('fit').style.getPropertyValue('--hx-tab-fit-width')).toBe('400px');
+      host.fit.set(items(10));
+      await settle();
+      el.dispatchEvent(new Event('scroll'));
+      await settle();
+      expect(list('fit').style.getPropertyValue('--hx-tab-fit-width')).toBe('80px');
+    });
+
+    it('leaves a bar without fitTabs as it is', async () => {
+      await overflow(100, 'plain');
+      expect(list('plain').getAttribute('style')).toBeNull();
+      expect(list('plain').classList).not.toContain('hx-tab-bar-fit');
     });
   });
 

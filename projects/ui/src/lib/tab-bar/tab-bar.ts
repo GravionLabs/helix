@@ -71,6 +71,14 @@ export interface HxTabBarReceive {
   index: number;
 }
 
+/**
+ * The width in px that each of `count` tabs gets of a strip `stripWidth` px wide (rounded down so the tabs never
+ * overflow because of the rounding). The bar clamps it between the tokens `tabbar.tab.minWidth` and `maxWidth`.
+ */
+export function tabShare(stripWidth: number, count: number): number {
+  return count > 0 && stripWidth > 0 ? Math.floor(stripWidth / count) : 0;
+}
+
 /** The tab being dragged, shared by all bars so another bar can accept it. */
 let activeDrag: { group: string; id: string } | null = null;
 
@@ -131,6 +139,13 @@ export class HxTabBar {
   /** A button at the right end, while the tabs overflow, opens a menu of every tab. */
   readonly allTabsButton = input(false, { transform: booleanAttribute });
 
+  /**
+   * The tabs share the width of the strip: each is at most the strip width divided by the number of tabs, between
+   * the tokens `tabbar.tab.minWidth` and `maxWidth`, and labels are cut with an ellipsis. The strip scrolls only
+   * when all tabs are at the minimum.
+   */
+  readonly fitTabs = input(false, { transform: booleanAttribute });
+
   /** Accessible text of the dot of a tab with `modified`. */
   readonly modifiedLabel = input('Unsaved changes');
   /** Accessible text of the unread mark of a tab with `unread`. */
@@ -154,6 +169,11 @@ export class HxTabBar {
   private readonly scroller = viewChild.required(HxTabScroller);
   private readonly tabMenu = viewChild.required<HxMenu>('tabMenu');
   protected readonly overflowing: Signal<boolean> = computed(() => this.scroller().overflowing());
+
+  /** The `--hx-tab-fit-width` of the tab list while `fitTabs`; null otherwise (no style at all). */
+  protected readonly fitWidth = computed(() =>
+    this.fitTabs() ? `${tabShare(this.scroller().width(), this.tabs().length)}px` : null,
+  );
 
   protected readonly dragging = signal<number | null>(null);
   protected readonly dropAt = signal<number | null>(null);
