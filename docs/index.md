@@ -27,7 +27,7 @@ hero:
 
 features:
   - title: '@gravionlabs/helix-ui'
-    details: Components with hx- selectors (61 component pages), tokens, a theme service and the validators.
+    details: Components with hx- selectors (62 component pages), tokens, a theme service and the validators.
     link: /components/
   - title: '@gravionlabs/helix-shell'
     details: Topbar, nav rail, status bar, auth pages, landing widgets and the layout store.

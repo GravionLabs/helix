@@ -40,7 +40,7 @@ export const DEMO_ROUTES: Readonly<Record<string, readonly string[]>> = {
     'tabs',
     'toolbar',
   ],
-  'uikit/overlay': ['confirm', 'dialog', 'drawer', 'kbd', 'popover', 'tooltip'],
+  'uikit/overlay': ['confirm', 'dialog', 'drawer', 'kbd', 'popover', 'quick-pick', 'tooltip'],
   'uikit/menu': ['breadcrumb', 'menu', 'menubar', 'paginator', 'stepper'],
   'uikit/tab-bar': ['tab-bar'],
   'uikit/message': ['message', 'toast'],
