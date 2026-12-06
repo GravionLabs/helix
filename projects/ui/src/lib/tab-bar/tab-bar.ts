@@ -95,7 +95,8 @@ let activeDrag: { group: string; id: string } | null = null;
  * `value` is the `id` of the active tab; choosing a tab sets it. Closing, pinning (double click), moving and menu
  * actions are reported and the app changes `tabs`. The tab strip scrolls when the tabs overflow: buttons at its ends
  * (shared with `hx-tabs` `scrollable`) and the vertical mouse wheel scroll it, `allTabsButton` lists every tab in a
- * menu, and the active tab is scrolled into view.
+ * menu, and the active tab is scrolled into view when it changes (not when only `tabs` change). A tab added in
+ * the background is scrolled into view once the pointer is not over the strip.
  *
  * Keyboard (roving tabindex): Tab enters the strip at the active tab, Left/Right (Home/End) move to the previous/next
  * (first/last) tab and select it, Delete or Ctrl+W close the focused tab, the Menu key or Shift+F10 open its
@@ -184,13 +185,56 @@ export class HxTabBar {
     })),
   );
 
+  /** The id of the active tab that was scrolled into view last; null once it is gone. */
+  #revealed: string | null = null;
+  /** The ids seen so far; null until the first render, whose tabs are not "added". */
+  #known: Set<string> | null = null;
+  /** Tabs added in the background that wait for the pointer to leave the strip. */
+  #waiting: string[] = [];
+  #hovering = false;
+
   constructor() {
-    // the active tab is always in view: after a selection and after the tabs change
+    // the active tab is revealed when the active id changes or it is rendered again, not on every `tabs` update;
+    // a tab added in the background is revealed once the pointer is not over the strip
     afterRenderEffect(() => {
-      this.value();
-      this.tabs();
-      this.revealActive();
+      const active = this.value();
+      const ids = this.tabs().map((tab) => tab.id);
+      const known = this.#known;
+      this.#known = new Set(ids);
+      if (known) {
+        for (const id of ids) if (!known.has(id) && id !== active) this.#waiting.push(id);
+      }
+      this.#waiting = this.#waiting.filter((id) => id !== active && ids.includes(id));
+      const at = active === null ? -1 : ids.indexOf(active);
+      if (at < 0) this.#revealed = null;
+      else if (this.#revealed !== active) {
+        this.#revealed = active;
+        this.revealAt(at);
+      }
+      this.flushWaiting();
     });
+  }
+
+  protected pointerEnter(): void {
+    this.#hovering = true;
+  }
+
+  protected pointerLeave(): void {
+    this.#hovering = false;
+    this.flushWaiting();
+  }
+
+  private flushWaiting(): void {
+    if (this.#hovering || this.#waiting.length === 0) return;
+    const ids = this.tabs().map((tab) => tab.id);
+    const last = this.#waiting.at(-1) as string;
+    this.#waiting = [];
+    this.revealAt(ids.indexOf(last));
+  }
+
+  private revealAt(index: number): void {
+    const el = this.tabElements()[index];
+    if (el) this.scroller().reveal(el);
   }
 
   protected tabName(tab: HxTabBarItem): string {

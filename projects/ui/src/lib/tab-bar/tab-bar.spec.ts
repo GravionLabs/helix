@@ -680,5 +680,89 @@ describe('HxTabBar', () => {
       await settle();
       expect(scroller().scrollLeft).toBe(0);
     });
+
+    describe('scrolling by itself', () => {
+      const withView = async () => {
+        await overflow(1200);
+        scroller().getBoundingClientRect = () => ({ left: 0, right: 300 }) as DOMRect;
+      };
+
+      it('leaves the scroll position alone when only the tabs array changes', async () => {
+        await withView();
+        scroller().scrollLeft = 250;
+        host.left.set(host.left().map((tab) => ({ ...tab, label: `${tab.label}!` })));
+        await settle();
+        expect(scroller().scrollLeft).toBe(250);
+      });
+
+      /** Places every tab whose text contains `text` at `left`..`right` for the duration of `run`. */
+      const placing = async (
+        text: string,
+        left: number,
+        right: number,
+        run: () => Promise<void>,
+      ) => {
+        const proto = HTMLElement.prototype.getBoundingClientRect;
+        HTMLElement.prototype.getBoundingClientRect = function () {
+          return this.classList.contains('hx-tab-bar-tab') && this.textContent?.includes(text)
+            ? ({ left, right } as DOMRect)
+            : proto.call(this);
+        };
+        try {
+          await run();
+        } finally {
+          HTMLElement.prototype.getBoundingClientRect = proto;
+        }
+      };
+
+      it('reveals the active tab again after it was removed and added again', async () => {
+        await withView();
+        const all = host.left();
+        host.left.set(all.filter((tab) => tab.id !== 'b'));
+        await settle();
+        await placing('beta', 520, 620, async () => {
+          host.left.set(all);
+          await settle();
+        });
+        expect(scroller().scrollLeft).toBe(320);
+      });
+
+      const added = { id: 'f', label: 'zeta' };
+
+      it('reveals a background tab at once when the pointer is outside the strip', async () => {
+        await withView();
+        await placing('zeta', 700, 800, async () => {
+          host.left.set([...host.left(), added]);
+          await settle();
+        });
+        expect(scroller().scrollLeft).toBe(500);
+      });
+
+      it('waits for pointerleave while the pointer is over the strip', async () => {
+        await withView();
+        const strip = bar('a').querySelector('.hx-tab-bar-strip') as HTMLElement;
+        strip.dispatchEvent(new Event('pointerenter'));
+        host.left.set([...host.left(), added]);
+        await settle();
+        const el = tabs()[5];
+        place(el, 700, 800);
+        expect(scroller().scrollLeft).toBe(0);
+        strip.dispatchEvent(new Event('pointerleave'));
+        expect(scroller().scrollLeft).toBe(500);
+      });
+
+      it('does not reveal a tab that was added and removed before the pointer left', async () => {
+        await withView();
+        const strip = bar('a').querySelector('.hx-tab-bar-strip') as HTMLElement;
+        strip.dispatchEvent(new Event('pointerenter'));
+        host.left.set([...host.left(), added]);
+        await settle();
+        place(tabs()[5], 700, 800);
+        host.left.set(host.left().filter((t) => t.id !== 'f'));
+        await settle();
+        strip.dispatchEvent(new Event('pointerleave'));
+        expect(scroller().scrollLeft).toBe(0);
+      });
+    });
   });
 });
