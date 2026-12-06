@@ -226,7 +226,57 @@ tauri::Builder::default()
     .plugin(tauri_plugin_helix::init())
 ```
 
-The plugin has no commands yet.
+### Update commands
+
+On desktop the plugin has two commands. They do not exist in a mobile build.
+
+| Command                        | Arguments                                   | Result                                                                                                 |
+| ------------------------------ | ------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `plugin:helix\|update_check`   | none                                        | `{ version, currentVersion, notes, date }` of a newer version, which the plugin keeps; `null` for none |
+| `plugin:helix\|update_install` | `onProgress`: a channel of `number \| null` | Downloads and installs the kept version and restarts the app                                           |
+
+The channel gets the percent from 0 to 100, or `null` while the size of the download is unknown. Both commands fail with a message (a string). After a failed install the version stays kept: call `update_install` again, without a new check.
+
+The app writes three things:
+
+1. The registration. The plugin sets `tauri-plugin-updater` up itself, so the app does not add it. The exception is an app that still uses `provideTauriUpdater()`: that calls `plugin:updater|…` from the webview, so the app keeps its own registration and permission of `tauri-plugin-updater`.
+
+   ```rust
+   tauri::Builder::default()
+       .plugin(tauri_plugin_helix::init())
+   ```
+
+2. The permission `helix:default` in `src-tauri/capabilities/default.json`; it allows both commands:
+
+   ```json
+   {
+     "identifier": "default",
+     "windows": ["main"],
+     "permissions": ["core:default", "helix:default"]
+   }
+   ```
+
+3. The config of the updater in `src-tauri/tauri.conf.json`. Without it the app starts, and both commands fail with a message that says it is missing.
+
+   ```json
+   {
+     "plugins": {
+       "updater": {
+         "endpoints": ["https://github.com/<owner>/<repo>/releases/latest/download/latest.json"],
+         "pubkey": "<public key of `tauri signer generate`>"
+       }
+     }
+   }
+   ```
+
+An RC build does not update itself: the updater is not set up and both commands fail with a message that says so. A build is RC when its bundle identifier ends in `.rc`. An explicit channel wins over the identifier:
+
+```rust
+use tauri_plugin_helix::UpdateChannel;
+
+tauri::Builder::default()
+    .plugin(tauri_plugin_helix::Builder::default().channel(UpdateChannel::Rc).build())
+```
 
 ### `CommandError`
 
