@@ -1,16 +1,20 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { inject } from '@angular/core';
+import { createEnvironmentInjector, EnvironmentInjector, inject } from '@angular/core';
 import {
+  HX_UPDATE_BACKEND,
   hxAppearanceStore,
   hxLocalStorageBackend,
+  HxUpdateService,
   provideHxSettings,
   provideHxSettingsStore,
+  provideHxUpdateSettings,
 } from '@gravionlabs/helix-app';
 import { provideHxTheme } from '@gravionlabs/helix-ui';
 import { provideHighlightOptions } from 'ngx-highlightjs';
 import { DEMO_SETTINGS_OPTIONS, DemoSettings } from '../../../demo-settings';
+import appRoutes from '../app.routes';
 import { SettingsDemo } from './settings-demo';
 
 describe('SettingsDemo', () => {
@@ -41,6 +45,15 @@ describe('SettingsDemo', () => {
         provideHxSettings({
           appearance: { store: () => hxAppearanceStore(inject(DemoSettings)) },
         }),
+        provideHxUpdateSettings(),
+        {
+          provide: HX_UPDATE_BACKEND,
+          useValue: {
+            check: () => Promise.resolve(null),
+            install: () => Promise.resolve(),
+            relaunch: () => Promise.resolve(),
+          },
+        },
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHighlightOptions({
@@ -62,6 +75,32 @@ describe('SettingsDemo', () => {
     expect(text()).toContain('Projects');
     expect(text()).toContain('Editor');
     expect(text()).toContain('Appearance');
+  });
+
+  it('lists the page Updates under General and shows its items', async () => {
+    expect(text()).toContain('Updates');
+    fixture.componentInstance['page'].set('updates');
+    await render();
+    expect(text()).toContain('Check for updates on start');
+    expect(text()).toContain('Check now');
+    expect(text()).toContain('Install and restart');
+  });
+
+  it('gives the update service of the route the fake backend and the toggle', async () => {
+    localStorage.setItem('demo-settings-auto-update', 'false');
+    const route = appRoutes.find((r) => r.path === 'settings')!;
+    const injector = createEnvironmentInjector(
+      route.providers!,
+      TestBed.inject(EnvironmentInjector),
+    );
+    const service = injector.get(HxUpdateService);
+
+    await service.start();
+    expect(service.state().status).toBe('idle');
+
+    await service.check({ manual: true });
+    expect(service.update()?.version).toBe('2.0.0');
+    injector.destroy();
   });
 
   it('shows every item kind of Projects', () => {
