@@ -1,0 +1,17 @@
+[package]
+name = "tauri-plugin-helix"
+description = "Tauri 2 plugin of Helix: settings file, updater and logging for an app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+links = "tauri-plugin-helix"
+
+[dependencies]
+tauri = "2"
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }
+
+[dev-dependencies]
+tauri = { version = "2", features = ["test"] }
