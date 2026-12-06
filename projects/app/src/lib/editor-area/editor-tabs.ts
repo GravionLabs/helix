@@ -8,6 +8,14 @@ import {
   type Signal,
   signal,
 } from '@angular/core';
+import {
+  type HxEditorLayoutNode,
+  type HxEditorSplitDirection,
+  hxEditorGroupIds,
+  hxRemoveEditorGroup,
+  hxSetEditorSplitSizes,
+  hxSplitEditorGroup,
+} from './editor-layout';
 
 /**
  * An open tab of the editor area. `id` is chosen by the app and unique across the whole editor area. A tab that is
@@ -50,35 +58,51 @@ export interface HxEditorOpenResult {
   readonly removed: readonly string[];
 }
 
+/** Where `openToSide` opens a tab: beside `groupId` (default: the focused group) in direction `dir`. */
+export interface HxEditorOpenToSideOptions {
+  readonly groupId?: number;
+  readonly dir: HxEditorSplitDirection;
+  /** The share the group beside keeps (0.5 when not between 0 and 1). */
+  readonly ratio?: number;
+  readonly pin?: boolean;
+}
+
 /** What a close command closes: the tab, the other tabs of its group, the tabs to its right, or its whole group. */
 export type HxEditorCloseScope = 'tab' | 'others' | 'toTheRight' | 'all';
 
 interface State {
   readonly groups: readonly HxEditorGroup[];
   readonly focusedId: number;
+  readonly layout: HxEditorLayoutNode;
 }
 
 const NONE: readonly string[] = [];
 
 /**
- * The tabs of the editor area: open, preview and pinned tabs, reorder and the close commands per group. A tab id is
- * open in at most one group. The state of a group is replaced, never mutated, and a call that changes nothing leaves
- * every signal with the same value. Every method that removes tabs returns their ids, so the app can drop what it
- * keeps per tab.
+ * The tabs of the editor area: open, preview and pinned tabs, reorder and the close commands per group, and the
+ * groups themselves: split, move between groups, focus and sizes. A tab id is open in at most one group. `groups` is
+ * in the reading order of `layout`, and a group that loses its last tab is removed unless it is the only one. The
+ * state is replaced, never mutated, and a call that changes nothing leaves every signal with the same value. Every
+ * method that removes tabs returns their ids, so the app can drop what it keeps per tab.
  */
 @Injectable({ providedIn: 'root' })
 export class HxEditorTabs {
   private readonly limit = tabLimitOf(inject(HX_EDITOR_TABS_OPTIONS, { optional: true }));
-  // One signal for groups and focus, so that no reader sees one changed without the other.
+  // One signal for groups, focus and layout, so that no reader sees one changed without the others.
   private readonly state = signal<State>({
     groups: [{ id: 1, tabs: [], activeId: null }],
     focusedId: 1,
+    layout: { kind: 'group', id: 1 },
   });
+  // The next group or split id. Ids are never reused, so a late call for a removed id changes nothing.
+  private nextId = 2;
 
   /** The editor groups. */
   readonly groups: Signal<readonly HxEditorGroup[]> = computed(() => this.state().groups);
   /** The id of the focused group. */
   readonly focusedId: Signal<number> = computed(() => this.state().focusedId);
+  /** The layout of the groups: a tree of splits whose leaves are the ids of `groups`. */
+  readonly layout: Signal<HxEditorLayoutNode> = computed(() => this.state().layout);
   private readonly focused = computed(() => focusedGroup(this.state()));
   /** The tabs of the focused group. */
   readonly tabs: Signal<readonly HxEditorTab[]> = computed(() => this.focused().tabs);
@@ -95,11 +119,15 @@ export class HxEditorTabs {
   }
 
   /**
-   * Opens a tab. An open id is activated and its group focused (and pinned with `pin`). A new id without `pin`
-   * replaces the preview tab of the focused group at its place, else it is appended; with `pin` it is appended as a
-   * pinned tab and the preview tab stays. The new tab is active. A new tab that would exceed the tab limit is rejected.
+   * Opens a tab. An open id is activated and its group focused (and pinned with `pin`). A new id opens in `groupId`
+   * (default: the focused group) and focuses it: without `pin` it replaces the preview tab of the group at its place,
+   * else it is appended; with `pin` it is appended as a pinned tab and the preview tab stays. The new tab is active.
+   * A new tab that would exceed the tab limit, or a new tab for an unknown group, is rejected.
    */
-  open(id: string, options: { readonly pin?: boolean } = {}): HxEditorOpenResult {
+  open(
+    id: string,
+    options: { readonly pin?: boolean; readonly groupId?: number } = {},
+  ): HxEditorOpenResult {
     const pin = options.pin === true;
     const state = this.state();
     const owner = this.groupOf(id);
@@ -108,19 +136,106 @@ export class HxEditorTabs {
       this.commit(withGroup(state, { ...owner, tabs, activeId: id }, owner.id));
       return { status: 'activated', removed: NONE };
     }
-    const group = focusedGroup(state);
+    const group =
+      options.groupId === undefined
+        ? focusedGroup(state)
+        : state.groups.find((g) => g.id === options.groupId);
+    if (!group) return { status: 'rejected', removed: NONE };
     const tab: HxEditorTab = { id, pinned: pin };
     const previewAt = pin ? -1 : group.tabs.findIndex((t) => !t.pinned);
     if (previewAt >= 0) {
       const replaced = group.tabs[previewAt].id;
       const tabs = group.tabs.map((t, i) => (i === previewAt ? tab : t));
-      this.commit(withGroup(state, { ...group, tabs, activeId: id }));
+      this.commit(withGroup(state, { ...group, tabs, activeId: id }, group.id));
       return { status: 'opened', removed: [replaced] };
     }
-    if (this.limit !== undefined && group.tabs.length >= this.limit)
-      return { status: 'rejected', removed: NONE };
-    this.commit(withGroup(state, { ...group, tabs: [...group.tabs, tab], activeId: id }));
+    if (this.isFull(group)) return { status: 'rejected', removed: NONE };
+    this.commit(withGroup(state, { ...group, tabs: [...group.tabs, tab], activeId: id }, group.id));
     return { status: 'opened', removed: NONE };
+  }
+
+  /**
+   * Opens a new id in a new group beside `groupId` (default: the focused group): right of it with `row`, below it with
+   * `column`. The group beside keeps `ratio` of its share. The new group is focused and the tab active, pinned with
+   * `pin`. An open id is only activated; an unknown group is rejected. Beside the only group while it is empty, the
+   * tab opens in that group, so that no empty group stays beside another.
+   */
+  openToSide(id: string, options: HxEditorOpenToSideOptions): HxEditorOpenResult {
+    if (this.activate(id)) return { status: 'activated', removed: NONE };
+    const state = this.state();
+    const besideId = options.groupId ?? state.focusedId;
+    const beside = state.groups.find((g) => g.id === besideId);
+    if (!beside) return { status: 'rejected', removed: NONE };
+    const tab: HxEditorTab = { id, pinned: options.pin === true };
+    if (beside.tabs.length === 0) {
+      this.commit(withGroup(state, { ...beside, tabs: [tab], activeId: id }, beside.id));
+      return { status: 'opened', removed: NONE };
+    }
+    this.commit(this.withNewGroup(state, besideId, options.dir, tab, options.ratio));
+    return { status: 'opened', removed: NONE };
+  }
+
+  /**
+   * Moves a tab into a new group right of its group (`row`) or below it (`column`). The tab is pinned and active and
+   * the new group focused. Returns the id of the new group, or `null` when the tab is not open or is the only tab of
+   * its group.
+   */
+  split(id: string, dir: HxEditorSplitDirection): number | null {
+    const state = this.state();
+    const source = this.groupOf(id);
+    if (!source || source.tabs.length < 2) return null;
+    const next = this.withNewGroup(withGroup(state, withoutTab(source, id)), source.id, dir, {
+      id,
+      pinned: true,
+    });
+    this.commit(next);
+    return next.focusedId;
+  }
+
+  /**
+   * Moves a tab into the group `groupId` at `index` (default and beyond the end: the end), pins and activates it and
+   * focuses that group. A group left without tabs is removed. Returns `false` when the tab is not open, the group is
+   * unknown or the tab's own, or the group is at its tab limit.
+   */
+  moveToGroup(id: string, groupId: number, index?: number): boolean {
+    const state = this.state();
+    const source = this.groupOf(id);
+    const target = state.groups.find((g) => g.id === groupId);
+    if (!source || !target || source === target || this.isFull(target)) return false;
+    const tabs = [...target.tabs];
+    tabs.splice(insertionIndex(index, tabs.length), 0, { id, pinned: true });
+    const moved = withGroup(withGroup(state, withoutTab(source, id)), {
+      ...target,
+      tabs,
+      activeId: id,
+    });
+    this.commit(removedIfEmpty({ ...moved, focusedId: target.id }, source.id));
+    return true;
+  }
+
+  /** Focuses a group. Returns `false` for an unknown group. */
+  focusGroup(groupId: number): boolean {
+    const state = this.state();
+    if (!state.groups.some((g) => g.id === groupId)) return false;
+    if (state.focusedId !== groupId) this.state.set({ ...state, focusedId: groupId });
+    return true;
+  }
+
+  /**
+   * Sets the sizes of the children of the split `splitId`, normalised to a sum of 1. Returns `false` for an unknown
+   * split, a list of the wrong length, or a size that is negative or not finite.
+   */
+  setSizes(splitId: number, sizes: readonly number[]): boolean {
+    const state = this.state();
+    const split = findSplit(state.layout, splitId);
+    if (
+      !split ||
+      sizes.length !== split.children.length ||
+      !sizes.every((s) => Number.isFinite(s) && s >= 0)
+    )
+      return false;
+    this.state.set({ ...state, layout: hxSetEditorSplitSizes(state.layout, splitId, sizes) });
+    return true;
   }
 
   /** Activates a tab and focuses its group. Returns `false` when the tab is not open. */
@@ -184,16 +299,12 @@ export class HxEditorTabs {
 
   /**
    * Closes a tab. When it was active, the tab that takes its place (its right neighbour) becomes active, else the
-   * left one, else none. Returns the removed ids.
+   * left one, else none. A group left without tabs is removed unless it is the only one. Returns the removed ids.
    */
   close(id: string): readonly string[] {
     const group = this.groupOf(id);
     if (!group) return NONE;
-    const index = group.tabs.findIndex((t) => t.id === id);
-    const tabs = group.tabs.filter((t) => t.id !== id);
-    const activeId =
-      group.activeId === id ? (tabs[Math.min(index, tabs.length - 1)]?.id ?? null) : group.activeId;
-    this.commit(withGroup(this.state(), { ...group, tabs, activeId }));
+    this.commit(removedIfEmpty(withGroup(this.state(), withoutTab(group, id)), group.id));
     return [id];
   }
 
@@ -221,26 +332,37 @@ export class HxEditorTabs {
     return removed;
   }
 
-  /** Closes every tab of a group (default: the focused one). Returns the removed ids. */
-  closeAll(groupId: number = this.state().focusedId): readonly string[] {
+  /**
+   * Closes every tab of the group `groupId` and removes the group unless it is the only one. Without `groupId` it
+   * closes every tab of the editor area and leaves one empty group (the focused one) as the whole layout. Returns
+   * the removed ids.
+   */
+  closeAll(groupId?: number): readonly string[] {
     const state = this.state();
+    if (groupId === undefined) {
+      const removed = state.groups.flatMap((g) => g.tabs.map((t) => t.id));
+      if (removed.length === 0 && state.groups.length === 1) return NONE;
+      const id = state.focusedId;
+      this.commit({
+        groups: [{ id, tabs: [], activeId: null }],
+        focusedId: id,
+        layout: { kind: 'group', id },
+      });
+      return removed;
+    }
     const group = state.groups.find((g) => g.id === groupId);
     if (!group || group.tabs.length === 0) return NONE;
-    this.commit(withGroup(state, { ...group, tabs: [], activeId: null }));
+    this.commit(removedIfEmpty(withGroup(state, { ...group, tabs: [], activeId: null }), group.id));
     return group.tabs.map((t) => t.id);
   }
 
   /**
    * Whether the close command of `scope` would close something: `tab` when `id` is open, `others` when its group
-   * has other tabs, `toTheRight` when tabs follow it, `all` when its group (without `id`: the focused one) has tabs.
+   * has other tabs, `toTheRight` when tabs follow it, `all` when its group (without `id`: any group) has tabs.
    */
   canClose(scope: HxEditorCloseScope, id?: string): boolean {
-    const group =
-      id === undefined
-        ? scope === 'all'
-          ? focusedGroup(this.state())
-          : undefined
-        : this.groupOf(id);
+    if (id === undefined) return scope === 'all' && this.openIds().size > 0;
+    const group = this.groupOf(id);
     if (!group) return false;
     switch (scope) {
       case 'tab':
@@ -252,6 +374,29 @@ export class HxEditorTabs {
       case 'all':
         return group.tabs.length > 0;
     }
+  }
+
+  private isFull(group: HxEditorGroup): boolean {
+    return this.limit !== undefined && group.tabs.length >= this.limit;
+  }
+
+  /**
+   * The state with a new group that holds only `tab`, placed beside `besideId` in direction `dir` and focused. Takes
+   * the new ids from the counter, so call it only for a state that is committed.
+   */
+  private withNewGroup(
+    state: State,
+    besideId: number,
+    dir: HxEditorSplitDirection,
+    tab: HxEditorTab,
+    ratio?: number,
+  ): State {
+    const groupId = this.nextId;
+    const splitId = groupId + 1;
+    const layout = hxSplitEditorGroup(state.layout, besideId, groupId, dir, splitId, ratio);
+    this.nextId = findSplit(layout, splitId) ? splitId + 1 : splitId;
+    const group: HxEditorGroup = { id: groupId, tabs: [tab], activeId: tab.id };
+    return { groups: inLayoutOrder([...state.groups, group], layout), focusedId: groupId, layout };
   }
 
   /** Sets the state unless it is the same, so a call that changes nothing notifies no reader. */
@@ -267,6 +412,56 @@ function tabLimitOf(options: HxEditorTabsOptions | null): number | undefined {
 
 function focusedGroup(state: State): HxEditorGroup {
   return state.groups.find((g) => g.id === state.focusedId) ?? state.groups[0];
+}
+
+function insertionIndex(index: number | undefined, length: number): number {
+  if (index === undefined || Number.isNaN(index)) return length;
+  return Math.min(Math.max(Math.trunc(index), 0), length);
+}
+
+function findSplit(
+  node: HxEditorLayoutNode,
+  splitId: number,
+): Extract<HxEditorLayoutNode, { kind: 'split' }> | undefined {
+  if (node.kind === 'group') return undefined;
+  if (node.id === splitId) return node;
+  for (const child of node.children) {
+    const found = findSplit(child, splitId);
+    if (found) return found;
+  }
+  return undefined;
+}
+
+function inLayoutOrder(
+  groups: readonly HxEditorGroup[],
+  layout: HxEditorLayoutNode,
+): readonly HxEditorGroup[] {
+  const byId = new Map(groups.map((g) => [g.id, g]));
+  return hxEditorGroupIds(layout).map((id) => byId.get(id)!);
+}
+
+/** The group without the tab `id`; when it was active, its right neighbour becomes active, else the left one. */
+function withoutTab(group: HxEditorGroup, id: string): HxEditorGroup {
+  const index = group.tabs.findIndex((t) => t.id === id);
+  const tabs = group.tabs.filter((t) => t.id !== id);
+  const activeId =
+    group.activeId === id ? (tabs[Math.min(index, tabs.length - 1)]?.id ?? null) : group.activeId;
+  return { ...group, tabs, activeId };
+}
+
+/**
+ * The state without the group `groupId` when it has no tabs and is not the only group: its leaf is removed, its share
+ * goes to its neighbours, and when it was focused, the next group in reading order is focused, else the previous.
+ */
+function removedIfEmpty(state: State, groupId: number): State {
+  const group = state.groups.find((g) => g.id === groupId);
+  if (!group || group.tabs.length > 0 || state.groups.length < 2) return state;
+  const order = hxEditorGroupIds(state.layout);
+  const at = order.indexOf(groupId);
+  const layout = hxRemoveEditorGroup(state.layout, groupId)!;
+  const focusedId =
+    state.focusedId === groupId ? (order[at + 1] ?? order[at - 1]) : state.focusedId;
+  return { groups: state.groups.filter((g) => g !== group), focusedId, layout };
 }
 
 function isIndex(value: number, length: number): boolean {
@@ -291,5 +486,6 @@ function withGroup(state: State, group: HxEditorGroup, focusId: number = state.f
   return {
     groups: same ? state.groups : state.groups.map((g) => (g.id === group.id ? group : g)),
     focusedId: focusId,
+    layout: state.layout,
   };
 }
