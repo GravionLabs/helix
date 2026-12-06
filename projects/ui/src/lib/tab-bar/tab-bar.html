@@ -9,6 +9,8 @@
     role="tablist"
     aria-orientation="horizontal"
     [attr.aria-label]="ariaLabel() ?? null"
+    [class.hx-tab-bar-fit]="fitTabs()"
+    [style.--hx-tab-fit-width]="fitWidth()"
     [class.hx-tab-bar-drop-end]="foreignAt() === tabs().length"
     (dragover)="stripOver($event)"
     (dragleave)="foreignAt.set(null)"

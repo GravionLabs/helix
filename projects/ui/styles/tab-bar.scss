@@ -49,6 +49,15 @@
     color var(--h-tabbar-transition-duration);
 }
 
+/* `fitTabs`: the share of the strip (`--hx-tab-fit-width`, set by the bar) between the min and max tokens */
+.hx-tab-bar-fit .hx-tab-bar-tab {
+  min-width: var(--h-tabbar-tab-min-width);
+  max-width: min(
+    var(--h-tabbar-tab-max-width),
+    max(var(--h-tabbar-tab-min-width), var(--hx-tab-fit-width, var(--h-tabbar-tab-max-width)))
+  );
+}
+
 .hx-tab-bar-tab:hover {
   background: var(--h-tabbar-tab-hover-background);
   color: var(--h-tabbar-tab-hover-color);
