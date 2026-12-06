@@ -20,6 +20,7 @@ export const DEMO_ROUTES: Readonly<Record<string, readonly string[]>> = {
     'rating',
     'select',
     'select-button',
+    'shortcut-recorder',
     'slider',
     'time-picker',
     'toggle-button',

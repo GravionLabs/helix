@@ -1,0 +1,43 @@
+<button
+  #button
+  type="button"
+  class="hx-shortcut-recorder-button"
+  [id]="buttonId()"
+  [disabled]="isDisabled()"
+  [attr.aria-pressed]="recording()"
+  [attr.aria-label]="labelledBy() ? null : accessibleName()"
+  [attr.aria-labelledby]="labelledBy()"
+  [attr.aria-describedby]="describedBy()"
+  [attr.aria-invalid]="showsInvalid() ? 'true' : null"
+  (click)="toggle()"
+  (keydown)="onKeydown($event)"
+  (keyup)="onKeyup($event)"
+  (blur)="onBlur()"
+>
+  <span class="hx-shortcut-recorder-value" [id]="valueId">
+    @if (recording()) {
+      <span class="hx-shortcut-recorder-prompt">{{ recordingLabel() }}</span>
+    } @else if (keys().length) {
+      <hx-kbd [keys]="keys()" [size]="size() === 'small' ? 'sm' : 'md'" />
+    } @else {
+      <span class="hx-shortcut-recorder-empty">{{ emptyLabel() }}</span>
+    }
+  </span>
+</button>
+@if (value()) {
+  <button
+    type="button"
+    class="hx-shortcut-recorder-clear"
+    [disabled]="isDisabled()"
+    [attr.aria-label]="clearLabel()"
+    (click)="clear()"
+  >
+    <span class="hx-shortcut-recorder-clear-icon" aria-hidden="true"></span>
+  </button>
+}
+<span
+  class="hx-shortcut-recorder-message"
+  [id]="messageId"
+  aria-live="polite"
+  >{{ message() }}</span
+>

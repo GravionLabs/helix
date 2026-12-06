@@ -1,0 +1,112 @@
+/*
+ * Shortcut recorder: `<hx-shortcut-recorder>`. A field-like button that shows the shortcut as key caps, a clear button
+ * and a message line for a combination that is not taken. It reads the inputtext tokens like the other fields.
+ */
+@use 'icons' as *;
+
+.hx-shortcut-recorder {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.25rem;
+  vertical-align: bottom;
+}
+
+.hx-shortcut-recorder-button {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-block-size: var(--h-target-size-min);
+  min-inline-size: 10rem;
+  padding: var(--h-inputtext-padding-y) var(--h-inputtext-padding-x);
+  border: 1px solid var(--h-inputtext-border-color);
+  border-radius: var(--h-inputtext-border-radius);
+  background: var(--h-inputtext-background);
+  color: var(--h-inputtext-color);
+  box-shadow: var(--h-inputtext-shadow);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--h-inputtext-transition-duration);
+}
+
+.hx-shortcut-recorder-button:hover:not(:disabled) {
+  border-color: var(--h-inputtext-hover-border-color);
+}
+
+.hx-shortcut-recorder-button:focus-visible,
+.hx-shortcut-recorder-recording .hx-shortcut-recorder-button {
+  border-color: var(--h-inputtext-focus-border-color);
+  outline: var(--h-inputtext-focus-ring-width) var(--h-inputtext-focus-ring-style)
+    var(--h-inputtext-focus-ring-color);
+  outline-offset: var(--h-inputtext-focus-ring-offset);
+}
+
+.hx-shortcut-recorder-invalid .hx-shortcut-recorder-button {
+  border-color: var(--h-inputtext-invalid-border-color);
+}
+
+.hx-shortcut-recorder-disabled .hx-shortcut-recorder-button {
+  background: var(--h-inputtext-disabled-background);
+  color: var(--h-inputtext-disabled-color);
+  cursor: default;
+}
+
+.hx-shortcut-recorder-sm .hx-shortcut-recorder-button {
+  padding: var(--h-inputtext-sm-padding-y) var(--h-inputtext-sm-padding-x);
+  font-size: var(--h-inputtext-sm-font-size);
+}
+
+.hx-shortcut-recorder-lg .hx-shortcut-recorder-button {
+  padding: var(--h-inputtext-lg-padding-y) var(--h-inputtext-lg-padding-x);
+  font-size: var(--h-inputtext-lg-font-size);
+}
+
+.hx-shortcut-recorder-empty,
+.hx-shortcut-recorder-prompt {
+  color: var(--h-inputtext-placeholder-color);
+}
+
+.hx-shortcut-recorder-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: var(--h-button-icon-only-width);
+  min-inline-size: var(--h-target-size-min);
+  min-block-size: var(--h-target-size-min);
+  padding: 0;
+  border: 0 none;
+  border-radius: var(--h-button-border-radius);
+  background: transparent;
+  color: var(--h-inputtext-placeholder-color);
+  cursor: pointer;
+}
+
+.hx-shortcut-recorder-clear:hover:not(:disabled) {
+  color: var(--h-inputtext-color);
+}
+
+.hx-shortcut-recorder-clear:focus-visible {
+  outline: var(--h-inputtext-focus-ring-width) var(--h-inputtext-focus-ring-style)
+    var(--h-inputtext-focus-ring-color);
+}
+
+.hx-shortcut-recorder-clear:disabled {
+  cursor: default;
+}
+
+.hx-shortcut-recorder-clear-icon {
+  @include hx-icon(close, 1em, currentColor);
+}
+
+.hx-shortcut-recorder-message {
+  flex-basis: 100%;
+  color: var(--h-inputtext-invalid-border-color);
+  font-size: var(--h-inputtext-sm-font-size);
+}
+
+.hx-shortcut-recorder-message:empty {
+  display: none;
+}

@@ -20,6 +20,7 @@ import {
   HxSelect,
   HxSelectButton,
   HxSelectButtonOption,
+  HxShortcutRecorder,
   HxSlider,
   type HxSliderValue,
   HxSwitch,
@@ -51,6 +52,7 @@ import { HxSelectSection } from '../sections/select/select-section';
     HxSwitch,
     HxSelectButton,
     HxSelectButtonOption,
+    HxShortcutRecorder,
     HxInputGroup,
     HxInputGroupAddon,
     HxIconField,
@@ -83,6 +85,7 @@ export class InputDemo implements OnInit {
   inputNumberValue: number | null = null;
   readonly sliderValue = signal<HxSliderValue>(50);
   readonly rating = signal<number | null>(null);
+  readonly shortcut = signal<string | null>('Mod+K');
   radioValue: string | null = null;
   readonly cityChecks = { Chicago: false, 'Los Angeles': false, 'New York': false };
   readonly cityNames = Object.keys(this.cityChecks) as (keyof typeof this.cityChecks)[];
