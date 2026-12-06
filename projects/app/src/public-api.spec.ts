@@ -27,6 +27,7 @@ describe('@gravionlabs/helix-app', () => {
       'hxMobileViews',
       'hxViewContent',
       'hxViewsFor',
+      'provideHxCommandPalette',
       'provideHxSettings',
       'setHxPlatform',
     ]);
