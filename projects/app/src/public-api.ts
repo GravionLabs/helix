@@ -1,8 +1,8 @@
 /*
  * Public API Surface of @gravionlabs/helix-app
  *
- * The view contract, the platform switch, the window, the settings, the commands and their shortcuts, the app
- * info and the update service (ADR 0005, ADR 0036). This entry imports
+ * The view contract, the platform switch, the window, the settings, the commands and their shortcuts, the
+ * storage backends, the app info and the update service (ADR 0005, ADR 0036). This entry imports
  * nothing from `@tauri-apps/*` and nothing of the frame components: those are in the secondary entry points
  * `/tauri` and `/frame` of this package.
  */
@@ -30,6 +30,14 @@ export * from './lib/shortcuts/shortcut-bindings';
 export * from './lib/shortcuts/shortcut-dispatch';
 export * from './lib/shortcuts/shortcut-registry';
 export * from './lib/shortcuts/shortcut-settings';
+export {
+  hxLocalStorageBackend,
+  type HxLocalStorageOptions,
+} from './lib/storage/local-storage-backend';
+export * from './lib/storage/memory-storage-backend';
+export * from './lib/storage/storage-backend';
+export type { HxStorageBackend, HxStorageRead } from './lib/storage/storage-model';
+export * from './lib/storage/storage-writer';
 export * from './lib/update/update.service';
 export * from './lib/update/update-backend';
 export * from './lib/view';
