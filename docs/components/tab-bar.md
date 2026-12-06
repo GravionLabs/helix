@@ -42,6 +42,7 @@ Use `hx-tabs` for a page or card split into a few sections; use `hx-tab-bar` for
 | `menu`          | `HxTabBarMenuItem[]` | `[]`                | Entries of the context menu; none disables it.                               |
 | `allTabsButton` | `boolean`            | `false`             | While the tabs overflow, a button at the right end opens a menu of all tabs. |
 | `modifiedLabel` | `string`             | `'Unsaved changes'` | Accessible text of the dot of a tab with `modified`.                         |
+| `unreadLabel`   | `string`             | `'Unread'`          | Accessible text of the unread mark; ends the name of a tab with `unread`.    |
 | `missingTitle`  | `string`             | `'File missing'`    | Tooltip of a tab with `missing`, also shown in the all-tabs menu.            |
 
 | Output        | Payload                                       | Description                                                          |
@@ -55,7 +56,7 @@ Use `hx-tabs` for a page or card split into a few sections; use `hx-tab-bar` for
 
 The bar reports, the app changes `tabs`: remove the tab on `closed`, reorder on `moved`, take the tab over on `received` (and remove it from the other bar).
 
-`HxTabBarItem`: `id`, `label`, and optional `group` (shown in capitals before the label), `title` (tooltip, the label by default), `preview` (italic), `attention` (rings the tab) and `unread` (a dot), `modified` and `missing` (see below).
+`HxTabBarItem`: `id`, `label`, and optional `icon` (CSS classes of an icon font, drawn before the label), `note` (a quiet mark after the label; its text is the tooltip and part of the tab name), `group` (shown in capitals before the label), `title` (tooltip, the label by default), `preview` (italic), `attention` (rings the tab) and `unread` (a dot), `modified` and `missing` (see below).
 
 **Unsaved and missing files:** `modified` shows a dot in the slot of the close button (hovering or focusing the tab shows the button instead), so the tab width never changes when the dot appears or goes; the dot has the accessible text `modifiedLabel`. `missing` strikes the label through and sets the tooltip to `missingTitle`. Both marks are part of the tab name and show in the all-tabs menu (`●` and the `missingTitle` text).
 

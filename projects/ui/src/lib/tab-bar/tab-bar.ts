@@ -27,6 +27,10 @@ export interface HxTabBarItem {
   /** Identifies the tab; the `value` of the bar is the `id` of the active tab. */
   id: string;
   label: string;
+  /** CSS classes of an icon font (as `HxMenuItem.icon`), drawn before the label. */
+  icon?: string;
+  /** A quiet mark after the label; the text is its tooltip and accessible text. */
+  note?: string;
   /** Shown in capitals before the label, separated by a slash (e.g. the workspace). */
   group?: string;
   /** Shown in italics, as editors do for a preview tab. */
@@ -128,6 +132,8 @@ export class HxTabBar {
 
   /** Accessible text of the dot of a tab with `modified`. */
   readonly modifiedLabel = input('Unsaved changes');
+  /** Accessible text of the unread mark of a tab with `unread`. */
+  readonly unreadLabel = input('Unread');
   /** Tooltip (and text in the all-tabs menu) of a tab with `missing`. */
   readonly missingTitle = input('File missing');
 
@@ -165,7 +171,10 @@ export class HxTabBar {
     this.tabs().map((tab) => ({
       label: tab.group ? `${tab.group} / ${tab.label}` : tab.label,
       badge: this.menuBadge(tab),
-      ariaLabel: tab.attention || tab.modified || tab.missing ? this.tabName(tab) : undefined,
+      ariaLabel:
+        tab.attention || tab.modified || tab.missing || tab.note || tab.unread
+          ? this.tabName(tab)
+          : undefined,
       command: () => {
         this.select(tab.id);
         afterNextRender(() => this.revealActive(), { injector: this.#injector });
@@ -185,9 +194,11 @@ export class HxTabBar {
   protected tabName(tab: HxTabBarItem): string {
     const name = tab.group ? `${tab.group} / ${tab.label}` : tab.label;
     const marks = [
+      tab.note ?? '',
       tab.attention ? 'needs attention' : '',
       tab.modified ? this.modifiedLabel().toLowerCase() : '',
       tab.missing ? this.missingTitle().toLowerCase() : '',
+      tab.unread ? this.unreadLabel() : '',
     ].filter(Boolean);
     return marks.length ? `${name}, ${marks.join(', ')}` : name;
   }

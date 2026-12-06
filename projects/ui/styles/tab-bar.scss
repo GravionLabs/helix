@@ -116,6 +116,27 @@
   white-space: nowrap;
 }
 
+.hx-tab-bar-icon {
+  flex: none;
+}
+
+/* A quiet mark with a fixed size, so the tab keeps its width when the unread dot comes or goes. */
+.hx-tab-bar-note {
+  flex: none;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--h-tabbar-group-color);
+}
+
+/* Next to a note the dot sits in a slot of its own size, so setting or clearing unread keeps the tab width. */
+.hx-tab-bar-unread-slot {
+  display: inline-flex;
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+}
+
 .hx-tab-bar-unread {
   flex: none;
   width: 0.5rem;
