@@ -1,0 +1,17 @@
+/*
+ * Public API Surface of @gravionlabs/helix-app
+ *
+ * The view contract, the platform switch, the window and the settings (ADR 0005, ADR 0036). This entry imports
+ * nothing from `@tauri-apps/*` and nothing of the frame components: those are in the secondary entry points
+ * `/tauri` and `/frame` of this package.
+ */
+
+export const HELIX_DESKTOP_VERSION = '0.1.0';
+
+export * from './lib/platform';
+export * from './lib/settings/provide-settings';
+export * from './lib/settings/settings-model';
+export * from './lib/settings/settings-registry';
+export * from './lib/settings/settings-view';
+export * from './lib/view';
+export * from './lib/window';

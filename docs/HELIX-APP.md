@@ -1,0 +1,336 @@
+# Helix App
+
+`@gravionlabs/helix-app` is what an app has exactly once: the view contract, the platform switch, the settings view and, in the `/frame` entry, the desktop frame (an activity bar with views, a sidebar or tab area and a status bar). The decision is [ADR 0036](https://github.com/GravionLabs/helix/blob/main/docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md). The package was named differently before; see the [migration note](MIGRATION-helix-app.md).
+
+The package builds, is tested and is published with the other packages. Components: `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`, `HxStatusBar` with its items (all in `/frame`), `HxSettingsView` with the settings model and `HxSettingsRegistry` (main entry), and in the `/tauri` entry `HxStatusUpdate` with the update service.
+
+## Entry points
+
+| Entry                          | Exported symbols                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@gravionlabs/helix-app`       | `HelixView`, `HelixViewPlacement`, `HelixViewPosition`; `getHxPlatform`, `setHxPlatform`, `getHxPlatformKind`, `HxPlatform`, `HxOs`; `HX_WINDOW_MIN_WIDTH`, `HX_WINDOW_MIN_HEIGHT`; the settings: `provideHxSettings`, `HxSettingsRegistry`, `HxSettingsView`, `hxFilterSettings`, `HX_SETTINGS_GROUP_*`, `HX_SETTINGS_PAGE_APPEARANCE` and the settings model types |
+| `@gravionlabs/helix-app/frame` | `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`, `HxStatusBar`, `HxStatusItem`, `HxStatusVersion`, `HxStatusZoom` and their types and constants                                                                                                                                                                                        |
+| `@gravionlabs/helix-app/tauri` | `HxUpdateService`, `HxUpdateBackend`, `HX_UPDATE_BACKEND`, `HX_UPDATE_BEFORE_INSTALL`, `HxStatusUpdate`, `HxStatusAppVersion`, `provideHxAppInfo`, `providePlatform`                                                                                                                                                                                                 |
+
+- The main entry imports nothing from `@tauri-apps/*` and nothing of the frame components, so an app that uses only the view contract, the platform switch and the settings does not load the frames.
+- `/frame` imports the main entry by its package name.
+- `/tauri`: the Tauri bindings (update service, `HxStatusUpdate`, app version and channel, `providePlatform()`). Outside Tauri every service is a no-op. The only entry that may import `@tauri-apps/*`; `pnpm lint:no-tauri` enforces it.
+
+## Peer dependencies
+
+`@angular/core`, `@angular/common`, `@angular/cdk` and `@gravionlabs/helix-ui`.
+
+## Styles
+
+The package has two stylesheets. `styles.css` is the one of the main entry; `frame.css` holds the CSS of the frame and goes with the `/frame` entry.
+
+```css
+@import "@gravionlabs/helix-ui/tokens.css";
+@import "@gravionlabs/helix-app/styles.css";
+@import "@gravionlabs/helix-app/frame.css";
+```
+
+- `styles.css`: the UI font chosen in the settings (`--hx-font-family`) and the other rules the main entry needs. It has no CSS of the frame, so a web app that loads only this file gets none.
+- `frame.css`: the shell, activity bar, status bar and mobile shell, the touch-target and scrollbar rules of the frame. An app that imports from `/frame` loads it next to `styles.css`.
+
+The shell's resizers are `hx-splitter` of helix-ui, styled by the helix-ui component CSS. Load `@gravionlabs/helix-ui/core.css` (or `styles.css`) as well, or the resizers collapse and cannot be dragged.
+
+Only `--h-*` tokens are read, so light and dark follow `HxTheme`.
+
+## Tauri content security policy
+
+A Tauri app on Helix needs this `app.security` block in `src-tauri/tauri.conf.json`; without `dangerousDisableAssetCspModification` the release build renders without its component and grid styles:
+
+```json
+"security": {
+  "csp": {
+    "default-src": "'self'",
+    "script-src": "'self'",
+    "style-src": "'self' 'unsafe-inline'",
+    "img-src": "'self' data:",
+    "font-src": "'self' data:",
+    "connect-src": "ipc: http://ipc.localhost"
+  },
+  "dangerousDisableAssetCspModification": ["style-src"]
+}
+```
+
+**Why:** when Tauri serves the bundled assets it adds hashes and nonces to `script-src` and `style-src`, for example for the critical CSS Angular inlines into `index.html`. Once a directive carries a hash or a nonce, browsers ignore `'unsafe-inline'` in it. Every `<style>` element inserted at runtime is then blocked: the Angular component styles and the CSS that the AG Grid Theming API (`helixGridTheme` of `@gravionlabs/helix-ag-grid`) injects. Turning the rewriting off for `style-src` only keeps the automatic hashes of `script-src`, so inline scripts stay blocked. Tauri only rewrites `style-src` when `index.html` holds a `<style>` element, so an app that builds with `"inlineCritical": false` works without the setting by accident; set it anyway, the next inline style breaks the app.
+
+**Symptoms:** the global styles still load (tokens, fonts, background), but the views lose their padding and gaps, and the grids show their column headers as stacked text without rows, so the lists look empty.
+
+**Why it shows only in installers:** with `"devCsp": null`, `tauri dev` runs without any policy. Set `devCsp` to the same policy, plus what the dev server needs (for example `ws://localhost:<port>` in `connect-src` for live reload), so a CSP problem shows during development. Passing nonces through instead (Angular `CSP_NONCE`, AG Grid `styleNonce`) does not work, because Tauri does not hand its nonces to the app.
+
+## Window size
+
+`HX_WINDOW_MIN_WIDTH` (720) and `HX_WINDOW_MIN_HEIGHT` (480) are the smallest size of a desktop window in CSS px. From that size up `hx-app-shell`, with the sidebar at its default width, lays out without horizontal scroll: its main column shrinks, and only an inner scroll region (a table, a code view) scrolls sideways. A JSON file cannot import a constant, so a Tauri app writes the values into the main window of `src-tauri/tauri.conf.json`:
+
+```json
+"app": {
+  "windows": [
+    {
+      "label": "main",
+      "minWidth": 720,
+      "minHeight": 480
+    }
+  ]
+}
+```
+
+The rule for apps is in the [style guide](styleguide/platform.md#window-size).
+
+## HxActivityBar
+
+The 48 px icon rail at the far left. It selects the sidebar view, opens tab views and holds actions.
+
+```html
+<hx-activity-bar [items]="items" [activeId]="activeId()" [expanded]="open()" (selected)="select($event)" />
+```
+
+- Inputs: `items` (`HxActivityBarItem[]`: `id`, `label`, `icon`, `position` `'top'` or `'bottom'`, optional `kind` `'view'` (default, `aria-pressed`) or `'action'` (plain button), optional `badge` as a count or `true` for a dot), `activeId`, `expanded`, `label`. Output: `selected` (the id).
+- The active view is marked only while `expanded` is true.
+- The rail is one tab stop; arrow keys, Home and End move the focus.
+- `icon` is a `TemplateRef` (inline SVG) or an icon name used as a CSS class; both are drawn in a 20 px box. Each item has a tooltip (`title`) and an `aria-label`.
+
+## HxStatusBar
+
+The 22 px bottom bar with a start and an end group. Items are projected, not configured by inputs.
+
+```html
+<hx-status-bar>
+  <hx-status-item slot="start" [announce]="true">Synced</hx-status-item>
+  <hx-status-item slot="end" kind="button" ariaLabel="Update details" [(popoverOpen)]="open">
+    Update 1.5.0
+    <div hxStatusPopover>Release notes</div>
+  </hx-status-item>
+  <hx-status-zoom slot="end" [(value)]="zoom" [min]="50" [max]="200" />
+  <hx-status-version slot="end" version="1.4.0" channel="RC" />
+</hx-status-bar>
+```
+
+- `HxStatusItem`: `kind` `'text'` (default) or `'button'`, `title`, `ariaLabel`, `disabled`, `tone` (`neutral`, `warn`, `error`, `accent`), `announce`, `popoverOpen` (two-way). Output `pressed` fires when a button item is activated (click, Enter, Space), not for a disabled or text item or a click inside the popover.
+- `announce` sets `role="status"` on that item only; the bar is not a live region. Use it for values that change on their own.
+- An element with `hxStatusPopover` inside a button item opens above the bar; Escape and a click outside close it. It ends at the end edge of the item and shifts as far as needed to stay inside the window; content larger than the window scrolls.
+- Conditional items: an `@if` block projects only when it has one root node and a `slot` attribute on it. For a group of items in one slot, wrap them in `<ng-container ngProjectAs="[slot=end]">` (without it Angular reports NG8011 and the items are not projected). The wrapper adds no element.
+
+  ```html
+  <hx-status-bar>
+    @if (activePane()) {
+    <ng-container ngProjectAs="[slot=end]">
+      <hx-status-item>Input</hx-status-item>
+      <hx-status-item>119×46</hx-status-item>
+    </ng-container>
+    }
+    <hx-status-version slot="end" version="1.4.0" />
+  </hx-status-bar>
+  ```
+
+- `HxStatusZoom`: `value` (two-way, percent), `min`, `max`, `step`, `reset`. The percentage resets.
+- `HxStatusVersion`: `version` and an optional `channel` badge.
+
+## HxAppShell
+
+The layout: toolbar, activity bar, one sidebar, content, an optional right panel and the status bar. Project each part with a `slot` attribute; unslotted content is the main area and takes the app's tab layout (the shell has no tab logic).
+
+```html
+<hx-app-shell #shell [views]="VIEWS" [(sidebarWidth)]="width" [(collapsed)]="collapsed" [(activeId)]="viewId" (sidebarChange)="store($event)">
+  <hx-app-toolbar slot="toolbar">...</hx-app-toolbar>
+  <hx-activity-bar slot="activity" [items]="hxViewsFor(VIEWS)" [activeId]="shell.activeId()" [expanded]="!shell.collapsed()" (selected)="shell.selectView($event)" />
+  <nav slot="sidebar">...</nav>
+  <hx-tab-bar>...</hx-tab-bar>
+  <aside slot="panel">...</aside>
+  <section slot="bottom">...</section>
+  <hx-status-bar slot="status">...</hx-status-bar>
+</hx-app-shell>
+```
+
+- Slots: `toolbar`, `activity`, `sidebar`, `panel`, `activity-end`, `bottom`, `status`, and the default slot for content.
+- Right activity bar: `slot="activity-end"` renders an `hx-activity-bar` at the right window edge, right of `slot="panel"`, visible with or without the panel. Give the bar `side="right"` (marker on the right edge, border facing the content) and, for a narrow rail, `size="small"`. Sizes come from the `--hx-activity-bar-*` variables (width, item width and height, icon size, marker offset) in `frame.css`.
+- One sidebar: the app shows the view of `activeId` in it. `selectView(id)` collapses the sidebar when `id` is the active view, and otherwise makes it active and expands the sidebar. `showView(id)` never collapses: it activates the view and expands the sidebar, for links from outside the activity bar (status bar, notifications, commands). Both report through `sidebarChange`.
+- Models: `sidebarWidth` (px), `collapsed`, `activeId`. Inputs: `minWidth` (160), `maxWidth` (480), `step` (16), `resizerLabel`, `fixedWidth`. Output `sidebarChange` emits `{ width, collapsed }` so the app can store them.
+- The splitter is `role="separator"` with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`. Drag it, or use Left/Right (Shift: 4 times the step), Home and End.
+- Bottom panel: `slot="bottom"` lies below the content, next to the sidebar and not under the activity bar. Models: `bottomOpen` (closed hides the slot and its splitter; `toggleBottom()` flips it) and `bottomHeight` (px). Inputs: `minBottomHeight` (80), `maxBottomHeight` (480), `bottomResizerLabel`. Its splitter is a horizontal `role="separator"`: drag it, or use Up/Down (Shift: 4 times the step), Home and End.
+
+### Inset layout (frame and panels)
+
+The shell uses the inset layout of helix-shell (see [HELIX-SHELL.md](HELIX-SHELL.md#inset-layout-frame-and-panels)). There is one layout and no option to switch it.
+
+- **Frame.** `--h-surface-frame` sits behind everything. The toolbar and the status bar lie flat on it; inside the shell the status bar has no top hairline.
+- **Inset panels.** The activity bar, the sidebar, the content and the `panel` slot each have a 1px `--h-content-border-color` border, the panel radius and `--h-content-background`, with the panel gap to each other and to the window edge.
+- **Splitter.** The sidebar splitter fills the gap between the sidebar and the content. Its hit area is a few pixels wider than the gap, so it stays usable with a gap of 0. A collapsed sidebar leaves one gap between the activity bar and the content.
+
+| Token                  | Default | Used for                                                          |
+| ---------------------- | ------- | ----------------------------------------------------------------- |
+| `--helix-panel-radius` | `6px`   | Corner radius of the panels                                       |
+| `--helix-panel-gap`    | `4px`   | Gap between the panels and to the window edge; `0` makes it flush |
+
+They are the tokens of helix-shell, so one value in the app stylesheet sets both packages. helix-app has its own fallbacks and does not need the shell stylesheet.
+
+## HxAppToolbar
+
+The 26 px bar at the top with `start`, `centre` (title) and `end` slots. It carries `data-tauri-drag-region` (also on the centre), so it drags a Tauri window; buttons in the start and end slot do not. `windowButtonsInset` reserves 78 px at the start for the macOS window buttons when the title bar is hidden.
+
+## HxMobileShell and HxBottomBar
+
+The phone layout: the same views, a different shell. A top bar with the menu button, the content, a bottom bar and a drawer (`HxDrawer` of helix-ui) for the sidebar views. There is no status bar and no hover tooltip; every touch target is at least 44 pt (`--h-target-size-min`, [Theming](THEMING.md#target-size)).
+
+```html
+<hx-mobile-shell #shell [items]="items" [(activeId)]="viewId" [(drawerOpen)]="drawer" heading="Helix">
+  <nav slot="drawer"><button (click)="shell.chooseView('files')">Files</button></nav>
+  ...the view of viewId...
+</hx-mobile-shell>
+```
+
+- `views` (a list of `HelixView`) and `platform` (default `getHxPlatform()`) are optional. With `views`, `showView(id)` and `selectView(id)` change nothing (no `activeId`, no `collapsed`, no `sidebarChange`) for an id that is not a view of the platform, the same rule as in `HxMobileShell`; without `views` any id is accepted. The activity bar stays a slotted component: bind `hxViewsFor(VIEWS)` to its `items`, and pass the same `VIEWS` to `HxMobileShell` as `[views]`, so one list serves both shells.
+- `HxBottomBar` (`items`, `activeId`, `label`, output `selected`) shows the first five items (`HX_BOTTOM_BAR_MAX_ITEMS`) of the list it is given (the shell hands it the bar views when `views` is used); an item has the shape of an activity bar item.
+- `HxMobileShell`: `views` (a list of `HelixView`) and `platform` (default `getHxPlatform()`), or `items`; models `activeId` and `drawerOpen`, inputs `heading`, `menuLabel`, `closeLabel`, `barLabel`. The `drawer` slot holds the sidebar views, `end` adds to the top bar. With `views`, the bottom bar shows the views with `mobilePlacement: 'bar'` in `barOrder` (`hxMobileViews`, at most five) and the drawer lists the others (icon and label, the active one with `aria-current`) above the `drawer` slot; `views` wins over `items`, and a view that does not exist on the platform is in neither. `showView(id)` activates a view of the platform and closes the drawer, and does nothing for another id; without `views` it behaves like `chooseView(id)`, which delegates to it. The output `selected` emits the id of every tap on a bar or drawer entry; an entry with `kind: 'action'` never becomes the active view.
+- The drawer opens with the menu button; it closes with a tap outside, a swipe toward its edge, Escape and after a view was chosen.
+- Safe areas: the top bar, the bottom bar and the drawer pad with `env(safe-area-inset-*)`, the content with `env(keyboard-inset-height)`. Use `viewport-fit=cover` and `interactive-widget=resizes-content` in the viewport meta tag.
+- Pick the shell by platform, not by width: `getHxPlatform()` reads `data-platform` of the root element (`desktop`, `mobile` or `web`), `setHxPlatform()` sets it. A narrow desktop window keeps the desktop shell.
+
+```html
+@if (platform === 'mobile') { <hx-mobile-shell ...> } @else { <hx-app-shell ...> }</hx-app-shell></hx-mobile-shell>
+```
+
+## The view contract
+
+`HelixView` declares a view once for every platform. Besides `id`, `label`, `icon`, `placement` (desktop and web) and `position`, it has optional members:
+
+- `platforms`: the platforms the view exists on; absent means all. An entry matches the current platform when it equals it (`ios`) or its kind (`mobile` for `ios` and `android`, `desktop` for `macos`, `windows` and `linux`, `web` for `web`). `web` is its own kind: list `['desktop', 'web']` for both.
+- `mobilePlacement` (`'bar'` or `'drawer'`, default drawer) and `barOrder`: where the view sits in the mobile shell and its order in the bottom bar.
+- `content` and `platformContent` (`desktop`, `mobile`, `web`): a component type or a lazy loader `() => Promise<Type<unknown>>`.
+
+Pure functions, generic over `V extends HelixView` so that fields an app adds stay on the result; the platform defaults to `getHxPlatform()`:
+
+- `hxViewsFor(views, platform)`: the views that exist on the platform, in list order.
+- `hxMobileViews(views, platform)`: `{ bar, drawer }`. `bar` holds the views with `mobilePlacement: 'bar'` sorted by `barOrder` (stable, views without one last), at most `HX_BOTTOM_BAR_MAX_ITEMS`; `drawer` holds the rest in list order.
+- `hxViewContent(view, platform)`: `platformContent` of the platform's kind, else `content`, else `undefined`.
+
+A flag like `desktopOnly` and an own `availableViews()` become `platforms: ['desktop']` and `hxViewsFor(views)`:
+
+```ts
+const views = [
+  { id: 'files', label: 'Files', icon: 'files', placement: 'sidebar', position: 'top', mobilePlacement: 'bar', barOrder: 1 },
+  { id: 'terminal', label: 'Terminal', icon: 'terminal', placement: 'tab', position: 'bottom', platforms: ['desktop'] },
+] satisfies HelixView[];
+
+hxViewsFor(views); // no terminal on ios, android and web
+```
+
+## Settings
+
+The settings view ([ADR 0036](https://github.com/GravionLabs/helix/blob/main/docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md)): the model, `HxSettingsRegistry`, the search and the view `HxSettingsView`.
+
+```ts
+const settings = inject(HxSettingsRegistry);
+
+const unregister = settings.registerPage({
+  id: "editor",
+  group: HX_SETTINGS_GROUP_GENERAL,
+  title: "Editor",
+  sections: () => [
+    {
+      id: "text",
+      title: "Text",
+      items: [{ id: "wrap", kind: "toggle", label: "Word wrap", get: wrap, set: (v) => wrap.set(v) }],
+    },
+  ],
+});
+```
+
+- Hierarchy: `HxSettingsGroup` → `HxSettingsPage` (`group`, `title`, `order`, `wide`, `sections()`) → `HxSettingsSection` (`title`, `description`, `items`, optional `form` with `dirty()` and `save()`) → `HxSettingItem`.
+- Item kinds: `toggle`, `select` and `segmented` (`options`), `text` (`placeholder`), `number` (`min`, `max`, `step`), `action` (`buttonLabel`, `run`, `severity`), `readonly` (`value()`, optional `source()` as a secondary line) and `custom` (`template`, `keywords` required). Every item has `id`, `label` and optionally `description`, `keywords` and `disabled()`. The value kinds read and write through `get()` and `set(value)`; the app owns the storage.
+- Shared groups: `HX_SETTINGS_GROUP_APPEARANCE` ("Appearance & Behavior", order 0) and `HX_SETTINGS_GROUP_GENERAL` ("General", order 1000) are registered from the start; apps add pages to them and register own groups in between. Without `order` an entry has order 100; equal orders sort by title.
+- `registerGroup` and `registerPage` replace an entry with the same id and return an unregister function. `registerPage` throws for a group that is not registered. The pages of a removed group are not listed.
+- `groups()` is a signal of the groups with their pages, including groups without pages.
+- `retire(oldId, newId)` maps a retired page id; `resolve(pageId)` follows it and falls back to the first page.
+- `hxFilterSettings(groups, query)`: every word must appear (ignoring case) in the group title, page title, section title, item label, description or keywords. Only matching groups, pages, sections and items are returned; a page whose title matches keeps all its items.
+
+### HxSettingsView
+
+The frame: a 240 px navigation with the search field and the tree of groups and pages, beside the current page with its breadcrumb (`Group › Page`). It fills its container, so it works in an editor tab or as a view or route.
+
+```html
+<hx-settings-view [(page)]="pageId" [(collapsed)]="closedGroups" />
+```
+
+- Models: `page` (the id of the current page) and `collapsed` (the ids of the closed groups). The app persists both and sets `page` to open a deep link. The id is resolved with `resolve()`, so a retired or unknown id still shows a page; the view does not overwrite it.
+- Groups without pages are not listed. Each section of the page is a `<section>` with its title as `<h2>` and its description; a `wide` page raises the page width from 800 to 1200 px.
+- The tree is an [`hx-tree`](components/tree.md), so it has its keyboard support. Enter, Space or a click on a group opens or closes it, on a page selects it. The current page has the look of a current list row: grey background, bold text and a bar at its start.
+- Ctrl/Cmd+F inside the view focuses the search, Escape clears it. A search lists the matching pages with every group open and says "No settings match." when there is none; the current page stays.
+- Items: each is an `hx-field` row with the label, the description as hint and the control of its kind: `toggle` a switch, `select` an `hx-select`, `segmented` an `hx-select-button`, `text` an input, `number` an `hx-input-number`, `action` a button, `readonly` the value and its source. The template of a `custom` item gets the item as `$implicit`. An `<ng-template hxSettingItem let-item>` inside the view renders every item instead of the rows.
+- A change calls `set`; a text field calls it on change or blur, not per keystroke. `disabled()` disables the control (a `custom` template applies it itself). During a search the labels of the matching rows are highlighted.
+- A section with a `form` has a Save button, enabled while `dirty()`, that calls `save()`. There `set` only stages the value, so `get` has to return the staged value. What `set` or `save` throw is shown as an error message in the section; outside a form, what `set` throws goes to Angular's `ErrorHandler`.
+
+### Appearance settings
+
+`provideHxSettings(options?)` registers the shared page "Appearance" (id `appearance`,
+`HX_SETTINGS_PAGE_APPEARANCE`) in "Appearance & Behavior" and applies the remembered values at start-up. "General" gets
+no page from Helix; apps add pages to it. Add it next to `provideHxTheme`.
+
+```ts
+providers: [provideHxTheme({ storageKey: "my-app-theme" }), provideHxSettings()];
+```
+
+- Section "Theme": `Light` / `Dark` / `System` (`HxTheme.mode`) and the density `Comfortable` / `Compact`
+  (`HxTheme.density`). `appearance.density: false` hides the density.
+- Section "Fonts": the UI font family (empty: the font of the app) and the root font size, 10 to 24 px. They are
+  written to `<html>` as `--hx-font-family` and `font-size`; the desktop `styles.css` gives the `body` that family instead of `--h-font-family-sans`, its default. While no
+  size is chosen, nothing is written and the field shows the size of the density (14 or 13). A chosen size wins over the
+  13 px root of `compact`.
+- The fonts are remembered under the `storageKey` of `HxTheme`, or under `fontStorageKey`. Without either, they are not
+  remembered.
+- `appearance.extraSections` (`() => HxSettingsSection[]`) adds sections of the app after the built-in ones.
+
+An app that keeps these values in its own settings file passes `appearance.store`:
+
+```ts
+provideHxSettings({
+  appearance: {
+    store: {
+      mode, // signals
+      setMode: (value) => save({ mode: value }),
+      uiFontFamily,
+      setUiFontFamily: (value) => save({ uiFontFamily: value }),
+      uiFontSize,
+      setUiFontSize: (value) => save({ uiFontSize: value }),
+      density, // optional, together with setDensity
+      setDensity: (value) => save({ density: value }),
+    },
+  },
+});
+```
+
+- The page reads and writes only the store. Its values are applied to `HxTheme` and `<html>` in effects, so a settings
+  file that is loaded again updates both. `HxTheme` writes nothing to its `storageKey` (`stopRemembering()`), also not
+  primary colour, surface or preset: an app with a store keeps those itself too.
+- Without `density` and `setDensity` the page has no density item. `uiFontSize` is always applied, so it sets the root
+  size also in `compact`.
+- A color scheme that fixes light or dark calls `HxTheme.setDark()` and does not touch the stored mode: the page shows
+  the store's mode. The store's mode is applied again only when it changes, so the scheme keeps its choice with an effect
+  that reads `theme.mode()`:
+
+```ts
+effect(() => {
+  const fixed = scheme().dark; // undefined: the scheme leaves the mode to the settings
+  if (fixed !== undefined && theme.mode() !== (fixed ? "dark" : "light")) theme.setDark(fixed);
+});
+```
+
+When such a scheme is left, call `theme.setMode(store.mode())`.
+
+## The tauri entry
+
+`@tauri-apps/plugin-updater`, `plugin-process` and `api` are optional peer dependencies, loaded on first use. The plugin calls sit behind `HxUpdateBackend` (`check`, `install`, `relaunch`); provide `HX_UPDATE_BACKEND` to replace it in tests. Outside Tauri the backend is `noopUpdateBackend`.
+
+```ts
+bootstrapApplication(App, {
+  providers: [providePlatform(), provideHxAppInfo({ version: await readTauriVersion() })],
+});
+```
+
+- `HxUpdateService`: `state` is `idle`, `checking`, `current`, `available` (with `update`: version, notes), `installing` (with `percent`, 0 to 100, `null` while the size is unknown) or `error` (with the failed `step`: `check`, `install` or `relaunch`). `start()` checks once; `check()` checks on request; `check({ manual: true })` leaves `current` visible for a moment (`currentShown()`), then goes back to `idle`; `installAndRestart()` installs and restarts, and retries after a failed `install` step.
+- `HX_UPDATE_BEFORE_INSTALL`: an async function `(update) => void | Promise<void>` the service awaits after the state is `installing` and before the install, for example to save the open document. When it throws, the state is `error` with step `install` and the update stays available for the retry (`installAndRestart()` again). Provide it with `{ provide: HX_UPDATE_BEFORE_INSTALL, useValue: async () => { await save(); } }`.
+- `provideHxAppInfo({ version, channel? })`: the channel is `stable` or `rc`, derived from a `-rc` version when not given. An RC build shows the badge (`<hx-status-app-version slot="end" />` shows the version and the badge) and `start()` does not check by itself.
+- `HxStatusUpdate` (`<hx-status-update slot="end" />`): the state as a status item with the version, the notes and "Install and restart" in the popover. Labels are inputs; while installing it shows the percent ("Installing update 42%"). Not rendered on mobile or while idle or current, unless `alwaysVisible` (default `false`) is set: then it shows "Check for updates", a click runs `check({ manual: true })` and the result "Up to date" stays visible for a moment.
+- `providePlatform()` sets `data-platform` to `macos`, `windows`, `linux`, `ios`, `android` or `web`. `getHxPlatformKind()` maps it to the shell kind `desktop`, `mobile` or `web`.

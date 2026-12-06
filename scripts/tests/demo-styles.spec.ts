@@ -11,15 +11,18 @@ const demoStyles: string[] = JSON.parse(read('angular.json')).projects['helix-de
 
 /** `dist/<pkg>/styles.css` that a package script writes with the tailwindcss CLI (`-o …`). */
 const tailwindOutputs = (text: string): string[] =>
-  [...text.matchAll(/-o (dist\/[\w-]+\/styles\.css)/g)].map((m) => m[1]);
+  [...text.matchAll(/-o (dist\/[\w-]+\/(?:styles|frame)\.css)/g)].map((m) => m[1]);
 
-/** `dist/<pkg>/styles.css` that the library builder copies as an asset of a library (helix-desktop). */
+/** `dist/<pkg>/styles.css` that the library builder copies as an asset of a library (helix-app). */
 function packagedStylesheets(): string[] {
   const projects: Record<
     string,
     {
       architect?: {
-        build?: { builder?: string; options?: { assets?: unknown[]; outputPath?: string } };
+        build?: {
+          builder?: string;
+          options?: { assets?: unknown[]; outputPath?: string };
+        };
       };
     }
   > = JSON.parse(read('angular.json')).projects;
@@ -27,11 +30,13 @@ function packagedStylesheets(): string[] {
   for (const [name, project] of Object.entries(projects)) {
     const build = project.architect?.build;
     if (build?.builder !== '@angular/build:library') continue;
-    const copiesStyles = (build.options?.assets ?? []).some(
-      (a) => typeof a === 'object' && (a as { glob?: string }).glob === 'styles.css',
+    const globs = (build.options?.assets ?? []).flatMap((a) =>
+      typeof a === 'object' ? [(a as { glob?: string }).glob ?? ''] : [],
     );
-    if (copiesStyles)
-      found.push(posix.join(build.options?.outputPath ?? `dist/${name}`, 'styles.css'));
+    for (const file of ['styles.css', 'frame.css']) {
+      const copied = globs.some((g) => g === file || g === '{styles,frame}.css');
+      if (copied) found.push(posix.join(build.options?.outputPath ?? `dist/${name}`, file));
+    }
   }
   return found;
 }
@@ -55,7 +60,8 @@ describe('demo stylesheets', () => {
       expect.arrayContaining([
         'dist/shell/styles.css',
         'dist/ag-grid/styles.css',
-        'dist/desktop/styles.css',
+        'dist/app/styles.css',
+        'dist/app/frame.css',
       ]),
     );
   });

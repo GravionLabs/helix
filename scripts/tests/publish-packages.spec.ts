@@ -41,19 +41,19 @@ describe('publish-packages', () => {
       '@gravionlabs/helix-ui@1.0.0',
       '@gravionlabs/helix-shell@1.0.0',
     ]);
-    const r = publishPackages(['ui', 'shell', 'desktop'], '1.0.0', { exec, readName, log: quiet });
+    const r = publishPackages(['ui', 'shell', 'app'], '1.0.0', { exec, readName, log: quiet });
     expect(r.skipped).toEqual(['@gravionlabs/helix-ui', '@gravionlabs/helix-shell']);
-    expect(r.published).toEqual(['@gravionlabs/helix-desktop']);
+    expect(r.published).toEqual(['@gravionlabs/helix-app']);
     expect(calls.filter((c) => c[0] === 'publish')).toEqual([
-      ['publish', './desktop', '--access', 'public', '--provenance'],
+      ['publish', './app', '--access', 'public', '--provenance'],
     ]);
   });
 
   it('fails on a real publish error', () => {
-    const { exec } = fakeNpm([], { desktop: 'E404 you do not have permission' });
-    expect(() =>
-      publishPackages(['ui', 'desktop'], '1.0.0', { exec, readName, log: quiet }),
-    ).toThrow(/desktop@1\.0\.0 failed/);
+    const { exec } = fakeNpm([], { app: 'E404 you do not have permission' });
+    expect(() => publishPackages(['ui', 'app'], '1.0.0', { exec, readName, log: quiet })).toThrow(
+      /app@1\.0\.0 failed/,
+    );
   });
 
   it('does not mistake a registry failure for an unpublished version', () => {

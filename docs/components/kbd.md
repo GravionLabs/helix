@@ -46,7 +46,7 @@ protected onKeydown(event: KeyboardEvent): void {
 | `matches(event)` | Command+K    | Ctrl+K          | The key handler.                                 |
 
 - `Mod` is Command on Apple and Control elsewhere. Apple means that `data-platform` of `<html>` (set by
-  `providePlatform()` of helix-desktop) is `macos` or `ios`; without it, or with `web`, that the browser names a Mac,
+  `providePlatform()` of helix-app) is `macos` or `ios`; without it, or with `web`, that the browser names a Mac,
   iPhone or iPad. `hx-kbd` picks its default separator the same way.
 - The platform is read when `hxShortcut` is called: call it in a component, not at the top of a module.
 - The modifiers are listed as `⌃ ⌥ ⇧ ⌘` on Apple and `Ctrl`, `Alt`, `Shift`, `Meta` elsewhere, then the key.

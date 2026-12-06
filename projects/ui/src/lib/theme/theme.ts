@@ -415,7 +415,7 @@ export class HxTheme {
   #save(state: Saved): void {
     const key = this.#options.storageKey;
     if (!this.#browser || !key || !this.#remembers) return;
-    // others may keep values under the same key (the font settings of helix-desktop): they stay
+    // others may keep values under the same key (the font settings of helix-app): they stay
     const stored: Saved = { ...this.#load(), ...state };
     delete stored.dark;
     try {
