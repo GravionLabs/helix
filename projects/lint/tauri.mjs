@@ -20,12 +20,42 @@ export const TAURI_RULES = [
 const isSet = (value) => value !== undefined && value !== null;
 
 /**
+ * Validates the allow entries: a known rule id and a non-empty reason, as `assertAllowEntry` of `allow.mjs` does for the presets.
+ *
+ * @param {{ rule?: unknown, reason?: unknown }[]} allow
+ */
+export function assertTauriAllow(allow) {
+  for (const entry of allow) {
+    const rule = entry?.rule;
+    const reason = entry?.reason;
+    if (typeof rule !== "string" || !TAURI_RULES.includes(rule)) {
+      throw new Error(
+        `tauri allow: unknown rule \`${String(rule)}\`; use one of ${TAURI_RULES.join(", ")}.`,
+      );
+    }
+    if (typeof reason !== "string" || reason.trim() === "") {
+      throw new Error(
+        `tauri allow: every allow entry needs a \`reason\` (${rule}).`,
+      );
+    }
+  }
+}
+
+/**
  * Checks a parsed `tauri.conf.json`.
  *
  * @param {unknown} config
+ * @param {{ allow?: { rule: string, reason: string }[] }} [options] `allow` turns off whole rules, each with a reason
  * @returns {TauriFinding[]}
  */
-export function checkTauriConfig(config) {
+export function checkTauriConfig(config, { allow = [] } = {}) {
+  assertTauriAllow(allow);
+  const off = new Set(allow.map((entry) => entry.rule));
+  return checkAll(config).filter((finding) => !off.has(finding.rule));
+}
+
+/** @returns {TauriFinding[]} */
+function checkAll(config) {
   /** @type {TauriFinding[]} */
   const findings = [];
   const app = /** @type {any} */ (config)?.app;
@@ -105,7 +135,10 @@ function mergePatch(target, patch) {
  * @returns {unknown} the merged config
  */
 export function mergeTauriConfig(base, ...variants) {
-  return variants.reduce((merged, variant) => mergePatch(merged, variant), base);
+  return variants.reduce(
+    (merged, variant) => mergePatch(merged, variant),
+    base,
+  );
 }
 
 /**

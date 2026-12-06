@@ -127,6 +127,39 @@ describe('checkTauriConfig', () => {
   });
 });
 
+describe('checkTauriConfig allow', () => {
+  const small = () => {
+    const c = base();
+    c.app.windows[0].minWidth = 480;
+    return c;
+  };
+  const allow = [{ rule: 'tauri/window-min-size', reason: 'Popup' }];
+
+  it('turns off the named rule only', () => {
+    expect(checkTauriConfig(small(), { allow })).toEqual([]);
+    const c = small();
+    c.app.security.csp = null;
+    expect((checkTauriConfig(c, { allow }) as Finding[]).map((f) => f.rule)).toEqual(['tauri/csp']);
+  });
+
+  it('turns off two rules', () => {
+    const c = small();
+    c.app.security.csp = null;
+    const both = [...allow, { rule: 'tauri/csp', reason: 'x' }];
+    expect(checkTauriConfig(c, { allow: both })).toEqual([]);
+  });
+
+  it('throws for a missing reason, an empty reason and an unknown rule', () => {
+    for (const entry of [
+      { rule: 'tauri/window-min-size' },
+      { rule: 'tauri/window-min-size', reason: '' },
+      { rule: 'tauri/unknown', reason: 'x' },
+    ]) {
+      expect(() => checkTauriConfig(base(), { allow: [entry] })).toThrow(/tauri allow/);
+    }
+  });
+});
+
 describe('mergeTauriConfig', () => {
   it('merges objects, replaces arrays and scalars, removes null keys, in argument order', () => {
     expect(
@@ -145,7 +178,9 @@ describe('mergeTauriConfig', () => {
   });
 
   it('replaces app.windows as a whole', () => {
-    const merged = mergeTauriConfig(base(), { app: { windows: [{ label: 'main' }] } }) as any;
+    const merged = mergeTauriConfig(base(), {
+      app: { windows: [{ label: 'main' }] },
+    }) as any;
     expect(merged.app.windows).toEqual([{ label: 'main' }]);
   });
 });
@@ -239,5 +274,52 @@ describe('helix-lint tauri', () => {
       expect(result.status).toBe(2);
       expect(result.stderr).toContain(name);
     }
+  });
+
+  describe('--allow', () => {
+    const small = join(FIXTURES, 'allow-small.json');
+    const allowArg = 'tauri/window-min-size=Popup window, smaller than the shell';
+
+    it('turns off the rule and prints rule and reason on stdout', () => {
+      const result = cli('tauri', '--allow', allowArg, small);
+      expect(result.status).toBe(0);
+      expect(result.stdout).toContain('tauri/window-min-size');
+      expect(result.stdout).toContain('Popup window, smaller than the shell');
+    });
+
+    it('keeps the other rules running', () => {
+      const result = cli(
+        'tauri',
+        '--allow',
+        allowArg,
+        small,
+        join(FIXTURES, 'variant-no-csp.json'),
+      );
+      expect(result.status).toBe(1);
+      const lines = result.stderr.trim().split('\n');
+      expect(lines).toHaveLength(1);
+      expect(lines[0]).toContain('tauri/csp');
+    });
+
+    it('turns off two rules with two flags', () => {
+      const result = cli(
+        'tauri',
+        '--allow',
+        allowArg,
+        '--allow',
+        'tauri/csp=x',
+        small,
+        join(FIXTURES, 'variant-no-csp.json'),
+      );
+      expect(result.status).toBe(0);
+    });
+
+    it('exits 2 naming the entry for a bad entry', () => {
+      for (const bad of ['tauri/window-min-size', 'tauri/window-min-size=', 'tauri/unknown=x']) {
+        const result = cli('tauri', '--allow', bad, small);
+        expect(result.status).toBe(2);
+        expect(result.stderr).toContain(bad.split('=')[0]);
+      }
+    });
   });
 });

@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// helix-lint tauri [file [variant...]]: checks a Tauri config, with the variants merged over it in order. Exit 0 without a finding, 1 with findings, 2 on a usage or file error.
+// helix-lint tauri [--allow <rule>=<reason>]... [file [variant...]]: checks a Tauri config, with the variants merged over it in order. Exit 0 without a finding, 1 with findings, 2 on a usage or file error.
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import {
+  assertTauriAllow,
   checkTauriConfig,
   mergeTauriConfig,
   tauriFindingSource,
@@ -17,7 +18,13 @@ const DEFAULT_FILE = "src-tauri/tauri.conf.json";
  * @param {{ out?: (line: string) => void, err?: (line: string) => void }} [io]
  * @returns {number} the exit code
  */
-export function run(argv, { err = (line) => console.error(line) } = {}) {
+export function run(
+  argv,
+  {
+    out = (line) => console.log(line),
+    err = (line) => console.error(line),
+  } = {},
+) {
   const [command, ...rest] = argv;
   if (command !== "tauri") {
     err(
@@ -25,7 +32,39 @@ export function run(argv, { err = (line) => console.error(line) } = {}) {
     );
     return 2;
   }
-  const files = rest.length > 0 ? rest : [DEFAULT_FILE];
+  const allow = [];
+  const args = [];
+  for (let i = 0; i < rest.length; i++) {
+    let value;
+    if (rest[i] === "--allow") value = rest[++i] ?? "";
+    else if (rest[i].startsWith("--allow=")) value = rest[i].slice(8);
+    else {
+      args.push(rest[i]);
+      continue;
+    }
+    const at = value.indexOf("=");
+    allow.push({
+      rule: at < 0 ? value : value.slice(0, at),
+      reason: at < 0 ? "" : value.slice(at + 1),
+    });
+  }
+  try {
+    assertTauriAllow(allow);
+  } catch (error) {
+    const entry = allow.find((e) => {
+      try {
+        assertTauriAllow([e]);
+        return false;
+      } catch {
+        return true;
+      }
+    });
+    err(
+      `helix-lint: --allow ${entry?.rule ?? ""}${entry?.reason ? `=${entry.reason}` : ""}: ${error instanceof Error ? error.message : error}`,
+    );
+    return 2;
+  }
+  const files = args.length > 0 ? args : [DEFAULT_FILE];
   const configs = [];
   for (const file of files) {
     try {
@@ -37,7 +76,9 @@ export function run(argv, { err = (line) => console.error(line) } = {}) {
       return 2;
     }
   }
-  const findings = checkTauriConfig(mergeTauriConfig(...configs));
+  for (const { rule, reason } of allow)
+    out(`helix-lint: ${rule} turned off: ${reason}`);
+  const findings = checkTauriConfig(mergeTauriConfig(...configs), { allow });
   for (const { rule, key, message } of findings)
     err(
       `${files[tauriFindingSource(key, configs)]}: ${rule}: ${key}: ${message}`,
