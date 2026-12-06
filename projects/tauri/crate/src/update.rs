@@ -1,9 +1,17 @@
 //! The updater commands: `update_check` asks for a newer version and keeps it, `update_install`
 //! downloads and installs the kept version and restarts the app.
+//!
+//! In an `.app` bundle on macOS the restart is not Tauri's: that one runs `open -n` while the old
+//! instance still runs, which gives a second Dock icon. A detached helper opens the bundle after
+//! this process has ended.
 
 use std::{
     error::Error,
+    ffi::OsString,
     future::Future,
+    io,
+    path::{Path, PathBuf},
+    process::{Command, Stdio},
     sync::{Mutex, MutexGuard, PoisonError},
 };
 
@@ -152,6 +160,93 @@ fn send_to(channel: Channel<Option<u8>>) -> impl FnMut(Option<u8>) + Send {
     }
 }
 
+/// How to start the new version once this process has ended: a program and its arguments.
+#[derive(Debug, PartialEq, Eq)]
+struct Relaunch {
+    program: PathBuf,
+    args: Vec<OsString>,
+}
+
+/// The `.app` bundle that holds `exe` (`<name>.app/Contents/MacOS/<binary>`), if it is in one.
+fn bundle_of(exe: &Path) -> Option<&Path> {
+    let macos = exe.parent()?;
+    let contents = macos.parent()?;
+    let bundle = contents.parent()?;
+    let in_bundle = macos.file_name()? == "MacOS"
+        && contents.file_name()? == "Contents"
+        && bundle.extension()? == "app";
+    in_bundle.then_some(bundle)
+}
+
+/// The helper that relaunches the app on macOS: it waits until `pid` has ended, then runs
+/// `open <bundle>` without `-n`, so LaunchServices reuses the Dock tile of the running app and two
+/// instances never run at once. The pid and the bundle are arguments of the script, never part of
+/// its text. `None` when `exe` is not inside a bundle.
+fn relaunch_command(exe: &Path, pid: u32) -> Option<Relaunch> {
+    let bundle = bundle_of(exe)?;
+    Some(Relaunch {
+        program: "/bin/sh".into(),
+        args: vec![
+            "-c".into(),
+            r#"while kill -0 "$1" 2>/dev/null; do sleep 0.2; done; exec /usr/bin/open "$2""#.into(),
+            "helix-relaunch".into(),
+            pid.to_string().into(),
+            bundle.as_os_str().to_owned(),
+        ],
+    })
+}
+
+/// The helper to restart with; `None` means `app.restart()`.
+fn restart_plan(macos: bool, exe: &Path, pid: u32) -> Option<Relaunch> {
+    if macos {
+        relaunch_command(exe, pid)
+    } else {
+        None
+    }
+}
+
+/// Runs `plan` in its own process group without the stdio of this process.
+fn spawn_detached(plan: &Relaunch) -> io::Result<()> {
+    let mut command = Command::new(&plan.program);
+    command
+        .args(&plan.args)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        command.process_group(0);
+    }
+    command.spawn().map(drop)
+}
+
+/// The message of an install whose restart helper did not start.
+fn relaunch_failed(error: &io::Error) -> String {
+    format!(
+        "The update is installed, but the app could not restart itself ({error}). \
+         Restart the app by hand."
+    )
+}
+
+/// Starts the helper and only then exits; without a helper the app stays open.
+fn relaunch_with(plan: &Relaunch, exit: impl FnOnce()) -> Result<(), String> {
+    spawn_detached(plan).map_err(|error| relaunch_failed(&error))?;
+    exit();
+    Ok(())
+}
+
+/// Starts the new version after an install.
+fn relaunch<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
+    let plan = std::env::current_exe()
+        .ok()
+        .and_then(|exe| restart_plan(cfg!(target_os = "macos"), &exe, std::process::id()));
+    match plan {
+        Some(plan) => relaunch_with(&plan, || app.exit(0)),
+        None => app.restart(),
+    }
+}
+
 /// Sets the state of the commands up and, on a stable build, the updater.
 ///
 /// The updater plugin is initialised here and not with `app.plugin(..)`: Tauri holds the lock of
@@ -201,7 +296,7 @@ pub(crate) async fn update_install<R: Runtime>(
 ) -> Result<(), String> {
     availability.ensure()?;
     install_pending(&pending, send_to(on_progress)).await?;
-    app.restart()
+    relaunch(&app)
 }
 
 #[cfg(test)]
@@ -488,5 +583,81 @@ mod tests {
         assert!(!has_updater(&app));
         assert_eq!(call_check(&app), Err(NOT_CONFIGURED.into()));
         assert_eq!(call_install(&app), Err(NOT_CONFIGURED.into()));
+    }
+
+    const BUNDLE_EXE: &str = "/Users/me/My Apps/Helix RC.app/Contents/MacOS/helix";
+
+    #[test]
+    fn the_relaunch_passes_the_pid_and_the_bundle_as_arguments() {
+        let plan = relaunch_command(Path::new(BUNDLE_EXE), 4242).unwrap();
+        assert_eq!(plan.program, Path::new("/bin/sh"));
+        assert_eq!(
+            plan.args,
+            [
+                "-c",
+                r#"while kill -0 "$1" 2>/dev/null; do sleep 0.2; done; exec /usr/bin/open "$2""#,
+                "helix-relaunch",
+                "4242",
+                "/Users/me/My Apps/Helix RC.app",
+            ]
+        );
+    }
+
+    #[test]
+    fn an_executable_outside_a_bundle_has_no_relaunch() {
+        for exe in [
+            "/usr/local/bin/helix",
+            "/x/target/debug/helix",
+            "/x/Helix.app/Contents/Other/helix",
+            "/x/Helix.app/Other/MacOS/helix",
+            "/x/Helix/Contents/MacOS/helix",
+            "helix",
+        ] {
+            assert_eq!(relaunch_command(Path::new(exe), 1), None, "{exe}");
+            assert_eq!(restart_plan(true, Path::new(exe), 1), None, "{exe}");
+        }
+    }
+
+    #[test]
+    fn only_macos_restarts_with_the_helper() {
+        let exe = Path::new(BUNDLE_EXE);
+        assert_eq!(restart_plan(false, exe, 1), None);
+        assert_eq!(restart_plan(true, exe, 1), relaunch_command(exe, 1));
+        assert!(restart_plan(true, exe, 1).is_some());
+    }
+
+    #[test]
+    fn the_failure_says_that_the_update_is_installed() {
+        let error = io::Error::new(io::ErrorKind::NotFound, "no such file");
+        assert_eq!(
+            relaunch_failed(&error),
+            "The update is installed, but the app could not restart itself (no such file). \
+             Restart the app by hand."
+        );
+    }
+
+    #[test]
+    fn a_helper_that_does_not_start_leaves_the_app_open() {
+        let plan = Relaunch {
+            program: "/does/not/exist".into(),
+            args: vec![],
+        };
+        let mut exited = false;
+        let error = relaunch_with(&plan, || exited = true).unwrap_err();
+        assert!(!exited);
+        assert!(error.starts_with("The update is installed"), "{error}");
+        assert!(error.ends_with("Restart the app by hand."), "{error}");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_app_exits_once_the_helper_has_started() {
+        let plan = Relaunch {
+            program: "/bin/sh".into(),
+            args: vec!["-c".into(), ":".into()],
+        };
+        let mut exited = false;
+        assert_eq!(relaunch_with(&plan, || exited = true), Ok(()));
+        assert!(exited);
     }
 }
