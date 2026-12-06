@@ -279,6 +279,67 @@ commands.execute("file.save"); // false while nothing is dirty
 - `execute(id)` runs the command and returns `true`. For an unknown id or a false condition it returns `false` and does not run it.
 - `execute` never throws and never waits: what `run` throws, and what a promise returned by `run` rejects with, goes to Angular's `ErrorHandler` once. The command stays registered and can run again.
 
+### Command palette
+
+`<hx-command-palette />` shows the commands in a dialog at the top of the screen. Place it once in the app, for example in the root template, and open it with `HxPaletteRegistry`.
+
+```html
+<hx-command-palette />
+```
+
+```ts
+const palette = inject(HxPaletteRegistry);
+
+palette.open(); // the commands
+palette.open("#"); // opens with a query, here the mode "#"
+palette.toggle(); // opens the closed palette, closes the open one
+palette.close();
+```
+
+Enter or a click closes the palette and then runs the command; commands whose `enabled` returns `false` are not listed. `ariaLabel`, `placeholder` and `recentLabel` are inputs of the component.
+
+#### Modes by prefix
+
+The first character of the query selects a mode. The built-in mode `commands` has no prefix. An app adds a mode with `registerMode`, which returns a function that removes it. A mode with a taken prefix replaces that mode; a prefix has at most one character.
+
+```ts
+const palette = inject(HxPaletteRegistry);
+
+const remove = palette.registerMode({
+  id: "headings",
+  prefix: "#",
+  label: "headings", // the hint "# headings" in the empty field
+  placeholder: "Go to a heading",
+  items: () => headings().map((h) => ({ id: h.id, label: h.title })),
+  run: (item) => scrollTo(item.id),
+});
+```
+
+`items(text)` gets the text after the prefix and is read inside a computed, so signals it reads are tracked. The palette ranks the items by `text`; set `filter: false` when the mode ranks itself.
+
+`provideHxCommandPalette({ commandPrefix: ">" })` moves the commands to a prefix, so a mode of the app can take the empty prefix.
+
+```ts
+bootstrapApplication(App, {
+  providers: [provideHxCommandPalette({ commandPrefix: ">" })],
+});
+```
+
+#### Recently used
+
+`HxPaletteRegistry.recent` is a signal of the ids of the commands run from the palette, newest first, at most `HX_PALETTE_RECENT_LIMIT` (8). While the query is empty the palette lists them first under "Recently used" (`recentLabel`). Ids of commands that are unregistered or not enabled stay in the list and are not shown. Running a command with `HxCommandRegistry.execute` does not change it.
+
+Helix stores nothing. An app sets `recent` at start-up from its own store and saves it when it changes:
+
+```ts
+const palette = inject(HxPaletteRegistry);
+
+palette.recent.set(JSON.parse(localStorage.getItem("recent-commands") ?? "[]"));
+effect(() => localStorage.setItem("recent-commands", JSON.stringify(palette.recent())));
+```
+
+The demo page "Commands" (`/app/commands`) registers commands in two groups, one with a condition, and a mode `#`.
+
 ## Settings
 
 The settings view ([ADR 0036](https://github.com/GravionLabs/helix/blob/main/docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md)): the model, `HxSettingsRegistry`, the search and the view `HxSettingsView`.
