@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { HxStatusVersion } from '@gravionlabs/helix-app';
+import { HxStatusVersion } from '@gravionlabs/helix-app/frame';
 import { HX_APP_INFO } from './app-info';
 
 /** The app version with the `RC` badge on a release candidate; reads `provideHxAppInfo()`. */

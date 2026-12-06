@@ -8,18 +8,20 @@ import {
 } from '@angular/core';
 import {
   HELIX_DESKTOP_VERSION,
+  HxSettingsRegistry,
+  HxSettingsView,
+  HX_WINDOW_MIN_HEIGHT,
+  HX_WINDOW_MIN_WIDTH,
+} from '@gravionlabs/helix-app';
+import {
   HxActivityBar,
   type HxActivityBarItem,
   HxAppShell,
   HxAppToolbar,
-  HxSettingsRegistry,
-  HxSettingsView,
   HxStatusBar,
   HxStatusItem,
   HxStatusVersion,
-  HX_WINDOW_MIN_HEIGHT,
-  HX_WINDOW_MIN_WIDTH,
-} from '@gravionlabs/helix-app';
+} from '@gravionlabs/helix-app/frame';
 import { HxInput, HxTabBar, type HxTabBarItem } from '@gravionlabs/helix-ui';
 import { SourceTabsComponent } from '../../../shared/source-tabs/source-tabs';
 import { registerDemoSettings } from './demo-settings';

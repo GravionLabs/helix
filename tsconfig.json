@@ -17,6 +17,7 @@
       "@gravionlabs/helix-ag-grid": ["./projects/ag-grid/src/public-api.ts"],
       "@gravionlabs/helix-app": ["./projects/app/src/public-api.ts"],
       "@gravionlabs/helix-app/tauri": ["./projects/app/tauri/public_api.ts"],
+      "@gravionlabs/helix-app/frame": ["./projects/app/frame/public_api.ts"],
       "@gravionlabs/helix-code/git": ["./projects/code/git/src/public-api.ts"],
       "@gravionlabs/helix-code": ["./projects/code/src/public-api.ts"],
       "@gravionlabs/helix-ui": ["./dist/ui"],

@@ -9,7 +9,7 @@ import {
   type TemplateRef,
   viewChildren,
 } from '@angular/core';
-import type { HelixView } from '../view';
+import type { HelixView } from '@gravionlabs/helix-app';
 
 /** A badge on an item: a count, or a dot when `true`. */
 export type HxActivityBarBadge = number | string | true;

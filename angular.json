@@ -179,7 +179,7 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/app/tsconfig.spec.json",
-            "include": ["**/*.spec.ts", "../tauri/**/*.spec.ts"]
+            "include": ["**/*.spec.ts", "../frame/**/*.spec.ts", "../tauri/**/*.spec.ts"]
           },
           "configurations": {
             "ci": {
