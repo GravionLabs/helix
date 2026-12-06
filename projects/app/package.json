@@ -1,13 +1,12 @@
 {
   "name": "@gravionlabs/helix-app",
   "version": "0.1.0",
-  "description": "Helix desktop frame for Angular: activity bar, views, status bar and the platform switch. Tauri bindings in the optional /tauri entry.",
+  "description": "Helix desktop frame for Angular: activity bar, views, status bar and the platform switch.",
   "license": "MIT",
   "keywords": [
     "helix",
     "angular",
-    "desktop",
-    "tauri"
+    "desktop"
   ],
   "repository": {
     "type": "git",
@@ -21,10 +20,7 @@
     "@angular/cdk": ">=22",
     "@angular/common": ">=22",
     "@angular/core": ">=22",
-    "@gravionlabs/helix-ui": ">=0.1.0",
-    "@tauri-apps/api": ">=2",
-    "@tauri-apps/plugin-process": ">=2",
-    "@tauri-apps/plugin-updater": ">=2"
+    "@gravionlabs/helix-ui": ">=0.1.0"
   },
   "dependencies": {
     "tslib": "^2.3.0"
@@ -32,20 +28,8 @@
   "sideEffects": [
     "**/*.css"
   ],
-  "peerDependenciesMeta": {
-    "@tauri-apps/api": {
-      "optional": true
-    },
-    "@tauri-apps/plugin-process": {
-      "optional": true
-    },
-    "@tauri-apps/plugin-updater": {
-      "optional": true
-    }
-  },
   "exports": {
     ".": "./src/public-api.ts",
-    "./tauri": "./tauri/public_api.ts",
     "./frame": "./frame/public_api.ts"
   }
 }
