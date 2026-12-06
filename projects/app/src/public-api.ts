@@ -12,6 +12,7 @@ export * from './lib/commands/command-registry';
 export * from './lib/commands/command-palette';
 export * from './lib/commands/palette-registry';
 export * from './lib/editor-area/editor-layout';
+export * from './lib/editor-area/editor-tabs';
 export * from './lib/platform';
 export * from './lib/settings/provide-settings';
 export * from './lib/settings/settings-model';
