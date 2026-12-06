@@ -11,9 +11,7 @@ import { type HxUpdateBackend, noopUpdateBackend } from './update-backend';
 
 const info = { version: '1.5.0', notes: 'Fixes', date: null };
 
-function fake(
-  over: Partial<HxUpdateBackend> = {},
-): HxUpdateBackend & { calls: string[] } {
+function fake(over: Partial<HxUpdateBackend> = {}): HxUpdateBackend & { calls: string[] } {
   const calls: string[] = [];
   return {
     calls,
@@ -35,10 +33,7 @@ function fake(
 
 function service(backend: HxUpdateBackend, version = '1.4.0') {
   TestBed.configureTestingModule({
-    providers: [
-      { provide: HX_UPDATE_BACKEND, useValue: backend },
-      provideHxAppInfo({ version }),
-    ],
+    providers: [{ provide: HX_UPDATE_BACKEND, useValue: backend }, provideHxAppInfo({ version })],
   });
   return TestBed.inject(HxUpdateService);
 }
@@ -65,9 +60,7 @@ describe('HxUpdateService', () => {
   });
 
   it('reports the failed check step', async () => {
-    const s = service(
-      fake({ check: () => Promise.reject(new Error('offline')) }),
-    );
+    const s = service(fake({ check: () => Promise.reject(new Error('offline')) }));
     await s.check();
     expect(s.state()).toEqual({
       status: 'error',
@@ -96,9 +89,7 @@ describe('HxUpdateService', () => {
       message: 'disk full',
     });
 
-    const r = service2(
-      fake({ relaunch: () => Promise.reject(new Error('no')) }),
-    );
+    const r = service2(fake({ relaunch: () => Promise.reject(new Error('no')) }));
     await r.check();
     await r.installAndRestart();
     expect(r.state()).toMatchObject({ status: 'error', step: 'relaunch' });
@@ -133,9 +124,7 @@ describe('HxUpdateService', () => {
     const b = fake({
       install: () => {
         b.calls.push('install');
-        return fail
-          ? Promise.reject(new Error('disk full'))
-          : Promise.resolve();
+        return fail ? Promise.reject(new Error('disk full')) : Promise.resolve();
       },
     });
     const s = service(b);
@@ -217,10 +206,7 @@ describe('HxUpdateService', () => {
 });
 
 describe('HxUpdateService hook, progress and manual check', () => {
-  const withHook = (
-    backend: HxUpdateBackend,
-    hook: () => void | Promise<void>,
-  ) => {
+  const withHook = (backend: HxUpdateBackend, hook: () => void | Promise<void>) => {
     TestBed.configureTestingModule({
       providers: [
         { provide: HX_UPDATE_BACKEND, useValue: backend },

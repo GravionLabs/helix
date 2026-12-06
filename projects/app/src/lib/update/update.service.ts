@@ -1,16 +1,6 @@
-import {
-  computed,
-  Injectable,
-  InjectionToken,
-  inject,
-  signal,
-} from '@angular/core';
+import { computed, Injectable, InjectionToken, inject, signal } from '@angular/core';
 import { HX_APP_INFO, type HxChannel } from '../app-info';
-import {
-  type HxUpdateBackend,
-  type HxUpdateInfo,
-  noopUpdateBackend,
-} from './update-backend';
+import { type HxUpdateBackend, type HxUpdateInfo, noopUpdateBackend } from './update-backend';
 
 /** The step that failed. */
 export type HxUpdateStep = 'check' | 'install' | 'relaunch';
@@ -33,37 +23,31 @@ export type HxUpdateState =
     };
 
 /** The backend of the update service; without a provider it is `noopUpdateBackend`, which never finds an update. */
-export const HX_UPDATE_BACKEND = new InjectionToken<HxUpdateBackend>(
-  'HX_UPDATE_BACKEND',
-  {
-    factory: () => noopUpdateBackend,
-  },
-);
+export const HX_UPDATE_BACKEND = new InjectionToken<HxUpdateBackend>('HX_UPDATE_BACKEND', {
+  factory: () => noopUpdateBackend,
+});
 
 /**
  * A hook that runs after the state is `installing` and before the install, for example to save the open
  * document. When it throws, the state is `error` (step `install`) and the update stays available for a retry.
  */
-export type HxUpdateBeforeInstall = (
-  update: HxUpdateInfo,
-) => void | Promise<void>;
+export type HxUpdateBeforeInstall = (update: HxUpdateInfo) => void | Promise<void>;
 
 /** The hook before the install; `null` (the default) means none. */
-export const HX_UPDATE_BEFORE_INSTALL =
-  new InjectionToken<HxUpdateBeforeInstall | null>('HX_UPDATE_BEFORE_INSTALL', {
+export const HX_UPDATE_BEFORE_INSTALL = new InjectionToken<HxUpdateBeforeInstall | null>(
+  'HX_UPDATE_BEFORE_INSTALL',
+  {
     factory: () => null,
-  });
+  },
+);
 
 /**
  * Whether `start()` checks at startup; read at the time of the call. The default is `() => true`.
  * An RC build never checks by itself, whatever this returns; `check()` is not affected.
  */
-export const HX_UPDATE_AUTO_CHECK = new InjectionToken<() => boolean>(
-  'HX_UPDATE_AUTO_CHECK',
-  {
-    factory: () => () => true,
-  },
-);
+export const HX_UPDATE_AUTO_CHECK = new InjectionToken<() => boolean>('HX_UPDATE_AUTO_CHECK', {
+  factory: () => () => true,
+});
 
 /** How long a manual check shows "Up to date", in milliseconds. */
 export const HX_UPDATE_CURRENT_MS = 3000;
@@ -97,16 +81,12 @@ export class HxUpdateService {
   /** The found update, while available or installing. */
   readonly update = computed(() => {
     const s = this._state();
-    return s.status === 'available' || s.status === 'installing'
-      ? s.update
-      : null;
+    return s.status === 'available' || s.status === 'installing' ? s.update : null;
   });
 
   /** The automatic check at startup; skipped for an RC build and when `HX_UPDATE_AUTO_CHECK` returns `false`. */
   start(): Promise<void> {
-    return this.channel === 'rc' || !this.autoCheck()
-      ? Promise.resolve()
-      : this.check();
+    return this.channel === 'rc' || !this.autoCheck() ? Promise.resolve() : this.check();
   }
 
   /**
@@ -122,15 +102,12 @@ export class HxUpdateService {
     this._state.set({ status: 'checking' });
     try {
       const update = await this.backend.check();
-      this._state.set(
-        update ? { status: 'available', update } : { status: 'current' },
-      );
+      this._state.set(update ? { status: 'available', update } : { status: 'current' });
       if (!update && options.manual) {
         this._currentShown.set(true);
         this.currentTimer = setTimeout(() => {
           this._currentShown.set(false);
-          if (this._state().status === 'current')
-            this._state.set({ status: 'idle' });
+          if (this._state().status === 'current') this._state.set({ status: 'idle' });
         }, HX_UPDATE_CURRENT_MS);
       }
     } catch (e) {
