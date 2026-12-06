@@ -27,17 +27,18 @@ Optional, for the updater only: `@tauri-apps/plugin-updater` and `@tauri-apps/pl
 
 ## API
 
-| Export                                             | Purpose                                                                                                           |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `providePlatform()`, `detectHxOs()`                | Set `data-platform` on the root element to `macos`, `windows`, `linux`, `ios`, `android`, or `web` outside Tauri. |
-| `readTauriVersion(fallback)`                       | The version of the running app; `fallback` outside Tauri.                                                         |
-| `provideTauriUpdater()`                            | Let `HxUpdateService` of [helix-app](HELIX-APP.md#update-service-and-app-info) update the app through Tauri.      |
-| `tauriUpdateBackend()`, `defaultUpdateBackend()`   | The `HxUpdateBackend` on the Tauri plugins; the one for the current environment.                                  |
-| `isTauri()`                                        | Whether the app runs inside a Tauri webview.                                                                      |
-| `HX_IPC_INVOKE`, `HX_IPC_LISTEN`, `HX_IPC_CHANNEL` | Call commands, listen to events and open channels, see [IPC](#ipc).                                               |
-| `eventSignal(event, options?)`                     | The last payload of a backend event as a signal, see [Events as a signal](#events-as-a-signal).                   |
-| `HxCommandError`, `isHxCommandError()`             | A failed command.                                                                                                 |
-| `HELIX_TAURI_VERSION`                              | The version of the package.                                                                                       |
+| Export                                                           | Purpose                                                                                                           |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `providePlatform()`, `detectHxOs()`                              | Set `data-platform` on the root element to `macos`, `windows`, `linux`, `ios`, `android`, or `web` outside Tauri. |
+| `readTauriVersion(fallback)`                                     | The version of the running app; `fallback` outside Tauri.                                                         |
+| `provideTauriUpdater()`                                          | Let `HxUpdateService` of [helix-app](HELIX-APP.md#update-service-and-app-info) update the app through Tauri.      |
+| `tauriUpdateBackend()`, `defaultUpdateBackend()`                 | The `HxUpdateBackend` on the Tauri plugins; the one for the current environment.                                  |
+| `isTauri()`                                                      | Whether the app runs inside a Tauri webview.                                                                      |
+| `HX_IPC_INVOKE`, `HX_IPC_LISTEN`, `HX_IPC_CHANNEL`               | Call commands, listen to events and open channels, see [IPC](#ipc).                                               |
+| `provideHxIpc({ sample?, expose? })`, `hxSampleBackend(options)` | Choose the IPC: Tauri, or sample answers in a browser, see [Browser sample](#browser-sample).                     |
+| `eventSignal(event, options?)`                                   | The last payload of a backend event as a signal, see [Events as a signal](#events-as-a-signal).                   |
+| `HxCommandError`, `isHxCommandError()`                           | A failed command.                                                                                                 |
+| `HELIX_TAURI_VERSION`                                            | The version of the package.                                                                                       |
 
 Without `provideTauriUpdater()` the update service uses `noopUpdateBackend` and never finds an update.
 
@@ -132,6 +133,34 @@ Outside Tauri a command also rejects with code `unknown`; `HX_IPC_LISTEN` and `H
    ```
 
 3. Keep `ipc: http://ipc.localhost` in `connect-src` of the [content security policy](#content-security-policy).
+
+### Browser sample
+
+In a browser (`ng serve`, a demo build, screenshots) the app has no Rust side. `provideHxIpc({ sample })` picks the IPC at startup: inside Tauri the tokens are the Tauri ones and `sample` is never called; outside, they answer from the sample backend. Without `sample`, every command outside Tauri rejects with an error that says the app runs outside Tauri.
+
+`hxSampleBackend({ answers, fixed?, delay? })` builds the backend. `answers` maps a command to a function of its arguments (sync or async); `fixed` maps a command to a value that every call gets as a `structuredClone`; `delay` (ms, default 0) is waited before every answer. A handler gets channel arguments it can `send` on. `emit(event, payload)` reaches `HX_IPC_LISTEN` handlers, `set(command, value)` replaces a fixed answer, `calls` records the calls. A command without an answer rejects with `HxUnansweredCommandError` and its name is added to `failures`, also when the caller swallows the error.
+
+`sample` may be a function that returns a promise of the backend, so the sample data is a lazy chunk. `expose: true` puts the backend on `window.__hxIpc` (for a lazy sample after its first call).
+
+The three setups side by side:
+
+```ts
+// Tauri: nothing to provide; the tokens load @tauri-apps/api on the first call.
+bootstrapApplication(App, { providers: [] });
+
+// Browser sample: the same app on sample answers.
+bootstrapApplication(App, {
+  providers: [
+    provideHxIpc({
+      sample: () => import("./sample").then((m) => m.sampleBackend), // hxSampleBackend({ fixed: { … } })
+      expose: true,
+    }),
+  ],
+});
+
+// Test: see below.
+TestBed.configureTestingModule({ providers: [provideHxIpcMock({ load: [1] })] });
+```
 
 ### Tests
 
