@@ -14,6 +14,7 @@ describe('@gravionlabs/helix-app', () => {
       'HX_SETTINGS_PAGE_APPEARANCE',
       'HX_WINDOW_MIN_HEIGHT',
       'HX_WINDOW_MIN_WIDTH',
+      'HxCommandRegistry',
       'HxSettingItemTemplate',
       'HxSettingsRegistry',
       'HxSettingsView',
