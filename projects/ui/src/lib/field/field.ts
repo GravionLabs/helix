@@ -37,6 +37,7 @@ const COMPOSITE_CONTROLS: Readonly<Record<string, string>> = {
   'hx-time-picker': '.hx-time-picker-input',
   'hx-multi-select': '.hx-multi-select-trigger',
   'hx-date-time-range-picker': '.hx-date-picker-input',
+  'hx-shortcut-recorder': '.hx-shortcut-recorder-button',
 };
 
 /** The composite controls that take a `group` field as their group; each reads `HX_FIELD` like the ones above. */
@@ -132,12 +133,16 @@ export class HxField implements HxFieldContext, AfterContentChecked {
   private readonly inputGroup = contentChild<HxInputGroup, ElementRef<HTMLElement>>(HxInputGroup, {
     read: ElementRef,
   });
-  private readonly formFields = contentChildren(FormField, { descendants: true });
+  private readonly formFields = contentChildren(FormField, {
+    descendants: true,
+  });
   private readonly formFieldHosts = contentChildren<FormField<unknown>, ElementRef<Element>>(
     FormField,
     { descendants: true, read: ElementRef },
   );
-  private readonly ngControls = contentChildren(NgControl, { descendants: true });
+  private readonly ngControls = contentChildren(NgControl, {
+    descendants: true,
+  });
   private readonly ngControlHosts = contentChildren<NgControl, ElementRef<Element>>(NgControl, {
     descendants: true,
     read: ElementRef,

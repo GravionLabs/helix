@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { FormField, form } from '@angular/forms/signals';
+import { HxField } from '../field/field';
 import { HxShortcutRecorder } from './shortcut-recorder';
 
 @Component({
@@ -49,7 +50,11 @@ describe('HxShortcutRecorder', () => {
     fixture.detectChanges();
   };
   const press = (init: KeyboardEventInit, target: HTMLElement = main()) => {
-    const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });
+    const event = new KeyboardEvent('keydown', {
+      bubbles: true,
+      cancelable: true,
+      ...init,
+    });
     target.dispatchEvent(event);
     return event;
   };
@@ -207,5 +212,30 @@ describe('HxShortcutRecorder', () => {
     expect(recorder.recording()).toBe(false);
     await start();
     expect(recorder.recording()).toBe(true);
+  });
+
+  it('is wired by hx-field: label as name, hint in the description', async () => {
+    @Component({
+      imports: [HxField, HxShortcutRecorder],
+      template: `<hx-field label="Open file" hint="Pick a combination">
+        <hx-shortcut-recorder />
+      </hx-field>`,
+    })
+    class InField {}
+    const inField = TestBed.createComponent(InField);
+    inField.detectChanges();
+    await inField.whenStable();
+    inField.detectChanges();
+    const button = inField.nativeElement.querySelector(
+      '.hx-shortcut-recorder-button',
+    ) as HTMLButtonElement;
+    const label = inField.nativeElement.querySelector('label') as HTMLElement;
+    expect(button.getAttribute('aria-labelledby')).toContain(label.id);
+    const described = button
+      .getAttribute('aria-describedby')!
+      .split(' ')
+      .map((id) => inField.nativeElement.querySelector(`#${id}`)?.textContent ?? '')
+      .join(' ');
+    expect(described).toContain('Pick a combination');
   });
 });
