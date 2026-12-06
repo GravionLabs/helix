@@ -1,6 +1,6 @@
 # ADR 0005: helix-desktop package, entry points and view contract
 
-- Status: Proposed
+- Status: Proposed; package name, the `/tauri` entry and the view contract superseded in part by [ADR 0036](0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md)
 - Date: 2026-11-18
 - Issues: #1073, #1072, #1074, #1075, #1076
 
