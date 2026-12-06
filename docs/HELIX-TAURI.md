@@ -23,7 +23,7 @@ bootstrapApplication(App, {
 
 Required: `@angular/core` and `@angular/common` (`>=22`), `@gravionlabs/helix-app` and `@tauri-apps/api` (`>=2`).
 
-Optional, for the updater only: `@tauri-apps/plugin-updater` and `@tauri-apps/plugin-process` (`>=2`). They are loaded on first use.
+The updater needs no JS plugin: `provideTauriUpdater()` calls the commands of `tauri-plugin-helix`, so the app registers that plugin (see [the plugin](#the-crate-tauri-plugin-helix)) and may remove `@tauri-apps/plugin-updater` and `@tauri-apps/plugin-process`.
 
 ## API
 
@@ -260,7 +260,7 @@ The channel gets the percent from 0 to 100, or `null` while the size of the down
 
 The app writes three things:
 
-1. The registration. The plugin sets `tauri-plugin-updater` up itself, so the app does not add it. The exception is an app that still uses `provideTauriUpdater()`: that calls `plugin:updater|…` from the webview, so the app keeps its own registration and permission of `tauri-plugin-updater`.
+1. The registration. The plugin sets `tauri-plugin-updater` up itself, so the app does not add it. `provideTauriUpdater()` calls `plugin:helix|update_check` and `plugin:helix|update_install`, so the app needs no JS updater or process plugin and no permission of `tauri-plugin-updater`.
 
    ```rust
    tauri::Builder::default()

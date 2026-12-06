@@ -21,20 +21,10 @@
     "@angular/common": ">=22",
     "@angular/core": ">=22",
     "@gravionlabs/helix-app": ">=0.1.0",
-    "@tauri-apps/api": ">=2",
-    "@tauri-apps/plugin-process": ">=2",
-    "@tauri-apps/plugin-updater": ">=2"
+    "@tauri-apps/api": ">=2"
   },
   "dependencies": {
     "tslib": "^2.3.0"
-  },
-  "peerDependenciesMeta": {
-    "@tauri-apps/plugin-process": {
-      "optional": true
-    },
-    "@tauri-apps/plugin-updater": {
-      "optional": true
-    }
   },
   "exports": {
     ".": "./src/public-api.ts",

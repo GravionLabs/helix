@@ -6,48 +6,44 @@ export function isTauri(): boolean {
   return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 }
 
-/** The backend on `@tauri-apps/plugin-updater` and `plugin-process`, loaded on first use. */
+/** Tauri rejects a command with a plain string; the update service shows the message of an `Error`. */
+function asError(e: unknown): Error {
+  return e instanceof Error ? e : new Error(String(e));
+}
+
+/**
+ * The backend on the commands `update_check` and `update_install` of `tauri-plugin-helix`, which the app
+ * registers in Rust. `@tauri-apps/api/core` is loaded on first use. The command restarts the app after the
+ * install, so `relaunch` has nothing left to do.
+ */
 export function tauriUpdateBackend(): HxUpdateBackend {
-  let pending: {
-    downloadAndInstall(
-      onEvent?: (e: {
-        event: 'Started' | 'Progress' | 'Finished';
-        data?: { contentLength?: number; chunkLength?: number };
-      }) => void,
-    ): Promise<void>;
-  } | null = null;
   return {
     async check() {
-      const { check } = await import('@tauri-apps/plugin-updater');
-      const update = await check();
-      if (!update) {
-        pending = null;
-        return null;
+      const { invoke } = await import('@tauri-apps/api/core');
+      try {
+        const update = await invoke<{
+          version: string;
+          notes?: string | null;
+          date?: string | null;
+        } | null>('plugin:helix|update_check');
+        if (!update) return null;
+        return { version: update.version, notes: update.notes ?? null, date: update.date ?? null };
+      } catch (e) {
+        throw asError(e);
       }
-      pending = update;
-      return { version: update.version, notes: update.body ?? null, date: update.date ?? null };
     },
     async install(onProgress) {
-      if (!pending) throw new Error('No update to install');
-      let total = 0;
-      let done = 0;
-      await pending.downloadAndInstall((e) => {
-        if (!onProgress) return;
-        if (e.event === 'Started') {
-          total = e.data?.contentLength ?? 0;
-          done = 0;
-          onProgress(total > 0 ? 0 : null);
-        } else if (e.event === 'Progress') {
-          done += e.data?.chunkLength ?? 0;
-          onProgress(total > 0 ? Math.min(100, Math.round((done / total) * 100)) : null);
-        } else {
-          onProgress(total > 0 ? 100 : null);
-        }
-      });
+      const { Channel, invoke } = await import('@tauri-apps/api/core');
+      const channel = new Channel<number | null>();
+      channel.onmessage = (percent) => onProgress?.(percent);
+      try {
+        await invoke('plugin:helix|update_install', { onProgress: channel });
+      } catch (e) {
+        throw asError(e);
+      }
     },
     async relaunch() {
-      const { relaunch } = await import('@tauri-apps/plugin-process');
-      await relaunch();
+      // The app restarted when `update_install` finished.
     },
   };
 }

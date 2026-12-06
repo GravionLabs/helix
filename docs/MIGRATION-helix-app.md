@@ -72,7 +72,7 @@ The `/tauri` entry is gone: `@gravionlabs/helix-desktop/tauri` before #1410 and 
 | `readTauriVersion`           | `@gravionlabs/helix-tauri`                          |
 | `HELIX_DESKTOP_TAURI`        | `@gravionlabs/helix-tauri` as `HELIX_TAURI_VERSION` |
 
-A Tauri app also adds `provideTauriUpdater()` of `@gravionlabs/helix-tauri` to its providers: without it `HxUpdateService` uses `noopUpdateBackend` and never finds an update. The `@tauri-apps/*` peer dependencies are now those of `@gravionlabs/helix-tauri`, not of `@gravionlabs/helix-app`.
+A Tauri app also adds `provideTauriUpdater()` of `@gravionlabs/helix-tauri` to its providers: without it `HxUpdateService` uses `noopUpdateBackend` and never finds an update. `provideTauriUpdater()` calls the commands of the Rust plugin `tauri-plugin-helix`, so the app registers that plugin and may remove `@tauri-apps/plugin-updater` and `@tauri-apps/plugin-process` from its dependencies. The `@tauri-apps/*` peer dependencies are now those of `@gravionlabs/helix-tauri`, not of `@gravionlabs/helix-app`.
 
 ```ts
 // before
