@@ -1,0 +1,25 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../out-tsc/helix-tauri-lib",
+    "rootDir": ".",
+    "declaration": true,
+    "declarationMap": true,
+    "types": [],
+    // the built packages: a library build rejects the source of another project; pnpm build:lib builds them first
+    "paths": {
+      "@gravionlabs/helix-app": ["../../dist/app"],
+      "@gravionlabs/helix-ui": ["../../dist/ui"]
+    }
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["**/*.spec.ts"],
+  "angularCompilerOptions": {
+    "extendedDiagnostics": {
+      "checks": {
+        "nullishCoalescingNotNullable": "suppress",
+        "optionalChainNotNullable": "suppress"
+      }
+    }
+  }
+}

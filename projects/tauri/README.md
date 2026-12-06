@@ -1,0 +1,33 @@
+# @gravionlabs/helix-tauri
+
+The Tauri bindings of [`@gravionlabs/helix-app`](../app): the platform of the running app, its version and the
+updater. Outside Tauri everything is a no-op, so the same app also runs in a browser.
+See [ADR 0036](../../docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md).
+
+```sh
+pnpm add @gravionlabs/helix-tauri
+```
+
+```ts
+import { providePlatform, provideTauriUpdater } from '@gravionlabs/helix-tauri';
+
+bootstrapApplication(App, { providers: [providePlatform(), provideTauriUpdater()] });
+```
+
+| Export                                           | Purpose                                                                               |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `providePlatform()`, `detectHxOs()`              | Set `data-platform` on the root element to the operating system, `web` outside Tauri. |
+| `readTauriVersion(fallback)`                     | The version of the running app, `fallback` outside Tauri.                             |
+| `provideTauriUpdater()`                          | Let `HxUpdateService` of helix-app update the app through Tauri.                      |
+| `tauriUpdateBackend()`, `defaultUpdateBackend()` | The update backend on the Tauri plugins; the one for the current environment.         |
+| `isTauri()`                                      | Whether the app runs inside a Tauri webview.                                          |
+
+## Peer dependencies
+
+Required: `@angular/core` and `@angular/common` (`>=22`), `@gravionlabs/helix-app` and `@tauri-apps/api` (`>=2`).
+
+Optional, for the updater only: `@tauri-apps/plugin-updater` and `@tauri-apps/plugin-process` (`>=2`).
+
+## License
+
+MIT

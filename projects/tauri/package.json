@@ -1,0 +1,42 @@
+{
+  "name": "@gravionlabs/helix-tauri",
+  "version": "0.1.0",
+  "description": "Tauri bindings for Angular apps on Helix: the platform, the app version and the updater.",
+  "license": "MIT",
+  "keywords": [
+    "helix",
+    "angular",
+    "desktop",
+    "tauri"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GravionLabs/helix.git",
+    "directory": "projects/tauri"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@angular/common": ">=22",
+    "@angular/core": ">=22",
+    "@gravionlabs/helix-app": ">=0.1.0",
+    "@tauri-apps/api": ">=2",
+    "@tauri-apps/plugin-process": ">=2",
+    "@tauri-apps/plugin-updater": ">=2"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "peerDependenciesMeta": {
+    "@tauri-apps/plugin-process": {
+      "optional": true
+    },
+    "@tauri-apps/plugin-updater": {
+      "optional": true
+    }
+  },
+  "exports": {
+    ".": "./src/public-api.ts"
+  }
+}

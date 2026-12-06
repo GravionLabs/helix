@@ -3,7 +3,7 @@ export type HxOs = 'macos' | 'windows' | 'linux' | 'ios' | 'android' | 'web';
 
 /**
  * The platform an app runs on (ADR 0005): decides the shell, not the viewport width. `data-platform`
- * holds an {@link HxOs} (set by `providePlatform()` of the tauri entry) or the coarse `desktop` / `mobile`.
+ * holds an {@link HxOs} (set by `providePlatform()` of helix-tauri) or the coarse `desktop` / `mobile`.
  */
 export type HxPlatform = 'desktop' | 'mobile' | HxOs;
 
