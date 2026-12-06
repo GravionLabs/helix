@@ -24,16 +24,16 @@ These rules hold for every component under `projects/` and in the demo (`apps/he
 
 ## Projects
 
-| Project            | Package                      | Layout and styles                                                                                                                                    |
-| ------------------ | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `projects/ui`      | `@gravionlabs/helix-ui`      | `src/lib/<family>/`, shared parts in `src/lib/internal/`; further entry points `chart/`, `testing/`, `validators/`. Styles in `styles/` (see below). |
-| `projects/shell`   | `@gravionlabs/helix-shell`   | One directory per component under `src/lib/`, `.scss` next to it. Library stylesheets: `styles-src.css`, `globals-src.css`, `styles/`.               |
-| `projects/zod`     | `@gravionlabs/helix-zod`     | `src/lib/dynamic-form/components/` and `widgets/`, one directory per component or widget, `.scss` next to it.                                        |
-| `projects/ag-grid` | `@gravionlabs/helix-ag-grid` | No components: one directory per topic under `src/lib/` (theme, cell styles, formatters, parsers). Library stylesheet: `styles-src.css`.             |
-| `projects/desktop` | `@gravionlabs/helix-desktop` | `src/lib/<family>/`, component styles as `.css`; further entry point `tauri/` (flat). Library stylesheet: `styles/styles.css`.                       |
-| `projects/code`    | `@gravionlabs/helix-code`    | `src/lib/<topic>/`, `.scss` next to the component; further entry point `git/src/`.                                                                   |
-| `projects/tokens`  | `@helix/tokens` (private)    | No components: the token data in `src/`, one file per component in `src/components/`.                                                                |
-| `projects/lint`    | `@gravionlabs/helix-lint`    | No components and no Angular build: plain `.mjs` files, rules in `rules/`, copied to `dist/lint`; tests in `scripts/tests/` ([LINT.md](LINT.md)).    |
+| Project            | Package                      | Layout and styles                                                                                                                                          |
+| ------------------ | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `projects/ui`      | `@gravionlabs/helix-ui`      | `src/lib/<family>/`, shared parts in `src/lib/internal/`; further entry points `chart/`, `testing/`, `validators/`. Styles in `styles/` (see below).       |
+| `projects/shell`   | `@gravionlabs/helix-shell`   | One directory per component under `src/lib/`, `.scss` next to it. Library stylesheets: `styles-src.css`, `globals-src.css`, `styles/`.                     |
+| `projects/zod`     | `@gravionlabs/helix-zod`     | `src/lib/dynamic-form/components/` and `widgets/`, one directory per component or widget, `.scss` next to it.                                              |
+| `projects/ag-grid` | `@gravionlabs/helix-ag-grid` | No components: one directory per topic under `src/lib/` (theme, cell styles, formatters, parsers). Library stylesheet: `styles-src.css`.                   |
+| `projects/app`     | `@gravionlabs/helix-app`     | `src/lib/<topic>/`, never imports `frame/` (ADR 0036, lint rule in `.oxlintrc.json`); further entries `frame/`, `tauri/`. Stylesheet: `styles/styles.css`. |
+| `projects/code`    | `@gravionlabs/helix-code`    | `src/lib/<topic>/`, `.scss` next to the component; further entry point `git/src/`.                                                                         |
+| `projects/tokens`  | `@helix/tokens` (private)    | No components: the token data in `src/`, one file per component in `src/components/`.                                                                      |
+| `projects/lint`    | `@gravionlabs/helix-lint`    | No components and no Angular build: plain `.mjs` files, rules in `rules/`, copied to `dist/lint`; tests in `scripts/tests/` ([LINT.md](LINT.md)).          |
 
 ### `helix-ui` styles
 
