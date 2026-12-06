@@ -9,6 +9,7 @@ describe('@gravionlabs/helix-app', () => {
     expect(Object.keys(api).sort()).toEqual([
       'HELIX_DESKTOP_VERSION',
       'HX_BOTTOM_BAR_MAX_ITEMS',
+      'HX_EDITOR_TABS_OPTIONS',
       'HX_PALETTE_MODE_COMMANDS',
       'HX_PALETTE_RECENT_LIMIT',
       'HX_SETTINGS_GROUP_APPEARANCE',
@@ -18,6 +19,7 @@ describe('@gravionlabs/helix-app', () => {
       'HX_WINDOW_MIN_WIDTH',
       'HxCommandPalette',
       'HxCommandRegistry',
+      'HxEditorTabs',
       'HxPaletteRegistry',
       'HxSettingItemTemplate',
       'HxSettingsRegistry',
@@ -36,6 +38,7 @@ describe('@gravionlabs/helix-app', () => {
       'hxViewsFor',
       'isHxEditorLayout',
       'provideHxCommandPalette',
+      'provideHxEditorTabs',
       'provideHxSettings',
       'setHxPlatform',
     ]);
