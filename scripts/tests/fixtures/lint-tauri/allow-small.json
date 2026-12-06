@@ -1,0 +1,10 @@
+{
+  "app": {
+    "security": {
+      "csp": { "default-src": "'self'" },
+      "devCsp": { "default-src": "'self'" },
+      "dangerousDisableAssetCspModification": ["style-src"]
+    },
+    "windows": [{ "label": "main", "minWidth": 480, "minHeight": 480 }]
+  }
+}
