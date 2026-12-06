@@ -2,7 +2,7 @@
  * Public API Surface of @gravionlabs/helix-app
  *
  * The view contract, the platform switch, the window, the settings, the commands and their shortcuts, the
- * storage backends, the layout state, the app info and the update service (ADR 0005, ADR 0036). This entry imports
+ * storage backends, the layout state, the zoom, the app info and the update service (ADR 0005, ADR 0036). This entry imports
  * nothing from `@tauri-apps/*` and nothing of the frame components: those are in
  * `@gravionlabs/helix-tauri` and in the secondary entry point `/frame` of this package.
  */
@@ -46,3 +46,5 @@ export * from './lib/update/update-backend';
 export * from './lib/view';
 export * from './lib/view-outlet/view-outlet';
 export * from './lib/window';
+export * from './lib/zoom/zoom';
+export * from './lib/zoom/zoom-backend';

@@ -738,6 +738,36 @@ inject(HxLayoutState).setCollapsed(true); // a command collapses the shell
 - Without `provideHxLayoutState()` the directive uses the root `HxLayoutState` with the default backend and reads the stored layout when it is created.
 - `HxLayoutStateBinding` is in the frame entry (`@gravionlabs/helix-app/frame`), because it injects `HxAppShell`. The main entry does not import it. `HxMobileShell` is not covered.
 
+## Zoom
+
+`HxZoom` is the zoom of the app in percent, remembered in a [storage backend](#storage-backends) and applied through a backend. `provideHxZoom()` belongs in the application config; it loads the stored value and applies it before the first render.
+
+```ts
+providers: [provideHxZoom({ min: 70, max: 160 })];
+
+const zoom = inject(HxZoom);
+zoom.value(); // 100, or what is stored
+zoom.zoomIn(); // 110
+zoom.set(137.4); // 137
+zoom.reset(); // 100
+```
+
+`value` is a read-only signal; `min`, `max`, `step` and `resetValue` are numbers; `canZoomIn` and `canZoomOut` are signals. A value is rounded to whole percent and kept between `min` and `max`.
+
+| Option    | Default              | Description                                    |
+| --------- | -------------------- | ---------------------------------------------- |
+| `min`     | `50`                 | The lowest zoom in percent                     |
+| `max`     | `200`                | The highest zoom in percent                    |
+| `step`    | `10`                 | What `zoomIn()` and `zoomOut()` change         |
+| `reset`   | `100`                | The zoom of `reset()` and while nothing is set |
+| `key`     | `'zoom'`             | The key of the document in the storage backend |
+| `storage` | `HX_STORAGE_BACKEND` | Where the document (`{ value }`) is kept       |
+
+- The backend is `HX_ZOOM_BACKEND`: `HxZoomBackend` has `apply(percent): void | Promise<void>`. The default is `hxCssZoomBackend()`, which sets the CSS `zoom` of `<html>` to `percent / 100`, removes it at 100 and does nothing on the server. Provide another one for a webview zoom.
+- The value changes first; `apply` and the write follow, one write at a time. A backend that throws or rejects leaves the value and is reported once to `ErrorHandler`.
+- A stored value that is no number is the reset value; one outside the limits is clamped. A value set before the stored one was read wins.
+- `HxZoom` listens to no keys. The keys (`Mod+=`, `Mod+-`, `Mod+0`) are the `shortcut` values of the zoom commands (sibling PBI), run by `provideHxShortcuts()` and rebindable in the shortcuts settings.
+
 ## Editor area
 
 The tabs of an editor window, in groups that sit beside or below each other. `HxEditorTabs` is the model (it owns the tabs, the groups and the layout), `hx-editor-area` renders it. The shell has no tab logic: put `hx-editor-area` in its main area. Both are in the main entry.
