@@ -600,16 +600,11 @@ Renders the layout of `HxEditorTabs`: a split lays its children out in a row or 
 | nixe       | `tabs.service.ts` (the model part: open, preview, pin, order, close) and `tabs/layout.ts`   |
 | mcp-studio | `WorkspaceTabsService`                                                                      |
 
-These gaps stay out of scope. Comparison with poimen's candidates, as of 2026-12-06:
+The gaps found in the comparison with poimen's candidates (as of 2026-12-06) are closed in `hx-tab-bar` (T1 to T6) or stay out of scope:
 
-- `hx-tab-bar` has what the poimen tab bar has (preview and pinned tabs, drag between bars, menu, scroll buttons, all-tabs menu, middle click, keys), and `modified`, `missing`, Home/End, Ctrl+W, the menu key and focus on the neighbour after a close besides. Gaps:
-  - T1: no `icon` on `HxTabBarItem`, which poimen draws in the tab and the all-tabs menu.
-  - T2: no `note`, a quiet mark after the label with a tooltip.
-  - T3: `unread` is `aria-hidden`, not in the accessible name of the tab.
-  - T4: the all-tabs menu marks neither the active tab nor an unread one.
-  - T5: tab width. poimen shares the strip equally, each tab between 144 and 320 px; `hx-tab-bar` gives each its content width up to 20rem.
-  - T6: the strip scrolls to the active tab on every change of `tabs`, so a label update takes the user's scroll position, and a tab opened in the background is never revealed.
-- Not closed either: the tooltip only when the label is truncated (`hx-tab-bar` uses a native `title`) and a menu entry disabled with a reason.
+- `hx-tab-bar` has what the poimen tab bar has (preview and pinned tabs, drag between bars, menu, scroll buttons, all-tabs menu, middle click, keys), and `modified`, `missing`, Home/End, Ctrl+W, the menu key and focus on the neighbour after a close besides.
+- Closed in `hx-tab-bar`: T1 `icon` and T2 `note` on `HxTabBarItem` (#1475); T3 an unread tab is named in its accessible name (#1475); T4 the all-tabs menu marks the active and the unread tab (#1476); T5 the strip shares its width before it scrolls (#1477); T6 the scroll position is kept on a change of `tabs` and background tabs are revealed (#1478).
+- Still out of scope: the tooltip only when the label is truncated (`hx-tab-bar` uses a native `title`) and a menu entry disabled with a reason.
 - Splits: poimen's `app-split-pane` (N panes, fractions) is closed by the editor area, which renders the split tree and converts the share to px with the measured extent. `hx-splitter` is unchanged, so its keyboard step is `step` px (4 times with Shift) instead of 2 % and 10 %, `aria-valuenow` is in px, and the grip is the one of ADR 0035.
 
 ## The tauri entry
