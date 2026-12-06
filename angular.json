@@ -169,7 +169,7 @@
             "assets": [
               {
                 "input": "projects/app/styles",
-                "glob": "styles.css",
+                "glob": "{styles,frame}.css",
                 "output": "."
               }
             ]
@@ -264,7 +264,8 @@
               "dist/ag-grid/styles.css",
               "dist/ui/tokens.css",
               "dist/ui/styles.css",
-              "dist/app/styles.css"
+              "dist/app/styles.css",
+              "dist/app/frame.css"
             ]
           },
           "configurations": {

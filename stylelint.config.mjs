@@ -81,6 +81,7 @@ export default {
         'apps/helix-demo/src/app/pages/uikit/dynamicform-json/dynamic-form-json-demo.scss',
         'apps/helix-demo/src/app/shared/source-tabs/source-tabs.scss',
         'projects/app/styles/styles.css',
+        'projects/app/styles/frame.css',
         'projects/shell/src/lib/layout/components/nav-rail-item/nav-rail-item.scss',
         'projects/shell/src/lib/layout/components/nav-rail/nav-rail.scss',
         'projects/shell/src/lib/layout/components/topbar/actions/alert-action.scss',

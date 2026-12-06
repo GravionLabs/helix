@@ -1,0 +1,513 @@
+/*
+ * @gravionlabs/helix-app: the frame of the desktop shell. Reads only `--h-*` tokens (from
+ * `@gravionlabs/helix-ui/tokens.css`), so light and dark follow HxTheme with no rule of their own.
+ */
+/* The layer order Tailwind uses, stated here so it holds whichever stylesheet loads first. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  [data-platform="desktop"] .hx-desktop-frame {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: var(--h-surface-frame);
+    color: var(--h-text-color);
+  }
+
+  .hx-activity-bar {
+    /* Sizes of the default size; `small` overrides them. */
+    --hx-activity-bar-width: 48px;
+    --hx-activity-bar-item-width: 36px;
+    --hx-activity-bar-item-height: 40px;
+    --hx-activity-bar-icon-size: 20px;
+    --hx-activity-bar-marker-offset: -5px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-sizing: border-box;
+    width: var(--hx-activity-bar-width);
+    flex: none;
+    padding: 4px 0;
+    background: var(--h-surface-frame);
+    border-inline-end: 1px solid var(--h-content-border-color);
+  }
+  .hx-activity-bar-small {
+    --hx-activity-bar-width: 36px;
+    --hx-activity-bar-item-width: 28px;
+    --hx-activity-bar-item-height: 32px;
+    --hx-activity-bar-icon-size: 16px;
+    --hx-activity-bar-marker-offset: -4px;
+  }
+  /* The right bar: the border faces the content. */
+  .hx-activity-bar-end {
+    border-inline-end: 0;
+    border-inline-start: 1px solid var(--h-content-border-color);
+  }
+  .hx-activity-bar-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .hx-activity-bar-item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--hx-activity-bar-item-width);
+    height: var(--hx-activity-bar-item-height);
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--h-text-muted-color);
+    cursor: pointer;
+  }
+  .hx-activity-bar-item:hover {
+    color: var(--h-text-color);
+    background: var(--h-content-hover-background);
+  }
+  .hx-activity-bar-item:focus-visible {
+    outline: 2px solid var(--h-primary-color);
+    outline-offset: -2px;
+  }
+  .hx-activity-bar-active,
+  .hx-activity-bar-active:hover {
+    color: var(--h-text-color);
+    background: color-mix(in srgb, var(--h-primary-color) 12%, transparent);
+  }
+  /* The marker of the active item: a pill beside the tinted area, as high as the area, with a 2px gap.
+     It is an element of its own, so it does not follow the corners of the item. */
+  .hx-activity-bar-active::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--hx-activity-bar-marker-offset);
+    width: 3px;
+    border-radius: 2px;
+    background: var(--h-primary-color);
+  }
+  .hx-activity-bar-end .hx-activity-bar-active::before {
+    inset-inline: auto var(--hx-activity-bar-marker-offset);
+  }
+  /* One icon size for templates and named icons alike. */
+  .hx-activity-bar-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--hx-activity-bar-icon-size);
+    height: var(--hx-activity-bar-icon-size);
+    font-size: var(--hx-activity-bar-icon-size);
+    line-height: 1;
+  }
+  .hx-activity-bar-icon > svg,
+  .hx-activity-bar-icon > * > svg {
+    width: var(--hx-activity-bar-icon-size);
+    height: var(--hx-activity-bar-icon-size);
+  }
+  .hx-activity-bar-badge {
+    position: absolute;
+    top: 3px;
+    inset-inline-end: 3px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    background: var(--h-primary-color);
+    color: var(--h-primary-contrast-color);
+    font-size: 10px;
+    line-height: 16px;
+    text-align: center;
+  }
+  .hx-activity-bar-badge-dot {
+    min-width: 8px;
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    top: 6px;
+    inset-inline-end: 6px;
+  }
+  .hx-status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    height: 22px;
+    padding: 0 4px;
+    background: var(--h-surface-frame);
+    border-block-start: 1px solid var(--h-content-border-color);
+    color: var(--h-text-muted-color);
+    font-size: 12px;
+    line-height: 1;
+  }
+  .hx-status-group {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+  }
+  .hx-status-item,
+  .hx-status-zoom,
+  .hx-status-version {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .hx-status-control {
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+  button.hx-status-control {
+    cursor: pointer;
+  }
+  button.hx-status-control:hover:not(:disabled) {
+    color: var(--h-text-color);
+    background: var(--h-content-hover-background);
+  }
+  button.hx-status-control:focus-visible {
+    outline: 2px solid var(--h-primary-color);
+    outline-offset: -2px;
+  }
+  button.hx-status-control:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .hx-status-warn {
+    color: var(--h-warn-color, var(--h-orange-700));
+  }
+  .hx-status-error {
+    color: var(--h-error-color, var(--h-red-700));
+  }
+  .hx-status-accent {
+    color: var(--h-primary-color);
+  }
+  .hx-status-channel {
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: var(--h-primary-color);
+    color: var(--h-primary-contrast-color);
+    font-size: 10px;
+  }
+  .hx-status-popover {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-end: 0;
+    margin-block-end: 4px;
+    box-sizing: border-box;
+    min-width: 200px;
+    max-width: calc(100vw - 8px);
+    max-height: calc(100vh - 34px);
+    overflow: auto;
+    padding: 8px 12px;
+    border: 1px solid var(--h-content-border-color);
+    border-radius: 6px;
+    background: var(--h-content-background, var(--h-surface-frame));
+    color: var(--h-text-color);
+    box-shadow: 0 4px 16px color-mix(in srgb, black 20%, transparent);
+    z-index: 10;
+  }
+
+  /*
+   * The inset layout, as in helix-shell: a frame ground with inset panels. The activity bar, the sidebar,
+   * the content and the panel are framed on all sides with a gap to each other and to the window edge;
+   * the toolbar and the status bar lie flat on the frame. Gap and radius are the tokens of helix-shell,
+   * with fallbacks so the shell stylesheet is not needed; `--helix-panel-gap: 0` gives a flush layout.
+   */
+  .hx-app-shell {
+    --hx-panel-gap: var(--helix-panel-gap, 4px);
+    --hx-panel-radius: var(--helix-panel-radius, 6px);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    background: var(--h-surface-frame);
+    color: var(--h-text-color);
+  }
+  .hx-app-shell-body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    padding: var(--hx-panel-gap);
+  }
+  .hx-app-shell-body > .hx-activity-bar,
+  .hx-app-shell-sidebar,
+  .hx-app-shell-content,
+  .hx-app-shell-bottom,
+  .hx-app-shell-body > [slot="panel"] {
+    box-sizing: border-box;
+    border: 1px solid var(--h-content-border-color);
+    border-radius: var(--hx-panel-radius);
+    background: var(--h-content-background, var(--h-surface-frame));
+    overflow: hidden;
+  }
+  .hx-app-shell-body > .hx-activity-bar {
+    margin-inline-end: var(--hx-panel-gap);
+  }
+  .hx-app-shell-body > .hx-activity-bar-end {
+    margin-inline: var(--hx-panel-gap) 0;
+  }
+  .hx-app-shell-sidebar {
+    flex: none;
+    overflow: auto;
+  }
+  .hx-app-shell-sidebar[hidden] {
+    display: none;
+  }
+  /* The splitter (hx-splitter of helix-ui) fills the gap between the sidebar and the content. */
+  .hx-app-shell-resizer {
+    --hx-splitter-size: var(--hx-panel-gap);
+  }
+  .hx-app-shell-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    /* May shrink below its content, so only an inner scroll region scrolls sideways (HX_WINDOW_MIN_WIDTH). */
+    min-inline-size: 0;
+    min-height: 0;
+  }
+  .hx-app-shell-bottom {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+  }
+  .hx-app-shell-bottom[hidden] {
+    display: none;
+  }
+  .hx-app-shell-content {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .hx-app-shell-body > [slot="panel"] {
+    flex: none;
+    margin-inline-start: var(--hx-panel-gap);
+  }
+  .hx-app-shell > .hx-status-bar {
+    border-block-start: 0;
+  }
+
+  .hx-app-toolbar {
+    display: flex;
+    align-items: center;
+    flex: none;
+    box-sizing: border-box;
+    height: 26px;
+    padding: 0 8px;
+    background: var(--h-surface-frame);
+    color: var(--h-text-muted-color);
+    font-size: 12px;
+    user-select: none;
+  }
+  .hx-app-toolbar-inset {
+    padding-inline-start: 78px;
+  }
+  .hx-app-toolbar-start,
+  .hx-app-toolbar-end {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+  }
+  .hx-app-toolbar-centre {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The mobile shell: touch targets of 44 px, no hover states, safe areas for notch, home indicator, keyboard. */
+  /* The drawer is an overlay outside the shell, and the bottom bar works on its own: they set the size too. */
+  .hx-mobile-shell,
+  .hx-mobile-shell-drawer,
+  .hx-bottom-bar {
+    --h-target-size-min: 44px;
+  }
+  .hx-mobile-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+    padding-inline: env(safe-area-inset-left, 0) env(safe-area-inset-right, 0);
+    background: var(--h-surface-frame);
+    color: var(--h-text-color);
+  }
+  .hx-mobile-shell-bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+    box-sizing: border-box;
+    min-height: calc(var(--h-target-size-min) + env(safe-area-inset-top, 0px));
+    padding-top: env(safe-area-inset-top, 0);
+    border-block-end: 1px solid var(--h-content-border-color);
+  }
+  .hx-mobile-shell-menu {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--h-target-size-min);
+    min-height: var(--h-target-size-min);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 20px;
+  }
+  .hx-mobile-shell-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+  .hx-mobile-shell-content {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--h-content-background, var(--h-surface-frame));
+    /* The keyboard overlays the page where the browser does not resize it. */
+    padding-block-end: env(keyboard-inset-height, 0);
+  }
+  .hx-mobile-shell-drawer {
+    padding-block: env(safe-area-inset-top, 0) env(safe-area-inset-bottom, 0);
+    padding-inline-start: env(safe-area-inset-left, 0);
+    box-sizing: border-box;
+  }
+  .hx-mobile-shell-drawer-body {
+    min-height: 100%;
+    touch-action: pan-y;
+  }
+  .hx-mobile-shell-drawer-body button,
+  .hx-mobile-shell-drawer-body a,
+  .hx-mobile-shell-drawer-body [role="button"],
+  .hx-mobile-shell-drawer-body [role="menuitem"] {
+    min-height: var(--h-target-size-min);
+    min-width: var(--h-target-size-min);
+  }
+
+  .hx-bottom-bar {
+    display: flex;
+    flex: none;
+    box-sizing: border-box;
+    padding-block-end: env(safe-area-inset-bottom, 0);
+    background: var(--h-surface-frame);
+    border-block-start: 1px solid var(--h-content-border-color);
+  }
+  .hx-bottom-bar-item {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: var(--h-target-size-min);
+    min-height: var(--h-target-size-min);
+    padding: 4px 2px;
+    border: 0;
+    background: transparent;
+    color: var(--h-text-muted-color);
+    font: inherit;
+    font-size: 11px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .hx-bottom-bar-item:focus-visible {
+    outline: 2px solid var(--h-primary-color);
+    outline-offset: -2px;
+  }
+  .hx-bottom-bar-active {
+    color: var(--h-primary-color);
+  }
+  .hx-bottom-bar-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    font-size: 22px;
+    line-height: 1;
+  }
+  .hx-bottom-bar-icon > svg,
+  .hx-bottom-bar-icon > * > svg {
+    width: 24px;
+    height: 24px;
+  }
+  .hx-bottom-bar-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hx-bottom-bar-badge {
+    position: absolute;
+    top: 4px;
+    inset-inline-start: calc(50% + 6px);
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    background: var(--h-primary-color);
+    color: var(--h-primary-contrast-color);
+    font-size: 10px;
+    line-height: 16px;
+    text-align: center;
+  }
+  .hx-bottom-bar-badge-dot {
+    min-width: 8px;
+    width: 8px;
+    height: 8px;
+    padding: 0;
+  }
+}
+
+/* The UI font of a desktop app (ADR 0018). In the base layer, so a `body` rule of the page wins. */
+@layer base {
+  body {
+    font-family: var(--h-font-family-sans);
+  }
+}
+
+/* The scrollbars of a desktop app (#1260). In the base layer, so a class of a component (`.hx-tab-scroller`)
+   still hides its bar. */
+@layer base {
+  /* WebView2. Only where `scrollbar-color` works: a web view that knows `scrollbar-width` alone would drop the
+     `::-webkit-scrollbar` rules below, and the colors with them. `scrollbar-width` is not inherited. */
+  @supports (scrollbar-color: auto) {
+    :root {
+      scrollbar-color: var(--h-scrollbar-thumb-color) var(--h-scrollbar-track-color);
+    }
+    :root,
+    :where(*) {
+      scrollbar-width: var(--h-scrollbar-width);
+    }
+  }
+
+  /* WebKitGTK and WKWebView */
+  ::-webkit-scrollbar {
+    width: var(--h-space-2);
+    height: var(--h-space-2);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--h-scrollbar-thumb-color);
+    border-radius: var(--h-border-radius-md);
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--h-scrollbar-track-color);
+  }
+}
