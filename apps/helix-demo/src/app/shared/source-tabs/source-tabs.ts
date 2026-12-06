@@ -29,7 +29,8 @@ export type DemoLibrary =
   | 'helix-shell'
   | 'helix-zod'
   | 'helix-app'
-  | 'helix-code';
+  | 'helix-code'
+  | 'helix-tauri';
 
 /** The documentation site; a component page is `components/<slug>/`. */
 export const DOCS_URL = 'https://gravionlabs.github.io/helix/';

@@ -6,6 +6,7 @@ import { Dashboard } from '../pages/dashboard/dashboard';
 import { APP_MENU_ITEMS } from '../pages/app/app-menu-items';
 import { Documentation } from '../pages/documentation/documentation';
 import { PAGES_MENU_ITEMS } from '../pages/pages-menu-items';
+import { TAURI_MENU_ITEMS } from '../pages/tauri/tauri-menu-items';
 import { UIKIT_MENU_ITEMS } from '../pages/uikit/uikit-menu-items';
 
 export const DEMO_MENU_MODEL: HelixRouteMenuItem[] = [
@@ -56,6 +57,14 @@ export const DEMO_MENU_MODEL: HelixRouteMenuItem[] = [
     path: 'code',
     loadChildren: () => import('../pages/code/code.routes'),
     items: helixMenuLinksFrom(CODE_MENU_ITEMS, '/code'),
+  },
+  {
+    label: 'Tauri',
+    icon: 'pi pi-fw pi-box',
+    breadcrumb: 'Tauri',
+    path: 'tauri',
+    loadChildren: () => import('../pages/tauri/tauri.routes'),
+    items: helixMenuLinksFrom(TAURI_MENU_ITEMS, '/tauri'),
   },
   {
     label: 'Pages',
