@@ -34,7 +34,7 @@ See [Helix App](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-APP.md
 | `@gravionlabs/helix-app/frame` | The frames: app shell, activity bar, status bar, mobile shell.  |
 | `@gravionlabs/helix-app/tauri` | The Tauri bindings. Only this entry may import `@tauri-apps/*`. |
 
-Stylesheets: `styles.css` (main entry) and `frame.css` (the `/frame` entry). Moving from `@gravionlabs/helix-desktop`: [migration note](https://github.com/GravionLabs/helix/blob/main/docs/MIGRATION-helix-app.md).
+Stylesheets: `styles.css` (main entry) and `frame.css` (the `/frame` entry). Moving from the former desktop package: [migration note](https://github.com/GravionLabs/helix/blob/main/docs/MIGRATION-helix-app.md).
 
 `pnpm lint:no-tauri` fails on an `@tauri-apps/*` import outside the `tauri` entry.
 
