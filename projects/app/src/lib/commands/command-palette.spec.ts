@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { HxCommandPalette } from './command-palette';
 import { type HxCommand, HxCommandRegistry } from './command-registry';
-import { HxPaletteRegistry } from './palette-registry';
+import { type HxPaletteMode, HxPaletteRegistry, provideHxCommandPalette } from './palette-registry';
+import type { HxQuickPickItem } from '@gravionlabs/helix-ui';
 
 @Component({
   imports: [HxCommandPalette],
@@ -179,5 +180,112 @@ describe('HxCommandPalette', () => {
       'Command palette',
     );
     expect(field()?.placeholder).toBe('Type a command');
+  });
+
+  describe('modes', () => {
+    const item = (id: string): HxQuickPickItem => ({ id, label: id });
+    const headings = (extra: Partial<HxPaletteMode> = {}): HxPaletteMode => ({
+      id: 'headings',
+      prefix: '#',
+      label: 'headings',
+      items: () => [item('intro'), item('outro')],
+      run: vi.fn<(i: HxQuickPickItem) => void>(),
+      ...extra,
+    });
+
+    it('lists the items of a mode for the text and runs the picked item', async () => {
+      const seen: string[] = [];
+      const mode = headings({
+        items: (text) => {
+          seen.push(text);
+          return [item('intro'), item('other')];
+        },
+      });
+      palette.registerMode(mode);
+      palette.open('#intro');
+      await flush();
+
+      expect(seen).toContain('intro');
+      expect(labels()).toEqual(['intro']);
+      press('Enter');
+      await flush();
+      expect(mode.run).toHaveBeenCalledWith(expect.objectContaining({ id: 'intro' }));
+      expect(palette.isOpen()).toBe(false);
+    });
+
+    it('keeps the given order with filter false', async () => {
+      palette.registerMode(
+        headings({ filter: false, items: () => [item('b'), item('a'), item('c')] }),
+      );
+      palette.open('#zzz');
+      await flush();
+      expect(labels()).toEqual(['b', 'a', 'c']);
+    });
+
+    it('updates the items when a signal read in items changes', async () => {
+      const source = signal([item('one')]);
+      palette.registerMode(headings({ items: () => source() }));
+      palette.open('#');
+      await flush();
+      expect(labels()).toEqual(['one']);
+      source.set([item('one'), item('two')]);
+      await flush();
+      expect(labels()).toEqual(['one', 'two']);
+    });
+
+    it('lists the app mode for open() and the commands for open(">")', async () => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [provideHxCommandPalette({ commandPrefix: '>' })],
+      });
+      fixture = TestBed.createComponent(Host);
+      commands = TestBed.inject(HxCommandRegistry);
+      palette = TestBed.inject(HxPaletteRegistry);
+      commands.register(command('a-command'));
+      palette.registerMode(headings({ id: 'notes', prefix: '', items: () => [item('a-note')] }));
+      palette.open();
+      await flush();
+      expect(labels()).toEqual(['a-note']);
+      palette.close();
+      await flush();
+      palette.open('>');
+      await flush();
+      expect(labels()).toEqual(['a-command']);
+    });
+
+    it('treats the prefix as text after the mode is removed', async () => {
+      const remove = palette.registerMode(headings());
+      remove();
+      commands.register(command('#x'));
+      palette.open('#x');
+      await flush();
+      expect(labels()).toEqual(['#x']);
+    });
+
+    it('uses the placeholder and empty message of the mode', async () => {
+      palette.registerMode(
+        headings({ placeholder: 'Find a heading', emptyMessage: 'No headings', items: () => [] }),
+      );
+      palette.open('#');
+      await flush();
+      expect(field()?.placeholder).toBe('Find a heading');
+      expect(document.querySelector('.hx-quick-pick-empty')?.textContent?.trim()).toBe(
+        'No headings',
+      );
+    });
+
+    it('shows the hints with an empty query and describes the field with them', async () => {
+      palette.registerMode(headings());
+      palette.open();
+      await flush();
+      const hints = document.querySelector('.hx-command-palette-hints');
+      expect(hints?.textContent?.trim()).toBe('# headings');
+      expect(field()?.getAttribute('aria-describedby')).toBe(hints?.id);
+
+      palette.setQuery('x');
+      await flush();
+      expect(document.querySelector('.hx-command-palette-hints')).toBeNull();
+      expect(field()?.getAttribute('aria-describedby')).toBeNull();
+    });
   });
 });

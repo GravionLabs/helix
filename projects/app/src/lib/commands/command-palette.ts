@@ -1,25 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { HxDialog, HxQuickPick, type HxQuickPickItem } from '@gravionlabs/helix-ui';
-import { type HxCommand, HxCommandRegistry } from './command-registry';
+import {
+  afterRenderEffect,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+} from '@angular/core';
+import { HxDialog, hxFuzzyRank, HxQuickPick, type HxQuickPickItem } from '@gravionlabs/helix-ui';
 import { HxPaletteRegistry } from './palette-registry';
-
-/** The row of a command. One place, so later PBIs can add the key caps. */
-function toItem(command: HxCommand): HxQuickPickItem {
-  return {
-    id: command.id,
-    label: command.title,
-    detail: command.detail,
-    icon: command.icon,
-    group: command.group,
-  };
-}
-
-/** Ungrouped commands first, then the groups in the order of their first command. */
-function groupOrder(commands: readonly HxCommand[]): HxCommand[] {
-  const groups: (string | undefined)[] = [undefined];
-  for (const c of commands) if (!groups.includes(c.group)) groups.push(c.group);
-  return groups.flatMap((g) => commands.filter((c) => c.group === g));
-}
 
 /**
  * The command palette: the commands of `HxCommandRegistry` in a dialog at the top of the screen. Place it once in the
@@ -29,7 +18,8 @@ function groupOrder(commands: readonly HxCommand[]): HxCommand[] {
  * <hx-command-palette />
  * ```
  *
- * Enter or a click closes the palette and then runs the command. Escape and a click on the mask close it.
+ * The first character of the query can select a mode (`HxPaletteRegistry.registerMode`); the commands are the mode
+ * without prefix. Enter or a click closes the palette and then runs the item of the mode (for a command: runs it). Escape and a click on the mask close it.
  */
 @Component({
   selector: 'hx-command-palette',
@@ -39,25 +29,65 @@ function groupOrder(commands: readonly HxCommand[]): HxCommand[] {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HxCommandPalette {
-  private readonly commands = inject(HxCommandRegistry);
   protected readonly palette = inject(HxPaletteRegistry);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly hintsId = nextHintsId();
 
   /** Accessible name of the dialog. */
   readonly ariaLabel = input('Command palette');
+  /** The placeholder of a mode without one of its own. */
   readonly placeholder = input('Type a command');
 
-  protected readonly items = computed(() => {
-    // opening reads the conditions again, also those that read no signal
-    this.palette.opened();
-    return groupOrder(this.commands.commands().filter((c) => c.enabled?.() ?? true)).map(toItem);
+  protected readonly parsed = computed(() => this.palette.parse(this.palette.query()));
+  protected readonly mode = computed(() => this.parsed().mode);
+  protected readonly modePlaceholder = computed(
+    () => this.mode()?.placeholder ?? this.placeholder(),
+  );
+  protected readonly emptyMessage = computed(() => this.mode()?.emptyMessage ?? 'No results');
+  protected readonly hints = computed(() =>
+    this.palette.query() === '' ? this.palette.hints() : [],
+  );
+  protected readonly hintText = computed(() => this.hints().join(', '));
+  protected readonly describedBy = computed(() => (this.hints().length > 0 ? this.hintsId : null));
+
+  /** The items of the mode; ranked here by the text after the prefix (the field holds the prefix as well). */
+  protected readonly items = computed<readonly HxQuickPickItem[]>(() => {
+    const { mode, text } = this.parsed();
+    if (!mode) return [];
+    const items = mode.items(text);
+    if (mode.filter === false || text.trim() === '') return items;
+    return hxFuzzyRank(items, text, (i) => i.label).map(({ item, ranges }) => ({
+      ...item,
+      group: undefined,
+      ranges,
+    }));
   });
+
+  constructor() {
+    // the field belongs to hx-quick-pick: point its aria-describedby at the hints
+    afterRenderEffect(() => {
+      const id = this.describedBy();
+      const input = this.host.nativeElement.ownerDocument.querySelector<HTMLInputElement>(
+        'hx-quick-pick.hx-command-palette input',
+      );
+      if (!input) return;
+      if (id) input.setAttribute('aria-describedby', id);
+      else input.removeAttribute('aria-describedby');
+    });
+  }
 
   protected onVisible(visible: boolean): void {
     if (!visible) this.palette.close();
   }
 
   protected onPicked(item: HxQuickPickItem): void {
+    const mode = this.mode();
     this.palette.close();
-    this.commands.execute(item.id);
+    mode?.run(item);
   }
+}
+
+let hintsCounter = 0;
+function nextHintsId(): string {
+  return `hx-command-palette-hints-${hintsCounter++}`;
 }

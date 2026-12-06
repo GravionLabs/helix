@@ -7,3 +7,9 @@
   min-width: 0;
   color: var(--h-text-color);
 }
+
+.hx-command-palette-hints {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  color: var(--h-inputtext-placeholder-color);
+}
