@@ -12,9 +12,9 @@ import {
   HxStatusPopover,
   HxStatusVersion,
   HxStatusZoom,
-} from '@gravionlabs/helix-desktop';
+} from '@gravionlabs/helix-app';
 
-/** The components of `@gravionlabs/helix-desktop` one by one, each with a live demo. */
+/** The components of `@gravionlabs/helix-app` one by one, each with a live demo. */
 @Component({
   selector: 'app-desktop-components-demo',
   standalone: true,

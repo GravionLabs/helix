@@ -1,5 +1,5 @@
 /*
- * @gravionlabs/helix-desktop: the frame of the desktop shell. Reads only `--h-*` tokens (from
+ * @gravionlabs/helix-app: the frame of the desktop shell. Reads only `--h-*` tokens (from
  * `@gravionlabs/helix-ui/tokens.css`), so light and dark follow HxTheme with no rule of their own.
  */
 /* The layer order Tailwind uses, stated here so it holds whichever stylesheet loads first. */

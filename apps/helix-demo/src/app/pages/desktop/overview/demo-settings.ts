@@ -2,7 +2,7 @@ import {
   HX_SETTINGS_GROUP_APPEARANCE,
   type HxSettingsRegistry,
   type HxSettingsSection,
-} from '@gravionlabs/helix-desktop';
+} from '@gravionlabs/helix-app';
 
 /** A section of values the demo only shows: `[label, value]` pairs. */
 function values(

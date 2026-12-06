@@ -148,27 +148,27 @@
         }
       }
     },
-    "desktop": {
+    "app": {
       "projectType": "library",
-      "root": "projects/desktop",
-      "sourceRoot": "projects/desktop/src",
-      "prefix": "helix-desktop",
+      "root": "projects/app",
+      "sourceRoot": "projects/app/src",
+      "prefix": "helix-app",
       "architect": {
         "build": {
           "builder": "@angular/build:library",
           "configurations": {
             "production": {
-              "tsConfig": "projects/desktop/tsconfig.lib.prod.json"
+              "tsConfig": "projects/app/tsconfig.lib.prod.json"
             },
             "development": {
-              "tsConfig": "projects/desktop/tsconfig.lib.json"
+              "tsConfig": "projects/app/tsconfig.lib.json"
             }
           },
           "defaultConfiguration": "production",
           "options": {
             "assets": [
               {
-                "input": "projects/desktop/styles",
+                "input": "projects/app/styles",
                 "glob": "styles.css",
                 "output": "."
               }
@@ -178,7 +178,7 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/desktop/tsconfig.spec.json",
+            "tsConfig": "projects/app/tsconfig.spec.json",
             "include": ["**/*.spec.ts", "../tauri/**/*.spec.ts"]
           },
           "configurations": {
@@ -264,7 +264,7 @@
               "dist/ag-grid/styles.css",
               "dist/ui/tokens.css",
               "dist/ui/styles.css",
-              "dist/desktop/styles.css"
+              "dist/app/styles.css"
             ]
           },
           "configurations": {

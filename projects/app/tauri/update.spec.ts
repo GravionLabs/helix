@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { setHxPlatform } from '@gravionlabs/helix-desktop';
+import { setHxPlatform } from '@gravionlabs/helix-app';
 import { channelOfVersion, HX_APP_INFO, provideHxAppInfo, readTauriVersion } from './app-info';
 import { detectHxOs, providePlatform } from './platform';
 import { HxStatusAppVersion } from './status-app-version';

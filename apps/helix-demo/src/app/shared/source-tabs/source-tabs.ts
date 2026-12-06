@@ -28,7 +28,7 @@ export type DemoLibrary =
   | 'helix-ag-grid'
   | 'helix-shell'
   | 'helix-zod'
-  | 'helix-desktop'
+  | 'helix-app'
   | 'helix-code';
 
 /** The documentation site; a component page is `components/<slug>/`. */

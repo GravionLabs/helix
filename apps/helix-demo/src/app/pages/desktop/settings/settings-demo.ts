@@ -9,11 +9,7 @@ import {
   type TemplateRef,
 } from '@angular/core';
 import { HxButton } from '@gravionlabs/helix-ui';
-import {
-  HxSettingsRegistry,
-  HxSettingsView,
-  type HxSettingsSection,
-} from '@gravionlabs/helix-desktop';
+import { HxSettingsRegistry, HxSettingsView, type HxSettingsSection } from '@gravionlabs/helix-app';
 import { SourceTabsComponent } from '../../../shared/source-tabs/source-tabs';
 
 /** The id of the app group, and of the pages of it. */
@@ -24,7 +20,7 @@ const EDITOR = 'editor';
 const RETIRED_PAGE = 'projects-legacy';
 
 /**
- * The settings view of `@gravionlabs/helix-desktop` with sample pages: an app group "Workspace" with the pages
+ * The settings view of `@gravionlabs/helix-app` with sample pages: an app group "Workspace" with the pages
  * "Projects" (every item kind) and "Editor" (a form section), a custom item, a retired page id and a deep link.
  * The route provides `provideHxSettings()`, so the shared page "Appearance" is there as well.
  */

@@ -6,7 +6,7 @@ import {
   HxStatusItem,
   HxStatusPopover,
   type HxStatusTone,
-} from '@gravionlabs/helix-desktop';
+} from '@gravionlabs/helix-app';
 import { HxUpdateService } from './update.service';
 
 /**

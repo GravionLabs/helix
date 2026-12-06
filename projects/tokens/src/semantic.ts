@@ -56,7 +56,7 @@ export const semantic = {
   targetSize: {
     min: '24px',
   } satisfies TargetSizeTokens,
-  // the scrollbars of a desktop app (ADR 0028): applied by the helix-desktop stylesheet
+  // the scrollbars of a desktop app (ADR 0028): applied by the helix-app stylesheet
   scrollbar: {
     width: 'thin',
   } satisfies ScrollbarTokens,

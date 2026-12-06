@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { type EnvironmentProviders, inject, provideEnvironmentInitializer } from '@angular/core';
-import { type HxOs, setHxPlatform } from '@gravionlabs/helix-desktop';
+import { type HxOs, setHxPlatform } from '@gravionlabs/helix-app';
 import { isTauri } from './update-backend';
 
 /** Detect the operating system from the user agent; `web` outside Tauri. */

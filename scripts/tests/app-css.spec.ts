@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 // The inset layout of HxAppShell (#1103): the stylesheet is plain CSS, so the rules are checked as text.
 const css = readFileSync(
-  resolve(__dirname, '../../projects/desktop/styles/styles.css'),
+  resolve(__dirname, '../../projects/app/styles/styles.css'),
   'utf8',
 ).replace(/\/\*[\s\S]*?\*\//g, '');
 
@@ -41,7 +41,7 @@ describe('desktop stylesheet: UI font (#1247)', () => {
 
 describe('settings stylesheet: line length (#1243)', () => {
   const section = readFileSync(
-    resolve(__dirname, '../../projects/desktop/src/lib/settings/settings-section.css'),
+    resolve(__dirname, '../../projects/app/src/lib/settings/settings-section.css'),
     'utf8',
   );
 
