@@ -2,7 +2,7 @@
 
 - Status: Proposed
 - Date: 2026-12-06
-- Issues: #1409, #1457, #1461
+- Issues: #1409, #1434, #1457, #1461
 - Supersedes: [ADR 0005](0005-helix-desktop-package.md) in part (package name, the `/tauri` entry, the view contract)
 - Builds on: [ADR 0014](0014-settings-view-in-helix-desktop.md), [ADR 0035](0035-hx-splitter-shared-resize-handle.md)
 
