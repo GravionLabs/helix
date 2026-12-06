@@ -274,6 +274,16 @@ describe('HxCommandPalette', () => {
       );
     });
 
+    it('describes the field when the mode was registered before the palette opens', async () => {
+      palette.registerMode(headings());
+      await flush();
+      palette.open();
+      await flush();
+      const hints = document.querySelector('.hx-command-palette-hints');
+      expect(hints).not.toBeNull();
+      expect(field()?.getAttribute('aria-describedby')).toBe(hints?.id);
+    });
+
     it('shows the hints with an empty query and describes the field with them', async () => {
       palette.registerMode(headings());
       palette.open();

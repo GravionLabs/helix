@@ -67,6 +67,8 @@ export class HxCommandPalette {
     // the field belongs to hx-quick-pick: point its aria-describedby at the hints
     afterRenderEffect(() => {
       const id = this.describedBy();
+      // the field is only in the document while the palette is open
+      if (!this.palette.isOpen()) return;
       const input = this.host.nativeElement.ownerDocument.querySelector<HTMLInputElement>(
         'hx-quick-pick.hx-command-palette input',
       );

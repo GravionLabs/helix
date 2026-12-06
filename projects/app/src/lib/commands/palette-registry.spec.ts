@@ -43,11 +43,11 @@ describe('HxPaletteRegistry modes', () => {
     const first = mode('#');
     const second = mode('#', { id: 'second' });
     registry().registerMode(first);
-    const removeFirst = registry().registerMode(second);
+    const removeSecond = registry().registerMode(second);
     expect(registry().parse('#x').mode).toBe(second);
     expect(registry().modes()).toHaveLength(2);
-    removeFirst();
-    expect(registry().parse('#x').mode).toBeDefined();
+    removeSecond();
+    expect(registry().parse('#x').mode?.id).toBe('commands');
   });
 
   it('removes a mode; its prefix then belongs to the text', () => {
