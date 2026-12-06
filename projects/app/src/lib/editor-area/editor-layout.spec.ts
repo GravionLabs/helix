@@ -148,13 +148,16 @@ describe('isHxEditorLayout', () => {
     expect(isHxEditorLayout(g(3), [])).toBe(true);
   });
 
+  it('accepts a size of zero (a collapsed pane)', () => {
+    expect(isHxEditorLayout({ ...ok, sizes: [1, 0] }, [])).toBe(true);
+  });
+
   it.each([
     ['null', null],
     ['no id', { kind: 'group' }],
     ['a fraction as id', { kind: 'group', id: 1.5 }],
     ['one child', { ...ok, children: [g(1)], sizes: [1] }],
     ['sizes of another length', { ...ok, sizes: [1] }],
-    ['a zero size', { ...ok, sizes: [1, 0] }],
     ['a negative size', { ...ok, sizes: [1.5, -0.5] }],
     ['an infinite size', { ...ok, sizes: [Infinity, 1] }],
     ['a string size', { ...ok, sizes: ['0.5', 0.5] }],

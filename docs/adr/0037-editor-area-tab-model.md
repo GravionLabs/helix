@@ -59,7 +59,7 @@ The model stores nothing itself. The app, or the layout state of #1416, keeps a 
 - `version`: a number. An unknown version is not read.
 - `groups`: each with its tabs (`id`, `pinned`) and its active tab.
 - `layout`: the split tree with the sizes (fractions).
-- `focusedGroup`: the id of the focused group.
+- `focusedId`: the id of the focused group.
 
 The snapshot is read back defensively (poimen `parseEditor`, nixe `sanitizeLayout`). Anything inconsistent, such as an
 unknown version, a tab id in two groups, a reference to a missing group, or a fraction that does not sum to 1, starts a

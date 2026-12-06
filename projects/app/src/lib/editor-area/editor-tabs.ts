@@ -16,6 +16,12 @@ import {
   hxSetEditorSplitSizes,
   hxSplitEditorGroup,
 } from './editor-layout';
+import {
+  copyHxEditorState,
+  type HxEditorState,
+  hxEditorStateMaxId,
+  parseHxEditorState,
+} from './editor-state';
 
 /**
  * An open tab of the editor area. `id` is chosen by the app and unique across the whole editor area. A tab that is
@@ -89,7 +95,7 @@ const NONE: readonly string[] = [];
 export class HxEditorTabs {
   private readonly limit = tabLimitOf(inject(HX_EDITOR_TABS_OPTIONS, { optional: true }));
   // One signal for groups, focus and layout, so that no reader sees one changed without the others.
-  private readonly state = signal<State>({
+  private readonly model = signal<State>({
     groups: [{ id: 1, tabs: [], activeId: null }],
     focusedId: 1,
     layout: { kind: 'group', id: 1 },
@@ -98,16 +104,21 @@ export class HxEditorTabs {
   private nextId = 2;
 
   /** The editor groups. */
-  readonly groups: Signal<readonly HxEditorGroup[]> = computed(() => this.state().groups);
+  readonly groups: Signal<readonly HxEditorGroup[]> = computed(() => this.model().groups);
   /** The id of the focused group. */
-  readonly focusedId: Signal<number> = computed(() => this.state().focusedId);
+  readonly focusedId: Signal<number> = computed(() => this.model().focusedId);
   /** The layout of the groups: a tree of splits whose leaves are the ids of `groups`. */
-  readonly layout: Signal<HxEditorLayoutNode> = computed(() => this.state().layout);
-  private readonly focused = computed(() => focusedGroup(this.state()));
+  readonly layout: Signal<HxEditorLayoutNode> = computed(() => this.model().layout);
+  private readonly focused = computed(() => focusedGroup(this.model()));
   /** The tabs of the focused group. */
   readonly tabs: Signal<readonly HxEditorTab[]> = computed(() => this.focused().tabs);
   /** The active tab of the focused group. */
   readonly activeId: Signal<string | null> = computed(() => this.focused().activeId);
+  /**
+   * The state as a plain JSON value for the app to store. A new value after every change of tabs, active tab,
+   * layout, sizes or focus, and none after a call that changes nothing.
+   */
+  readonly state: Signal<HxEditorState> = computed(() => toEditorState(this.model()));
   /** The ids of all open tabs. */
   readonly openIds: Signal<ReadonlySet<string>> = computed(
     () => new Set(this.groups().flatMap((g) => g.tabs.map((t) => t.id))),
@@ -115,7 +126,7 @@ export class HxEditorTabs {
 
   /** The group the tab is open in. */
   groupOf(id: string): HxEditorGroup | undefined {
-    return this.state().groups.find((g) => g.tabs.some((t) => t.id === id));
+    return this.model().groups.find((g) => g.tabs.some((t) => t.id === id));
   }
 
   /**
@@ -129,7 +140,7 @@ export class HxEditorTabs {
     options: { readonly pin?: boolean; readonly groupId?: number } = {},
   ): HxEditorOpenResult {
     const pin = options.pin === true;
-    const state = this.state();
+    const state = this.model();
     const owner = this.groupOf(id);
     if (owner) {
       const tabs = pin ? pinned(owner.tabs, id) : owner.tabs;
@@ -162,7 +173,7 @@ export class HxEditorTabs {
    */
   openToSide(id: string, options: HxEditorOpenToSideOptions): HxEditorOpenResult {
     if (this.activate(id)) return { status: 'activated', removed: NONE };
-    const state = this.state();
+    const state = this.model();
     const besideId = options.groupId ?? state.focusedId;
     const beside = state.groups.find((g) => g.id === besideId);
     if (!beside) return { status: 'rejected', removed: NONE };
@@ -181,7 +192,7 @@ export class HxEditorTabs {
    * its group.
    */
   split(id: string, dir: HxEditorSplitDirection): number | null {
-    const state = this.state();
+    const state = this.model();
     const source = this.groupOf(id);
     if (!source || source.tabs.length < 2) return null;
     const next = this.withNewGroup(withGroup(state, withoutTab(source, id)), source.id, dir, {
@@ -198,7 +209,7 @@ export class HxEditorTabs {
    * unknown or the tab's own, or the group is at its tab limit.
    */
   moveToGroup(id: string, groupId: number, index?: number): boolean {
-    const state = this.state();
+    const state = this.model();
     const source = this.groupOf(id);
     const target = state.groups.find((g) => g.id === groupId);
     if (!source || !target || source === target || this.isFull(target)) return false;
@@ -215,9 +226,9 @@ export class HxEditorTabs {
 
   /** Focuses a group. Returns `false` for an unknown group. */
   focusGroup(groupId: number): boolean {
-    const state = this.state();
+    const state = this.model();
     if (!state.groups.some((g) => g.id === groupId)) return false;
-    if (state.focusedId !== groupId) this.state.set({ ...state, focusedId: groupId });
+    if (state.focusedId !== groupId) this.model.set({ ...state, focusedId: groupId });
     return true;
   }
 
@@ -226,7 +237,7 @@ export class HxEditorTabs {
    * split, a list of the wrong length, or a size that is negative or not finite.
    */
   setSizes(splitId: number, sizes: readonly number[]): boolean {
-    const state = this.state();
+    const state = this.model();
     const split = findSplit(state.layout, splitId);
     if (
       !split ||
@@ -234,7 +245,7 @@ export class HxEditorTabs {
       !sizes.every((s) => Number.isFinite(s) && s >= 0)
     )
       return false;
-    this.state.set({ ...state, layout: hxSetEditorSplitSizes(state.layout, splitId, sizes) });
+    this.model.set({ ...state, layout: hxSetEditorSplitSizes(state.layout, splitId, sizes) });
     return true;
   }
 
@@ -242,7 +253,7 @@ export class HxEditorTabs {
   activate(id: string): boolean {
     const group = this.groupOf(id);
     if (!group) return false;
-    this.commit(withGroup(this.state(), { ...group, activeId: id }, group.id));
+    this.commit(withGroup(this.model(), { ...group, activeId: id }, group.id));
     return true;
   }
 
@@ -250,7 +261,7 @@ export class HxEditorTabs {
   pin(id: string): boolean {
     const group = this.groupOf(id);
     if (!group) return false;
-    this.commit(withGroup(this.state(), { ...group, tabs: pinned(group.tabs, id) }));
+    this.commit(withGroup(this.model(), { ...group, tabs: pinned(group.tabs, id) }));
     return true;
   }
 
@@ -258,8 +269,8 @@ export class HxEditorTabs {
    * Moves the tab at index `from` to index `to` in a group (default: the focused one) and pins it. Returns `false`
    * for an unknown group or an index out of range; moving a tab to its own place changes nothing.
    */
-  move(from: number, to: number, groupId: number = this.state().focusedId): boolean {
-    const state = this.state();
+  move(from: number, to: number, groupId: number = this.model().focusedId): boolean {
+    const state = this.model();
     const group = state.groups.find((g) => g.id === groupId);
     if (!group || !isIndex(from, group.tabs.length) || !isIndex(to, group.tabs.length))
       return false;
@@ -273,7 +284,7 @@ export class HxEditorTabs {
 
   /** Activates the tab `delta` places after the active one in the focused group, wrapping around. */
   cycle(delta: number): void {
-    const state = this.state();
+    const state = this.model();
     const group = focusedGroup(state);
     const count = group.tabs.length;
     const step = Math.trunc(delta);
@@ -293,7 +304,7 @@ export class HxEditorTabs {
     if (this.groupOf(newId)) return this.close(oldId);
     const tabs = group.tabs.map((t) => (t.id === oldId ? { ...t, id: newId } : t));
     const activeId = group.activeId === oldId ? newId : group.activeId;
-    this.commit(withGroup(this.state(), { ...group, tabs, activeId }));
+    this.commit(withGroup(this.model(), { ...group, tabs, activeId }));
     return [oldId];
   }
 
@@ -304,7 +315,7 @@ export class HxEditorTabs {
   close(id: string): readonly string[] {
     const group = this.groupOf(id);
     if (!group) return NONE;
-    this.commit(removedIfEmpty(withGroup(this.state(), withoutTab(group, id)), group.id));
+    this.commit(removedIfEmpty(withGroup(this.model(), withoutTab(group, id)), group.id));
     return [id];
   }
 
@@ -315,7 +326,7 @@ export class HxEditorTabs {
     const tab = group.tabs.find((t) => t.id === id)!;
     const removed = group.tabs.filter((t) => t !== tab).map((t) => t.id);
     if (removed.length === 0) return NONE;
-    this.commit(withGroup(this.state(), { ...group, tabs: [tab], activeId: id }));
+    this.commit(withGroup(this.model(), { ...group, tabs: [tab], activeId: id }));
     return removed;
   }
 
@@ -328,7 +339,7 @@ export class HxEditorTabs {
     if (removed.length === 0) return NONE;
     const activeId =
       group.activeId !== null && removed.includes(group.activeId) ? id : group.activeId;
-    this.commit(withGroup(this.state(), { ...group, tabs: group.tabs.slice(0, keep), activeId }));
+    this.commit(withGroup(this.model(), { ...group, tabs: group.tabs.slice(0, keep), activeId }));
     return removed;
   }
 
@@ -338,7 +349,7 @@ export class HxEditorTabs {
    * the removed ids.
    */
   closeAll(groupId?: number): readonly string[] {
-    const state = this.state();
+    const state = this.model();
     if (groupId === undefined) {
       const removed = state.groups.flatMap((g) => g.tabs.map((t) => t.id));
       if (removed.length === 0 && state.groups.length === 1) return NONE;
@@ -376,6 +387,24 @@ export class HxEditorTabs {
     }
   }
 
+  /** The state as a plain JSON value that shares no object with the service. */
+  snapshot(): HxEditorState {
+    return copyHxEditorState(this.state());
+  }
+
+  /**
+   * Replaces the state with a stored one (parsed JSON), read by `parseHxEditorState` with the tab limit of the
+   * service. `keep` drops the tabs the app no longer knows. Returns `false` and changes nothing when the value is not
+   * usable or `keep` throws. New groups and splits afterwards get ids no restored one has.
+   */
+  restore(raw: unknown, options: { readonly keep?: (id: string) => boolean } = {}): boolean {
+    const parsed = parseHxEditorState(raw, { keep: options.keep, tabLimit: this.limit });
+    if (!parsed) return false;
+    this.nextId = Math.max(this.nextId, hxEditorStateMaxId(parsed) + 1);
+    this.model.set({ groups: parsed.groups, focusedId: parsed.focusedId, layout: parsed.layout });
+    return true;
+  }
+
   private isFull(group: HxEditorGroup): boolean {
     return this.limit !== undefined && group.tabs.length >= this.limit;
   }
@@ -401,8 +430,12 @@ export class HxEditorTabs {
 
   /** Sets the state unless it is the same, so a call that changes nothing notifies no reader. */
   private commit(next: State): void {
-    if (next !== this.state()) this.state.set(next);
+    if (next !== this.model()) this.model.set(next);
   }
+}
+
+function toEditorState(state: State): HxEditorState {
+  return { version: 1, groups: state.groups, layout: state.layout, focusedId: state.focusedId };
 }
 
 function tabLimitOf(options: HxEditorTabsOptions | null): number | undefined {

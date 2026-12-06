@@ -43,6 +43,7 @@ describe('@gravionlabs/helix-app', () => {
       'hxViewContent',
       'hxViewsFor',
       'isHxEditorLayout',
+      'parseHxEditorState',
       'provideHxCommandPalette',
       'provideHxEditorTabs',
       'provideHxSettings',
