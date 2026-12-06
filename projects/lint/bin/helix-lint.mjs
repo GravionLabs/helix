@@ -1,8 +1,12 @@
 #!/usr/bin/env node
-// helix-lint tauri [file]: checks a Tauri config. Exit 0 without a finding, 1 with findings, 2 on a usage or file error.
+// helix-lint tauri [file [variant...]]: checks a Tauri config, with the variants merged over it in order. Exit 0 without a finding, 1 with findings, 2 on a usage or file error.
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { checkTauriConfig } from "../tauri.mjs";
+import {
+  checkTauriConfig,
+  mergeTauriConfig,
+  tauriFindingSource,
+} from "../tauri.mjs";
 
 const DEFAULT_FILE = "src-tauri/tauri.conf.json";
 
@@ -21,19 +25,23 @@ export function run(argv, { err = (line) => console.error(line) } = {}) {
     );
     return 2;
   }
-  const file = rest[0] ?? DEFAULT_FILE;
-  let config;
-  try {
-    config = JSON.parse(readFileSync(file, "utf8"));
-  } catch (error) {
-    err(
-      `${file}: cannot read as JSON: ${error instanceof Error ? error.message : error}`,
-    );
-    return 2;
+  const files = rest.length > 0 ? rest : [DEFAULT_FILE];
+  const configs = [];
+  for (const file of files) {
+    try {
+      configs.push(JSON.parse(readFileSync(file, "utf8")));
+    } catch (error) {
+      err(
+        `${file}: cannot read as JSON: ${error instanceof Error ? error.message : error}`,
+      );
+      return 2;
+    }
   }
-  const findings = checkTauriConfig(config);
+  const findings = checkTauriConfig(mergeTauriConfig(...configs));
   for (const { rule, key, message } of findings)
-    err(`${file}: ${rule}: ${key}: ${message}`);
+    err(
+      `${files[tauriFindingSource(key, configs)]}: ${rule}: ${key}: ${message}`,
+    );
   return findings.length > 0 ? 1 : 0;
 }
 

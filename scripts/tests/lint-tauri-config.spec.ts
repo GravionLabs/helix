@@ -10,6 +10,7 @@ import {
   MIN_WINDOW_WIDTH,
   TAURI_RULES,
   checkTauriConfig,
+  mergeTauriConfig,
 } from '../../projects/lint/tauri.mjs';
 
 const ROOT = resolve(__dirname, '../..');
@@ -126,6 +127,29 @@ describe('checkTauriConfig', () => {
   });
 });
 
+describe('mergeTauriConfig', () => {
+  it('merges objects, replaces arrays and scalars, removes null keys, in argument order', () => {
+    expect(
+      mergeTauriConfig(
+        { a: { b: 1, c: [1, 2] }, d: 1, e: 1 },
+        { a: { c: [3] }, d: null },
+        { a: { b: 2 }, e: 5 },
+      ),
+    ).toEqual({ a: { b: 2, c: [3] }, e: 5 });
+  });
+
+  it('does not change its inputs', () => {
+    const b = base();
+    mergeTauriConfig(b, { app: { security: { csp: null } } });
+    expect(b.app.security.csp).toBeDefined();
+  });
+
+  it('replaces app.windows as a whole', () => {
+    const merged = mergeTauriConfig(base(), { app: { windows: [{ label: 'main' }] } }) as any;
+    expect(merged.app.windows).toEqual([{ label: 'main' }]);
+  });
+});
+
 describe('helix-lint tauri', () => {
   const cli = (...args: string[]) =>
     spawnSync(process.execPath, [BIN, ...args], {
@@ -159,5 +183,61 @@ describe('helix-lint tauri', () => {
     const lines: string[] = [];
     expect(run(['tauri'], { err: (l: string) => lines.push(l) })).toBe(2);
     expect(lines[0]).toContain('src-tauri/tauri.conf.json');
+  });
+
+  const fx = (name: string) => join(FIXTURES, name);
+
+  it('names the variant that removes the CSP', () => {
+    const result = cli('tauri', fx('pass.json'), fx('variant-no-csp.json'));
+    expect(result.status).toBe(1);
+    const lines = result.stderr.trim().split('\n');
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain('variant-no-csp.json');
+    expect(lines[0]).toContain('tauri/csp');
+    expect(lines[0]).toContain('app.security.csp');
+  });
+
+  it('lets a variant set a devCsp the base has as null', () => {
+    expect(cli('tauri', fx('pass.json'), fx('variant-no-csp.json')).status).toBe(1);
+    const result = cli('tauri', fx('base-no-dev-csp.json'), fx('variant-dev-csp.json'));
+    expect(result.stderr).not.toContain('app.security.devCsp');
+  });
+
+  it('replaces the windows of the base and names the variant', () => {
+    const result = cli('tauri', fx('pass.json'), fx('variant-windows.json'));
+    expect(result.status).toBe(1);
+    const lines = result.stderr.trim().split('\n');
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain('variant-windows.json');
+    expect(lines[0]).toContain('app.windows[0].minWidth');
+  });
+
+  it('applies the variants in argument order', () => {
+    expect(
+      cli('tauri', fx('pass.json'), fx('variant-no-csp.json'), fx('variant-windows.json')).stderr,
+    ).toContain('app.security.csp');
+    const lines: string[] = [];
+    const code = run(['tauri', fx('pass.json'), fx('variant-windows.json'), fx('pass.json')], {
+      err: (l: string) => lines.push(l),
+    });
+    expect(code).toBe(0);
+    expect(lines).toEqual([]);
+  });
+
+  it('keeps a finding of the base on the base file', () => {
+    const result = cli('tauri', fx('fail.json'), fx('variant-bundle.json'));
+    expect(result.stderr.trim().split('\n')[0]).toContain('fail.json');
+  });
+
+  it('a variant of bundle or productName changes no finding', () => {
+    expect(cli('tauri', fx('pass.json'), fx('variant-bundle.json')).status).toBe(0);
+  });
+
+  it('exits 2 for a missing or invalid variant and names it', () => {
+    for (const name of ['nope.json', 'invalid.json']) {
+      const result = cli('tauri', fx('pass.json'), fx(name));
+      expect(result.status).toBe(2);
+      expect(result.stderr).toContain(name);
+    }
   });
 });
