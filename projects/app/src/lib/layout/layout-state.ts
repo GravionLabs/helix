@@ -113,8 +113,11 @@ export class HxLayoutState {
     untracked(() => {
       const valid = validValues(values);
       const changed = this.apply(valid);
-      if (!this.loaded) this.held = { ...this.held, ...valid };
-      else if (changed) this.write();
+      if (this.loaded) {
+        if (changed) this.write();
+      } else if (Object.keys(valid).length > 0) {
+        this.held = { ...this.held, ...valid };
+      }
     });
   }
 

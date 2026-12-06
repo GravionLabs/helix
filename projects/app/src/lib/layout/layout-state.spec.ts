@@ -191,6 +191,16 @@ describe('HxLayoutState', () => {
       expect(write.mock.calls).toEqual([['layout', expected]]);
     });
 
+    it('writes nothing for an invalid value that is set while it loads', async () => {
+      const read = deferredRead();
+      const write = vi.fn<HxStorageBackend['write']>(async () => {});
+      const layout = create({ read: () => read.promise, write });
+      layout.setSidebarWidth(NaN);
+      read.resolve({ state: 'damaged' });
+      await layout.flush();
+      expect(write).not.toHaveBeenCalled();
+    });
+
     it('reports a failed read once, starts with the defaults and still writes', async () => {
       const error = new Error('no read');
       const write = vi.fn<HxStorageBackend['write']>(async () => {});
