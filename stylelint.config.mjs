@@ -11,6 +11,7 @@ export default {
   extends: ['stylelint-config-standard-scss'],
   ignoreFiles: [
     '**/dist/**',
+    '**/target/**',
     '**/node_modules/**',
     '**/.angular/**',
     '**/coverage/**',

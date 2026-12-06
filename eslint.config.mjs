@@ -17,6 +17,7 @@ export default defineConfig(
   {
     ignores: [
       '**/dist/**',
+      '**/target/**',
       '**/node_modules/**',
       '**/.angular/**',
       '**/coverage/**',

@@ -29,6 +29,7 @@
   ],
   "ignorePatterns": [
     "**/dist",
+    "**/target",
     "**/node_modules",
     "**/.angular",
     "**/coverage",

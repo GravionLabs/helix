@@ -9,6 +9,7 @@
   "options": { "typeAware": true },
   "ignorePatterns": [
     "**/dist",
+    "**/target",
     "**/node_modules",
     "**/coverage",
     "**/.angular",
