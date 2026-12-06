@@ -22,7 +22,11 @@ describe('@gravionlabs/helix-lint package', () => {
       eslint: '^10',
       stylelint: '^18',
     });
-    expect(Object.keys(pkg.exports)).toEqual(expect.arrayContaining(['./stylelint', './eslint']));
+    expect(Object.keys(pkg.exports)).toEqual(
+      expect.arrayContaining(['./stylelint', './eslint', './tauri']),
+    );
+    expect(pkg.bin).toEqual({ 'helix-lint': './bin/helix-lint.mjs' });
+    expect(pkg.files).toEqual(expect.arrayContaining(['tauri.mjs', 'bin']));
   });
 
   it('build copies the package to the out dir with importable entries', async () => {
@@ -38,6 +42,9 @@ describe('@gravionlabs/helix-lint package', () => {
     const eslint = (await import(pathToFileURL(join(out, pkg.exports['./eslint'])).href)).default;
     expect(Object.keys(stylelint.rules)).toContain('color-no-hex');
     expect(Object.keys(eslint[0].rules)).toEqual(['helix/no-raw-control']);
+    expect(existsSync(join(out, pkg.bin['helix-lint']))).toBe(true);
+    const tauri = await import(pathToFileURL(join(out, pkg.exports['./tauri'])).href);
+    expect(tauri.checkTauriConfig({})).not.toEqual([]);
   });
 
   it('ci versions and publishes lint', () => {
