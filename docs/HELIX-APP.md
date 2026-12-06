@@ -709,6 +709,35 @@ await layout.flush(); // everything is written
 - A failed read or write goes to Angular's `ErrorHandler`, only the first time. The signals keep their values.
 - `activeId` is returned as stored: the app checks that the view still exists. Sizes are not limited to the `minWidth` and `maxWidth` of the shell.
 
+### hxLayoutState
+
+`<hx-app-shell hxLayoutState>` connects the models of the shell with `HxLayoutState`: it applies the stored `sidebarWidth`, `collapsed`, `activeId`, `bottomOpen`, `bottomHeight`, `panelOpen` and `panelWidth` when it is created and writes every later change back. The app binds nothing and listens to nothing.
+
+```ts
+// app.config.ts
+providers: [provideHxLayoutState({ defaults: { sidebarWidth: 300, activeId: "files" } })];
+
+// app.ts
+imports: [HxAppShell, HxLayoutStateBinding]; // from '@gravionlabs/helix-app/frame'
+```
+
+```html
+<hx-app-shell #shell hxLayoutState [hxLayoutStateViews]="['files', 'search']" [maxWidth]="480">
+  ...
+</hx-app-shell>
+```
+
+```ts
+inject(HxLayoutState).setCollapsed(true); // a command collapses the shell
+```
+
+- Restored sizes are clamped to `minWidth`/`maxWidth`, `minBottomHeight`/`maxBottomHeight` and `minPanelWidth`/`maxPanelWidth` first; the service holds the clamped value. The same applies to a later size set on the service.
+- `hxLayoutStateViews` (optional): a stored `activeId` that is not in the list is replaced by the `activeId` of the shell. Without a stored `activeId` the shell keeps its own.
+- The first write happens after the stored values were applied, so the defaults of the shell never overwrite the stored layout.
+- The models stay usable: `shell.collapsed()` can be read and an output bound. Do not bind the same models and use `hxLayoutState` at once: there would be two writers.
+- Without `provideHxLayoutState()` the directive uses the root `HxLayoutState` with the default backend and reads the stored layout when it is created.
+- `HxLayoutStateBinding` is in the frame entry (`@gravionlabs/helix-app/frame`), because it injects `HxAppShell`. The main entry does not import it. `HxMobileShell` is not covered.
+
 ## Editor area
 
 The tabs of an editor window, in groups that sit beside or below each other. `HxEditorTabs` is the model (it owns the tabs, the groups and the layout), `hx-editor-area` renders it. The shell has no tab logic: put `hx-editor-area` in its main area. Both are in the main entry.

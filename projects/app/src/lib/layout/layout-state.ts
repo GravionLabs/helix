@@ -3,6 +3,7 @@ import {
   type EnvironmentProviders,
   ErrorHandler,
   inject,
+  Injectable,
   makeEnvironmentProviders,
   provideAppInitializer,
   signal,
@@ -49,6 +50,7 @@ const DEFAULTS: HxLayout = {
  * The layout of the app frame as signals, remembered in a storage backend. `provideHxLayoutState` creates and
  * loads it. A value that is not valid (a size that is not a positive, finite number) changes nothing.
  */
+@Injectable({ providedIn: 'root', useFactory: () => new HxLayoutState({}) })
 export class HxLayoutState {
   private readonly state: ReturnType<typeof signal<HxLayout>>;
   private readonly errorHandler = inject(ErrorHandler);
@@ -70,9 +72,13 @@ export class HxLayoutState {
   readonly panelOpen = computed(() => this.state().panelOpen);
   readonly panelWidth = computed(() => this.state().panelWidth);
 
-  /** Use `provideHxLayoutState`. */
+  /** Use `provideHxLayoutState`; without it the root instance has the defaults and the default backend. */
+  // oxlint-disable-next-line @angular-eslint/prefer-inject -- the options are not an injectable
   constructor(options: HxLayoutStateOptions) {
-    this.state = signal<HxLayout>({ ...DEFAULTS, ...validValues(options.defaults ?? {}) });
+    this.state = signal<HxLayout>({
+      ...DEFAULTS,
+      ...validValues(options.defaults ?? {}),
+    });
     this.backend = options.backend ?? inject(HX_STORAGE_BACKEND);
     this.key = options.key ?? 'layout';
     this.writer = hxStorageWriter(this.backend, this.key, {
@@ -119,6 +125,11 @@ export class HxLayoutState {
         this.held = { ...this.held, ...valid };
       }
     });
+  }
+
+  /** Whether the stored layout was read; `load()` resolves when it is. */
+  isLoaded(): boolean {
+    return this.loaded;
   }
 
   /** Reads the stored layout, once; never rejects. */

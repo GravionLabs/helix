@@ -1,6 +1,12 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  HX_STORAGE_BACKEND,
+  HxLayoutState,
+  hxMemoryStorageBackend,
+  provideHxLayoutState,
+} from '@gravionlabs/helix-app';
 import { provideHighlightOptions } from 'ngx-highlightjs';
 import { DesktopOverviewDemo } from './desktop-overview-demo';
 
@@ -9,6 +15,10 @@ describe('DesktopOverviewDemo', () => {
   let root: HTMLElement;
 
   const render = async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    // the stored layout is read after the first render and applied by an effect
+    await TestBed.inject(HxLayoutState).load();
     fixture.detectChanges();
     await fixture.whenStable();
   };
@@ -23,9 +33,25 @@ describe('DesktopOverviewDemo', () => {
   const activity = (label: string) =>
     root.querySelector<HTMLButtonElement>(`hx-activity-bar button[aria-label^="${label}"]`)!;
 
+  const layoutBackend = hxMemoryStorageBackend();
+  const providers = () => [
+    { provide: HX_STORAGE_BACKEND, useValue: layoutBackend },
+    provideHxLayoutState({
+      key: 'demo-overview-layout',
+      defaults: {
+        sidebarWidth: 300,
+        activeId: 'spaces',
+        panelOpen: true,
+        panelWidth: 280,
+      },
+    }),
+  ];
+
   beforeEach(async () => {
+    layoutBackend.changeOutside('demo-overview-layout', null);
     TestBed.configureTestingModule({
       providers: [
+        ...providers(),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHighlightOptions({
@@ -174,5 +200,16 @@ describe('DesktopOverviewDemo', () => {
     await render();
     expect(root.querySelector<HTMLElement>('.hx-app-shell-panel')?.hidden).toBe(true);
     expect(root.querySelector('.hx-app-shell-resizer-panel')).toBeNull();
+  });
+
+  it('remembers the layout: the view survives a new fixture', async () => {
+    activity('Explorer').click();
+    await render();
+    await TestBed.inject(HxLayoutState).flush();
+
+    fixture = TestBed.createComponent(DesktopOverviewDemo);
+    root = fixture.nativeElement as HTMLElement;
+    await render();
+    expect(root.querySelector('.side-head h3')?.textContent).toBe('Explorer');
   });
 });
