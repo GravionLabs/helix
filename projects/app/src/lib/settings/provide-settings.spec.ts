@@ -1,4 +1,4 @@
-import { PLATFORM_ID, type Provider, signal } from '@angular/core';
+import { inject, InjectionToken, PLATFORM_ID, type Provider, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   type HxColorMode,
@@ -360,6 +360,22 @@ describe('provideHxSettings', () => {
 
       expect(sections()[0].items.map((i) => i.id)).toEqual(['theme']);
       expect(theme.density()).toBe('comfortable');
+    });
+
+    it('calls a store function once, in the injection context of the setup', () => {
+      const { store } = settingsFile();
+      const Token = new InjectionToken<string>('Token', { providedIn: 'root', factory: () => 'x' });
+      let injected = '';
+      const factory = vi.fn<() => HxAppearanceStore>(() => {
+        injected = inject(Token);
+        return store;
+      });
+      const { theme } = setup({ appearance: { store: factory } });
+
+      expect(factory).toHaveBeenCalledTimes(1);
+      expect(injected).toBe('x');
+      expect(theme.mode()).toBe('dark');
+      expect(localStorage.getItem(KEY)).toBeNull();
     });
   });
 });

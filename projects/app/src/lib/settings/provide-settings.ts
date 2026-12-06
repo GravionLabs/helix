@@ -45,9 +45,10 @@ export interface HxAppearanceStore {
 export interface HxAppearanceOptions {
   /**
    * Keeps the values instead of `HxTheme`: the page reads and writes only the store, its values are applied to
-   * `HxTheme` and the font variables, and nothing is written to `HxTheme`'s `storageKey`.
+   * `HxTheme` and the font variables, and nothing is written to `HxTheme`'s `storageKey`. A function is called
+   * in the injection context of the setup, so it can `inject()` the app's settings: `() => hxAppearanceStore(inject(AppSettings))`.
    */
-  readonly store?: HxAppearanceStore;
+  readonly store?: HxAppearanceStore | (() => HxAppearanceStore);
   /** Sections of the app on the Appearance page, after "Theme" and "Fonts". Read like `HxSettingsPage.sections`. */
   readonly extraSections?: () => readonly HxSettingsSection[];
   /** `false` hides the density item. */
@@ -86,7 +87,7 @@ function setUp(options: HxSettingsOptions): void {
   const theme = inject(HxTheme);
   const registry = inject(HxSettingsRegistry);
   const appearance = options.appearance ?? {};
-  const custom = appearance.store;
+  const custom = typeof appearance.store === 'function' ? appearance.store() : appearance.store;
   let store: HxAppearanceStore;
   let fonts: Fonts;
   if (custom) {
