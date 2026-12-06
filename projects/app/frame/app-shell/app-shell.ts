@@ -9,6 +9,7 @@ import {
   output,
 } from '@angular/core';
 import { HxSplitter } from '@gravionlabs/helix-ui';
+import { getHxPlatform, hxViewsFor, type HelixView, type HxPlatform } from '@gravionlabs/helix-app';
 
 /** The width and the collapsed state of the sidebar, as the app stores them. */
 export interface HxSidebarState {
@@ -21,9 +22,9 @@ export interface HxSidebarState {
  * status bar.
  *
  * ```html
- * <hx-app-shell #shell [(sidebarWidth)]="width" [(collapsed)]="collapsed" [(activeId)]="viewId">
+ * <hx-app-shell #shell [views]="VIEWS" [(sidebarWidth)]="width" [(collapsed)]="collapsed" [(activeId)]="viewId">
  *   <hx-app-toolbar slot="toolbar">...</hx-app-toolbar>
- *   <hx-activity-bar slot="activity" [items]="items" [activeId]="shell.activeId()"
+ *   <hx-activity-bar slot="activity" [items]="hxViewsFor(VIEWS)" [activeId]="shell.activeId()"
  *     [expanded]="!shell.collapsed()" (selected)="shell.selectView($event)" />
  *   <nav slot="sidebar">...the view of activeId...</nav>
  *   <hx-tab-bar>...</hx-tab-bar>
@@ -31,6 +32,10 @@ export interface HxSidebarState {
  *   <hx-status-bar slot="status">...</hx-status-bar>
  * </hx-app-shell>
  * ```
+ *
+ * `VIEWS` is one `HelixView[]` for both shells; the app binds `hxViewsFor(VIEWS)` to the activity bar. With
+ * `views` (and `platform`, default `getHxPlatform()`) `showView` and `selectView` ignore an id that is not
+ * a view of the platform. Without `views` they accept any id.
  *
  * There is one sidebar: the app puts the view of `activeId` into it. `selectView` collapses the sidebar
  * when the active view is selected again and expands it for another one; `showView` only shows a view. The splitter (`hx-splitter`) is a
@@ -52,6 +57,10 @@ export interface HxSidebarState {
   templateUrl: './app-shell.html',
 })
 export class HxAppShell {
+  /** The views of the app; with it `showView` and `selectView` ignore an id that does not exist on the platform. */
+  readonly views = input<readonly HelixView[] | undefined>(undefined);
+  /** The platform the views are filtered for. */
+  readonly platform = input<HxPlatform>(getHxPlatform());
   /** The sidebar width in px (two-way); it is kept between `minWidth` and `maxWidth`. */
   readonly sidebarWidth = model(260);
   /** Whether the sidebar is collapsed (two-way). */
@@ -85,6 +94,7 @@ export class HxAppShell {
    * expands the sidebar.
    */
   selectView(id: string): void {
+    if (!this.isKnown(id)) return;
     if (id === this.activeId() && !this.collapsed()) {
       this.collapsed.set(true);
     } else {
@@ -99,6 +109,7 @@ export class HxAppShell {
    * For links to a view from outside the activity bar (status bar, notifications, commands).
    */
   showView(id: string): void {
+    if (!this.isKnown(id)) return;
     this.activeId.set(id);
     this.collapsed.set(false);
     this.report();
@@ -122,6 +133,11 @@ export class HxAppShell {
     const next = this.clampHeight(height);
     if (next === this.bottomHeight()) return;
     this.bottomHeight.set(next);
+  }
+
+  private isKnown(id: string): boolean {
+    const views = this.views();
+    return !views || hxViewsFor(views, this.platform()).some((v) => v.id === id);
   }
 
   private clamp(width: number): number {

@@ -164,6 +164,7 @@ export {
   hxResolveRangeSide,
 } from './lib/internal/quick-select/quick-select';
 export { HxSplitter, type HxSplitterOrientation } from './lib/splitter/splitter';
+export { hxFuzzyMatch, hxFuzzyRank, type HxFuzzyMatch, type HxTextRange } from './lib/fuzzy/fuzzy';
 export { HxKbd, type HxKbdSeparator, type HxKbdSize } from './lib/kbd/kbd';
 export { type HxShortcut, hxShortcut } from './lib/kbd/shortcut';
 export {
