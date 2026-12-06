@@ -6,7 +6,7 @@ import {
   HxEditorTabs,
   HxEditorTabTemplate,
 } from '@gravionlabs/helix-app';
-import { HxButton, type HxTabBarMenuItem } from '@gravionlabs/helix-ui';
+import { HxButton } from '@gravionlabs/helix-ui';
 import { SourceTabsComponent } from '../../../shared/source-tabs/source-tabs';
 
 /** The key under which the page keeps `HxEditorTabs.state`. */
@@ -31,7 +31,7 @@ const EMPTY_STATE: HxEditorState = {
 
 /**
  * `hx-editor-area` of `@gravionlabs/helix-app` with a list of items: a click opens an item as a preview tab, a double
- * click pins it. The tab menu splits a tab right or down. The page keeps `HxEditorTabs.state` in `localStorage`,
+ * click pins it. The tab menu is the built-in one of the area (close, split). The page keeps `HxEditorTabs.state` in `localStorage`,
  * restores it on load and has a button that resets it.
  */
 @Component({
@@ -49,20 +49,6 @@ const EMPTY_STATE: HxEditorState = {
 export class EditorAreaDemo {
   protected readonly model = inject(HxEditorTabs);
   protected readonly items = ITEMS;
-
-  protected readonly menu: readonly HxTabBarMenuItem[] = [
-    {
-      action: 'splitRight',
-      label: 'Split Right',
-      appliesTo: (id) => this.canSplit(id),
-    },
-    {
-      action: 'splitDown',
-      label: 'Split Down',
-      appliesTo: (id) => this.canSplit(id),
-    },
-    { action: 'close', label: 'Close' },
-  ];
 
   constructor() {
     this.model.restore(readStored(), {
@@ -91,12 +77,6 @@ export class EditorAreaDemo {
     this.model.open(id, { pin: true });
   }
 
-  protected run(event: { id: string; action: string }): void {
-    if (event.action === 'splitRight') this.model.split(event.id, 'row');
-    else if (event.action === 'splitDown') this.model.split(event.id, 'column');
-    else if (event.action === 'close') this.model.close(event.id);
-  }
-
   /** Empties the area to one group without tabs and forgets the stored state. */
   protected reset(): void {
     this.model.restore(EMPTY_STATE);
@@ -105,11 +85,6 @@ export class EditorAreaDemo {
     } catch {
       // nothing stored that could be removed
     }
-  }
-
-  /** A tab can only move to a new group while its group keeps another tab. */
-  private canSplit(id: string): boolean {
-    return (this.model.groupOf(id)?.tabs.length ?? 0) > 1;
   }
 }
 

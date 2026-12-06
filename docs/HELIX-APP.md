@@ -574,8 +574,9 @@ effect(() => localStorage.setItem("editors", JSON.stringify(tabs.state())));
 
 Renders the layout of `HxEditorTabs`: a split lays its children out in a row or a column by their shares with an `hx-splitter` between neighbours, a group is an `hx-tab-bar` with the content of its active tab below. A click, close, double click (pin), reorder, drop from another group, focus and resize go to `HxEditorTabs`.
 
-- Inputs: `tabItem` (a function from the tab id to `label`, `icon` and the marks of `HxTabBarItem`; the id is the label without it), `menu` (the entries of the tab context menu, `HxTabBarMenuItem[]`), `ariaLabel`.
-- Output: `menuAction` emits `{ id, action }` for a chosen entry; the app runs it on `HxEditorTabs` (`split`, `close`, ...).
+- Inputs: `tabItem` (a function from the tab id to `label`, `icon` and the marks of `HxTabBarItem`; the id is the label without it), `menu` (the app's own entries of the tab context menu, `HxTabBarMenuItem[]`, shown after the built-in ones), `menuLabels` (replaces the text of any built-in entry, e.g. for a translation), `builtInMenu` (default `true`; `false` leaves only the app's entries), `ariaLabel`.
+- Built-in menu: Close, Close Others, Close to the Right, Close All, Keep Open (preview tabs), Split Right and Split Down. The area runs them on `HxEditorTabs` itself and does not report them. An app entry with the same `action` as a built-in one (`hx-editor-area:close`, `hx-editor-area:close-others`, `hx-editor-area:close-to-the-right`, `hx-editor-area:close-all`, `hx-editor-area:keep-open`, `hx-editor-area:split-right`, `hx-editor-area:split-down`) replaces it and is reported instead.
+- Output: `menuAction` emits `{ id, action }` for a chosen entry of the app's own `menu`; the app runs it.
 - Templates: `<ng-template hxEditorTab let-id let-group="group">` is the content of the active tab of each group; `<ng-template hxEditorEmpty>` is what a group without tabs shows.
 - Only the active tab of a group is rendered, and two areas on one page do not accept each other's tabs.
 
@@ -590,7 +591,7 @@ Renders the layout of `HxEditorTabs`: a split lays its children out in a row or 
 
 - The content of a tab and the data per tab (text, scroll position, undo history). Drop it for the ids the close methods return.
 - The prompt for unsaved changes: ask before `close*` and mark the tab with `modified` in `tabItem`.
-- The menu entries and their commands (`split`, `close`, ...), and the shortcuts that run them.
+- Its own menu entries and their commands (`menu`, `menuAction`), and the shortcuts that run the model methods. The built-in entries need nothing.
 
 ### What it replaces in the apps
 

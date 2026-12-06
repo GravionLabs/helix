@@ -63,23 +63,20 @@ describe('EditorAreaDemo', () => {
     expect(tabs.groups()[0].tabs[0].pinned).toBe(true);
   });
 
-  it('splits a tab right and down from the menu actions and removes a group left empty', async () => {
+  it('splits a tab right and down and removes a group left empty', async () => {
     await create();
     item('app.ts').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
     item('app.html').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
     item('styles.css').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
     await render();
 
-    const page = fixture.componentInstance as unknown as {
-      run(e: { id: string; action: string }): void;
-    };
-    page.run({ id: 'app.html', action: 'splitRight' });
-    page.run({ id: 'styles.css', action: 'splitDown' });
+    tabs.split('app.html', 'row');
+    tabs.split('styles.css', 'column');
     await render();
     expect(tabs.groups().length).toBe(3);
     expect(root.querySelectorAll('hx-tab-bar').length).toBe(3);
 
-    page.run({ id: 'styles.css', action: 'close' });
+    tabs.close('styles.css');
     await render();
     expect(tabs.groups().length).toBe(2);
   });
@@ -89,10 +86,7 @@ describe('EditorAreaDemo', () => {
     item('app.ts').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
     item('app.html').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
     await render();
-    (fixture.componentInstance as unknown as { run(e: object): void }).run({
-      id: 'app.html',
-      action: 'splitRight',
-    });
+    tabs.split('app.html', 'row');
     await render();
     const stored = localStorage.getItem(EDITOR_AREA_STORAGE_KEY);
     expect(JSON.parse(stored!)).toEqual(tabs.snapshot());
@@ -111,15 +105,33 @@ describe('EditorAreaDemo', () => {
     expect(ids()).toEqual([[]]);
   });
 
+  it('drops a stored tab the page does not know', async () => {
+    const state = {
+      version: 1,
+      groups: [
+        {
+          id: 1,
+          tabs: [
+            { id: 'app.ts', pinned: true },
+            { id: 'gone.txt', pinned: true },
+          ],
+          activeId: 'app.ts',
+        },
+      ],
+      layout: { kind: 'group', id: 1 },
+      focusedId: 1,
+    };
+    localStorage.setItem(EDITOR_AREA_STORAGE_KEY, JSON.stringify(state));
+    await create();
+    expect(ids()).toEqual([['app.ts']]);
+  });
+
   it('gives one empty group after Reset', async () => {
     await create();
     item('app.ts').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
     item('app.html').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
     await render();
-    (fixture.componentInstance as unknown as { run(e: object): void }).run({
-      id: 'app.html',
-      action: 'splitDown',
-    });
+    tabs.split('app.html', 'column');
     await render();
 
     root.querySelector<HTMLButtonElement>('button.reset')!.click();
