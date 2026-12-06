@@ -129,6 +129,14 @@
   background: var(--h-tabbar-group-color);
 }
 
+/* Next to a note the dot sits in a slot of its own size, so setting or clearing unread keeps the tab width. */
+.hx-tab-bar-unread-slot {
+  display: inline-flex;
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+}
+
 .hx-tab-bar-unread {
   flex: none;
   width: 0.5rem;

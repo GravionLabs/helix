@@ -189,6 +189,19 @@ describe('HxTabBar', () => {
       expect(two.getAttribute('aria-label')).toBe('two, Controlled elsewhere, Unread');
     });
 
+    it('reserves the space of the unread dot on a tab with a note', async () => {
+      host.left.set([{ id: 'b', label: 'two', note: 'Controlled elsewhere' }]);
+      await settle();
+      const slotOf = () => tabs()[0].querySelector('.hx-tab-bar-unread-slot');
+      const before = slotOf();
+      expect(before).not.toBeNull();
+      expect(before?.querySelector('.hx-tab-bar-unread')).toBeNull();
+      host.left.set([{ id: 'b', label: 'two', note: 'Controlled elsewhere', unread: true }]);
+      await settle();
+      expect(slotOf()).toBe(before);
+      expect(slotOf()?.querySelector('.hx-tab-bar-unread')).not.toBeNull();
+    });
+
     it('names an unread tab with the text of unreadLabel', async () => {
       host.unreadText.set('Ungelesen');
       await settle();

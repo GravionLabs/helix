@@ -54,7 +54,13 @@
             [title]="tab.note"
           ></span>
         }
-        @if (tab.unread) {
+        @if (tab.note) {
+          <span class="hx-tab-bar-unread-slot">
+            @if (tab.unread) {
+              <span class="hx-tab-bar-unread" aria-hidden="true"></span>
+            }
+          </span>
+        } @else if (tab.unread) {
           <span class="hx-tab-bar-unread" aria-hidden="true"></span>
         }
         <span class="hx-tab-bar-slot">
