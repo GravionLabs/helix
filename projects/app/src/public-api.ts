@@ -11,6 +11,7 @@ export const HELIX_DESKTOP_VERSION = '0.1.0';
 export * from './lib/commands/command-registry';
 export * from './lib/commands/command-palette';
 export * from './lib/commands/palette-registry';
+export * from './lib/editor-area/editor-layout';
 export * from './lib/platform';
 export * from './lib/settings/provide-settings';
 export * from './lib/settings/settings-model';
