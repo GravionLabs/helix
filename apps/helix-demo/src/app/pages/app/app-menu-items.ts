@@ -8,5 +8,6 @@ import type { HelixRouteMenuItem } from '@gravionlabs/helix-shell';
 export const APP_MENU_ITEMS: HelixRouteMenuItem[] = [
   { label: 'Overview', icon: 'pi pi-fw pi-desktop', path: 'overview' },
   { label: 'Components', icon: 'pi pi-fw pi-th-large', path: 'components' },
+  { label: 'Commands', icon: 'pi pi-fw pi-search', path: 'commands' },
   { label: 'Settings', icon: 'pi pi-fw pi-cog', path: 'settings' },
 ];
