@@ -1,20 +1,19 @@
 # Helix App
 
-`@gravionlabs/helix-app` is what an app has exactly once: the view contract, the platform switch, the settings view and, in the `/frame` entry, the desktop frame (an activity bar with views, a sidebar or tab area and a status bar). The decision is [ADR 0036](https://github.com/GravionLabs/helix/blob/main/docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md). The package was named differently before; see the [migration note](MIGRATION-helix-app.md).
+`@gravionlabs/helix-app` is what an app has exactly once: the view contract, the platform switch, the settings view, the update service and the app info and, in the `/frame` entry, the desktop frame (an activity bar with views, a sidebar or tab area and a status bar). The decision is [ADR 0036](https://github.com/GravionLabs/helix/blob/main/docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md). The package was named differently before; see the [migration note](MIGRATION-helix-app.md).
 
-The package builds, is tested and is published with the other packages. Components: `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`, `HxStatusBar` with its items (all in `/frame`), `HxSettingsView` with the settings model and `HxSettingsRegistry` (main entry), and in the `/tauri` entry `HxStatusUpdate` with the update service.
+The package builds, is tested and is published with the other packages. Components: `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`, `HxStatusBar` with its items (all in `/frame`), `HxSettingsView` with the settings model and `HxSettingsRegistry` (main entry), and in `/frame` the status items `HxStatusUpdate` and `HxStatusAppVersion`. The Tauri bindings are in [`@gravionlabs/helix-tauri`](HELIX-TAURI.md).
 
 ## Entry points
 
-| Entry                          | Exported symbols                                                                                                                                                                                                                                                                                                                                                     |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@gravionlabs/helix-app`       | `HelixView`, `HelixViewPlacement`, `HelixViewPosition`; `getHxPlatform`, `setHxPlatform`, `getHxPlatformKind`, `HxPlatform`, `HxOs`; `HX_WINDOW_MIN_WIDTH`, `HX_WINDOW_MIN_HEIGHT`; the settings: `provideHxSettings`, `HxSettingsRegistry`, `HxSettingsView`, `hxFilterSettings`, `HX_SETTINGS_GROUP_*`, `HX_SETTINGS_PAGE_APPEARANCE` and the settings model types |
-| `@gravionlabs/helix-app/frame` | `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`, `HxStatusBar`, `HxStatusItem`, `HxStatusVersion`, `HxStatusZoom` and their types and constants                                                                                                                                                                                        |
-| `@gravionlabs/helix-app/tauri` | `HxUpdateService`, `HxUpdateBackend`, `HX_UPDATE_BACKEND`, `HX_UPDATE_BEFORE_INSTALL`, `HxStatusUpdate`, `HxStatusAppVersion`, `provideHxAppInfo`, `providePlatform`                                                                                                                                                                                                 |
+| Entry                          | Exported symbols                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@gravionlabs/helix-app`       | `HelixView`, `HelixViewPlacement`, `HelixViewPosition`; `getHxPlatform`, `setHxPlatform`, `getHxPlatformKind`, `HxPlatform`, `HxOs`; `HX_WINDOW_MIN_WIDTH`, `HX_WINDOW_MIN_HEIGHT`; the update service (`HxUpdateService`, `HxUpdateBackend`, `HX_UPDATE_BACKEND`, `HX_UPDATE_BEFORE_INSTALL`, `noopUpdateBackend`) and the app info (`provideHxAppInfo`, `HX_APP_INFO`); the settings: `provideHxSettings`, `HxSettingsRegistry`, `HxSettingsView`, `hxFilterSettings`, `HX_SETTINGS_GROUP_*`, `HX_SETTINGS_PAGE_APPEARANCE` and the settings model types |
+| `@gravionlabs/helix-app/frame` | `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`, `HxStatusBar`, `HxStatusItem`, `HxStatusVersion`, `HxStatusZoom`, `HxStatusUpdate`, `HxStatusAppVersion` and their types and constants                                                                                                                                                                                                                                                                                                                                      |
 
 - The main entry imports nothing from `@tauri-apps/*` and nothing of the frame components, so an app that uses only the view contract, the platform switch and the settings does not load the frames.
 - `/frame` imports the main entry by its package name.
-- `/tauri`: the Tauri bindings (update service, `HxStatusUpdate`, app version and channel, `providePlatform()`). Outside Tauri every service is a no-op. The only entry that may import `@tauri-apps/*`; `pnpm lint:no-tauri` enforces it.
+- The Tauri bindings (`providePlatform()`, the updater backend, the app version) are not in this package: see [Helix Tauri](HELIX-TAURI.md). Outside Tauri the update backend is `noopUpdateBackend`.
 
 ## Peer dependencies
 
@@ -645,13 +644,13 @@ The gaps found in the comparison with poimen's candidates (as of 2026-12-06) are
 - Still out of scope: the tooltip only when the label is truncated (`hx-tab-bar` uses a native `title`) and a menu entry disabled with a reason.
 - Splits: poimen's `app-split-pane` (N panes, fractions) is closed by the editor area, which renders the split tree and converts the share to px with the measured extent. `hx-splitter` is unchanged, so its keyboard step is `step` px (4 times with Shift) instead of 2 % and 10 %, `aria-valuenow` is in px, and the grip is the one of ADR 0035.
 
-## The tauri entry
+## Update service and app info
 
-`@tauri-apps/plugin-updater`, `plugin-process` and `api` are optional peer dependencies, loaded on first use. The plugin calls sit behind `HxUpdateBackend` (`check`, `install`, `relaunch`); provide `HX_UPDATE_BACKEND` to replace it in tests. Outside Tauri the backend is `noopUpdateBackend`.
+The update calls sit behind `HxUpdateBackend` (`check`, `install`, `relaunch`); provide `HX_UPDATE_BACKEND` to replace it in tests. Without a backend it is `noopUpdateBackend`. A Tauri app adds `provideTauriUpdater()` of [`@gravionlabs/helix-tauri`](HELIX-TAURI.md).
 
 ```ts
 bootstrapApplication(App, {
-  providers: [providePlatform(), provideHxAppInfo({ version: await readTauriVersion() })],
+  providers: [provideHxAppInfo({ version: '1.4.0' })],
 });
 ```
 
@@ -659,4 +658,4 @@ bootstrapApplication(App, {
 - `HX_UPDATE_BEFORE_INSTALL`: an async function `(update) => void | Promise<void>` the service awaits after the state is `installing` and before the install, for example to save the open document. When it throws, the state is `error` with step `install` and the update stays available for the retry (`installAndRestart()` again). Provide it with `{ provide: HX_UPDATE_BEFORE_INSTALL, useValue: async () => { await save(); } }`.
 - `provideHxAppInfo({ version, channel? })`: the channel is `stable` or `rc`, derived from a `-rc` version when not given. An RC build shows the badge (`<hx-status-app-version slot="end" />` shows the version and the badge) and `start()` does not check by itself.
 - `HxStatusUpdate` (`<hx-status-update slot="end" />`): the state as a status item with the version, the notes and "Install and restart" in the popover. Labels are inputs; while installing it shows the percent ("Installing update 42%"). Not rendered on mobile or while idle or current, unless `alwaysVisible` (default `false`) is set: then it shows "Check for updates", a click runs `check({ manual: true })` and the result "Up to date" stays visible for a moment.
-- `providePlatform()` sets `data-platform` to `macos`, `windows`, `linux`, `ios`, `android` or `web`. `getHxPlatformKind()` maps it to the shell kind `desktop`, `mobile` or `web`.
+- `getHxPlatformKind()` maps `data-platform` (`macos`, `windows`, `linux`, `ios`, `android` or `web`, set by `providePlatform()` of [Helix Tauri](HELIX-TAURI.md)) to the shell kind `desktop`, `mobile` or `web`.

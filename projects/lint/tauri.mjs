@@ -1,4 +1,4 @@
-// The Tauri config check of the Helix lint preset: the settings docs/HELIX-DESKTOP.md asks for.
+// The Tauri config check of the Helix lint preset: the settings docs/HELIX-APP.md asks for.
 // Plain ESM, Node built-ins only: the entry imports neither eslint nor stylelint.
 
 /** Minimum width of the main window, equal to `HX_WINDOW_MIN_WIDTH` of `projects/app/src/lib/window.ts`. */

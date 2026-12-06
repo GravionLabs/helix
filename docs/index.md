@@ -37,8 +37,11 @@ features:
   - title: '@gravionlabs/helix-ag-grid'
     details: Value formatters, number parsers and cell styles for AG Grid.
   - title: '@gravionlabs/helix-app'
-    details: 'The desktop frame: app shell, activity bar, status bar, settings view, mobile shell and the platform switch, Tauri bindings in an optional entry.'
+    details: 'The desktop frame: app shell, activity bar, status bar, settings view, mobile shell and the platform switch and the update service.'
     link: /HELIX-APP
+  - title: '@gravionlabs/helix-tauri'
+    details: 'Tauri bindings for helix-app: the platform, the app version and the updater, and the Rust crate tauri-plugin-helix.'
+    link: /HELIX-TAURI
 ---
 
 ## Install
