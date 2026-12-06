@@ -226,6 +226,45 @@ The webview needs a permission in `src-tauri/capabilities/default.json`; `core:d
 
 Without it `apply` rejects with the message of Tauri, and `HxZoom` reports it.
 
+## Window size and position
+
+A window opens with the size of `tauri.conf.json` unless the app restores the one the user left. `tauri-plugin-window-state` does that; the Helix apps do not use it yet. The plugin is an app dependency, not part of `tauri-plugin-helix`, so the app adds it itself. Use the 2.x line for Tauri 2 (`2.5.1` at the time of writing; the newest release is a 3.x alpha).
+
+1. The Cargo dependency in `src-tauri/Cargo.toml`:
+
+   ```toml
+   [dependencies]
+   tauri-plugin-window-state = "2"
+   ```
+
+2. The registration in `tauri::Builder`, next to `tauri_plugin_helix::init()`:
+
+   ```rust
+   use tauri_plugin_window_state::StateFlags;
+
+   tauri::Builder::default()
+       .plugin(tauri_plugin_helix::init())
+       .plugin(
+           tauri_plugin_window_state::Builder::default()
+               .with_state_flags(StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED)
+               .build(),
+       )
+   ```
+
+3. The permission `window-state:default` in `src-tauri/capabilities/default.json`; it allows the plugin to save and restore the state of the window:
+
+   ```json
+   {
+     "identifier": "default",
+     "windows": ["main"],
+     "permissions": ["core:default", "window-state:default"]
+   }
+   ```
+
+The state flags say what is kept. `SIZE`, `POSITION` and `MAXIMIZED` are the ones an app wants. Leave out `VISIBLE`: an app that starts hidden in the tray would then show its window at start. The plugin restores the state when a window is created and saves it when the app closes.
+
+The state restores the window, not the layout inside it. The arrangement of the panes, the sidebar and the tabs is the job of `HxLayoutState` of [helix-app](HELIX-APP.md), which the app keeps in its own storage.
+
 ## Content security policy
 
 A Tauri app also needs the `app.security` block in `tauri.conf.json`. It is about the app's config, not about this package, so it stays on the app page: [Tauri content security policy](HELIX-APP.md#tauri-content-security-policy). `helix-lint tauri` checks it ([Tauri config](LINT.md#tauri-config)).

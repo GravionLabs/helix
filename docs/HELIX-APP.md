@@ -88,6 +88,8 @@ A Tauri app on Helix needs this `app.security` block in `src-tauri/tauri.conf.js
 
 The rule for apps is in the [style guide](styleguide/platform.md#window-size). `helix-lint tauri` checks the values; see [Tauri config](LINT.md#tauri-config).
 
+To restore the size and position the user left, see [Window size and position](HELIX-TAURI.md#window-size-and-position).
+
 ## HxActivityBar
 
 The 48 px icon rail at the far left. It selects the sidebar view, opens tab views and holds actions.
