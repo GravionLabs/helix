@@ -426,12 +426,33 @@ const unregister = settings.registerPage({
 ```
 
 - Hierarchy: `HxSettingsGroup` → `HxSettingsPage` (`group`, `title`, `order`, `wide`, `sections()`) → `HxSettingsSection` (`title`, `description`, `items`, optional `form` with `dirty()` and `save()`) → `HxSettingItem`.
-- Item kinds: `toggle`, `select` and `segmented` (`options`), `text` (`placeholder`), `number` (`min`, `max`, `step`), `action` (`buttonLabel`, `run`, `severity`), `readonly` (`value()`, optional `source()` as a secondary line) and `custom` (`template`, `keywords` required). Every item has `id`, `label` and optionally `description`, `keywords` and `disabled()`. The value kinds read and write through `get()` and `set(value)`; the app owns the storage.
+- Item kinds: `toggle`, `select` and `segmented` (`options`), `text` (`placeholder`), `number` (`min`, `max`, `step`), `action` (`buttonLabel`, `run`, `severity`), `readonly` (`value()`, optional `source()` as a secondary line), `shortcut` (`commandId`) and `custom` (`template`, `keywords` required). Every item has `id`, `label` and optionally `description`, `keywords` and `disabled()`. The value kinds read and write through `get()` and `set(value)`; the app owns the storage.
 - Shared groups: `HX_SETTINGS_GROUP_APPEARANCE` ("Appearance & Behavior", order 0) and `HX_SETTINGS_GROUP_GENERAL` ("General", order 1000) are registered from the start; apps add pages to them and register own groups in between. Without `order` an entry has order 100; equal orders sort by title.
 - `registerGroup` and `registerPage` replace an entry with the same id and return an unregister function. `registerPage` throws for a group that is not registered. The pages of a removed group are not listed.
 - `groups()` is a signal of the groups with their pages, including groups without pages.
 - `retire(oldId, newId)` maps a retired page id; `resolve(pageId)` follows it and falls back to the first page.
 - `hxFilterSettings(groups, query)`: every word must appear (ignoring case) in the group title, page title, section title, item label, description or keywords. Only matching groups, pages, sections and items are returned; a page whose title matches keeps all its items.
+
+### Shortcut items
+
+A `shortcut` item is the row of one command in `HxShortcutRegistry`: the recorder shows the effective binding (`Not set` without one); a recorded binding calls `assign(commandId, binding)`, clearing calls `assign(commandId, '')`. `Reset` appears while `isOverridden(commandId)` and calls `reset`. While `conflictsOf(commandId)` is not empty the row shows `Also used by <titles>` (`role="status"`), on every row of the conflict; the binding is saved anyway. `disabled()` disables the recorder and `Reset`; a `commandId` that is not registered renders a disabled recorder. The search finds the row by label, description and keywords.
+
+`HxSettingKind` has the new member `'shortcut'`: an exhaustive `switch` over the kind needs the case.
+
+`hxShortcutSettingsSections(commands)` builds the page from the commands: one section per command `group` (in the order the groups first appear) with one item per command in registration order (label `title`, keywords the id and the default binding); commands without a group form a first section without title.
+
+```ts
+const commands = inject(HxCommandRegistry);
+
+settings.registerPage({
+  id: "keyboard-shortcuts",
+  group: HX_SETTINGS_GROUP_APPEARANCE,
+  title: "Keyboard shortcuts",
+  sections: () => hxShortcutSettingsSections(commands.commands()),
+});
+```
+
+The app stores `HxShortcutRegistry.overrides` itself.
 
 ### HxSettingsView
 
@@ -445,7 +466,7 @@ The frame: a 240 px navigation with the search field and the tree of groups and 
 - Groups without pages are not listed. Each section of the page is a `<section>` with its title as `<h2>` and its description; a `wide` page raises the page width from 800 to 1200 px.
 - The tree is an [`hx-tree`](components/tree.md), so it has its keyboard support. Enter, Space or a click on a group opens or closes it, on a page selects it. The current page has the look of a current list row: grey background, bold text and a bar at its start.
 - Ctrl/Cmd+F inside the view focuses the search, Escape clears it. A search lists the matching pages with every group open and says "No settings match." when there is none; the current page stays.
-- Items: each is an `hx-field` row with the label, the description as hint and the control of its kind: `toggle` a switch, `select` an `hx-select`, `segmented` an `hx-select-button`, `text` an input, `number` an `hx-input-number`, `action` a button, `readonly` the value and its source. The template of a `custom` item gets the item as `$implicit`. An `<ng-template hxSettingItem let-item>` inside the view renders every item instead of the rows.
+- Items: each is an `hx-field` row with the label, the description as hint and the control of its kind: `toggle` a switch, `select` an `hx-select`, `segmented` an `hx-select-button`, `text` an input, `number` an `hx-input-number`, `action` a button, `readonly` the value and its source, `shortcut` an `hx-shortcut-recorder` (see below). The template of a `custom` item gets the item as `$implicit`. An `<ng-template hxSettingItem let-item>` inside the view renders every item instead of the rows.
 - A change calls `set`; a text field calls it on change or blur, not per keystroke. `disabled()` disables the control (a `custom` template applies it itself). During a search the labels of the matching rows are highlighted.
 - A section with a `form` has a Save button, enabled while `dirty()`, that calls `save()`. There `set` only stages the value, so `get` has to return the staged value. What `set` or `save` throw is shown as an error message in the section; outside a form, what `set` throws goes to Angular's `ErrorHandler`.
 

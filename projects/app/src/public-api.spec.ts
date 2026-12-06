@@ -38,6 +38,7 @@ describe('@gravionlabs/helix-app', () => {
       'hxResizeEditorSizes',
       'hxSanitizeBindings',
       'hxSetEditorSplitSizes',
+      'hxShortcutSettingsSections',
       'hxSplitEditorGroup',
       'hxViewContent',
       'hxViewsFor',

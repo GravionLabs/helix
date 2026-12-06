@@ -92,6 +92,33 @@
                 <span class="hx-settings-source">{{ item.source() }}</span>
               }
             }
+            @case ('shortcut') {
+              <hx-shortcut-recorder
+                size="small"
+                [ariaLabel]="item.label"
+                [value]="shortcuts.bindingOf(item.commandId) || null"
+                [disabled]="(item.disabled?.() ?? false) || !known(item)"
+                (valueChange)="record(item, $event)"
+              />
+              @if (shortcuts.isOverridden(item.commandId)) {
+                <button
+                  hx-button
+                  size="small"
+                  type="button"
+                  variant="text"
+                  [attr.aria-description]="item.label"
+                  [disabled]="item.disabled?.() ?? false"
+                  (click)="resetShortcut(item)"
+                >
+                  Reset
+                </button>
+              }
+              @if (shortcuts.conflictsOf(item.commandId).length) {
+                <span class="hx-settings-conflict" role="status"
+                  >Also used by {{ conflictTitles(item) }}</span
+                >
+              }
+            }
             @case ('custom') {
               <ng-container
                 [ngTemplateOutlet]="item.template"
