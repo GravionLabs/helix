@@ -1,5 +1,5 @@
 import { InjectionToken } from '@angular/core';
-import { toCommandError } from './command-error';
+import { tauriChannel, tauriInvoke, tauriListen } from './tauri-ipc';
 
 declare const MESSAGE: unique symbol;
 
@@ -21,36 +21,17 @@ export type HxChannelFn = <T>(onMessage: (message: T) => void) => Promise<HxIpcC
 /** Calls a Tauri command. A failure, also a call outside Tauri, rejects with `HxCommandError`. */
 export const HX_IPC_INVOKE = new InjectionToken<HxInvokeFn>('HX_IPC_INVOKE', {
   providedIn: 'root',
-  factory: (): HxInvokeFn => async (command, args) => {
-    try {
-      const { invoke } = await import('@tauri-apps/api/core');
-      return await invoke(command, args);
-    } catch (reason) {
-      throw toCommandError(command, reason);
-    }
-  },
+  factory: (): HxInvokeFn => tauriInvoke,
 });
 
 /** Listens to a Tauri event. */
 export const HX_IPC_LISTEN = new InjectionToken<HxListenFn>('HX_IPC_LISTEN', {
   providedIn: 'root',
-  factory:
-    (): HxListenFn =>
-    async <T>(event: string, handler: (payload: T) => void) => {
-      const { listen } = await import('@tauri-apps/api/event');
-      return await listen<T>(event, ({ payload }) => handler(payload));
-    },
+  factory: (): HxListenFn => tauriListen,
 });
 
 /** Opens a Tauri channel. */
 export const HX_IPC_CHANNEL = new InjectionToken<HxChannelFn>('HX_IPC_CHANNEL', {
   providedIn: 'root',
-  factory:
-    (): HxChannelFn =>
-    async <T>(onMessage: (message: T) => void): Promise<HxIpcChannel<T>> => {
-      const { Channel } = await import('@tauri-apps/api/core');
-      const channel = new Channel<T>();
-      channel.onmessage = onMessage;
-      return channel;
-    },
+  factory: (): HxChannelFn => tauriChannel,
 });
