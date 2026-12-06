@@ -1,6 +1,8 @@
 # tauri-plugin-helix
 
-Tauri 2 plugin of Helix. `tauri_plugin_helix::init()` returns the plugin `helix`; it has no commands yet.
+Tauri 2 plugin of Helix. `tauri_plugin_helix::init()` returns the plugin `helix`; its commands
+`update_check` and `update_install` update a desktop app, see
+[Helix Tauri](../../../docs/HELIX-TAURI.md#update-commands).
 
 ```rust
 tauri::Builder::default().plugin(tauri_plugin_helix::init())
