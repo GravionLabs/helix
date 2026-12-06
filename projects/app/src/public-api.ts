@@ -14,4 +14,5 @@ export * from './lib/settings/settings-model';
 export * from './lib/settings/settings-registry';
 export * from './lib/settings/settings-view';
 export * from './lib/view';
+export * from './lib/view-outlet/view-outlet';
 export * from './lib/window';

@@ -17,6 +17,7 @@ describe('@gravionlabs/helix-app', () => {
       'HxSettingItemTemplate',
       'HxSettingsRegistry',
       'HxSettingsView',
+      'HxViewOutlet',
       'getHxPlatform',
       'getHxPlatformKind',
       'hxFilterSettings',

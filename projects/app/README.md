@@ -20,6 +20,7 @@ pnpm add @gravionlabs/helix-app
 | `hx-status-zoom`        | `HxStatusZoom`       | /frame   | zoom control                                                    |
 | `hx-mobile-shell`       | `HxMobileShell`      | /frame   | phone layout: top bar, content, bottom bar and a drawer         |
 | `hx-bottom-bar`         | `HxBottomBar`        | /frame   | bottom navigation of the phone layout                           |
+| `hx-view-outlet`        | `HxViewOutlet`       | main     | renders the content of the active view for the platform         |
 | `hx-settings-view`      | `HxSettingsView`     | main     | tree of settings pages with a search                            |
 | `hx-status-update`      | `HxStatusUpdate`     | `/tauri` | update state as a status item                                   |
 | `hx-status-app-version` | `HxStatusAppVersion` | `/tauri` | version and channel of the running app                          |
