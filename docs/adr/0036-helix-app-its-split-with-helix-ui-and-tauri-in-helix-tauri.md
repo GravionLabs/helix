@@ -61,6 +61,12 @@ stored, and the optional `watch` reports a change made by someone else. The toke
 `hxStorageWriter(backend, key)` orders the writes of one key: one at a time, the last value is written last, and a
 failed write does not stop later ones. `HxTheme` keeps its own `storageKey`.
 
+The settings store of helix-app: `provideHxSettingsStore({ token, defaults, sanitize })` provides an
+`HxSettingsStore<T>` under the app's own token and loads it in an app initializer. The app reads signals and writes
+with `set` and `update`; the store writes the whole object through `hxStorageWriter`. A document that is damaged at the
+start is not written until the app restarts; one that turns out damaged or unreadable later is not written until a
+report of `watch` leads to a valid read.
+
 ### Entry points
 
 - `@gravionlabs/helix-app`: the view contract, the platform switch, the registries and services, the settings view and

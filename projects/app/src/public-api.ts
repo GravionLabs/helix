@@ -25,6 +25,7 @@ export * from './lib/platform';
 export * from './lib/settings/provide-settings';
 export * from './lib/settings/settings-model';
 export * from './lib/settings/settings-registry';
+export * from './lib/settings/settings-store';
 export * from './lib/settings/settings-view';
 export * from './lib/shortcuts/shortcut-bindings';
 export * from './lib/shortcuts/shortcut-dispatch';
