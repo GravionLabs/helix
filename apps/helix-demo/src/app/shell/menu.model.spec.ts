@@ -14,10 +14,10 @@ import { DEMO_MENU_MODEL } from './menu.model';
 describe('DEMO_MENU_MODEL charts group', () => {
   const labels = DEMO_MENU_MODEL.map((item) => item.label);
 
-  it('sits after AG Grid and before Desktop', () => {
+  it('sits after AG Grid and before App', () => {
     expect(labels.indexOf('Charts')).toBe(labels.indexOf('AG Grid') + 1);
-    expect(labels.indexOf('Desktop')).toBe(labels.indexOf('Charts') + 1);
-    expect(labels.indexOf('Code')).toBe(labels.indexOf('Desktop') + 1);
+    expect(labels.indexOf('App')).toBe(labels.indexOf('Charts') + 1);
+    expect(labels.indexOf('Code')).toBe(labels.indexOf('App') + 1);
     expect(labels.indexOf('Pages')).toBe(labels.indexOf('Code') + 1);
   });
 
@@ -124,7 +124,7 @@ describe('DEMO_MENU_MODEL AG Grid group', () => {
       'Components',
       'AG Grid',
       'Charts',
-      'Desktop',
+      'App',
       'Code',
       'Pages',
       'Resources',
@@ -195,14 +195,14 @@ describe('lazy group routes', () => {
   });
 });
 
-describe('DEMO_MENU_MODEL desktop group', () => {
-  it('lists the overview, components and settings pages under /desktop', () => {
-    const desktop = DEMO_MENU_MODEL.find((item) => item.label === 'Desktop');
-    expect(desktop?.path).toBe('desktop');
-    expect(desktop?.items?.map((i) => [i.label, i.routerLink])).toEqual([
-      ['Overview', ['/desktop/overview']],
-      ['Components', ['/desktop/components']],
-      ['Settings', ['/desktop/settings']],
+describe('DEMO_MENU_MODEL app group', () => {
+  it('lists the overview, components and settings pages under /app', () => {
+    const appGroup = DEMO_MENU_MODEL.find((item) => item.label === 'App');
+    expect(appGroup?.path).toBe('app');
+    expect(appGroup?.items?.map((i) => [i.label, i.routerLink])).toEqual([
+      ['Overview', ['/app/overview']],
+      ['Components', ['/app/components']],
+      ['Settings', ['/app/settings']],
     ]);
   });
 });

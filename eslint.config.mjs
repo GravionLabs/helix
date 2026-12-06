@@ -79,11 +79,11 @@ export default defineConfig(
     'A native checkbox and unstyled buttons drive the review example',
   ),
   demo(
-    'pages/desktop/components/desktop-components-demo.html',
+    'pages/app/components/desktop-components-demo.html',
     'Unstyled buttons as sample content of the desktop and mobile shell slots',
   ),
   demo(
-    'pages/desktop/overview/desktop-overview-demo.html',
+    'pages/app/overview/desktop-overview-demo.html',
     'Hand-styled bar, notice, space and pane buttons of the desktop mock-up',
   ),
   demo(

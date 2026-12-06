@@ -44,7 +44,7 @@ const pages = [...htmlFiles(PAGES)]
     (f) =>
       (f.endsWith('-demo.html') &&
         !f.includes('/sections/') &&
-        f !== 'desktop/components/desktop-components-demo.html') ||
+        f !== 'app/components/desktop-components-demo.html') ||
       f === 'ag-grid/crud/crud.html',
   );
 
