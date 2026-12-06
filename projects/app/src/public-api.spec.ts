@@ -45,6 +45,7 @@ describe('@gravionlabs/helix-app', () => {
       'provideHxCommandPalette',
       'provideHxEditorTabs',
       'provideHxSettings',
+      'provideHxShortcuts',
       'setHxPlatform',
     ]);
   });
