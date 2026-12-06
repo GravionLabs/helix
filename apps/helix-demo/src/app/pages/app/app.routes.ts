@@ -4,6 +4,7 @@ import { provideHxSettings, provideHxShortcuts } from '@gravionlabs/helix-app';
 import { CommandsDemo } from './commands/commands-demo';
 import { DesktopComponentsDemo } from './components/desktop-components-demo';
 import { APP_MENU_ITEMS } from './app-menu-items';
+import { EditorAreaDemo } from './editor-area/editor-area-demo';
 import { DesktopOverviewDemo } from './overview/desktop-overview-demo';
 import { SettingsDemo } from './settings/settings-demo';
 
@@ -11,6 +12,7 @@ const COMPONENTS: Record<string, Type<unknown>> = {
   overview: DesktopOverviewDemo,
   components: DesktopComponentsDemo,
   commands: CommandsDemo,
+  'editor-area': EditorAreaDemo,
   settings: SettingsDemo,
 };
 

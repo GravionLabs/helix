@@ -6,6 +6,7 @@ import {
   demoLinksPlugin,
   demoRouteOf,
   GUIDE_DEMO_ROUTES,
+  GUIDE_SECTION_DEMO_ROUTES,
 } from '../.vitepress/demo-links';
 
 const repo = resolve(__dirname, '../../..');
@@ -49,6 +50,16 @@ describe('DEMO_ROUTES', () => {
     for (const [page, route] of Object.entries(GUIDE_DEMO_ROUTES)) {
       expect(existsSync(resolve(repo, 'docs', page)), page).toBe(true);
       expect(demoRoutes).toContain(route);
+    }
+  });
+
+  it('only maps sections of guides that exist to routes of the demo', () => {
+    for (const [page, sections] of Object.entries(GUIDE_SECTION_DEMO_ROUTES)) {
+      const guide = readFileSync(resolve(repo, 'docs', page), 'utf8');
+      for (const [heading, route] of Object.entries(sections)) {
+        expect(guide, heading).toMatch(new RegExp(`^#{2,4} ${heading}$`, 'm'));
+        expect(demoRoutes).toContain(route);
+      }
     }
   });
 
@@ -121,6 +132,31 @@ describe('demoLinksPlugin', () => {
   it('adds the link to the Form patterns guide', () => {
     const tokens = run('styleguide/form-patterns.md');
     expect(tokens[3].content).toContain('href="/helix/demo/uikit/form-patterns"');
+  });
+
+  it('adds the link under the heading of the Editor area section', () => {
+    const tokens = [
+      { type: 'heading_open', tag: 'h1', content: '' },
+      { type: 'inline', tag: '', content: 'Helix App' },
+      { type: 'heading_close', tag: 'h1', content: '' },
+      { type: 'heading_open', tag: 'h2', content: '' },
+      { type: 'inline', tag: '', content: 'Editor area' },
+      { type: 'heading_close', tag: 'h2', content: '' },
+      { type: 'paragraph_open', tag: 'p', content: '' },
+    ];
+    let rule: (state: never) => void = () => {};
+    demoLinksPlugin({ core: { ruler: { push: (_n, fn) => (rule = fn as never) } } }, '/helix/');
+    class Token {
+      content = '';
+      constructor(
+        public type: string,
+        public tag: string,
+      ) {}
+    }
+    rule({ tokens, env: { relativePath: 'HELIX-APP.md' }, Token } as never);
+    expect(tokens[7].content).toContain('href="/helix/demo/app/editor-area"');
+    expect(tokens[3].content).toContain('href="/helix/demo/app/components"');
+    expect(tokens).toHaveLength(9);
   });
 
   it('leaves other pages and components without a demo alone', () => {
