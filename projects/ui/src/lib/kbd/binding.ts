@@ -19,6 +19,8 @@ const NO_KEY = new Set([
   'ScrollLock',
   'Process',
   'Unidentified',
+  // `+` separates the parts of a spec, so no spec spells it; `hxShortcut` rejects `Mod++`.
+  '+',
 ]);
 
 const SPEC_NAMES: Record<Modifier, string> = {

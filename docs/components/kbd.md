@@ -4,7 +4,8 @@
 `hxTooltipShortcut`, in tooltips, so every shortcut of an app looks the same.
 
 ```html
-<hx-kbd [keys]="['Ctrl', 'Shift', 'P']" /> <hx-kbd [keys]="['⌘', 'K']" size="sm" separator="none" />
+<hx-kbd [keys]="['Ctrl', 'Shift', 'P']" />
+<hx-kbd [keys]="['⌘', 'K']" size="sm" separator="none" />
 ```
 
 | Input       | Type            | Default                            | Description                                            |
@@ -34,7 +35,8 @@ protected onKeydown(event: KeyboardEvent): void {
 ```
 
 ```html
-<button hx-button hx-tooltip="Search" [hxTooltipShortcut]="search.keys" [attr.aria-keyshortcuts]="search.aria">…</button> <hx-kbd [keys]="search.keys" />
+<button hx-button hx-tooltip="Search" [hxTooltipShortcut]="search.keys" [attr.aria-keyshortcuts]="search.aria">…</button>
+<hx-kbd [keys]="search.keys" />
 ```
 
 | `HxShortcut`     | On Apple     | Elsewhere       | Use                                              |
@@ -47,6 +49,9 @@ protected onKeydown(event: KeyboardEvent): void {
   `providePlatform()` of helix-app) is `macos` or `ios`; without it, or with `web`, that the browser names a Mac,
   iPhone or iPad. `hx-kbd` picks its default separator the same way.
 - The platform is read when `hxShortcut` is called: call it in a component, not at the top of a module.
+- The modifiers are listed as `⌃ ⌥ ⇧ ⌘` on Apple and `Ctrl`, `Alt`, `Shift`, `Meta` elsewhere, then the key.
+- `matches` is exact: an extra or a missing modifier is no match. An event of an IME composition never matches.
+- Where Option, or Shift on a digit, types another character, the physical key of the letter or digit counts.
 
 ### Binding from a key event
 
@@ -68,9 +73,7 @@ const binding = hxBindingFromEvent(event);
 if (binding && hxIsBindingAllowed(binding)) this.save(hxCanonicalBinding(binding));
 ```
 
-- The modifiers are listed as `⌃ ⌥ ⇧ ⌘` on Apple and `Ctrl`, `Alt`, `Shift`, `Meta` elsewhere, then the key.
-- `matches` is exact: an extra or a missing modifier is no match. An event of an IME composition never matches.
-- Where Option, or Shift on a digit, types another character, the physical key of the letter or digit counts.
+`+` has no spelling in a spec, so `hxBindingFromEvent` returns `null` for the `+` key.
 
 ## In a tooltip
 

@@ -72,6 +72,25 @@ describe('hxBindingFromEvent', () => {
     }
     expect(hxBindingFromEvent(key({ key: 'a', isComposing: true }))).toBeNull();
   });
+
+  it('returns null for the + key, which no spec spells', () => {
+    platform('windows');
+    expect(hxBindingFromEvent(key({ key: '+', code: 'Equal', ctrlKey: true }))).toBeNull();
+    expect(hxBindingFromEvent(key({ key: '+', code: 'Equal', shiftKey: true }))).toBeNull();
+  });
+
+  it('keeps a punctuation key that Shift changed', () => {
+    platform('windows');
+    const binding = hxBindingFromEvent(
+      key({ key: '<', code: 'Comma', ctrlKey: true, shiftKey: true }),
+    );
+    expect(binding).toBe('Mod+Shift+<');
+    expect(
+      hxShortcut(binding as string).matches(
+        key({ key: '<', code: 'Comma', ctrlKey: true, shiftKey: true }),
+      ),
+    ).toBe(true);
+  });
 });
 
 describe('hxCanonicalBinding', () => {
