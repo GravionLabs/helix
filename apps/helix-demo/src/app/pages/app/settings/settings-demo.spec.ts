@@ -75,6 +75,16 @@ describe('SettingsDemo', () => {
     expect(save()?.disabled).toBe(true);
   });
 
+  it('lists the demo commands on the page Keyboard shortcuts', async () => {
+    fixture.componentInstance['page'].set('keyboard-shortcuts');
+    await render();
+
+    expect(text()).toContain('Open file');
+    expect(text()).toContain('Save file');
+    expect(text()).toContain('Show the command palette');
+    expect(root.querySelectorAll('hx-shortcut-recorder').length).toBe(3);
+  });
+
   it('opens Editor from the deep link', async () => {
     button('deep link').click();
     await render();

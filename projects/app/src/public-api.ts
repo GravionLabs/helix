@@ -21,6 +21,7 @@ export * from './lib/settings/settings-view';
 export * from './lib/shortcuts/shortcut-bindings';
 export * from './lib/shortcuts/shortcut-dispatch';
 export * from './lib/shortcuts/shortcut-registry';
+export * from './lib/shortcuts/shortcut-settings';
 export * from './lib/view';
 export * from './lib/view-outlet/view-outlet';
 export * from './lib/window';
