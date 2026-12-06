@@ -96,7 +96,7 @@ describe('parseHxEditorState', () => {
     ],
     ['a split of unknown direction', (s) => (s.layout.dir = 'diagonal')],
     ['sizes of the wrong length', (s) => (s.layout.sizes = [1])],
-    ['a size of zero', (s) => (s.layout.sizes = [0, 1])],
+    ['sizes that are all zero', (s) => (s.layout.sizes = [0, 0])],
     ['a size that is no number', (s) => (s.layout.sizes = ['0.5', 0.5])],
     ['sizes that do not sum to 1', (s) => (s.layout.sizes = [1, 3])],
     ['a split id equal to a group id', (s) => (s.layout.id = 1)],
@@ -289,6 +289,17 @@ describe('HxEditorTabs snapshot and restore', () => {
     expect(fresh.groups()).toEqual(before.groups);
     expect(fresh.layout()).toEqual(before.layout);
     expect(fresh.focusedId()).toBe(before.focusedId);
+    expect(fresh.snapshot()).toEqual(stored);
+  });
+
+  it('restores a split with a size of zero that setSizes stored', () => {
+    build();
+    const outer = tabs.layout() as Extract<HxEditorLayoutNode, { kind: 'split' }>;
+    expect(tabs.setSizes(outer.id, [1, 0])).toBe(true);
+    const stored = tabs.snapshot();
+    const fresh = setup();
+    expect(fresh.restore(JSON.parse(JSON.stringify(stored)))).toBe(true);
+    expect(fresh.layout()).toEqual(tabs.layout());
     expect(fresh.snapshot()).toEqual(stored);
   });
 

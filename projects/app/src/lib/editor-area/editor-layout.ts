@@ -119,7 +119,8 @@ export function hxResizeEditorSizes(
 
 /**
  * Type guard for stored layouts: a tree of groups and splits with at least two children per split,
- * one positive finite size per child and a known direction. The ids of the groups found are pushed
+ * one finite size of zero or more per child (a size of zero is a collapsed pane, as `setSizes` allows)
+ * and a known direction. The ids of the groups found are pushed
  * to `seenGroupIds`, so the caller can compare them with its own groups.
  */
 export function isHxEditorLayout(raw: unknown, seenGroupIds: number[]): raw is HxEditorLayoutNode {
@@ -138,7 +139,7 @@ export function isHxEditorLayout(raw: unknown, seenGroupIds: number[]): raw is H
     children.length >= 2 &&
     Array.isArray(sizes) &&
     sizes.length === children.length &&
-    sizes.every((s) => typeof s === 'number' && Number.isFinite(s) && s > 0) &&
+    sizes.every((s) => typeof s === 'number' && Number.isFinite(s) && s >= 0) &&
     children.every((c) => isHxEditorLayout(c, seenGroupIds))
   );
 }
