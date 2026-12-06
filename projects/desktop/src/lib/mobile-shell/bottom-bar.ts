@@ -8,9 +8,9 @@ import {
   type TemplateRef,
 } from '@angular/core';
 import type { HxActivityBarItem } from '../activity-bar/activity-bar';
+import { HX_BOTTOM_BAR_MAX_ITEMS } from '../view';
 
-/** The most items a bottom bar shows; more do not fit a phone. */
-export const HX_BOTTOM_BAR_MAX_ITEMS = 5;
+export { HX_BOTTOM_BAR_MAX_ITEMS };
 
 /** An item of the bottom bar: the same shape as an activity bar item. */
 export type HxBottomBarItem = HxActivityBarItem;
