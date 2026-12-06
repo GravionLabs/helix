@@ -25,6 +25,7 @@ const demoRoutes = [
   ...uikitRoutes,
   ...sectionRoutes('ag-grid', 'apps/helix-demo/src/app/pages/ag-grid/ag-grid-menu-items.ts'),
   ...sectionRoutes('charts', 'apps/helix-demo/src/app/pages/charts/charts-menu-items.ts'),
+  ...sectionRoutes('app', 'apps/helix-demo/src/app/pages/app/app-menu-items.ts'),
   ...sectionRoutes('code', 'apps/helix-demo/src/app/pages/code/code-menu-items.ts'),
 ];
 
