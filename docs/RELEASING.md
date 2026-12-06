@@ -19,6 +19,22 @@ Release job tags the commit and creates the GitHub Release. Any other npm error 
 
 `projects/tokens` (`@helix/tokens`) is private and not published.
 
+## The Rust crate
+
+`tauri-plugin-helix` (`projects/tauri/crate`) has the version of the repository ([ADR 0036](adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md)): `version` in `[workspace.package]` of the root `Cargo.toml`, repeated in the `tauri-plugin-helix` entry of `Cargo.lock`. In the repository it is a placeholder (`0.0.0`); the release job writes the real one and tags that commit, so the crate at tag `v<x>` has version `<x>`.
+
+```sh
+node scripts/set-crate-version.mjs 22.4.0   # or VERSION=22.4.0 node scripts/set-crate-version.mjs
+```
+
+The script changes exactly `Cargo.toml` and `Cargo.lock`, writes a pre-release (`22.4.0-rc.1`) unchanged, changes nothing when run twice, and exits non-zero without writing for a value that is not a semantic version. It fits the `version-command` of `GravionLabs/ci/versioning/gh-release`, which passes `VERSION`.
+
+The crate is not on crates.io. An app uses it as a Git dependency by tag:
+
+```toml
+tauri-plugin-helix = { git = "https://github.com/GravionLabs/helix", tag = "v22.4.0" }
+```
+
 ## Adding a package
 
 Do this on npmjs.com **before** the first merge to `main` that contains the package, or its publish
