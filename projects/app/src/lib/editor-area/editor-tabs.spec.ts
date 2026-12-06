@@ -1,4 +1,6 @@
+import { effect } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { hxEditorGroupIds, type HxEditorLayoutNode } from './editor-layout';
 import { HxEditorTabs, type HxEditorTabsOptions, provideHxEditorTabs } from './editor-tabs';
 
 describe('HxEditorTabs', () => {
@@ -15,19 +17,34 @@ describe('HxEditorTabs', () => {
 
   /** Snapshot of every public signal, compared by identity after a call that must change nothing. */
   function snapshot() {
-    return [tabs.groups(), tabs.focusedId(), tabs.tabs(), tabs.activeId(), tabs.openIds()];
+    return [
+      tabs.groups(),
+      tabs.focusedId(),
+      tabs.layout(),
+      tabs.tabs(),
+      tabs.activeId(),
+      tabs.openIds(),
+    ];
   }
   function expectUnchanged(before: unknown[]): void {
     snapshot().forEach((value, i) => expect(value).toBe(before[i]));
   }
 
-  /** Every group's active tab is one of its tabs, or null exactly when it has none; every id is open once. */
+  /**
+   * Every group's active tab is one of its tabs, or null exactly when it has none; every id is open once; the leaves
+   * of the layout in reading order are the groups; the focused group exists; only a sole group is empty.
+   */
   function expectInvariants(): void {
+    expect(hxEditorGroupIds(tabs.layout())).toEqual(tabs.groups().map((g) => g.id));
+    expect(tabs.groups().map((g) => g.id)).toContain(tabs.focusedId());
+    const empty = tabs.groups().filter((g) => g.tabs.length === 0);
+    expect(empty.length).toBeLessThanOrEqual(tabs.groups().length === 1 ? 1 : 0);
     const ids = tabs.groups().flatMap((g) => g.tabs.map((t) => t.id));
     expect(new Set(ids).size).toBe(ids.length);
     for (const g of tabs.groups()) {
-      if (g.tabs.length === 0) expect(g.activeId).toBeNull();
-      else expect(g.tabs.map((t) => t.id)).toContain(g.activeId);
+      const activeIsATab =
+        g.activeId === null ? g.tabs.length === 0 : g.tabs.some((t) => t.id === g.activeId);
+      expect(activeIsATab).toBe(true);
       expect(g.tabs.filter((t) => !t.pinned).length).toBeLessThanOrEqual(1);
     }
   }
@@ -42,6 +59,7 @@ describe('HxEditorTabs', () => {
     it('starts with one empty focused group', () => {
       expect(tabs.groups()).toEqual([{ id: 1, tabs: [], activeId: null }]);
       expect(tabs.focusedId()).toBe(1);
+      expect(tabs.layout()).toEqual({ kind: 'group', id: 1 });
       expect(tabs.tabs()).toEqual([]);
       expect(tabs.activeId()).toBeNull();
       expect(tabs.openIds().size).toBe(0);
@@ -345,6 +363,394 @@ describe('HxEditorTabs', () => {
     });
   });
 
+  describe('groups', () => {
+    beforeEach(() => setup());
+
+    /** The layout as text: a group as its id, a split as `row#id[…]` or `column#id[…]`. */
+    function shape(node: HxEditorLayoutNode = tabs.layout()): string {
+      return node.kind === 'group'
+        ? `${node.id}`
+        : `${node.dir}#${node.id}[${node.children.map((c) => shape(c)).join(',')}]`;
+    }
+    function sizesOf(
+      splitId: number,
+      node: HxEditorLayoutNode = tabs.layout(),
+    ): readonly number[] | undefined {
+      if (node.kind === 'group') return undefined;
+      if (node.id === splitId) return node.sizes;
+      for (const c of node.children) {
+        const found = sizesOf(splitId, c);
+        if (found) return found;
+      }
+      return undefined;
+    }
+    function expectSizes(splitId: number, expected: number[]): void {
+      const sizes = sizesOf(splitId)!;
+      expect(sizes).toHaveLength(expected.length);
+      sizes.forEach((s, i) => expect(s).toBeCloseTo(expected[i]));
+    }
+    /** The tabs of every group as `id:tab,tab` with `*` for a preview tab and `!` for the active one. */
+    const board = () =>
+      tabs
+        .groups()
+        .map(
+          (g) =>
+            `${g.id}:${g.tabs.map((t) => `${t.id}${t.pinned ? '' : '*'}${t.id === g.activeId ? '!' : ''}`).join(',')}`,
+        );
+
+    describe('split', () => {
+      it('moves the tab into a new group right of its group with row', () => {
+        openPinned('a', 'b');
+        expect(tabs.split('b', 'row')).toBe(2);
+        expect(board()).toEqual(['1:a!', '2:b!']);
+        expect(tabs.focusedId()).toBe(2);
+        expect(shape()).toBe('row#3[1,2]');
+        expectSizes(3, [0.5, 0.5]);
+      });
+
+      it('moves the tab into a new group below its group with column', () => {
+        openPinned('a', 'b');
+        tabs.split('a', 'column');
+        expect(board()).toEqual(['1:b!', '2:a!']);
+        expect(shape()).toBe('column#3[1,2]');
+      });
+
+      it('pins a preview tab it moves', () => {
+        openPinned('a');
+        tabs.open('b');
+        tabs.split('b', 'row');
+        expect(board()).toEqual(['1:a!', '2:b!']);
+      });
+
+      it('adds a sibling inside a split of the same direction and nests one of the other', () => {
+        openPinned('a', 'b', 'c');
+        tabs.split('c', 'row');
+        tabs.activate('a');
+        expect(tabs.split('b', 'row')).toBe(4);
+        expect(shape()).toBe('row#3[1,4,2]');
+        expect(tabs.groups().map((g) => g.id)).toEqual([1, 4, 2]);
+        expectSizes(3, [0.25, 0.25, 0.5]);
+        openPinned('d');
+        expect(tabs.split('d', 'column')).toBe(5);
+        expect(shape()).toBe('row#3[1,column#6[4,5],2]');
+        expect(tabs.split('a', 'row')).toBe(null);
+      });
+
+      it('of the only tab of a group or a tab that is not open changes nothing, nor the next id', () => {
+        openPinned('a');
+        const before = snapshot();
+        expect(tabs.split('a', 'row')).toBeNull();
+        expect(tabs.split('x', 'column')).toBeNull();
+        expectUnchanged(before);
+        openPinned('b');
+        expect(tabs.split('b', 'row')).toBe(2);
+        expect(shape()).toBe('row#3[1,2]');
+      });
+    });
+
+    describe('openToSide', () => {
+      it('opens a new id in a new group beside the focused group with the ratio', () => {
+        openPinned('a');
+        expect(tabs.openToSide('b', { dir: 'row', ratio: 0.7 })).toEqual({
+          status: 'opened',
+          removed: [],
+        });
+        expect(board()).toEqual(['1:a!', '2:b*!']);
+        expect(tabs.focusedId()).toBe(2);
+        expect(shape()).toBe('row#3[1,2]');
+        expectSizes(3, [0.7, 0.3]);
+      });
+
+      it('opens beside the given group and pins with pin', () => {
+        openPinned('a');
+        tabs.openToSide('b', { dir: 'row' });
+        tabs.openToSide('c', { groupId: 1, dir: 'column', pin: true });
+        expect(board()).toEqual(['1:a!', '4:c!', '2:b*!']);
+        expect(shape()).toBe('row#3[column#5[1,4],2]');
+        expect(tabs.focusedId()).toBe(4);
+      });
+
+      it('opens in the only group while it is empty', () => {
+        expect(tabs.openToSide('a', { dir: 'row' }).status).toBe('opened');
+        expect(board()).toEqual(['1:a*!']);
+        expect(shape()).toBe('1');
+        tabs.openToSide('b', { dir: 'row' });
+        expect(shape()).toBe('row#3[1,2]');
+      });
+
+      it('only activates an id that is open', () => {
+        openPinned('a', 'b');
+        tabs.openToSide('c', { dir: 'row' });
+        const layout = tabs.layout();
+        expect(tabs.openToSide('a', { dir: 'column' })).toEqual({
+          status: 'activated',
+          removed: [],
+        });
+        expect(tabs.layout()).toBe(layout);
+        expect(tabs.focusedId()).toBe(1);
+        expect(tabs.activeId()).toBe('a');
+      });
+
+      it('beside an unknown group is rejected and changes nothing, nor the next id', () => {
+        openPinned('a');
+        const before = snapshot();
+        expect(tabs.openToSide('b', { groupId: 9, dir: 'row' })).toEqual({
+          status: 'rejected',
+          removed: [],
+        });
+        expectUnchanged(before);
+        tabs.openToSide('b', { dir: 'row' });
+        expect(shape()).toBe('row#3[1,2]');
+      });
+    });
+
+    describe('open with a group id', () => {
+      it('opens a new id in that group and focuses it', () => {
+        openPinned('a', 'b');
+        tabs.split('b', 'row');
+        expect(tabs.open('c', { groupId: 1 }).status).toBe('opened');
+        expect(board()).toEqual(['1:a,c*!', '2:b!']);
+        expect(tabs.focusedId()).toBe(1);
+      });
+
+      it('rejects a new id for an unknown group and changes nothing', () => {
+        openPinned('a');
+        const before = snapshot();
+        expect(tabs.open('c', { groupId: 9 })).toEqual({ status: 'rejected', removed: [] });
+        expectUnchanged(before);
+      });
+    });
+
+    describe('moveToGroup', () => {
+      beforeEach(() => {
+        openPinned('a', 'b', 'c');
+        tabs.split('c', 'row');
+        tabs.activate('a');
+      });
+
+      it('inserts the tab at the index, pins and activates it and focuses the target', () => {
+        expect(tabs.moveToGroup('a', 2, 0)).toBe(true);
+        expect(board()).toEqual(['1:b!', '2:a!,c']);
+        expect(tabs.focusedId()).toBe(2);
+      });
+
+      it('appends without an index or beyond the end, and inserts first below 0', () => {
+        tabs.open('p', { groupId: 1 });
+        tabs.moveToGroup('p', 2);
+        expect(board()).toEqual(['1:a,b!', '2:c,p!']);
+        tabs.moveToGroup('b', 2, 99);
+        tabs.moveToGroup('a', 2, -3);
+        expect(board()).toEqual(['2:a!,c,p,b']);
+      });
+
+      it('removes the group it took the last tab from', () => {
+        tabs.moveToGroup('c', 1, 1);
+        expect(board()).toEqual(['1:a,c!,b']);
+        expect(shape()).toBe('1');
+        expect(tabs.focusedId()).toBe(1);
+      });
+
+      it('into the own group, an unknown group, or of a tab that is not open changes nothing', () => {
+        const before = snapshot();
+        expect(tabs.moveToGroup('a', 1)).toBe(false);
+        expect(tabs.moveToGroup('a', 9)).toBe(false);
+        expect(tabs.moveToGroup('x', 2)).toBe(false);
+        expectUnchanged(before);
+      });
+    });
+
+    describe('removal of an empty group', () => {
+      beforeEach(() => {
+        openPinned('a', 'b', 'c');
+        tabs.split('b', 'row');
+        tabs.activate('c');
+        tabs.split('c', 'row');
+      });
+
+      it('gives the share to the neighbours and focuses the next group in reading order', () => {
+        expect(shape()).toBe('row#3[1,4,2]');
+        expect(tabs.close('c')).toEqual(['c']);
+        expect(shape()).toBe('row#3[1,2]');
+        expectSizes(3, [1 / 3, 2 / 3]);
+        expect(tabs.focusedId()).toBe(2);
+      });
+
+      it('focuses the previous group when it was the last, and collapses a split with one child', () => {
+        tabs.close('b');
+        expect(tabs.focusedId()).toBe(4);
+        expect(shape()).toBe('row#3[1,4]');
+        tabs.close('c');
+        expect(tabs.focusedId()).toBe(1);
+        expect(tabs.layout()).toEqual({ kind: 'group', id: 1 });
+        expect(board()).toEqual(['1:a!']);
+      });
+
+      it('keeps the focus when the group was not focused', () => {
+        tabs.close('b');
+        expect(tabs.focusedId()).toBe(4);
+      });
+
+      it('collapses a nested split', () => {
+        tabs.open('x', { groupId: 1, pin: true });
+        tabs.split('x', 'column');
+        expect(shape()).toBe('row#3[column#6[1,5],4,2]');
+        tabs.close('x');
+        expect(shape()).toBe('row#3[1,4,2]');
+        expect(tabs.focusedId()).toBe(4);
+      });
+
+      it('also after closeAll of the group, closeOthers keeps it, replace by an open id removes it', () => {
+        expect(tabs.closeAll(4)).toEqual(['c']);
+        expect(shape()).toBe('row#3[1,2]');
+        tabs.openToSide('d', { groupId: 2, dir: 'row' });
+        expect(tabs.replace('d', 'a')).toEqual(['d']);
+        expect(shape()).toBe('row#3[1,2]');
+      });
+
+      it('never reuses an id', () => {
+        tabs.close('c');
+        tabs.close('b');
+        expect(tabs.focusGroup(2)).toBe(false);
+        expect(tabs.setSizes(3, [1, 1])).toBe(false);
+        openPinned('x');
+        expect(tabs.split('x', 'row')).toBe(5);
+        expect(shape()).toBe('row#6[1,5]');
+      });
+    });
+
+    it('keeps the only group when its last tab closes', () => {
+      openPinned('a');
+      tabs.close('a');
+      expect(tabs.groups()).toEqual([{ id: 1, tabs: [], activeId: null }]);
+      expect(tabs.layout()).toEqual({ kind: 'group', id: 1 });
+      expect(tabs.activeId()).toBeNull();
+    });
+
+    it('closeAll without a group id resets to one empty group with a single leaf', () => {
+      openPinned('a', 'b', 'c');
+      tabs.split('b', 'row');
+      tabs.split('c', 'column');
+      expect(tabs.canClose('all')).toBe(true);
+      expect([...tabs.closeAll()].sort()).toEqual(['a', 'b', 'c']);
+      expect(tabs.groups()).toEqual([{ id: 4, tabs: [], activeId: null }]);
+      expect(tabs.layout()).toEqual({ kind: 'group', id: 4 });
+      expect(tabs.focusedId()).toBe(4);
+      expect(tabs.canClose('all')).toBe(false);
+      const before = snapshot();
+      expect(tabs.closeAll()).toEqual([]);
+      expectUnchanged(before);
+    });
+
+    describe('focus', () => {
+      beforeEach(() => {
+        openPinned('a', 'b');
+        tabs.split('b', 'row');
+      });
+
+      it('activate focuses the group of the tab', () => {
+        tabs.activate('a');
+        expect(tabs.focusedId()).toBe(1);
+        expect(tabs.activeId()).toBe('a');
+      });
+
+      it('focusGroup focuses a group and ignores an unknown id', () => {
+        expect(tabs.focusGroup(1)).toBe(true);
+        expect(tabs.focusedId()).toBe(1);
+        expect(tabs.tabs().map((t) => t.id)).toEqual(['a']);
+        const before = snapshot();
+        expect(tabs.focusGroup(1)).toBe(true);
+        expect(tabs.focusGroup(3)).toBe(false);
+        expect(tabs.focusGroup(9)).toBe(false);
+        expectUnchanged(before);
+      });
+    });
+
+    describe('setSizes', () => {
+      beforeEach(() => {
+        openPinned('a', 'b');
+        tabs.split('b', 'row');
+      });
+
+      it('stores the normalised sizes of the split', () => {
+        expect(tabs.setSizes(3, [3, 1])).toBe(true);
+        expectSizes(3, [0.75, 0.25]);
+      });
+
+      it('ignores a list of the wrong length, a bad size, an unknown split or a group id', () => {
+        const before = snapshot();
+        expect(tabs.setSizes(3, [1, 1, 1])).toBe(false);
+        expect(tabs.setSizes(3, [1, Number.NaN])).toBe(false);
+        expect(tabs.setSizes(3, [1, -1])).toBe(false);
+        expect(tabs.setSizes(9, [1, 1])).toBe(false);
+        expect(tabs.setSizes(2, [1, 1])).toBe(false);
+        expectUnchanged(before);
+      });
+    });
+
+    it('changes groups, layout and focus together for every reader of an effect', () => {
+      const seen: string[] = [];
+      TestBed.runInInjectionContext(() =>
+        effect(() => {
+          const groups = tabs.groups().map((g) => g.id);
+          const leaves = hxEditorGroupIds(tabs.layout());
+          const focused = tabs.focusedId();
+          const ok = groups.join() === leaves.join() && groups.includes(focused);
+          seen.push(ok ? 'ok' : `broken ${groups.join()} / ${leaves.join()} / ${focused}`);
+        }),
+      );
+      const steps: (() => unknown)[] = [
+        () => openPinned('a', 'b', 'c'),
+        () => tabs.split('b', 'row'),
+        () => tabs.openToSide('d', { groupId: 1, dir: 'column' }),
+        () => tabs.moveToGroup('c', 2, 0),
+        () => tabs.close('d'),
+        () => tabs.moveToGroup('a', 2),
+        () => tabs.split('a', 'column'),
+        () => tabs.closeAll(),
+      ];
+      for (const step of steps) {
+        step();
+        TestBed.tick();
+        expectInvariants();
+      }
+      expect(seen.length).toBeGreaterThan(1);
+      expect(seen.filter((s) => s !== 'ok')).toEqual([]);
+    });
+
+    it('keeps the layout and the groups in step after any sequence of calls', () => {
+      let seed = 1481;
+      const random = (n: number) => {
+        seed = (seed * 1103515245 + 12345) % 2147483648;
+        return Math.floor(seed / 65536) % n;
+      };
+      let most = 0;
+      const names = ['a', 'b', 'c', 'd', 'e', 'f'];
+      const group = () => tabs.groups()[random(tabs.groups().length)].id + random(2);
+      const name = () => names[random(names.length)];
+      const dir = () => (random(2) === 0 ? 'row' : 'column');
+      const calls: (() => unknown)[] = [
+        () => tabs.open(name(), { pin: random(2) === 0 }),
+        () => tabs.open(name(), { groupId: group() }),
+        () => tabs.openToSide(name(), { groupId: group(), dir: dir(), ratio: random(10) / 10 }),
+        () => tabs.split(name(), dir()),
+        () => tabs.moveToGroup(name(), group(), random(4) - 1),
+        () => tabs.close(name()),
+        () => tabs.closeOthers(name()),
+        () => tabs.closeAll(random(3) === 0 ? undefined : group()),
+        () => tabs.replace(name(), name()),
+        () => tabs.activate(name()),
+        () => tabs.focusGroup(group()),
+        () => tabs.setSizes(random(20), [random(3), random(3) + 1]),
+      ];
+      for (let i = 0; i < 2000; i++) {
+        calls[random(calls.length)]();
+        expectInvariants();
+        most = Math.max(most, tabs.groups().length);
+      }
+      expect(most).toBeGreaterThan(3);
+    });
+  });
+
   describe('with a tab limit', () => {
     beforeEach(() => setup({ tabLimit: 2 }));
 
@@ -362,6 +768,15 @@ describe('HxEditorTabs', () => {
       expect(tabs.open('c')).toEqual({ status: 'opened', removed: ['b'] });
       expect(strip()).toEqual(['a', 'c*']);
       expect(tabs.open('d', { pin: true }).status).toBe('rejected');
+    });
+
+    it('does not move a tab into a full group', () => {
+      openPinned('a', 'b');
+      tabs.split('b', 'row');
+      tabs.open('c', { pin: true });
+      const before = snapshot();
+      expect(tabs.moveToGroup('a', 2)).toBe(false);
+      expectUnchanged(before);
     });
 
     it('still activates an open tab at the limit', () => {
