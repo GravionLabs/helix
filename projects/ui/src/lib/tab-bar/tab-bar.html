@@ -1,4 +1,9 @@
-<hx-tab-scroller class="hx-tab-bar-strip" wheel>
+<hx-tab-scroller
+  class="hx-tab-bar-strip"
+  wheel
+  (pointerenter)="pointerEnter()"
+  (pointerleave)="pointerLeave()"
+>
   <div
     class="hx-tab-bar-tabs"
     role="tablist"

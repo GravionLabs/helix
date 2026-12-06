@@ -73,7 +73,8 @@ When the tabs are wider than the bar, the strip scrolls:
 - buttons at both ends scroll it, only while it overflows: the same scroller and tokens as `hx-tabs` with `scrollable`;
 - the vertical mouse wheel scrolls it sideways;
 - with `allTabsButton`, a button opens an `hx-menu` of every tab (label, with `!` for a tab that needs attention) and activates the chosen one;
-- the active tab is scrolled into view when it changes or the tabs change.
+- the active tab is scrolled into view when `value` changes, when it is rendered again after it was gone, and when it is chosen in the all-tabs menu; a new `tabs` array with the same active tab leaves the scroll position alone;
+- a tab added while another one stays active is scrolled into view at once, or, while the pointer is over the strip, when the pointer leaves it (tabs do not move under a click); a tab removed before that is not revealed, and the tabs of the first render are not "added".
 
 Drag and drop works while the strip is scrolled and between two bars.
 
