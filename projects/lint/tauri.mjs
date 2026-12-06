@@ -79,3 +79,58 @@ export function checkTauriConfig(config) {
   }
   return findings;
 }
+
+const isObject = (value) =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/**
+ * Applies one patch over a target like JSON Merge Patch (RFC 7396): objects merge key by key,
+ * an array or a scalar replaces the value, `null` removes the key. Neither input is changed.
+ */
+function mergePatch(target, patch) {
+  if (!isObject(patch)) return structuredClone(patch);
+  const result = isObject(target) ? structuredClone(target) : {};
+  for (const [key, value] of Object.entries(patch)) {
+    if (value === null) delete result[key];
+    else result[key] = mergePatch(result[key], value);
+  }
+  return result;
+}
+
+/**
+ * Merges the variants over the base in the given order, as `tauri build --config` does.
+ *
+ * @param {unknown} base the parsed `tauri.conf.json`
+ * @param {...unknown} variants the parsed variant files
+ * @returns {unknown} the merged config
+ */
+export function mergeTauriConfig(base, ...variants) {
+  return variants.reduce((merged, variant) => mergePatch(merged, variant), base);
+}
+
+/**
+ * Names the config a finding's value comes from: the last one that sets the key (or removes it,
+ * or replaces a value above it).
+ *
+ * @param {string} key a finding key such as `app.windows[0].minWidth`
+ * @param {unknown[]} configs the parsed files in merge order, base first
+ * @returns {number} the index in `configs`; 0 when no file touches the key
+ */
+export function tauriFindingSource(key, configs) {
+  const path = key.split(/[.[\]]+/).filter(Boolean);
+  for (let i = configs.length - 1; i > 0; i--) {
+    let node = configs[i];
+    let touched = true;
+    for (const segment of path) {
+      if (!isObject(node) && !Array.isArray(node)) break; // a scalar or null replaced it
+      if (!(segment in Object(node))) {
+        touched = false;
+        break;
+      }
+      node = node[segment];
+      if (Array.isArray(node)) break; // an array replaces the base value as a whole
+    }
+    if (touched) return i;
+  }
+  return 0;
+}
