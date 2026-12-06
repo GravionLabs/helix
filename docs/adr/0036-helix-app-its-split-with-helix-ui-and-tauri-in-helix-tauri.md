@@ -100,6 +100,9 @@ every platform. `HelixView` gains platform variants instead of a second registra
 - A new package of this repository, `@gravionlabs/helix-tauri` (`projects/tauri`), implements those interfaces and
   holds `providePlatform()`, `readTauriVersion()` and the IPC bridge. It is the only package that may import
   `@tauri-apps/*`; `lint:no-tauri` checks every other project.
+- helix-tauri also gives an app its version and channel: `provideTauriAppInfo()` provides `HX_APP_INFO` and reads
+  both from Tauri (`readTauriVersion()`, `readTauriIdentifier()`) in an app initializer, so the app does not delay its
+  bootstrap for them. `provideHxAppInfo` of helix-app stays for values known before bootstrap.
 - The Rust crate `tauri-plugin-helix` lives next to it (`projects/tauri/crate`, with a Cargo workspace at the
   repository root). It holds the commands the npm package calls: the settings file, the updater commands and, later,
   logging and tray helpers.
