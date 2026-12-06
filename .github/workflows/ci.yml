@@ -119,6 +119,10 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+
       - name: Create GitHub Release
         uses: GravionLabs/ci/versioning/gh-release@v1
         with:
@@ -126,5 +130,9 @@ jobs:
           tag-prefix: v
           changelog-file: CHANGELOG.md
           cliff-config: cliff.toml
+          # Writes the release version into Cargo.toml and Cargo.lock; the action commits them with the changelog and tags that commit.
+          version-command: node scripts/set-crate-version.mjs
           # Merging the release PR deletes release/next (delete_branch_on_merge); recreated here at the released commit.
           recreate-branch: release/next
+          # The push to the protected main needs a bypass the GITHUB_TOKEN lacks (ruleset main: only the admin role bypasses).
+          token: ${{ secrets.GH_PAT }}
