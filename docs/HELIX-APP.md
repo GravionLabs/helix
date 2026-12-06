@@ -544,6 +544,42 @@ effect(() => {
 
 When such a scheme is left, call `theme.setMode(store.mode())`.
 
+## Storage backends
+
+A storage backend keeps one JSON document (an object) per key. The app injects `HX_STORAGE_BACKEND`: by default `hxLocalStorageBackend()` in the browser and `hxMemoryStorageBackend()` on the server.
+
+```ts
+interface HxStorageBackend {
+  read(key: string): Promise<HxStorageRead>;
+  write(key: string, value: Record<string, unknown>): Promise<void>;
+  watch?(key: string, listener: () => void): () => void;
+}
+
+type HxStorageRead =
+  | { state: 'missing' }
+  | { state: 'ok'; value: Record<string, unknown> }
+  | { state: 'damaged' };
+```
+
+`damaged` means something is stored, but it is no JSON object. `write` rejects when the document cannot be stored. The optional `watch` reports a change made by someone else; the returned function stops it.
+
+| Function                                      | What it does                                                                                                                                                                                                                |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hxLocalStorageBackend({ prefix? })`          | One `localStorage` entry `<prefix><key>` per document; `watch` reports changes of other tabs. With blocked storage `read` gives `missing` and `write` rejects.                                                              |
+| `hxMemoryStorageBackend(initial?)`            | For tests and the server; `initial` are the documents by key. `changeOutside(key, value)` simulates a change by someone else (`null` removes the document), `damage(key)` a damaged document; both report to `watch`.       |
+| `hxStorageWriter(backend, key, { onError? })` | Writes one document, one write at a time. While a write runs, later values replace each other, so only the last is written next. A failed write goes to `onError` (by default to the console) and does not stop later ones. |
+
+```ts
+providers: [
+  { provide: HX_STORAGE_BACKEND, useFactory: () => hxLocalStorageBackend({ prefix: 'my-app.' }) },
+];
+
+const writer = hxStorageWriter(inject(HX_STORAGE_BACKEND), 'layout');
+writer.write({ sidebar: 240 }); // queued; do not change the object afterwards
+writer.pending(); // true while a write is queued or running
+await writer.flush(); // resolves when nothing is queued or running
+```
+
 ## Editor area
 
 The tabs of an editor window, in groups that sit beside or below each other. `HxEditorTabs` is the model (it owns the tabs, the groups and the layout), `hx-editor-area` renders it. The shell has no tab logic: put `hx-editor-area` in its main area. Both are in the main entry.
