@@ -1,8 +1,8 @@
 # Helix Tauri
 
-`@gravionlabs/helix-tauri` holds the Tauri bindings of a Helix app: the platform of the running app, its version and the updater. It is the only library that imports `@tauri-apps/*` (`pnpm lint:no-tauri`). The Rust crate `tauri-plugin-helix` sits next to it in `projects/tauri/crate`. The decision is [ADR 0036](https://github.com/GravionLabs/helix/blob/main/docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md); where the symbols of the former `/tauri` entry went is in the [migration note](MIGRATION-helix-app.md#the-tauri-entry).
+`@gravionlabs/helix-tauri` holds the Tauri bindings of a Helix app: the platform of the running app, its version, the updater and the IPC with the Rust side. It is the only library that imports `@tauri-apps/*` (`pnpm lint:no-tauri`). The Rust crate `tauri-plugin-helix` sits next to it in `projects/tauri/crate`. The decision is [ADR 0036](https://github.com/GravionLabs/helix/blob/main/docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md); where the symbols of the former `/tauri` entry went is in the [migration note](MIGRATION-helix-app.md#the-tauri-entry).
 
-Outside Tauri everything is a no-op, so the same app also runs in a browser.
+Outside Tauri everything but the [IPC](#ipc) is a no-op, so the same app also runs in a browser.
 
 ## Install
 
@@ -27,16 +27,109 @@ Optional, for the updater only: `@tauri-apps/plugin-updater` and `@tauri-apps/pl
 
 ## API
 
-| Export                                           | Purpose                                                                                                           |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `providePlatform()`, `detectHxOs()`              | Set `data-platform` on the root element to `macos`, `windows`, `linux`, `ios`, `android`, or `web` outside Tauri. |
-| `readTauriVersion(fallback)`                     | The version of the running app; `fallback` outside Tauri.                                                         |
-| `provideTauriUpdater()`                          | Let `HxUpdateService` of [helix-app](HELIX-APP.md#update-service-and-app-info) update the app through Tauri.      |
-| `tauriUpdateBackend()`, `defaultUpdateBackend()` | The `HxUpdateBackend` on the Tauri plugins; the one for the current environment.                                  |
-| `isTauri()`                                      | Whether the app runs inside a Tauri webview.                                                                      |
-| `HELIX_TAURI_VERSION`                            | The version of the package.                                                                                       |
+| Export                                             | Purpose                                                                                                           |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `providePlatform()`, `detectHxOs()`                | Set `data-platform` on the root element to `macos`, `windows`, `linux`, `ios`, `android`, or `web` outside Tauri. |
+| `readTauriVersion(fallback)`                       | The version of the running app; `fallback` outside Tauri.                                                         |
+| `provideTauriUpdater()`                            | Let `HxUpdateService` of [helix-app](HELIX-APP.md#update-service-and-app-info) update the app through Tauri.      |
+| `tauriUpdateBackend()`, `defaultUpdateBackend()`   | The `HxUpdateBackend` on the Tauri plugins; the one for the current environment.                                  |
+| `isTauri()`                                        | Whether the app runs inside a Tauri webview.                                                                      |
+| `HX_IPC_INVOKE`, `HX_IPC_LISTEN`, `HX_IPC_CHANNEL` | Call commands, listen to events and open channels, see [IPC](#ipc).                                               |
+| `HxCommandError`, `isHxCommandError()`             | A failed command.                                                                                                 |
+| `HELIX_TAURI_VERSION`                              | The version of the package.                                                                                       |
 
 Without `provideTauriUpdater()` the update service uses `noopUpdateBackend` and never finds an update.
+
+## IPC
+
+Three injection tokens reach the Rust side of the app. They need no provider, and they load `@tauri-apps/api` on the first call.
+
+| Token            | Type          | Purpose                                                                       |
+| ---------------- | ------------- | ----------------------------------------------------------------------------- |
+| `HX_IPC_INVOKE`  | `HxInvokeFn`  | `(command, args?)`: call a command.                                           |
+| `HX_IPC_LISTEN`  | `HxListenFn`  | `(event, handler)`: the handler gets the payload; the result stops listening. |
+| `HX_IPC_CHANNEL` | `HxChannelFn` | `(onMessage)`: an `HxIpcChannel` to pass to a command as an argument.         |
+
+```ts
+@Service()
+export class Downloads {
+  private readonly invoke = inject(HX_IPC_INVOKE);
+  private readonly listen = inject(HX_IPC_LISTEN);
+  private readonly channel = inject(HX_IPC_CHANNEL);
+
+  async download(url: string, onProgress: (percent: number) => void): Promise<string> {
+    const onEvent = await this.channel<number>(onProgress);
+    return this.invoke<string>("download", { url, onEvent });
+  }
+
+  onRemoved(handler: (id: number) => void): Promise<() => void> {
+    return this.listen<number>("download-removed", handler);
+  }
+}
+```
+
+### Errors of a command
+
+`HX_IPC_INVOKE` rejects only with `HxCommandError`, which has `command`, `code`, `message` and `detail`:
+
+| The command fails with       | `code`    | `message`                          | `detail`   |
+| ---------------------------- | --------- | ---------------------------------- | ---------- |
+| `{ code, message, detail? }` | as sent   | as sent                            | as sent    |
+| a string                     | `unknown` | the string                         | none       |
+| anything else                | `unknown` | of the `Error`, else a general one | that value |
+
+```ts
+try {
+  await this.invoke("open_note", { id });
+} catch (error) {
+  if (isHxCommandError(error) && error.code === "not-found") return null;
+  throw error;
+}
+```
+
+Outside Tauri a command also rejects with code `unknown`; `HX_IPC_LISTEN` and `HX_IPC_CHANNEL` reject with the error of `@tauri-apps/api`. Check `isTauri()` first, or provide another implementation.
+
+### Tauri setup
+
+1. Register the commands in `src-tauri/src/lib.rs`. An error that serializes to `{ code, message, detail }` keeps its code:
+
+   ```rust
+   #[derive(serde::Serialize)]
+   struct CommandError {
+       code: &'static str,
+       message: String,
+       detail: Option<serde_json::Value>,
+   }
+
+   #[tauri::command]
+   async fn download(url: String, on_event: tauri::ipc::Channel<u8>) -> Result<String, CommandError> {
+       // …
+   }
+
+   tauri::Builder::default()
+       .invoke_handler(tauri::generate_handler![download])
+   ```
+
+2. Allow events for the window in `src-tauri/capabilities/default.json`; `core:default` contains the permission to listen. The app's own commands and channels need no permission.
+
+   ```json
+   {
+     "identifier": "default",
+     "windows": ["main"],
+     "permissions": ["core:default"]
+   }
+   ```
+
+3. Keep `ipc: http://ipc.localhost` in `connect-src` of the [content security policy](#content-security-policy).
+
+### Tests
+
+Replace a token with `useValue`; Tauri is then never loaded:
+
+```ts
+const invoke = vi.fn<() => Promise<string>>().mockResolvedValue("/tmp/file");
+TestBed.configureTestingModule({ providers: [{ provide: HX_IPC_INVOKE, useValue: invoke }] });
+```
 
 ## Content security policy
 

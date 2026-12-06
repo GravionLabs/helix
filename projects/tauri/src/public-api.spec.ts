@@ -8,8 +8,13 @@ describe('@gravionlabs/helix-tauri', () => {
   it('exports exactly these names', () => {
     expect(Object.keys(api).sort()).toEqual([
       'HELIX_TAURI_VERSION',
+      'HX_IPC_CHANNEL',
+      'HX_IPC_INVOKE',
+      'HX_IPC_LISTEN',
+      'HxCommandError',
       'defaultUpdateBackend',
       'detectHxOs',
+      'isHxCommandError',
       'isTauri',
       'providePlatform',
       'provideTauriUpdater',

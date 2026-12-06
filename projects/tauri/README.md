@@ -1,7 +1,7 @@
 # @gravionlabs/helix-tauri
 
-The Tauri bindings of [`@gravionlabs/helix-app`](../app): the platform of the running app, its version and the
-updater. Outside Tauri everything is a no-op, so the same app also runs in a browser.
+The Tauri bindings of [`@gravionlabs/helix-app`](../app): the platform of the running app, its version, the
+updater and the IPC. Outside Tauri everything but the IPC is a no-op, so the same app also runs in a browser.
 See [ADR 0036](../../docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md).
 
 ```sh
@@ -14,13 +14,15 @@ import { providePlatform, provideTauriUpdater } from '@gravionlabs/helix-tauri';
 bootstrapApplication(App, { providers: [providePlatform(), provideTauriUpdater()] });
 ```
 
-| Export                                           | Purpose                                                                               |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| `providePlatform()`, `detectHxOs()`              | Set `data-platform` on the root element to the operating system, `web` outside Tauri. |
-| `readTauriVersion(fallback)`                     | The version of the running app, `fallback` outside Tauri.                             |
-| `provideTauriUpdater()`                          | Let `HxUpdateService` of helix-app update the app through Tauri.                      |
-| `tauriUpdateBackend()`, `defaultUpdateBackend()` | The update backend on the Tauri plugins; the one for the current environment.         |
-| `isTauri()`                                      | Whether the app runs inside a Tauri webview.                                          |
+| Export                                             | Purpose                                                                               |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `providePlatform()`, `detectHxOs()`                | Set `data-platform` on the root element to the operating system, `web` outside Tauri. |
+| `readTauriVersion(fallback)`                       | The version of the running app, `fallback` outside Tauri.                             |
+| `provideTauriUpdater()`                            | Let `HxUpdateService` of helix-app update the app through Tauri.                      |
+| `tauriUpdateBackend()`, `defaultUpdateBackend()`   | The update backend on the Tauri plugins; the one for the current environment.         |
+| `HX_IPC_INVOKE`, `HX_IPC_LISTEN`, `HX_IPC_CHANNEL` | Call commands, listen to events and open channels.                                    |
+| `HxCommandError`, `isHxCommandError()`             | A failed command.                                                                     |
+| `isTauri()`                                        | Whether the app runs inside a Tauri webview.                                          |
 
 ## Peer dependencies
 
