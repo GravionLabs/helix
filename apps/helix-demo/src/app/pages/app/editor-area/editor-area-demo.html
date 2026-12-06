@@ -1,0 +1,53 @@
+<app-source-tabs library="helix-app" directory="app/editor-area" componentName="editor-area-demo">
+  <h2>Editor area</h2>
+  <p>
+    <code>hx-editor-area</code> of <code>&#64;gravionlabs/helix-app</code> renders the groups of
+    <code>HxEditorTabs</code>. A click on an item opens it as a preview tab that the next click
+    replaces; a double click on the item or on the tab keeps it. The tab menu has
+    <strong>Split Right</strong> and <strong>Split Down</strong>, and tabs move between groups by
+    drag and drop. The page stores <code>HxEditorTabs.state</code> in <code>localStorage</code> and
+    restores it on load.
+  </p>
+
+  <p>
+    <button hx-button type="button" variant="text" class="reset" (click)="reset()">Reset</button>
+  </p>
+
+  <div class="editor-area-demo" style="display: flex; height: 420px; gap: 1rem">
+    <ul class="items" style="width: 12rem; margin: 0; padding: 0; list-style: none">
+      @for (item of items; track item.id) {
+        <li>
+          <button
+            hx-button
+            type="button"
+            variant="text"
+            class="item"
+            (click)="openPreview(item.id)"
+            (dblclick)="openPinned(item.id)"
+          >
+            <i [class]="item.icon"></i> {{ item.id }}
+          </button>
+        </li>
+      }
+    </ul>
+
+    <hx-editor-area
+      style="
+        flex: 1;
+        min-width: 0;
+        border: 1px solid var(--h-content-border-color);
+      "
+      ariaLabel="Editors"
+      [tabItem]="tabItem"
+    >
+      <ng-template hxEditorTab let-id let-group="group">
+        <div class="tab-content" style="padding: 1rem">
+          <strong>{{ id }}</strong> in group {{ group }}
+        </div>
+      </ng-template>
+      <ng-template hxEditorEmpty>
+        <p class="tab-empty" style="padding: 1rem">Open an item from the list.</p>
+      </ng-template>
+    </hx-editor-area>
+  </div>
+</app-source-tabs>

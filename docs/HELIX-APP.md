@@ -140,7 +140,7 @@ The 22 px bottom bar with a start and an end group. Items are projected, not con
 
 ## HxAppShell
 
-The layout: toolbar, activity bar, one sidebar, content, an optional right panel and the status bar. Project each part with a `slot` attribute; unslotted content is the main area and takes the app's tab layout (the shell has no tab logic).
+The layout: toolbar, activity bar, one sidebar, content, an optional right panel and the status bar. Project each part with a `slot` attribute; unslotted content is the main area and takes the app's tab layout (the shell has no tab logic; see [Editor area](#editor-area)).
 
 ```html
 <hx-app-shell #shell [views]="VIEWS" [(sidebarWidth)]="width" [(collapsed)]="collapsed" [(activeId)]="viewId" (sidebarChange)="store($event)">
@@ -543,6 +543,70 @@ effect(() => {
 ```
 
 When such a scheme is left, call `theme.setMode(store.mode())`.
+
+## Editor area
+
+The tabs of an editor window, in groups that sit beside or below each other. `HxEditorTabs` is the model (it owns the tabs, the groups and the layout), `hx-editor-area` renders it. The shell has no tab logic: put `hx-editor-area` in its main area. Both are in the main entry.
+
+### HxEditorTabs
+
+A root service; no tab id is open in two groups. The state is replaced, never changed in place, and a call that changes nothing leaves every signal as it was.
+
+- Signals: `groups` (each `{ id, tabs: { id, pinned }[], activeId }`, in reading order), `focusedId`, `layout` (a tree of splits whose leaves are group ids, each split with `dir` `row` or `column` and `sizes` that sum to 1), `tabs` and `activeId` of the focused group, `openIds`, and `state` (the serialisable state).
+- Open: `open(id, { pin?, groupId? })` opens a preview tab (the next preview open replaces it) or, with `pin`, a permanent one; an open id is only activated. `openToSide(id, { dir, groupId?, ratio?, pin? })` opens in a new group beside another. `pin(id)` keeps a preview tab.
+- Arrange: `activate`, `cycle(delta)`, `move(from, to, groupId?)` within a group, `split(id, dir)` moves a tab into a new group right of or below its own, `moveToGroup(id, groupId, index?)`, `focusGroup`, `setSizes(splitId, sizes)`, `replace(oldId, newId)` for a renamed item.
+- Close: `close`, `closeOthers`, `closeToTheRight`, `closeAll(groupId?)` return the ids they closed, so the app can drop what it keeps per tab; `canClose(scope, id?)` tells whether a command has anything to do. A group that loses its last tab is removed unless it is the only one.
+- `provideHxEditorTabs({ tabLimit })` limits the tabs per group; an open beyond it returns `status: 'rejected'`.
+- `snapshot()` is the state as plain JSON; `restore(raw, { keep? })` replaces the state with a stored one and returns `false`, changing nothing, when the value is not usable. `keep(id)` drops the tabs the app no longer knows. Stored state is read defensively (`parseHxEditorState`): another `version`, a tab in two places or sizes that do not sum to 1 give `false`.
+
+```ts
+const tabs = inject(HxEditorTabs);
+
+// restore on start, before the first render
+tabs.restore(JSON.parse(localStorage.getItem("editors") ?? "null"), {
+  keep: (id) => files.exists(id),
+});
+// store after every change: `state` has a new value only when something changed
+effect(() => localStorage.setItem("editors", JSON.stringify(tabs.state())));
+```
+
+### hx-editor-area
+
+Renders the layout of `HxEditorTabs`: a split lays its children out in a row or a column by their shares with an `hx-splitter` between neighbours, a group is an `hx-tab-bar` with the content of its active tab below. A click, close, double click (pin), reorder, drop from another group, focus and resize go to `HxEditorTabs`.
+
+- Inputs: `tabItem` (a function from the tab id to `label`, `icon` and the marks of `HxTabBarItem`; the id is the label without it), `menu` (the app's own entries of the tab context menu, `HxTabBarMenuItem[]`, shown after the built-in ones), `menuLabels` (replaces the text of any built-in entry, e.g. for a translation), `builtInMenu` (default `true`; `false` leaves only the app's entries), `ariaLabel`.
+- Built-in menu: Close, Close Others, Close to the Right, Close All, Keep Open (preview tabs), Split Right and Split Down. The area runs them on `HxEditorTabs` itself and does not report them. An app entry with the same `action` as a built-in one (`hx-editor-area:close`, `hx-editor-area:close-others`, `hx-editor-area:close-to-the-right`, `hx-editor-area:close-all`, `hx-editor-area:keep-open`, `hx-editor-area:split-right`, `hx-editor-area:split-down`) replaces it and is reported instead.
+- Output: `menuAction` emits `{ id, action }` for a chosen entry of the app's own `menu`; the app runs it.
+- Templates: `<ng-template hxEditorTab let-id let-group="group">` is the content of the active tab of each group; `<ng-template hxEditorEmpty>` is what a group without tabs shows.
+- Only the active tab of a group is rendered, and two areas on one page do not accept each other's tabs.
+
+```html
+<hx-editor-area [tabItem]="item" [menu]="menu" (menuAction)="run($event)">
+  <ng-template hxEditorTab let-id><app-file [path]="id" /></ng-template>
+  <ng-template hxEditorEmpty>Open a file</ng-template>
+</hx-editor-area>
+```
+
+### What the app still does
+
+- The content of a tab and the data per tab (text, scroll position, undo history). Drop it for the ids the close methods return.
+- The prompt for unsaved changes: ask before `close*` and mark the tab with `modified` in `tabItem`.
+- Its own menu entries and their commands (`menu`, `menuAction`), and the shortcuts that run the model methods. The built-in entries need nothing.
+
+### What it replaces in the apps
+
+| App        | Replaced by the editor area                                                                 |
+| ---------- | ------------------------------------------------------------------------------------------- |
+| poimen     | `helix-candidates/tab-bar` and `split-pane`, `core/editor-tabs.ts`, `core/editor-layout.ts` |
+| nixe       | `tabs.service.ts` (the model part: open, preview, pin, order, close) and `tabs/layout.ts`   |
+| mcp-studio | `WorkspaceTabsService`                                                                      |
+
+The gaps found in the comparison with poimen's candidates (as of 2026-12-06) are closed in `hx-tab-bar` (T1 to T6) or stay out of scope:
+
+- `hx-tab-bar` has what the poimen tab bar has (preview and pinned tabs, drag between bars, menu, scroll buttons, all-tabs menu, middle click, keys), and `modified`, `missing`, Home/End, Ctrl+W, the menu key and focus on the neighbour after a close besides.
+- Closed in `hx-tab-bar`: T1 `icon` and T2 `note` on `HxTabBarItem` (#1475); T3 an unread tab is named in its accessible name (#1475); T4 the all-tabs menu marks the active and the unread tab (#1476); T5 the strip shares its width before it scrolls (#1477); T6 the scroll position is kept on a change of `tabs` and background tabs are revealed (#1478).
+- Still out of scope: the tooltip only when the label is truncated (`hx-tab-bar` uses a native `title`) and a menu entry disabled with a reason.
+- Splits: poimen's `app-split-pane` (N panes, fractions) is closed by the editor area, which renders the split tree and converts the share to px with the measured extent. `hx-splitter` is unchanged, so its keyboard step is `step` px (4 times with Shift) instead of 2 % and 10 %, `aria-valuenow` is in px, and the grip is the one of ADR 0035.
 
 ## The tauri entry
 
