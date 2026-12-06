@@ -2,7 +2,7 @@
 
 The lint preset enforces the part of the [UX rules](styleguide/ux-rules.md) a linter can check: colors and font sizes come from
 the tokens, app styles do not select a raw control by its type, and a raw control in a template needs its Helix
-directive or component. It is a Stylelint config and an ESLint flat config ([ADR 0009](adr/0009-type-scale-spacing-form-field-list-row-and-lint-preset.md)). Helix lints
+directive or component. It is a Stylelint config and an ESLint flat config, and a command that checks a Tauri config ([ADR 0009](adr/0009-type-scale-spacing-form-field-list-row-and-lint-preset.md)). Helix lints
 itself with it.
 
 ## Install
@@ -22,6 +22,8 @@ The package has no root entry: import one of its two subpaths.
 | `plugin`                            | Named export of `/eslint`: the ESLint plugin with the `helix/*` rules       |
 | `helixAllow`                        | Named export of `/stylelint` and of `/eslint`: the allowlist helper of each |
 | `helix/no-raw-control`              | The template rule                                                           |
+| `@gravionlabs/helix-lint/tauri`     | Named export `checkTauriConfig`: the Tauri config check                     |
+| `helix-lint`                        | The bin: `helix-lint tauri` checks a Tauri config                           |
 
 ## Commands
 
@@ -145,6 +147,42 @@ export default defineConfig(
   }),
 );
 ```
+
+## Tauri config
+
+`helix-lint tauri` checks the Tauri settings that a Helix app needs: the [content security policy](HELIX-APP.md#tauri-content-security-policy)
+and the [window size](HELIX-APP.md#window-size). It runs without `eslint` and `stylelint`, which it does not need.
+
+```sh
+helix-lint tauri src-tauri/tauri.conf.json
+helix-lint tauri src-tauri/tauri.conf.json src-tauri/tauri.release.conf.json
+helix-lint tauri --allow tauri/window-min-size="Popup window, smaller than the shell" src-tauri/tauri.conf.json
+```
+
+Without a file it reads `src-tauri/tauri.conf.json`. The rules:
+
+| Rule                    | Reads                                                                   | Result                                                     |
+| ----------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `tauri/csp`             | `app.security.csp`, `app.security.devCsp`                               | each one is set (not `null`, not missing)                  |
+| `tauri/style-src`       | `app.security.dangerousDisableAssetCspModification`                     | a list that holds `"style-src"`                            |
+| `tauri/window-min-size` | `minWidth` and `minHeight` of the main window (`label` `main`, or none) | at least 720 and 480 (`HX_WINDOW_MIN_WIDTH` and `…HEIGHT`) |
+
+Each file after the first is a variant, merged over the base in the order given, as `tauri build --config` merges
+it: objects key by key, arrays and scalars replace, `null` removes a key. A finding names the last file that sets its
+key, so a variant that removes the policy is named, and a finding of the base stays on the base file.
+
+`--allow <rule>=<reason>` turns off one rule. The reason is required, not empty, and printed on stdout with the rule, so
+the exception shows in the log. Repeat the flag for more rules. An unknown rule or a missing reason is a usage error.
+
+| Exit code | Meaning                                                                                    |
+| --------- | ------------------------------------------------------------------------------------------ |
+| `0`       | no finding                                                                                 |
+| `1`       | findings: one line per finding on stderr, `file: rule: key: message`                       |
+| `2`       | usage error, a file that is missing or not valid JSON, an unknown command, a bad `--allow` |
+
+The check is a function too, for a test or a script: `checkTauriConfig(config, { allow })` of
+`@gravionlabs/helix-lint/tauri` returns the findings as `{ rule, key, message }`. An app adds the command to its `lint`
+script, so CI runs it with the other checks.
 
 ## Adopting the preset in an app
 

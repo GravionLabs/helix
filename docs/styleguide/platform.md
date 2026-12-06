@@ -20,7 +20,7 @@ A Tauri app sets `minWidth` and `minHeight` of its main window to at least `HX_W
 own region.
 
 The constants (720 and 480 CSS px) are exports of `@gravionlabs/helix-app`; the `tauri.conf.json` snippet is in
-[Helix App](../HELIX-APP.md#window-size).
+[Helix App](../HELIX-APP.md#window-size). `helix-lint tauri` checks both values; see [Tauri config](../LINT.md#tauri-config).
 
 ## Ctrl and Cmd
 

@@ -51,9 +51,19 @@ A Tauri app on Helix needs this `app.security` block in `src-tauri/tauri.conf.js
     "font-src": "'self' data:",
     "connect-src": "ipc: http://ipc.localhost"
   },
+  "devCsp": {
+    "default-src": "'self'",
+    "script-src": "'self'",
+    "style-src": "'self' 'unsafe-inline'",
+    "img-src": "'self' data:",
+    "font-src": "'self' data:",
+    "connect-src": "ipc: http://ipc.localhost ws://localhost:1420"
+  },
   "dangerousDisableAssetCspModification": ["style-src"]
 }
 ```
+
+`helix-lint tauri` checks both policies and the `dangerousDisableAssetCspModification` setting; see [Tauri config](LINT.md#tauri-config).
 
 **Why:** when Tauri serves the bundled assets it adds hashes and nonces to `script-src` and `style-src`, for example for the critical CSS Angular inlines into `index.html`. Once a directive carries a hash or a nonce, browsers ignore `'unsafe-inline'` in it. Every `<style>` element inserted at runtime is then blocked: the Angular component styles and the CSS that the AG Grid Theming API (`helixGridTheme` of `@gravionlabs/helix-ag-grid`) injects. Turning the rewriting off for `style-src` only keeps the automatic hashes of `script-src`, so inline scripts stay blocked. Tauri only rewrites `style-src` when `index.html` holds a `<style>` element, so an app that builds with `"inlineCritical": false` works without the setting by accident; set it anyway, the next inline style breaks the app.
 
@@ -77,7 +87,7 @@ A Tauri app on Helix needs this `app.security` block in `src-tauri/tauri.conf.js
 }
 ```
 
-The rule for apps is in the [style guide](styleguide/platform.md#window-size).
+The rule for apps is in the [style guide](styleguide/platform.md#window-size). `helix-lint tauri` checks the values; see [Tauri config](LINT.md#tauri-config).
 
 ## HxActivityBar
 
