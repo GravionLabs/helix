@@ -3150,6 +3150,8 @@ dependencies = [
 name = "tauri-plugin-helix"
 version = "0.0.0"
 dependencies = [
+ "serde",
+ "serde_json",
  "tauri",
  "tauri-plugin",
 ]

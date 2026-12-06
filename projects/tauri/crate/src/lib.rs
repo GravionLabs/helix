@@ -1,5 +1,9 @@
 //! Tauri 2 plugin of Helix. This skeleton has no commands yet.
 
+mod error;
+
+pub use error::{CommandError, CommandResult};
+
 use tauri::{
     plugin::{Builder, TauriPlugin},
     Runtime,

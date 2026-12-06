@@ -91,18 +91,16 @@ Outside Tauri a command also rejects with code `unknown`; `HX_IPC_LISTEN` and `H
 
 ### Tauri setup
 
-1. Register the commands in `src-tauri/src/lib.rs`. An error that serializes to `{ code, message, detail }` keeps its code:
+1. Register the commands in `src-tauri/src/lib.rs`. Return `CommandResult<T>` of the [crate](#the-crate-tauri-plugin-helix); its `CommandError` serialises to `{ code, message, detail }` and keeps its code:
 
    ```rust
-   #[derive(serde::Serialize)]
-   struct CommandError {
-       code: &'static str,
-       message: String,
-       detail: Option<serde_json::Value>,
-   }
+   use tauri_plugin_helix::{CommandError, CommandResult};
 
    #[tauri::command]
-   async fn download(url: String, on_event: tauri::ipc::Channel<u8>) -> Result<String, CommandError> {
+   async fn download(url: String, on_event: tauri::ipc::Channel<u8>) -> CommandResult<String> {
+       if url.is_empty() {
+           return Err(CommandError::new("invalid-url", "the url is empty"));
+       }
        // …
    }
 
@@ -153,3 +151,27 @@ tauri::Builder::default()
 ```
 
 The plugin has no commands yet.
+
+### `CommandError`
+
+`CommandError { code, message, detail }` is the error a command returns, and `CommandResult<T>` is `Result<T, CommandError>`. `CommandError::new(code, message)` has no detail (serialised as `null`); `.with_detail(value)` adds a `serde_json::Value`. `Display` prints the message. It arrives in the webview as `HxCommandError`:
+
+```rust
+use tauri_plugin_helix::{CommandError, CommandResult};
+
+#[tauri::command]
+fn open_note(id: u32) -> CommandResult<String> {
+    notes::find(id).ok_or_else(|| {
+        CommandError::new("not-found", "no such note").with_detail(serde_json::json!({ "id": id }))
+    })
+}
+```
+
+```ts
+try {
+  await this.invoke<string>("open_note", { id });
+} catch (error) {
+  if (isHxCommandError(error) && error.code === "not-found") return null; // error.detail is { id }
+  throw error;
+}
+```
