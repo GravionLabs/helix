@@ -120,6 +120,7 @@ describe('helix-ui styles', () => {
     ['icon-field', 'icon-field/icon-field.ts'],
     ['list', 'list/list.ts'],
     ['listbox', 'listbox/listbox.ts'],
+    ['quick-pick', 'quick-pick/quick-pick.ts'],
     ['menu', 'menu/menu.ts'],
     ['menu', 'menu/menu-panel.ts'],
     ['menubar', 'menubar/menubar.ts'],
