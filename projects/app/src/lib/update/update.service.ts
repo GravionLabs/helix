@@ -1,6 +1,6 @@
 import { computed, Injectable, InjectionToken, inject, signal } from '@angular/core';
-import { HX_APP_INFO } from './app-info';
-import { defaultUpdateBackend, type HxUpdateBackend, type HxUpdateInfo } from './update-backend';
+import { HX_APP_INFO } from '../app-info';
+import { type HxUpdateBackend, type HxUpdateInfo, noopUpdateBackend } from './update-backend';
 
 /** The step that failed. */
 export type HxUpdateStep = 'check' | 'install' | 'relaunch';
@@ -18,9 +18,9 @@ export type HxUpdateState =
     }
   | { readonly status: 'error'; readonly step: HxUpdateStep; readonly message: string };
 
-/** The backend of the update service; override it in tests. */
+/** The backend of the update service; without a provider it is `noopUpdateBackend`, which never finds an update. */
 export const HX_UPDATE_BACKEND = new InjectionToken<HxUpdateBackend>('HX_UPDATE_BACKEND', {
-  factory: () => defaultUpdateBackend(),
+  factory: () => noopUpdateBackend,
 });
 
 /**

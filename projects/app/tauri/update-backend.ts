@@ -1,32 +1,5 @@
-/** What the updater found: a newer version. */
-export interface HxUpdateInfo {
-  readonly version: string;
-  readonly notes: string | null;
-  readonly date: string | null;
-}
-
-/**
- * The plugin calls behind an interface, so tests and web builds need no Tauri. The Tauri implementation
- * is `tauriUpdateBackend()`; outside Tauri the service uses `noopUpdateBackend`.
- */
-export interface HxUpdateBackend {
-  /** `null` when the app is current. */
-  check(): Promise<HxUpdateInfo | null>;
-  /**
-   * Download and install the update found by the last `check()`. `onProgress` gets the percent (0 to 100)
-   * while it downloads, or `null` when the size is unknown.
-   */
-  install(onProgress?: (percent: number | null) => void): Promise<void>;
-  /** Restart into the new version. */
-  relaunch(): Promise<void>;
-}
-
-/** The backend of a web build: never finds an update, never throws. */
-export const noopUpdateBackend: HxUpdateBackend = {
-  check: () => Promise.resolve(null),
-  install: () => Promise.resolve(),
-  relaunch: () => Promise.resolve(),
-};
+import { type EnvironmentProviders, makeEnvironmentProviders } from '@angular/core';
+import { HX_UPDATE_BACKEND, type HxUpdateBackend, noopUpdateBackend } from '@gravionlabs/helix-app';
 
 /** True inside a Tauri webview. */
 export function isTauri(): boolean {
@@ -82,4 +55,14 @@ export function tauriUpdateBackend(): HxUpdateBackend {
 /** The backend for the current environment. */
 export function defaultUpdateBackend(): HxUpdateBackend {
   return isTauri() ? tauriUpdateBackend() : noopUpdateBackend;
+}
+
+/**
+ * Let `HxUpdateService` update the app through Tauri; outside Tauri it stays a no-op. Without this provider
+ * no update is ever found.
+ */
+export function provideTauriUpdater(): EnvironmentProviders {
+  return makeEnvironmentProviders([
+    { provide: HX_UPDATE_BACKEND, useFactory: defaultUpdateBackend },
+  ]);
 }

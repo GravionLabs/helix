@@ -9,20 +9,11 @@ describe('@gravionlabs/helix-app/tauri', () => {
   it('exports exactly these names', () => {
     expect(Object.keys(api).sort()).toEqual([
       'HELIX_DESKTOP_TAURI',
-      'HX_APP_INFO',
-      'HX_UPDATE_BACKEND',
-      'HX_UPDATE_BEFORE_INSTALL',
-      'HX_UPDATE_CURRENT_MS',
-      'HxStatusAppVersion',
-      'HxStatusUpdate',
-      'HxUpdateService',
-      'channelOfVersion',
       'defaultUpdateBackend',
       'detectHxOs',
       'isTauri',
-      'noopUpdateBackend',
-      'provideHxAppInfo',
       'providePlatform',
+      'provideTauriUpdater',
       'readTauriVersion',
       'tauriUpdateBackend',
     ]);
