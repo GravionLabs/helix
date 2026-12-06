@@ -242,6 +242,43 @@ hxViewsFor(views); // no terminal on ios, android and web
 </hx-view-outlet>
 ```
 
+## Commands
+
+`HxCommandRegistry` (root service) holds the commands of the app: an app registers a command once, and the palette, shortcuts, the native menu and buttons run it by id.
+
+```ts
+interface HxCommand {
+  id: string;
+  title: string;
+  group?: string; // heading in the palette
+  icon?: string; // CSS classes
+  detail?: string; // a second, muted text
+  enabled?: () => boolean; // absent: always
+  run: () => unknown;
+}
+```
+
+```ts
+const commands = inject(HxCommandRegistry);
+
+const unregister = commands.register({
+  id: "file.save",
+  title: "Save",
+  group: "File",
+  icon: "ti ti-device-floppy",
+  enabled: () => editor.dirty(),
+  run: () => editor.save(),
+});
+
+commands.execute("file.save"); // false while nothing is dirty
+```
+
+- `register(command)` replaces a command with the same id in its place and returns a function that removes it. That function does nothing when another command has taken the id since.
+- `commands()` is a signal of all commands in registration order. `available()` holds those whose `enabled` returns `true`; signals read in `enabled` are tracked, so it updates when they change.
+- `get(id)` returns the command or `undefined`; `isEnabled(id)` is `false` for an unknown id.
+- `execute(id)` runs the command and returns `true`. For an unknown id or a false condition it returns `false` and does not run it.
+- `execute` never throws and never waits: what `run` throws, and what a promise returned by `run` rejects with, goes to Angular's `ErrorHandler` once. The command stays registered and can run again.
+
 ## Settings
 
 The settings view ([ADR 0036](https://github.com/GravionLabs/helix/blob/main/docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md)): the model, `HxSettingsRegistry`, the search and the view `HxSettingsView`.
