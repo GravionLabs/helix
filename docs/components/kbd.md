@@ -4,8 +4,7 @@
 `hxTooltipShortcut`, in tooltips, so every shortcut of an app looks the same.
 
 ```html
-<hx-kbd [keys]="['Ctrl', 'Shift', 'P']" />
-<hx-kbd [keys]="['⌘', 'K']" size="sm" separator="none" />
+<hx-kbd [keys]="['Ctrl', 'Shift', 'P']" /> <hx-kbd [keys]="['⌘', 'K']" size="sm" separator="none" />
 ```
 
 | Input       | Type            | Default                            | Description                                            |
@@ -35,8 +34,7 @@ protected onKeydown(event: KeyboardEvent): void {
 ```
 
 ```html
-<button hx-button hx-tooltip="Search" [hxTooltipShortcut]="search.keys" [attr.aria-keyshortcuts]="search.aria">…</button>
-<hx-kbd [keys]="search.keys" />
+<button hx-button hx-tooltip="Search" [hxTooltipShortcut]="search.keys" [attr.aria-keyshortcuts]="search.aria">…</button> <hx-kbd [keys]="search.keys" />
 ```
 
 | `HxShortcut`     | On Apple     | Elsewhere       | Use                                              |
@@ -49,6 +47,27 @@ protected onKeydown(event: KeyboardEvent): void {
   `providePlatform()` of helix-app) is `macos` or `ios`; without it, or with `web`, that the browser names a Mac,
   iPhone or iPad. `hx-kbd` picks its default separator the same way.
 - The platform is read when `hxShortcut` is called: call it in a component, not at the top of a module.
+
+### Binding from a key event
+
+Three pure functions for a shortcut editor or a command registry. The platform is that of `isApplePlatform()`, so
+`data-platform` decides, not `navigator.platform`.
+
+- `hxBindingFromEvent(event)` is the `hxShortcut` spec of a key event, for example `Mod+Shift+K`, or `null` while only
+  modifiers are held or during an IME composition. Command on Apple and Control elsewhere is `Mod`; Control on Apple
+  is `Ctrl`, the Meta key elsewhere is `Meta`. The order is `Mod`, `Ctrl`, `Alt`, `Shift`, `Meta`. A letter or digit
+  comes from the physical key when Alt or Shift changed `event.key`. `hxShortcut(binding).matches(event)` is true
+  for every binding returned.
+- `hxCanonicalBinding(spec)` is one spelling of a binding, to compare two: `shift+mod+k` and `Mod+Shift+K` are equal;
+  `Ctrl+K` and `Mod+K` are equal only where Control is the main modifier. An empty spec gives `''`.
+- `hxIsBindingAllowed(spec)` is true for a binding with Ctrl, Alt or Meta/Command (`Mod` counts) or a function key,
+  false for `K` and `Shift+K`: a shortcut that does not eat typed text.
+
+```ts
+const binding = hxBindingFromEvent(event);
+if (binding && hxIsBindingAllowed(binding)) this.save(hxCanonicalBinding(binding));
+```
+
 - The modifiers are listed as `⌃ ⌥ ⇧ ⌘` on Apple and `Ctrl`, `Alt`, `Shift`, `Meta` elsewhere, then the key.
 - `matches` is exact: an extra or a missing modifier is no match. An event of an IME composition never matches.
 - Where Option, or Shift on a digit, types another character, the physical key of the letter or digit counts.
