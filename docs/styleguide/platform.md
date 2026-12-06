@@ -7,7 +7,7 @@ platform switch is that of [Helix App](../HELIX-APP.md) ([ADR 0036](../adr/0036-
 
 ## Platform switch
 
-- A Tauri app on `@gravionlabs/helix-app` has `providePlatform()` of `@gravionlabs/helix-app/tauri` in its
+- A Tauri app on `@gravionlabs/helix-app` and `@gravionlabs/helix-tauri` has `providePlatform()` of `@gravionlabs/helix-tauri` in its
   bootstrap providers. It sets `data-platform` to `macos`, `windows`, `linux`, `ios`, `android` or `web`.
 - TypeScript branches on the platform with `getHxPlatform()`, CSS with `:root[data-platform='…']`. The app reads no
   `navigator.userAgent` or `navigator.platform` for this.

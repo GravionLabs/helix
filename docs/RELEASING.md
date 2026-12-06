@@ -1,6 +1,6 @@
 # Releasing
 
-`CI / Publish` (`.github/workflows/ci.yml`) runs on every push to `main` and publishes seven packages
+`CI / Publish` (`.github/workflows/ci.yml`) runs on every push to `main` and publishes eight packages
 with `scripts/publish-packages.mjs`:
 
 | Directory | Package                      |
@@ -12,6 +12,7 @@ with `scripts/publish-packages.mjs`:
 | `app`     | `@gravionlabs/helix-app`     |
 | `code`    | `@gravionlabs/helix-code`    |
 | `lint`    | `@gravionlabs/helix-lint`    |
+| `tauri`   | `@gravionlabs/helix-tauri`   |
 
 A manual run of the workflow with `force-publish` publishes too. A package whose version is already on npm
 is skipped, so a run that failed half-way is repaired by re-running the job: the rest is published and the
@@ -29,7 +30,7 @@ node scripts/set-crate-version.mjs 22.4.0   # or VERSION=22.4.0 node scripts/set
 
 The script changes exactly `Cargo.toml` and `Cargo.lock`, writes a pre-release (`22.4.0-rc.1`) unchanged, changes nothing when run twice, and exits non-zero without writing for a value that is not a semantic version. It fits the `version-command` of `GravionLabs/ci/versioning/gh-release`, which passes `VERSION`.
 
-The crate is not on crates.io. An app uses it as a Git dependency by tag:
+The crate is not published to a registry (not on crates.io). An app uses it as a Git dependency by tag:
 
 ```toml
 tauri-plugin-helix = { git = "https://github.com/GravionLabs/helix", tag = "v22.4.0" }

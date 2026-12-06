@@ -9,35 +9,34 @@ pnpm add @gravionlabs/helix-app
 
 ## Components
 
-| Selector                | Component            | Entry    | What it is                                                      |
-| ----------------------- | -------------------- | -------- | --------------------------------------------------------------- |
-| `hx-app-shell`          | `HxAppShell`         | /frame   | desktop layout: toolbar, activity bar, sidebar, content, panels |
-| `hx-app-toolbar`        | `HxAppToolbar`       | /frame   | top bar that drags a Tauri window                               |
-| `hx-activity-bar`       | `HxActivityBar`      | /frame   | icon rail that selects the sidebar view and holds actions       |
-| `hx-status-bar`         | `HxStatusBar`        | /frame   | bottom bar with a start and an end group                        |
-| `hx-status-item`        | `HxStatusItem`       | /frame   | text or button item of the status bar, with an optional popover |
-| `hx-status-version`     | `HxStatusVersion`    | /frame   | version with an optional channel badge                          |
-| `hx-status-zoom`        | `HxStatusZoom`       | /frame   | zoom control                                                    |
-| `hx-mobile-shell`       | `HxMobileShell`      | /frame   | phone layout: top bar, content, bottom bar and a drawer         |
-| `hx-bottom-bar`         | `HxBottomBar`        | /frame   | bottom navigation of the phone layout                           |
-| `hx-view-outlet`        | `HxViewOutlet`       | main     | renders the content of the active view for the platform         |
-| `hx-settings-view`      | `HxSettingsView`     | main     | tree of settings pages with a search                            |
-| `hx-status-update`      | `HxStatusUpdate`     | `/tauri` | update state as a status item                                   |
-| `hx-status-app-version` | `HxStatusAppVersion` | `/tauri` | version and channel of the running app                          |
+| Selector                | Component            | Entry  | What it is                                                      |
+| ----------------------- | -------------------- | ------ | --------------------------------------------------------------- |
+| `hx-app-shell`          | `HxAppShell`         | /frame | desktop layout: toolbar, activity bar, sidebar, content, panels |
+| `hx-app-toolbar`        | `HxAppToolbar`       | /frame | top bar that drags a Tauri window                               |
+| `hx-activity-bar`       | `HxActivityBar`      | /frame | icon rail that selects the sidebar view and holds actions       |
+| `hx-status-bar`         | `HxStatusBar`        | /frame | bottom bar with a start and an end group                        |
+| `hx-status-item`        | `HxStatusItem`       | /frame | text or button item of the status bar, with an optional popover |
+| `hx-status-version`     | `HxStatusVersion`    | /frame | version with an optional channel badge                          |
+| `hx-status-zoom`        | `HxStatusZoom`       | /frame | zoom control                                                    |
+| `hx-mobile-shell`       | `HxMobileShell`      | /frame | phone layout: top bar, content, bottom bar and a drawer         |
+| `hx-bottom-bar`         | `HxBottomBar`        | /frame | bottom navigation of the phone layout                           |
+| `hx-view-outlet`        | `HxViewOutlet`       | main   | renders the content of the active view for the platform         |
+| `hx-settings-view`      | `HxSettingsView`     | main   | tree of settings pages with a search                            |
+| `hx-status-update`      | `HxStatusUpdate`     | /frame | update state as a status item                                   |
+| `hx-status-app-version` | `HxStatusAppVersion` | /frame | version and channel of the running app                          |
 
 See [Helix App](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-APP.md) for the full reference.
 
 ## Entry points
 
-| Entry                          | Content                                                         |
-| ------------------------------ | --------------------------------------------------------------- |
-| `@gravionlabs/helix-app`       | View contract, platform switch, settings. No `@tauri-apps/*`.   |
-| `@gravionlabs/helix-app/frame` | The frames: app shell, activity bar, status bar, mobile shell.  |
-| `@gravionlabs/helix-app/tauri` | The Tauri bindings. Only this entry may import `@tauri-apps/*`. |
+| Entry                          | Content                                                                       |
+| ------------------------------ | ----------------------------------------------------------------------------- |
+| `@gravionlabs/helix-app`       | View contract, platform switch, settings, update service. No `@tauri-apps/*`. |
+| `@gravionlabs/helix-app/frame` | The frames: app shell, activity bar, status bar, mobile shell.                |
 
 Stylesheets: `styles.css` (main entry) and `frame.css` (the `/frame` entry). Moving from the former desktop package: [migration note](https://github.com/GravionLabs/helix/blob/main/docs/MIGRATION-helix-app.md).
 
-`pnpm lint:no-tauri` fails on an `@tauri-apps/*` import outside the `tauri` entry.
+The Tauri bindings are in [`@gravionlabs/helix-tauri`](../tauri); `pnpm lint:no-tauri` fails on an `@tauri-apps/*` import outside that package.
 
 ## Appearance settings
 
@@ -134,9 +133,6 @@ The demo page `apps/helix-demo` (route `/desktop/settings`) shows every item kin
 ## Peer dependencies
 
 Required: `@angular/core`, `@angular/common` and `@angular/cdk` (`>=22`), and `@gravionlabs/helix-ui` (`>=0.1.0`).
-
-Optional, for the `/tauri` entry only: `@tauri-apps/api`, `@tauri-apps/plugin-process` and `@tauri-apps/plugin-updater`
-(`>=2`).
 
 ## Styles
 

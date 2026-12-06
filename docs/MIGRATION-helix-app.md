@@ -43,4 +43,45 @@ Part of feature #1410. **Breaking** for apps on `@gravionlabs/helix-desktop`. Th
 
 ## The tauri entry
 
-The `/tauri` entry is unchanged until #1411: `@gravionlabs/helix-app/tauri` keeps `HxUpdateService`, `HxStatusUpdate`, `providePlatform()` and the rest, and the optional `@tauri-apps/*` peer dependencies. Only the package name in the import changes.
+The `/tauri` entry is gone: `@gravionlabs/helix-desktop/tauri` before #1410 and `@gravionlabs/helix-app/tauri` since hold nothing now ([ADR 0036](adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md), feature #1411). The Tauri bindings are in [`@gravionlabs/helix-tauri`](HELIX-TAURI.md), the symbols without Tauri imports stay in the main entry of `@gravionlabs/helix-app`, and the two status items are in `/frame`.
+
+| Symbol of the `/tauri` entry | Now imported from                                   |
+| ---------------------------- | --------------------------------------------------- |
+| `HxUpdateService`            | `@gravionlabs/helix-app`                            |
+| `HxUpdateBackend`            | `@gravionlabs/helix-app`                            |
+| `HxUpdateInfo`               | `@gravionlabs/helix-app`                            |
+| `HxUpdateState`              | `@gravionlabs/helix-app`                            |
+| `HxUpdateStep`               | `@gravionlabs/helix-app`                            |
+| `HX_UPDATE_BACKEND`          | `@gravionlabs/helix-app`                            |
+| `HX_UPDATE_BEFORE_INSTALL`   | `@gravionlabs/helix-app`                            |
+| `HxUpdateBeforeInstall`      | `@gravionlabs/helix-app`                            |
+| `HX_UPDATE_CURRENT_MS`       | `@gravionlabs/helix-app`                            |
+| `noopUpdateBackend`          | `@gravionlabs/helix-app`                            |
+| `HxAppInfo`                  | `@gravionlabs/helix-app`                            |
+| `HxChannel`                  | `@gravionlabs/helix-app`                            |
+| `HX_APP_INFO`                | `@gravionlabs/helix-app`                            |
+| `channelOfVersion`           | `@gravionlabs/helix-app`                            |
+| `provideHxAppInfo`           | `@gravionlabs/helix-app`                            |
+| `HxStatusUpdate`             | `@gravionlabs/helix-app/frame`                      |
+| `HxStatusAppVersion`         | `@gravionlabs/helix-app/frame`                      |
+| `isTauri`                    | `@gravionlabs/helix-tauri`                          |
+| `tauriUpdateBackend`         | `@gravionlabs/helix-tauri`                          |
+| `defaultUpdateBackend`       | `@gravionlabs/helix-tauri`                          |
+| `detectHxOs`                 | `@gravionlabs/helix-tauri`                          |
+| `providePlatform`            | `@gravionlabs/helix-tauri`                          |
+| `readTauriVersion`           | `@gravionlabs/helix-tauri`                          |
+| `HELIX_DESKTOP_TAURI`        | `@gravionlabs/helix-tauri` as `HELIX_TAURI_VERSION` |
+
+A Tauri app also adds `provideTauriUpdater()` of `@gravionlabs/helix-tauri` to its providers: without it `HxUpdateService` uses `noopUpdateBackend` and never finds an update. The `@tauri-apps/*` peer dependencies are now those of `@gravionlabs/helix-tauri`, not of `@gravionlabs/helix-app`.
+
+```ts
+// before
+import { providePlatform, provideHxAppInfo, readTauriVersion } from "@gravionlabs/helix-app/tauri";
+bootstrapApplication(App, { providers: [providePlatform(), provideHxAppInfo({ version: await readTauriVersion() })] });
+// after
+import { provideHxAppInfo } from "@gravionlabs/helix-app";
+import { providePlatform, provideTauriUpdater, readTauriVersion } from "@gravionlabs/helix-tauri";
+bootstrapApplication(App, {
+  providers: [providePlatform(), provideTauriUpdater(), provideHxAppInfo({ version: await readTauriVersion('') })],
+});
+```
