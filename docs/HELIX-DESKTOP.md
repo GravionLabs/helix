@@ -120,9 +120,9 @@ The 22 px bottom bar with a start and an end group. Items are projected, not con
 The layout: toolbar, activity bar, one sidebar, content, an optional right panel and the status bar. Project each part with a `slot` attribute; unslotted content is the main area and takes the app's tab layout (the shell has no tab logic).
 
 ```html
-<hx-app-shell #shell [(sidebarWidth)]="width" [(collapsed)]="collapsed" [(activeId)]="viewId" (sidebarChange)="store($event)">
+<hx-app-shell #shell [views]="VIEWS" [(sidebarWidth)]="width" [(collapsed)]="collapsed" [(activeId)]="viewId" (sidebarChange)="store($event)">
   <hx-app-toolbar slot="toolbar">...</hx-app-toolbar>
-  <hx-activity-bar slot="activity" [items]="items" [activeId]="shell.activeId()" [expanded]="!shell.collapsed()" (selected)="shell.selectView($event)" />
+  <hx-activity-bar slot="activity" [items]="hxViewsFor(VIEWS)" [activeId]="shell.activeId()" [expanded]="!shell.collapsed()" (selected)="shell.selectView($event)" />
   <nav slot="sidebar">...</nav>
   <hx-tab-bar>...</hx-tab-bar>
   <aside slot="panel">...</aside>
@@ -168,6 +168,7 @@ The phone layout: the same views, a different shell. A top bar with the menu but
 </hx-mobile-shell>
 ```
 
+- `views` (a list of `HelixView`) and `platform` (default `getHxPlatform()`) are optional. With `views`, `showView(id)` and `selectView(id)` change nothing (no `activeId`, no `collapsed`, no `sidebarChange`) for an id that is not a view of the platform, the same rule as in `HxMobileShell`; without `views` any id is accepted. The activity bar stays a slotted component: bind `hxViewsFor(VIEWS)` to its `items`, and pass the same `VIEWS` to `HxMobileShell` as `[views]`, so one list serves both shells.
 - `HxBottomBar` (`items`, `activeId`, `label`, output `selected`) shows the first five items (`HX_BOTTOM_BAR_MAX_ITEMS`) of the list it is given (the shell hands it the bar views when `views` is used); an item has the shape of an activity bar item.
 - `HxMobileShell`: `views` (a list of `HelixView`) and `platform` (default `getHxPlatform()`), or `items`; models `activeId` and `drawerOpen`, inputs `heading`, `menuLabel`, `closeLabel`, `barLabel`. The `drawer` slot holds the sidebar views, `end` adds to the top bar. With `views`, the bottom bar shows the views with `mobilePlacement: 'bar'` in `barOrder` (`hxMobileViews`, at most five) and the drawer lists the others (icon and label, the active one with `aria-current`) above the `drawer` slot; `views` wins over `items`, and a view that does not exist on the platform is in neither. `showView(id)` activates a view of the platform and closes the drawer, and does nothing for another id; without `views` it behaves like `chooseView(id)`, which delegates to it. The output `selected` emits the id of every tap on a bar or drawer entry; an entry with `kind: 'action'` never becomes the active view.
 - The drawer opens with the menu button; it closes with a tap outside, a swipe toward its edge, Escape and after a view was chosen.
