@@ -71,7 +71,7 @@ A deviation needs a reason in the PR. Names are those of `@gravionlabs/helix-ui`
 ## Cross-platform
 
 - Targets: desktop (macOS, Windows, Linux), mobile and web. A desktop app picks `hx-app-shell` or `hx-mobile-shell`
-  by [`getHxPlatform()`](../HELIX-DESKTOP.md#hxmobileshell-and-hxbottombar), never by window width.
+  by [`getHxPlatform()`](../HELIX-APP.md#hxmobileshell-and-hxbottombar), never by window width.
 - Every action is a native control (`hx-button`, `[hx-list-row]`, an `hx-menu` item), so it works from the keyboard.
 - A shown shortcut is implemented: `hxTooltipShortcut` or [`hx-kbd`](../components/kbd.md) with the keys of the
   user's platform, and `aria-keyshortcuts` on the control.

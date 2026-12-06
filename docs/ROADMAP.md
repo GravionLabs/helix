@@ -14,7 +14,7 @@ What the published packages contain:
 | ---------------------------- | ------------------ | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | `@gravionlabs/helix-ui`      | `projects/ui`      | Vanilla components on the Helix tokens, `tokens.css`, `provideHxTheme`, the UX style guide   | [HELIX-UI](HELIX-UI.md)                                                                     | #523, #872, #1205; ADRs 0001, 0002, 0004, 0006, 0008–0013, 0015 |
 | `@gravionlabs/helix-shell`   | `projects/shell`   | App shell (inset layout, nav rail, topbar, status bar), auth and landing pages, layout store | [HELIX-SHELL](HELIX-SHELL.md)                                                               | #1030; ADR 0003                                                 |
-| `@gravionlabs/helix-desktop` | `projects/desktop` | Application shell for Tauri apps on desktop and mobile, update flow, settings view           | [HELIX-DESKTOP](HELIX-DESKTOP.md)                                                           | #1072, #1111, #1165, #1275; ADRs 0005, 0014                     |
+| `@gravionlabs/helix-app`     | `projects/app`     | Application shell for Tauri apps on desktop and mobile, update flow, settings view           | [HELIX-APP](HELIX-APP.md)                                                                   | #1072, #1111, #1165, #1275; ADRs 0005, 0014                     |
 | `@gravionlabs/helix-code`    | `projects/code`    | CodeMirror 6 editor host with the Helix theme, diff view, review, conflicts, commit graph    | [HELIX-CODE](HELIX-CODE.md)                                                                 | #1133–#1137; ADR 0007                                           |
 | `@gravionlabs/helix-zod`     | `projects/zod`     | Zod v4 validator bridge for reactive forms and dynamic forms from Zod schemas                | [package README](https://github.com/GravionLabs/helix/blob/main/projects/zod/README.md)     | #199                                                            |
 | `@gravionlabs/helix-ag-grid` | `projects/ag-grid` | AG Grid theme on the Helix tokens, formatters and cell helpers, the choice for large grids   | [package README](https://github.com/GravionLabs/helix/blob/main/projects/ag-grid/README.md) | #170                                                            |
@@ -38,7 +38,7 @@ on every push to `main` (a release), to the public npm registry under the `@grav
 
 Merged into `release/next`, not in a published package yet:
 
-- #1242 – Carriers for the base rules the UX style guide cannot state yet (helix-ui, helix-desktop): platform
+- #1242 – Carriers for the base rules the UX style guide cannot state yet (helix-ui, helix-app): platform
   shortcuts, font family, measure, target size and scrollbar tokens, more `hx-field` controls, dialog footers and the
   close guard, errors after the first submit, the minimum window width; ADRs 0017–0023 and 0025–0033.
 - #1304 – SVG icons in ToggleButton and SelectButton; ADR 0016.
@@ -53,7 +53,7 @@ Merged into `release/next`, not in a published package yet:
   is in work: the harnesses exist; #1320 publishes the entry point, #1319 moves the demo spec and the app guide onto it.
 - #1312 – Every rule of the UX style guide has a Helix carrier: the carriers of #1242 are merged and ship with the next
   release.
-- #1274 – Settings look and work the same in every GravionLabs desktop app: the settings view of helix-desktop is
+- #1274 – Settings look and work the same in every GravionLabs desktop app: the settings view of helix-app is
   released (#1275); the adoption in the desktop apps follows in their repositories.
 - #1132 – helix-code: the package is released; the adoption in nixe and poimen follows in those repositories.
 - #1290 – Delivery: CI, releases and dependencies; the workflows follow GravionLabs/ci at `@v1` (#1291).
@@ -75,7 +75,7 @@ Merged into `release/next`, not in a published package yet:
   [ADR 0002](adr/0002-retire-helix-core.md)).
 - **Inset shell (2026-11).** The shell got the inset layout and refined themes (#1030, migration notes in
   [MIGRATION-inset-shell](MIGRATION-inset-shell.md)).
-- **Desktop, code and lint (2026-11).** helix-desktop (#1072), helix-code (#1133–#1137) and the lint preset (#1206) joined
+- **Desktop, code and lint (2026-11).** helix-app (#1072), helix-code (#1133–#1137) and the lint preset (#1206) joined
   the release, together with the base UX style guide (#1205).
 
 ## Architecture
@@ -86,7 +86,7 @@ helix/
 │   ├── ui/                    # @gravionlabs/helix-ui — vanilla components on the Helix tokens
 │   ├── tokens/                # token data (private; resolved to tokens.css)
 │   ├── shell/                 # @gravionlabs/helix-shell — app shell, auth/landing pages, layout store
-│   ├── desktop/               # @gravionlabs/helix-desktop — shell for Tauri desktop and mobile apps
+│   ├── app/                   # @gravionlabs/helix-app — shell for Tauri desktop and mobile apps
 │   ├── code/                  # @gravionlabs/helix-code — CodeMirror 6 editor, diff and Git views
 │   ├── zod/                   # @gravionlabs/helix-zod — Zod v4 dynamic forms
 │   ├── ag-grid/               # @gravionlabs/helix-ag-grid — AG Grid helpers

@@ -2,16 +2,16 @@
 
 Deep dive of the [UX style guide](STYLEGUIDE.md): read it when you show or handle a keyboard shortcut, write CSS for a
 desktop app, set its window size, or change a Tauri app that runs on Linux (WebKitGTK) or Windows (WebView2). The
-platform switch is that of [Helix Desktop](../HELIX-DESKTOP.md) ([ADR 0005](../adr/0005-helix-desktop-package.md)), key caps are
+platform switch is that of [Helix App](../HELIX-APP.md) ([ADR 0036](../adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md)), key caps are
 [`hx-kbd`](../components/kbd.md) ([ADR 0006](../adr/0006-key-cap-component-and-tooltip-shortcut.md)).
 
 ## Platform switch
 
-- A Tauri app on `@gravionlabs/helix-desktop` has `providePlatform()` of `@gravionlabs/helix-desktop/tauri` in its
+- A Tauri app on `@gravionlabs/helix-app` has `providePlatform()` of `@gravionlabs/helix-app/tauri` in its
   bootstrap providers. It sets `data-platform` to `macos`, `windows`, `linux`, `ios`, `android` or `web`.
 - TypeScript branches on the platform with `getHxPlatform()`, CSS with `:root[data-platform='…']`. The app reads no
   `navigator.userAgent` or `navigator.platform` for this.
-- The shell is picked as in [HxMobileShell](../HELIX-DESKTOP.md#hxmobileshell-and-hxbottombar), never by window width.
+- The shell is picked as in [HxMobileShell](../HELIX-APP.md#hxmobileshell-and-hxbottombar), never by window width.
 
 ## Window size
 
@@ -19,8 +19,8 @@ A Tauri app sets `minWidth` and `minHeight` of its main window to at least `HX_W
 `HX_WINDOW_MIN_HEIGHT`. From that size up no view scrolls horizontally; a wide table or code view scrolls inside its
 own region.
 
-The constants (720 and 480 CSS px) are exports of `@gravionlabs/helix-desktop`; the `tauri.conf.json` snippet is in
-[Helix Desktop](../HELIX-DESKTOP.md#window-size).
+The constants (720 and 480 CSS px) are exports of `@gravionlabs/helix-app`; the `tauri.conf.json` snippet is in
+[Helix App](../HELIX-APP.md#window-size).
 
 ## Ctrl and Cmd
 
@@ -88,7 +88,7 @@ a shortcut can look right in one and wrong in another.
 
 - `tokens.css` sets `color-scheme` for light and dark, so the native controls the web view draws follow the theme. App
   CSS sets no `color-scheme`.
-- A desktop app gets its scrollbars from the `@gravionlabs/helix-desktop` stylesheet; app CSS sets no `scrollbar-*`
+- A desktop app gets its scrollbars from `@gravionlabs/helix-app/frame.css`; app CSS sets no `scrollbar-*`
   property and no `::-webkit-scrollbar` rule; a different look overrides the
   [`--h-scrollbar-*` tokens](../THEMING.md#scrollbars).
 
@@ -110,15 +110,15 @@ Helix controls draw their own ring, and the rules for an element of the app that
 
 Found in the Helix apps. They are notes, not rules.
 
-| Web view  | Quirk                                                                                                                                                     | Found in              |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| all       | A release build renders without component and grid styles unless the [content security policy](../HELIX-DESKTOP.md#tauri-content-security-policy) is set. | helix-desktop         |
-| all       | `tauri dev` applies no policy while `devCsp` is `null`, so a policy problem shows only in an installed build.                                             | helix-desktop, gantry |
-| all       | The Enter that ends an IME composition has `isComposing` or `keyCode` 229; a key handler that tests neither saves too early.                              | poimen                |
-| all       | The drag-and-drop events of Tauri give the position in physical pixels, not in CSS pixels.                                                                | poimen                |
-| WebKit    | Events do not reach a sandboxed `iframe` without `allow-scripts` ([WebKit bug 218086](https://bugs.webkit.org/show_bug.cgi?id=218086)).                   | nixe                  |
-| WebKitGTK | Printing ignores the CSS `@page` size and margin; the GTK page setup sets them.                                                                           | nixe                  |
-| WebKitGTK | The headless PDF export job in CI (`xvfb-run`) runs with `WEBKIT_DISABLE_DMABUF_RENDERER=1`.                                                              | nixe                  |
-| WebView2  | Printing lays out the CSS `@page` size on the paper of the print settings.                                                                                | nixe                  |
-| WebView2  | A Mermaid flowchart exported from the command line was laid out far too wide on a CI runner.                                                              | nixe                  |
-| WKWebView | The native menu owns the Command shortcuts; a key handler of the page that also takes them runs the action twice.                                         | poimen                |
+| Web view  | Quirk                                                                                                                                                 | Found in          |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| all       | A release build renders without component and grid styles unless the [content security policy](../HELIX-APP.md#tauri-content-security-policy) is set. | helix-app         |
+| all       | `tauri dev` applies no policy while `devCsp` is `null`, so a policy problem shows only in an installed build.                                         | helix-app, gantry |
+| all       | The Enter that ends an IME composition has `isComposing` or `keyCode` 229; a key handler that tests neither saves too early.                          | poimen            |
+| all       | The drag-and-drop events of Tauri give the position in physical pixels, not in CSS pixels.                                                            | poimen            |
+| WebKit    | Events do not reach a sandboxed `iframe` without `allow-scripts` ([WebKit bug 218086](https://bugs.webkit.org/show_bug.cgi?id=218086)).               | nixe              |
+| WebKitGTK | Printing ignores the CSS `@page` size and margin; the GTK page setup sets them.                                                                       | nixe              |
+| WebKitGTK | The headless PDF export job in CI (`xvfb-run`) runs with `WEBKIT_DISABLE_DMABUF_RENDERER=1`.                                                          | nixe              |
+| WebView2  | Printing lays out the CSS `@page` size on the paper of the print settings.                                                                            | nixe              |
+| WebView2  | A Mermaid flowchart exported from the command line was laid out far too wide on a CI runner.                                                          | nixe              |
+| WKWebView | The native menu owns the Command shortcuts; a key handler of the page that also takes them runs the action twice.                                     | poimen            |
