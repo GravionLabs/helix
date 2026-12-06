@@ -54,6 +54,8 @@ export const DEMO_ROUTES: Readonly<Record<string, readonly string[]>> = {
 /** The demo page that runs the example of a guide: `{ guide page, relative to `docs`: demo route }`. */
 export const GUIDE_DEMO_ROUTES: Readonly<Record<string, string>> = {
   'styleguide/form-patterns.md': 'uikit/form-patterns',
+  // The desktop frame components (`hx-app-shell`, `hx-activity-bar`, `hx-mobile-shell`, `hx-view-outlet`) have no page in `docs/components`.
+  'HELIX-APP.md': 'app/components',
 };
 
 /** The demo route that shows a component page (`button`), or null when there is none. */
