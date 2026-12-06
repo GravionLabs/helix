@@ -7,6 +7,7 @@
 
 export const HELIX_TAURI_VERSION = '0.1.0';
 
+export * from './lib/app-info';
 export { HxCommandError, isHxCommandError } from './lib/ipc/command-error';
 export { eventSignal, type HxEventSignalOptions } from './lib/ipc/event-signal';
 export * from './lib/ipc/ipc';
