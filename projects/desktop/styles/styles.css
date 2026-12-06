@@ -400,6 +400,33 @@
     min-width: var(--h-target-size-min);
   }
 
+  .hx-mobile-shell-drawer-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: var(--h-space-2, 0.5rem);
+    list-style: none;
+  }
+  .hx-mobile-shell-drawer-item {
+    display: flex;
+    align-items: center;
+    gap: var(--h-space-3, 0.75rem);
+    inline-size: 100%;
+    min-width: var(--h-target-size-min);
+    min-height: var(--h-target-size-min);
+    padding-inline: var(--h-space-3, 0.75rem);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .hx-mobile-shell-drawer-active {
+    font-weight: 600;
+    background: var(--h-surface-frame);
+  }
+
   .hx-bottom-bar {
     display: flex;
     flex: none;

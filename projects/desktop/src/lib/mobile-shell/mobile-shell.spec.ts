@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { HX_BOTTOM_BAR_MAX_ITEMS, type HxBottomBarItem } from './bottom-bar';
-import { HxMobileShell } from './mobile-shell';
+import { HxMobileShell, type HxMobileShellView } from './mobile-shell';
 
 const item = (id: string, extra: Partial<HxBottomBarItem> = {}): HxBottomBarItem => ({
   id,
@@ -138,5 +138,104 @@ describe('HxMobileShell', () => {
     await settle();
     expect(host.activeId()).toBe('files');
     expect(host.open()).toBe(false);
+  });
+
+  describe('with views', () => {
+    const view = (id: string, extra: Partial<HxMobileShellView> = {}): HxMobileShellView => ({
+      id,
+      label: id,
+      icon: `pi pi-${id}`,
+      placement: 'sidebar',
+      position: 'top',
+      ...extra,
+    });
+
+    @Component({
+      imports: [HxMobileShell],
+      template: `
+        <hx-mobile-shell
+          #shell
+          [views]="views()"
+          platform="ios"
+          [(activeId)]="activeId"
+          [(drawerOpen)]="open"
+          (selected)="picked.push($event)"
+        />
+      `,
+    })
+    class ViewsHost {
+      readonly views = signal<HxMobileShellView[]>([
+        view('a', { mobilePlacement: 'bar', barOrder: 2 }),
+        view('b'),
+        view('c', { mobilePlacement: 'bar', barOrder: 0 }),
+        view('d', { platforms: ['desktop'] }),
+        view('e', { mobilePlacement: 'bar', barOrder: 1 }),
+        view('f'),
+        view('g', { kind: 'action' }),
+      ]);
+      readonly activeId = signal<string | null>('c');
+      readonly open = signal(true);
+      readonly picked: string[] = [];
+    }
+
+    const setupViews = async () => {
+      const fixture = TestBed.createComponent(ViewsHost);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const settle = async () => {
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+      };
+      const shell = fixture.debugElement.children[0]?.componentInstance as HxMobileShell;
+      return { fixture, host: fixture.componentInstance, shell, settle };
+    };
+    const drawerItems = () => [
+      ...document.querySelectorAll<HTMLButtonElement>('.hx-mobile-shell-drawer-item'),
+    ];
+
+    it('puts the bar views in barOrder and the others in the drawer, the platform filtered', async () => {
+      const { fixture } = await setupViews();
+      expect(bar(fixture.nativeElement).map((b) => b.dataset['id'])).toEqual(['c', 'e', 'a']);
+      expect(drawerItems().map((b) => b.dataset['id'])).toEqual(['b', 'f', 'g']);
+      expect(
+        document.querySelector('.hx-mobile-shell-drawer-list')?.getAttribute('aria-label'),
+      ).toBe('Views');
+    });
+
+    it('showView ignores a view that does not exist on the platform', async () => {
+      const { host, shell } = await setupViews();
+      shell.showView('d');
+      expect(host.activeId()).toBe('c');
+      expect(host.open()).toBe(true);
+      shell.showView('b');
+      expect(host.activeId()).toBe('b');
+      expect(host.open()).toBe(false);
+    });
+
+    it('a tap on a drawer entry activates it, closes the drawer and emits selected', async () => {
+      const { host, settle } = await setupViews();
+      drawerItems()[0]?.click();
+      await settle();
+      expect(host.activeId()).toBe('b');
+      expect(host.open()).toBe(false);
+      expect(host.picked).toEqual(['b']);
+    });
+
+    it('marks the active drawer entry; an action emits selected and leaves activeId', async () => {
+      const { host, settle } = await setupViews();
+      host.activeId.set('f');
+      await settle();
+      expect(drawerItems().map((b) => b.getAttribute('aria-current'))).toEqual([
+        null,
+        'true',
+        null,
+      ]);
+      drawerItems()[2]?.click();
+      await settle();
+      expect(host.activeId()).toBe('f');
+      expect(host.picked).toEqual(['g']);
+    });
   });
 });

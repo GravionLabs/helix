@@ -14,10 +14,10 @@
 </header>
 <main class="hx-mobile-shell-content"><ng-content /></main>
 <hx-bottom-bar
-  [items]="items()"
+  [items]="barItems()"
   [activeId]="activeId()"
   [label]="barLabel()"
-  (selected)="onBarSelect($event)"
+  (selected)="onSelect($event)"
 />
 <hx-drawer
   [(visible)]="drawerOpen"
@@ -32,6 +32,31 @@
     (touchstart)="onTouchStart($event)"
     (touchend)="onTouchEnd($event)"
   >
+    @if (views()) {
+      <ul class="hx-mobile-shell-drawer-list" [attr.aria-label]="barLabel()">
+        @for (view of drawerViews(); track view.id) {
+          <li>
+            <button
+              type="button"
+              class="hx-mobile-shell-drawer-item"
+              [class.hx-mobile-shell-drawer-active]="view.kind !== 'action' && view.id === activeId()"
+              [attr.data-id]="view.id"
+              [attr.aria-current]="view.kind !== 'action' && view.id === activeId() ? 'true' : null"
+              (click)="onSelect(view.id)"
+            >
+              <span class="hx-mobile-shell-drawer-icon" aria-hidden="true">
+                @if (asTemplate(view.icon); as tpl) {
+                  <ng-container [ngTemplateOutlet]="tpl" />
+                } @else {
+                  <span [class]="view.icon"></span>
+                }
+              </span>
+              <span class="hx-mobile-shell-drawer-label">{{ view.label }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
     <ng-content select="[slot=drawer]" />
   </div>
 </hx-drawer>

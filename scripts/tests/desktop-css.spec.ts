@@ -70,6 +70,7 @@ describe('desktop stylesheet: touch targets of the mobile shell (#1246)', () => 
     '.hx-mobile-shell-menu',
     '.hx-mobile-shell-drawer-body button',
     '.hx-mobile-shell-drawer-body a',
+    '.hx-mobile-shell-drawer-item',
     '.hx-bottom-bar-item',
   ])('sizes %s with the token', (selector) => {
     const rules = declarations(selector);
