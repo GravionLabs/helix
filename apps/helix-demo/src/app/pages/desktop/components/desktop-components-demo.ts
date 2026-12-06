@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { HELIX_DESKTOP_VERSION } from '@gravionlabs/helix-app';
 import {
-  HELIX_DESKTOP_VERSION,
   HxActivityBar,
   type HxActivityBarItem,
   HxAppShell,
@@ -12,7 +12,7 @@ import {
   HxStatusPopover,
   HxStatusVersion,
   HxStatusZoom,
-} from '@gravionlabs/helix-app';
+} from '@gravionlabs/helix-app/frame';
 
 /** The components of `@gravionlabs/helix-app` one by one, each with a live demo. */
 @Component({

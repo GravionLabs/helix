@@ -45,6 +45,7 @@
   },
   "exports": {
     ".": "./src/public-api.ts",
-    "./tauri": "./tauri/public_api.ts"
+    "./tauri": "./tauri/public_api.ts",
+    "./frame": "./frame/public_api.ts"
   }
 }
