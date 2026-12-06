@@ -19,7 +19,7 @@ describe('tree: the bar and weight of the selected row', () => {
   });
 
   it('are set by hx-settings-view through the tokens alone', () => {
-    const css = read('projects/desktop/src/lib/settings/settings-view.css');
+    const css = read('projects/app/src/lib/settings/settings-view.css');
     expect(css).toContain('--h-tree-node-selected-indicator-width:');
     expect(css).not.toContain('::ng-deep');
   });

@@ -1,8 +1,8 @@
 /*
- * Public API Surface of @gravionlabs/helix-desktop
+ * Public API Surface of @gravionlabs/helix-app
  *
  * The desktop frame (ADR 0005). This entry imports nothing from `@tauri-apps/*`; the Tauri bindings are in
- * the secondary entry point `@gravionlabs/helix-desktop/tauri`.
+ * the secondary entry point `@gravionlabs/helix-app/tauri`.
  */
 
 export const HELIX_DESKTOP_VERSION = '0.1.0';

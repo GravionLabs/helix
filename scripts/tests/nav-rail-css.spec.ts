@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// The marker of the active nav rail item matches the activity bar of helix-desktop (#1288).
+// The marker of the active nav rail item matches the activity bar of helix-app (#1288).
 const scss = readFileSync(
   resolve(
     __dirname,

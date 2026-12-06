@@ -1,4 +1,4 @@
-/* poimen on helix-desktop: only --h-* tokens, so light and dark follow HxTheme. */
+/* poimen on helix-app: only --h-* tokens, so light and dark follow HxTheme. */
 :host {
   --state-working: var(--h-primary-color);
   --state-blocked: var(--h-orange-500);

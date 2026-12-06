@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideHxSettings } from '@gravionlabs/helix-desktop';
+import { provideHxSettings } from '@gravionlabs/helix-app';
 import { provideHighlightOptions } from 'ngx-highlightjs';
 import { SettingsDemo } from './settings-demo';
 

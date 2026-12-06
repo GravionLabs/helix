@@ -22,7 +22,7 @@ const LIBRARIES = [
   'helix-ag-grid',
   'helix-shell',
   'helix-zod',
-  'helix-desktop',
+  'helix-app',
   'helix-code',
 ];
 

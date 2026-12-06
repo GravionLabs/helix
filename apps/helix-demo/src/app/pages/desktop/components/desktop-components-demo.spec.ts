@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { HELIX_DESKTOP_VERSION } from '@gravionlabs/helix-desktop';
+import { HELIX_DESKTOP_VERSION } from '@gravionlabs/helix-app';
 import { DesktopComponentsDemo } from './desktop-components-demo';
 
 describe('DesktopComponentsDemo', () => {
@@ -7,7 +7,7 @@ describe('DesktopComponentsDemo', () => {
     const fixture = TestBed.createComponent(DesktopComponentsDemo);
     fixture.detectChanges();
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).toContain('@gravionlabs/helix-desktop');
+    expect(text).toContain('@gravionlabs/helix-app');
     expect(text).toContain(HELIX_DESKTOP_VERSION);
   });
 

@@ -1,14 +1,10 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "outDir": "../../out-tsc/helix-desktop-lib",
-    "rootDir": ".",
-    "declaration": true,
-    "declarationMap": true,
-    "types": []
+    "outDir": "../../out-tsc/helix-app-spec",
+    "types": ["vitest/globals"]
   },
-  "include": ["src/**/*.ts"],
-  "exclude": ["**/*.spec.ts"],
+  "include": ["src/**/*.d.ts", "src/**/*.spec.ts", "tauri/**/*.spec.ts"],
   "angularCompilerOptions": {
     "extendedDiagnostics": {
       "checks": {

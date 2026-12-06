@@ -19,7 +19,7 @@ import {
   HxStatusVersion,
   HX_WINDOW_MIN_HEIGHT,
   HX_WINDOW_MIN_WIDTH,
-} from '@gravionlabs/helix-desktop';
+} from '@gravionlabs/helix-app';
 import { HxInput, HxTabBar, type HxTabBarItem } from '@gravionlabs/helix-ui';
 import { SourceTabsComponent } from '../../../shared/source-tabs/source-tabs';
 import { registerDemoSettings } from './demo-settings';
@@ -145,7 +145,7 @@ const FILES = [
 ];
 
 /**
- * The poimen interface rebuilt on `@gravionlabs/helix-desktop` with sample data: toolbar, activity bar, the
+ * The poimen interface rebuilt on `@gravionlabs/helix-app` with sample data: toolbar, activity bar, the
  * spaces sidebar, editor tabs on `HxTabBar` with preview and pinned tabs, the settings tab on
  * `HxSettingsView`, an output panel and the status bar.
  */

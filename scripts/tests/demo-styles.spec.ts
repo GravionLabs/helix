@@ -13,7 +13,7 @@ const demoStyles: string[] = JSON.parse(read('angular.json')).projects['helix-de
 const tailwindOutputs = (text: string): string[] =>
   [...text.matchAll(/-o (dist\/[\w-]+\/styles\.css)/g)].map((m) => m[1]);
 
-/** `dist/<pkg>/styles.css` that the library builder copies as an asset of a library (helix-desktop). */
+/** `dist/<pkg>/styles.css` that the library builder copies as an asset of a library (helix-app). */
 function packagedStylesheets(): string[] {
   const projects: Record<
     string,
@@ -55,7 +55,7 @@ describe('demo stylesheets', () => {
       expect.arrayContaining([
         'dist/shell/styles.css',
         'dist/ag-grid/styles.css',
-        'dist/desktop/styles.css',
+        'dist/app/styles.css',
       ]),
     );
   });

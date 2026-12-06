@@ -1,6 +1,6 @@
 import type { Type } from '@angular/core';
 import type { Routes } from '@angular/router';
-import { provideHxSettings } from '@gravionlabs/helix-desktop';
+import { provideHxSettings } from '@gravionlabs/helix-app';
 import { DesktopComponentsDemo } from './components/desktop-components-demo';
 import { DESKTOP_MENU_ITEMS } from './desktop-menu-items';
 import { DesktopOverviewDemo } from './overview/desktop-overview-demo';
