@@ -15,16 +15,19 @@ describe('@gravionlabs/helix-tauri', () => {
       'HxIpcRegistry',
       'HxUnansweredCommandError',
       'defaultUpdateBackend',
+      'defaultZoomBackend',
       'detectHxOs',
       'eventSignal',
       'hxSampleBackend',
       'isHxCommandError',
       'isTauri',
       'provideHxIpc',
+      'provideHxTauriZoom',
       'providePlatform',
       'provideTauriUpdater',
       'readTauriVersion',
       'tauriUpdateBackend',
+      'tauriZoomBackend',
     ]);
   });
 });
