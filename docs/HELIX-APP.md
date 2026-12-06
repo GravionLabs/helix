@@ -372,6 +372,20 @@ shortcuts.overrides.set(hxSanitizeBindings(JSON.parse(localStorage.getItem("shor
 effect(() => localStorage.setItem("shortcuts", JSON.stringify(shortcuts.overrides())));
 ```
 
+### Running the commands on key presses
+
+`provideHxShortcuts(options?)` installs one `keydown` listener on `document` that runs the command bound to the key. Without it nothing listens; an app that dispatches key events itself calls `HxShortcutRegistry.handle(event)`.
+
+```ts
+bootstrapApplication(App, {
+  providers: [provideHxShortcuts({ shouldHandle: (event, command) => !inTerminal(event) })],
+});
+```
+
+- `commandFor(event)` returns the enabled command whose effective binding matches the event; with a conflict the command registered first wins, and a disabled command is skipped so the next one on the binding can match. `handle(event)` runs it through `HxCommandRegistry.execute`, calls `preventDefault()` and returns `true`; otherwise it does nothing and returns `false`. The listener removes itself when the injector is destroyed.
+- The listener skips an event that is `defaultPrevented`, an IME composition, a key repeat (unless the option `repeat` is `true`), and an event inside an editable target (`input`, `textarea`, `select`, `contenteditable`) whose binding has no Ctrl, Alt or Meta/Command (`Mod` counts) and is no function key. `Mod+K` and `F5` run in a text field, `?` and `Shift+A` do not.
+- `shouldHandle(event, command)` lets the app veto, for example inside a terminal or for Command shortcuts the native menu already runs on macOS; `false` leaves the event untouched.
+
 A button shows the current binding in its tooltip:
 
 ```html

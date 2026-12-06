@@ -19,6 +19,7 @@ export * from './lib/settings/settings-model';
 export * from './lib/settings/settings-registry';
 export * from './lib/settings/settings-view';
 export * from './lib/shortcuts/shortcut-bindings';
+export * from './lib/shortcuts/shortcut-dispatch';
 export * from './lib/shortcuts/shortcut-registry';
 export * from './lib/view';
 export * from './lib/view-outlet/view-outlet';
