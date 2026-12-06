@@ -217,6 +217,21 @@ const views = [
 hxViewsFor(views); // no terminal on ios, android and web
 ```
 
+### HxViewOutlet
+
+`<hx-view-outlet [views]="views" [activeId]="id" />` (main entry) renders the content of the active view, so an app needs no `@if` or `@case` per view. Inputs: `views` (required), `activeId` (`string | null`, default `null`) and `platform` (default `getHxPlatform()`). It finds the view among `hxViewsFor(views, platform)` and renders `hxViewContent(view, platform)` with `NgComponentOutlet`.
+
+- A component type renders directly. A lazy loader is called once per loader; the resolved type is kept for the life of the outlet. Latest wins: a loader that resolves after `activeId` moved on never renders.
+- Placeholder: while a loader runs, when the view has no content, is not on the platform or `activeId` is `null`, the outlet projects its own content (`<ng-content />`).
+- Output `loadFailed` (`{ id, error }`): a loader rejected. The outlet shows the placeholder; a rejection is not cached, so the next activation of the view calls the loader again.
+- The rendered component gets no inputs and no outputs are wired: it takes its data from DI. The host is `display: contents`.
+
+```html
+<hx-view-outlet [views]="views" [activeId]="shell.shownView()" (loadFailed)="report($event)">
+  <hx-spinner />
+</hx-view-outlet>
+```
+
 ## Settings
 
 The settings view ([ADR 0036](https://github.com/GravionLabs/helix/blob/main/docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md)): the model, `HxSettingsRegistry`, the search and the view `HxSettingsView`.
