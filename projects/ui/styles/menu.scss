@@ -78,6 +78,10 @@
   color: var(--h-tieredmenu-item-active-color);
 }
 
+.hx-menu-item[aria-current='true'] {
+  font-weight: var(--h-menu-submenu-label-font-weight);
+}
+
 .hx-menu-item[aria-disabled='true'] {
   opacity: 0.5;
   cursor: default;
