@@ -10,6 +10,7 @@
 export * from './activity-bar/activity-bar';
 export * from './app-shell/app-shell';
 export * from './app-shell/app-toolbar';
+export * from './layout-state/layout-state-binding';
 export * from './mobile-shell/bottom-bar';
 export * from './mobile-shell/mobile-shell';
 export * from './status-bar/status-app-version';

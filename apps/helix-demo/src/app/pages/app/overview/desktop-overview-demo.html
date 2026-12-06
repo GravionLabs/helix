@@ -27,14 +27,10 @@
     <div class="frame">
       <hx-app-shell
         #shell
-        [(sidebarWidth)]="sidebarWidth"
-        [(collapsed)]="collapsed"
-        [(activeId)]="view"
+        hxLayoutState
+        [hxLayoutStateViews]="viewIds"
         [minWidth]="220"
-        [(bottomOpen)]="outputOpen"
         panelResizable
-        [(panelOpen)]="inspectorOpen"
-        [(panelWidth)]="inspectorWidth"
       >
         <hx-app-toolbar slot="toolbar">
           <button slot="start" type="button" class="bar-button">Plugins</button>
@@ -44,8 +40,8 @@
             type="button"
             class="bar-button"
             title="Toggle the output panel"
-            [attr.aria-pressed]="outputOpen()"
-            (click)="outputOpen.set(!outputOpen())"
+            [attr.aria-pressed]="shell.bottomOpen()"
+            (click)="shell.bottomOpen.set(!shell.bottomOpen())"
           >
             Output
           </button>
@@ -54,7 +50,7 @@
             type="button"
             class="bar-button"
             title="Toggle the inspector"
-            [attr.aria-pressed]="inspectorOpen()"
+            [attr.aria-pressed]="shell.panelOpen()"
             (click)="shell.togglePanel()"
           >
             Inspector
@@ -69,8 +65,8 @@
           (selected)="select($event, shell)"
         />
 
-        <section slot="sidebar" class="side" [attr.aria-label]="view()">
-          @switch (view()) {
+        <section slot="sidebar" class="side" [attr.aria-label]="shell.activeId()">
+          @switch (shell.activeId()) {
             @case ('explorer') {
               <header class="side-head"><h3>Explorer</h3></header>
               <ul class="files">
@@ -199,7 +195,7 @@
 
         <aside slot="panel" class="inspector" aria-label="Inspector">
           <header>Inspector</header>
-          <p>{{ inspectorWidth() }} px</p>
+          <p>{{ shell.panelWidth() }} px</p>
         </aside>
 
         <section slot="bottom" class="output" aria-label="Output">
@@ -229,7 +225,7 @@
             slot="start"
             kind="button"
             title="Toggle the output panel"
-            (pressed)="outputOpen.set(!outputOpen())"
+            (pressed)="shell.bottomOpen.set(!shell.bottomOpen())"
           >
             <i class="pi pi-desktop" aria-hidden="true"></i> Output
           </hx-status-item>
