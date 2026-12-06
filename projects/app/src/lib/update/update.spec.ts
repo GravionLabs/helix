@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { HX_APP_INFO, provideHxAppInfo } from '../app-info';
+import { HX_APP_INFO, type HxAppInfo, provideHxAppInfo } from '../app-info';
 import {
+  HX_UPDATE_AUTO_CHECK,
   HX_UPDATE_BACKEND,
   HX_UPDATE_BEFORE_INSTALL,
   HX_UPDATE_CURRENT_MS,
@@ -61,7 +62,11 @@ describe('HxUpdateService', () => {
   it('reports the failed check step', async () => {
     const s = service(fake({ check: () => Promise.reject(new Error('offline')) }));
     await s.check();
-    expect(s.state()).toEqual({ status: 'error', step: 'check', message: 'offline' });
+    expect(s.state()).toEqual({
+      status: 'error',
+      step: 'check',
+      message: 'offline',
+    });
   });
 
   it('installs, then restarts', async () => {
@@ -78,7 +83,11 @@ describe('HxUpdateService', () => {
     const s = service(fake({ install: () => Promise.reject('disk full') }));
     await s.check();
     await s.installAndRestart();
-    expect(s.state()).toEqual({ status: 'error', step: 'install', message: 'disk full' });
+    expect(s.state()).toEqual({
+      status: 'error',
+      step: 'install',
+      message: 'disk full',
+    });
 
     const r = service2(fake({ relaunch: () => Promise.reject(new Error('no')) }));
     await r.check();
@@ -108,6 +117,86 @@ describe('HxUpdateService', () => {
     expect(s.state().status).toBe('idle');
     await s.check();
     expect(b.calls).toEqual(['check']);
+  });
+
+  it('retries a failed install with the same update and without a new check', async () => {
+    let fail = true;
+    const b = fake({
+      install: () => {
+        b.calls.push('install');
+        return fail ? Promise.reject(new Error('disk full')) : Promise.resolve();
+      },
+    });
+    const s = service(b);
+    await s.check();
+    await s.installAndRestart();
+    expect(s.state()).toMatchObject({ status: 'error', step: 'install' });
+    fail = false;
+    await s.installAndRestart();
+    expect(b.calls).toEqual(['check', 'install', 'install', 'relaunch']);
+  });
+
+  it('does not check at start when the auto-check value is false, but checks on request', async () => {
+    const b = fake();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: HX_UPDATE_BACKEND, useValue: b },
+        { provide: HX_UPDATE_AUTO_CHECK, useValue: () => false },
+        provideHxAppInfo({ version: '1.4.0' }),
+      ],
+    });
+    const s = TestBed.inject(HxUpdateService);
+    await s.start();
+    expect(s.state().status).toBe('idle');
+    expect(b.calls).toEqual([]);
+    await s.check({ manual: true });
+    expect(b.calls).toEqual(['check']);
+  });
+
+  it('reads the auto-check value at the time of the call', async () => {
+    const b = fake();
+    let on = false;
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: HX_UPDATE_BACKEND, useValue: b },
+        { provide: HX_UPDATE_AUTO_CHECK, useValue: () => on },
+        provideHxAppInfo({ version: '1.4.0' }),
+      ],
+    });
+    const s = TestBed.inject(HxUpdateService);
+    await s.start();
+    expect(b.calls).toEqual([]);
+    on = true;
+    await s.start();
+    expect(b.calls).toEqual(['check']);
+  });
+
+  it('does not check at start on an RC build, whatever the auto-check value is', async () => {
+    const b = fake();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: HX_UPDATE_BACKEND, useValue: b },
+        { provide: HX_UPDATE_AUTO_CHECK, useValue: () => true },
+        provideHxAppInfo({ version: '1.5.0-rc.1' }),
+      ],
+    });
+    await TestBed.inject(HxUpdateService).start();
+    expect(b.calls).toEqual([]);
+  });
+
+  it('reads version and channel from the app info when used', () => {
+    const mutable = { version: '', channel: 'stable' } as {
+      version: string;
+      channel: HxAppInfo['channel'];
+    };
+    TestBed.configureTestingModule({
+      providers: [{ provide: HX_APP_INFO, useValue: mutable }],
+    });
+    const s = TestBed.inject(HxUpdateService);
+    mutable.version = '2.0.0-rc.1';
+    mutable.channel = 'rc';
+    expect(s.version).toBe('2.0.0-rc.1');
+    expect(s.channel).toBe('rc');
   });
 
   function service2(backend: HxUpdateBackend) {
@@ -150,7 +239,11 @@ describe('HxUpdateService hook, progress and manual check', () => {
     });
     await s.check();
     await s.installAndRestart();
-    expect(s.state()).toEqual({ status: 'error', step: 'install', message: 'note not saved' });
+    expect(s.state()).toEqual({
+      status: 'error',
+      step: 'install',
+      message: 'note not saved',
+    });
     expect(b.calls).toEqual(['check']);
     fail = false;
     await s.installAndRestart();
