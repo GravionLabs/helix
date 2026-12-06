@@ -9,7 +9,7 @@ with `scripts/publish-packages.mjs`:
 | `shell`   | `@gravionlabs/helix-shell`   |
 | `zod`     | `@gravionlabs/helix-zod`     |
 | `ag-grid` | `@gravionlabs/helix-ag-grid` |
-| `desktop` | `@gravionlabs/helix-desktop` |
+| `desktop` | `@gravionlabs/helix-app`     |
 | `code`    | `@gravionlabs/helix-code`    |
 | `lint`    | `@gravionlabs/helix-lint`    |
 

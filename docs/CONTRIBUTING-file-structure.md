@@ -15,7 +15,7 @@ These rules hold for every component under `projects/` and in the demo (`apps/he
   prefix (`tabs.ts`: `tab-list.html`, `tab-panel.html`, …). Test hosts in spec
   files keep inline templates.
 - **Styles**: a component's own styles go into a file next to it
-  (`component-name.scss`, in `helix-desktop` `.css`) via `styleUrl`
+  (`component-name.scss`, in `helix-app` `.css`) via `styleUrl`
   (Tailwind-utility-only components usually don't need one); short inline
   `styles` are fine. `helix-ui` is the exception, see below.
 - **Directories**: one directory per component or component family; the files of

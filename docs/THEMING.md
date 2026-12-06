@@ -133,14 +133,14 @@ helix-ui declares it; it is the same in light and dark.
 | `target-size-min` | smallest height and width of an interactive target | 24px  |
 
 `hx-button` is at least that high in every size, and that wide with `iconOnly`; `[hx-list-row]` is at least that high.
-The value is in px, so the [density](#density) does not shrink it. The stylesheet of helix-desktop sets it to 44px
+The value is in px, so the [density](#density) does not shrink it. `frame.css` of helix-app sets it to 44px
 inside `hx-mobile-shell`, its drawer and `hx-bottom-bar`. An element the app draws as a target takes
 `min-block-size: var(--h-target-size-min)` and `min-inline-size: var(--h-target-size-min)`.
 
 ## Scrollbars
 
 Three tokens in the semantic layer, decided in [ADR 0028](adr/0028-scrollbar-tokens-for-desktop-apps.md). `tokens.css`
-of helix-ui declares them; the stylesheet of helix-desktop applies them. A web app on helix-ui alone keeps the
+of helix-ui declares them; `frame.css` of helix-app applies them. A web app on helix-ui alone keeps the
 scrollbars of the browser.
 
 | Token (`--h-*`)         | Used for                    | Light         | Dark          |
@@ -165,8 +165,8 @@ declares them, so an app without `helix-shell` has them too. They are the same i
 
 The font file of Inter is a dependency of `helix-shell` only; without it the stack falls back to the system font.
 
-- The `globals.css` of helix-shell and the `styles.css` of helix-desktop give the `body` the sans family. In
-  helix-desktop the font chosen in the settings (`--hx-font-family`) wins over it.
+- The `globals.css` of helix-shell and the `styles.css` of helix-app give the `body` the sans family. In
+  helix-app the font chosen in the settings (`--hx-font-family`) wins over it.
 - `helix-shell` keeps `--helix-font-sans`, `--helix-font-display` (an alias of `--helix-font-sans`, so an application
   can give headings another face) and `--helix-font-mono` as aliases of the tokens.
 
@@ -271,7 +271,7 @@ When nothing is remembered, the mode is the `mode` option, else `dark` or `light
 there was a mode, with `dark` only, loads as `dark` or `light`. On the server `system` is light.
 
 `HxTheme` merges its state into what is under `storageKey`, so other values kept there stay (the font settings of
-`helix-desktop`). `stopRemembering()` stops all writes, for an app that keeps the choices in a settings file of its own
+`helix-app`). `stopRemembering()` stops all writes, for an app that keeps the choices in a settings file of its own
 (`provideHxSettings` calls it when it gets a `store`).
 
 ### An app that owns its dark mode

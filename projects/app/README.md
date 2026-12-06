@@ -1,7 +1,7 @@
 # @gravionlabs/helix-app
 
 The Helix desktop frame for Angular: app shell, activity bar, views, status bar, mobile shell, settings view and the
-platform switch (see [ADR 0005](../../docs/adr/0005-helix-desktop-package.md)).
+platform switch (see [ADR 0036](../../docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md)).
 
 ```sh
 pnpm add @gravionlabs/helix-app
@@ -11,27 +11,30 @@ pnpm add @gravionlabs/helix-app
 
 | Selector                | Component            | Entry    | What it is                                                      |
 | ----------------------- | -------------------- | -------- | --------------------------------------------------------------- |
-| `hx-app-shell`          | `HxAppShell`         | main     | desktop layout: toolbar, activity bar, sidebar, content, panels |
-| `hx-app-toolbar`        | `HxAppToolbar`       | main     | top bar that drags a Tauri window                               |
-| `hx-activity-bar`       | `HxActivityBar`      | main     | icon rail that selects the sidebar view and holds actions       |
-| `hx-status-bar`         | `HxStatusBar`        | main     | bottom bar with a start and an end group                        |
-| `hx-status-item`        | `HxStatusItem`       | main     | text or button item of the status bar, with an optional popover |
-| `hx-status-version`     | `HxStatusVersion`    | main     | version with an optional channel badge                          |
-| `hx-status-zoom`        | `HxStatusZoom`       | main     | zoom control                                                    |
-| `hx-mobile-shell`       | `HxMobileShell`      | main     | phone layout: top bar, content, bottom bar and a drawer         |
-| `hx-bottom-bar`         | `HxBottomBar`        | main     | bottom navigation of the phone layout                           |
+| `hx-app-shell`          | `HxAppShell`         | /frame   | desktop layout: toolbar, activity bar, sidebar, content, panels |
+| `hx-app-toolbar`        | `HxAppToolbar`       | /frame   | top bar that drags a Tauri window                               |
+| `hx-activity-bar`       | `HxActivityBar`      | /frame   | icon rail that selects the sidebar view and holds actions       |
+| `hx-status-bar`         | `HxStatusBar`        | /frame   | bottom bar with a start and an end group                        |
+| `hx-status-item`        | `HxStatusItem`       | /frame   | text or button item of the status bar, with an optional popover |
+| `hx-status-version`     | `HxStatusVersion`    | /frame   | version with an optional channel badge                          |
+| `hx-status-zoom`        | `HxStatusZoom`       | /frame   | zoom control                                                    |
+| `hx-mobile-shell`       | `HxMobileShell`      | /frame   | phone layout: top bar, content, bottom bar and a drawer         |
+| `hx-bottom-bar`         | `HxBottomBar`        | /frame   | bottom navigation of the phone layout                           |
 | `hx-settings-view`      | `HxSettingsView`     | main     | tree of settings pages with a search                            |
 | `hx-status-update`      | `HxStatusUpdate`     | `/tauri` | update state as a status item                                   |
 | `hx-status-app-version` | `HxStatusAppVersion` | `/tauri` | version and channel of the running app                          |
 
-See [Helix Desktop](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-DESKTOP.md) for the full reference.
+See [Helix App](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-APP.md) for the full reference.
 
 ## Entry points
 
 | Entry                          | Content                                                         |
 | ------------------------------ | --------------------------------------------------------------- |
-| `@gravionlabs/helix-app`       | Components, view contract, platform switch. No `@tauri-apps/*`. |
+| `@gravionlabs/helix-app`       | View contract, platform switch, settings. No `@tauri-apps/*`.   |
+| `@gravionlabs/helix-app/frame` | The frames: app shell, activity bar, status bar, mobile shell.  |
 | `@gravionlabs/helix-app/tauri` | The Tauri bindings. Only this entry may import `@tauri-apps/*`. |
+
+Stylesheets: `styles.css` (main entry) and `frame.css` (the `/frame` entry). Moving from `@gravionlabs/helix-desktop`: [migration note](https://github.com/GravionLabs/helix/blob/main/docs/MIGRATION-helix-app.md).
 
 `pnpm lint:no-tauri` fails on an `@tauri-apps/*` import outside the `tauri` entry.
 
@@ -41,12 +44,12 @@ See [Helix Desktop](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-DE
 size) in the shared group "Appearance & Behavior"; "General" is for pages of the app.
 
 ```ts
-providers: [provideHxTheme({ storageKey: 'my-app-theme' }), provideHxSettings()];
+providers: [provideHxTheme({ storageKey: "my-app-theme" }), provideHxSettings()];
 ```
 
 An app with a settings file of its own passes `appearance.store` (`HxAppearanceStore`). A color scheme that fixes
 light or dark calls `HxTheme.setDark()` and leaves the stored mode alone, so the page shows the store's mode. Details:
-[Settings](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-DESKTOP.md#appearance-settings).
+[Settings](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-APP.md#appearance-settings).
 
 ## Settings view
 
@@ -57,18 +60,16 @@ current page beside it. The app registers its groups and pages with `HxSettingsR
 const settings = inject(HxSettingsRegistry);
 
 const undo = [
-  settings.registerGroup({ id: 'workspace', title: 'Workspace', order: 10 }),
+  settings.registerGroup({ id: "workspace", title: "Workspace", order: 10 }),
   settings.registerPage({
-    id: 'projects',
-    group: 'workspace',
-    title: 'Projects',
+    id: "projects",
+    group: "workspace",
+    title: "Projects",
     sections: () => [
       {
-        id: 'general',
-        title: 'General',
-        items: [
-          { id: 'open-last', kind: 'toggle', label: 'Open the last project', get: openLast, set: (v) => openLast.set(v) },
-        ],
+        id: "general",
+        title: "General",
+        items: [{ id: "open-last", kind: "toggle", label: "Open the last project", get: openLast, set: (v) => openLast.set(v) }],
       },
     ],
   }),
@@ -127,7 +128,7 @@ Persistence and deep links are the app's: keep `page` and `collapsed` in the app
 ```
 
 The demo page `apps/helix-demo` (route `/desktop/settings`) shows every item kind, a form and a deep link. See
-[Settings](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-DESKTOP.md#settings) for the full reference.
+[Settings](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-APP.md#settings) for the full reference.
 
 ## Peer dependencies
 
@@ -145,4 +146,4 @@ Optional, for the `/tauri` entry only: `@tauri-apps/api`, `@tauri-apps/plugin-pr
 
 The styles read only `--h-*` tokens, so light and dark follow `HxTheme`.
 
-In a Tauri app the content security policy must leave `style-src` alone (`"dangerousDisableAssetCspModification": ["style-src"]`), or the release build renders without its component and grid styles. See [Tauri content security policy](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-DESKTOP.md#tauri-content-security-policy).
+In a Tauri app the content security policy must leave `style-src` alone (`"dangerousDisableAssetCspModification": ["style-src"]`), or the release build renders without its component and grid styles. See [Tauri content security policy](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-APP.md#tauri-content-security-policy).

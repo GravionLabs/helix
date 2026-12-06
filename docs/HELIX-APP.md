@@ -1,13 +1,20 @@
-# Helix Desktop
+# Helix App
 
-`@gravionlabs/helix-desktop` is the desktop frame of Helix: an activity bar with views, a sidebar or tab area and a status bar, with the platform switch (`data-platform`). The decision is [ADR 0005](https://github.com/GravionLabs/helix/blob/main/docs/adr/0005-helix-desktop-package.md).
+`@gravionlabs/helix-app` is what an app has exactly once: the view contract, the platform switch, the settings view and, in the `/frame` entry, the desktop frame (an activity bar with views, a sidebar or tab area and a status bar). The decision is [ADR 0036](https://github.com/GravionLabs/helix/blob/main/docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md). The package was `@gravionlabs/helix-desktop`; see the [migration note](MIGRATION-helix-app.md).
 
-The package builds, is tested and is published with the other packages. Components: `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`, `HxStatusBar`, `HxSettingsView`, the settings model with `HxSettingsRegistry`, and in the `/tauri` entry `HxStatusUpdate` with the update service.
+The package builds, is tested and is published with the other packages. Components: `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`, `HxStatusBar` with its items (all in `/frame`), `HxSettingsView` with the settings model and `HxSettingsRegistry` (main entry), and in the `/tauri` entry `HxStatusUpdate` with the update service.
 
 ## Entry points
 
-- `@gravionlabs/helix-desktop`: components, the view contract and the platform switch. It imports nothing from `@tauri-apps/*`.
-- `@gravionlabs/helix-desktop/tauri`: the Tauri bindings (update service, `HxStatusUpdate`, app version and channel, `providePlatform()`). Outside Tauri every service is a no-op. The only entry that may import `@tauri-apps/*`; `pnpm lint:no-tauri` enforces it.
+| Entry                          | Exported symbols                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@gravionlabs/helix-app`       | `HelixView`, `HelixViewPlacement`, `HelixViewPosition`; `getHxPlatform`, `setHxPlatform`, `getHxPlatformKind`, `HxPlatform`, `HxOs`; `HX_WINDOW_MIN_WIDTH`, `HX_WINDOW_MIN_HEIGHT`; the settings: `provideHxSettings`, `HxSettingsRegistry`, `HxSettingsView`, `hxFilterSettings`, `HX_SETTINGS_GROUP_*`, `HX_SETTINGS_PAGE_APPEARANCE` and the settings model types |
+| `@gravionlabs/helix-app/frame` | `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`, `HxStatusBar`, `HxStatusItem`, `HxStatusVersion`, `HxStatusZoom` and their types and constants                                                                                                                                                                                        |
+| `@gravionlabs/helix-app/tauri` | `HxUpdateService`, `HxUpdateBackend`, `HX_UPDATE_BACKEND`, `HX_UPDATE_BEFORE_INSTALL`, `HxStatusUpdate`, `HxStatusAppVersion`, `provideHxAppInfo`, `providePlatform`                                                                                                                                                                                                 |
+
+- The main entry imports nothing from `@tauri-apps/*` and nothing of the frame components, so an app that uses only the view contract, the platform switch and the settings does not load the frames.
+- `/frame` imports the main entry by its package name.
+- `/tauri`: the Tauri bindings (update service, `HxStatusUpdate`, app version and channel, `providePlatform()`). Outside Tauri every service is a no-op. The only entry that may import `@tauri-apps/*`; `pnpm lint:no-tauri` enforces it.
 
 ## Peer dependencies
 
@@ -15,10 +22,16 @@ The package builds, is tested and is published with the other packages. Componen
 
 ## Styles
 
+The package has two stylesheets. `styles.css` is the one of the main entry; `frame.css` holds the CSS of the frame and goes with the `/frame` entry.
+
 ```css
 @import "@gravionlabs/helix-ui/tokens.css";
-@import "@gravionlabs/helix-desktop/styles.css";
+@import "@gravionlabs/helix-app/styles.css";
+@import "@gravionlabs/helix-app/frame.css";
 ```
+
+- `styles.css`: the UI font chosen in the settings (`--hx-font-family`) and the other rules the main entry needs. It has no CSS of the frame, so a web app that loads only this file gets none.
+- `frame.css`: the shell, activity bar, status bar and mobile shell, the touch-target and scrollbar rules of the frame. An app that imports from `/frame` loads it next to `styles.css`.
 
 The shell's resizers are `hx-splitter` of helix-ui, styled by the helix-ui component CSS. Load `@gravionlabs/helix-ui/core.css` (or `styles.css`) as well, or the resizers collapse and cannot be dragged.
 
@@ -103,10 +116,10 @@ The 22 px bottom bar with a start and an end group. Items are projected, not con
   ```html
   <hx-status-bar>
     @if (activePane()) {
-      <ng-container ngProjectAs="[slot=end]">
-        <hx-status-item>Input</hx-status-item>
-        <hx-status-item>119×46</hx-status-item>
-      </ng-container>
+    <ng-container ngProjectAs="[slot=end]">
+      <hx-status-item>Input</hx-status-item>
+      <hx-status-item>119×46</hx-status-item>
+    </ng-container>
     }
     <hx-status-version slot="end" version="1.4.0" />
   </hx-status-bar>
@@ -132,7 +145,7 @@ The layout: toolbar, activity bar, one sidebar, content, an optional right panel
 ```
 
 - Slots: `toolbar`, `activity`, `sidebar`, `panel`, `activity-end`, `bottom`, `status`, and the default slot for content.
-- Right activity bar: `slot="activity-end"` renders an `hx-activity-bar` at the right window edge, right of `slot="panel"`, visible with or without the panel. Give the bar `side="right"` (marker on the right edge, border facing the content) and, for a narrow rail, `size="small"`. Sizes come from the `--hx-activity-bar-*` variables (width, item width and height, icon size, marker offset) in `styles.css`.
+- Right activity bar: `slot="activity-end"` renders an `hx-activity-bar` at the right window edge, right of `slot="panel"`, visible with or without the panel. Give the bar `side="right"` (marker on the right edge, border facing the content) and, for a narrow rail, `size="small"`. Sizes come from the `--hx-activity-bar-*` variables (width, item width and height, icon size, marker offset) in `frame.css`.
 - One sidebar: the app shows the view of `activeId` in it. `selectView(id)` collapses the sidebar when `id` is the active view, and otherwise makes it active and expands the sidebar. `showView(id)` never collapses: it activates the view and expands the sidebar, for links from outside the activity bar (status bar, notifications, commands). Both report through `sidebarChange`.
 - Models: `sidebarWidth` (px), `collapsed`, `activeId`. Inputs: `minWidth` (160), `maxWidth` (480), `step` (16), `resizerLabel`, `fixedWidth`. Output `sidebarChange` emits `{ width, collapsed }` so the app can store them.
 - The splitter is `role="separator"` with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`. Drag it, or use Left/Right (Shift: 4 times the step), Home and End.
@@ -151,7 +164,7 @@ The shell uses the inset layout of helix-shell (see [HELIX-SHELL.md](HELIX-SHELL
 | `--helix-panel-radius` | `6px`   | Corner radius of the panels                                       |
 | `--helix-panel-gap`    | `4px`   | Gap between the panels and to the window edge; `0` makes it flush |
 
-They are the tokens of helix-shell, so one value in the app stylesheet sets both packages. helix-desktop has its own fallbacks and does not need the shell stylesheet.
+They are the tokens of helix-shell, so one value in the app stylesheet sets both packages. helix-app has its own fallbacks and does not need the shell stylesheet.
 
 ## HxAppToolbar
 
@@ -175,25 +188,25 @@ The phone layout: the same views, a different shell. A top bar with the menu but
 - Pick the shell by platform, not by width: `getHxPlatform()` reads `data-platform` of the root element (`desktop`, `mobile` or `web`), `setHxPlatform()` sets it. A narrow desktop window keeps the desktop shell.
 
 ```html
-@if (platform === 'mobile') { <hx-mobile-shell ...> } @else { <hx-app-shell ...> }
+@if (platform === 'mobile') { <hx-mobile-shell ...> } @else { <hx-app-shell ...> }</hx-app-shell></hx-mobile-shell>
 ```
 
 ## Settings
 
-The settings view ([ADR 0014](https://github.com/GravionLabs/helix/blob/main/docs/adr/0014-settings-view-in-helix-desktop.md)): the model, `HxSettingsRegistry`, the search and the view `HxSettingsView`.
+The settings view ([ADR 0036](https://github.com/GravionLabs/helix/blob/main/docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md)): the model, `HxSettingsRegistry`, the search and the view `HxSettingsView`.
 
 ```ts
 const settings = inject(HxSettingsRegistry);
 
 const unregister = settings.registerPage({
-  id: 'editor',
+  id: "editor",
   group: HX_SETTINGS_GROUP_GENERAL,
-  title: 'Editor',
+  title: "Editor",
   sections: () => [
     {
-      id: 'text',
-      title: 'Text',
-      items: [{ id: 'wrap', kind: 'toggle', label: 'Word wrap', get: wrap, set: (v) => wrap.set(v) }],
+      id: "text",
+      title: "Text",
+      items: [{ id: "wrap", kind: "toggle", label: "Word wrap", get: wrap, set: (v) => wrap.set(v) }],
     },
   ],
 });
@@ -230,7 +243,7 @@ The frame: a 240 px navigation with the search field and the tree of groups and 
 no page from Helix; apps add pages to it. Add it next to `provideHxTheme`.
 
 ```ts
-providers: [provideHxTheme({ storageKey: 'my-app-theme' }), provideHxSettings()];
+providers: [provideHxTheme({ storageKey: "my-app-theme" }), provideHxSettings()];
 ```
 
 - Section "Theme": `Light` / `Dark` / `System` (`HxTheme.mode`) and the density `Comfortable` / `Compact`
@@ -274,7 +287,7 @@ provideHxSettings({
 ```ts
 effect(() => {
   const fixed = scheme().dark; // undefined: the scheme leaves the mode to the settings
-  if (fixed !== undefined && theme.mode() !== (fixed ? 'dark' : 'light')) theme.setDark(fixed);
+  if (fixed !== undefined && theme.mode() !== (fixed ? "dark" : "light")) theme.setDark(fixed);
 });
 ```
 

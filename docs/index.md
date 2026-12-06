@@ -36,9 +36,9 @@ features:
     details: Dynamic forms from annotated Zod v4 schemas, on Angular signal forms.
   - title: '@gravionlabs/helix-ag-grid'
     details: Value formatters, number parsers and cell styles for AG Grid.
-  - title: '@gravionlabs/helix-desktop'
+  - title: '@gravionlabs/helix-app'
     details: 'The desktop frame: app shell, activity bar, status bar, settings view, mobile shell and the platform switch, Tauri bindings in an optional entry.'
-    link: /HELIX-DESKTOP
+    link: /HELIX-APP
 ---
 
 ## Install
