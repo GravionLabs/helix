@@ -50,7 +50,8 @@ The shortcut part of helix-app: `HxCommand` carries an optional default `shortcu
 effective bindings, labels, ARIA values and conflicts from one `overrides` map (`Record<commandId, binding>`, `''` is
 unbound, a missing key is the default), which the app persists. The pure functions `hxEffectiveBindings`,
 `hxFindConflicts`, `hxSanitizeBindings` and `hxAccelerator` are exported with it; labels and the comparison come from
-`hxShortcut` and `hxCanonicalBinding` of helix-ui.
+`hxShortcut` and `hxCanonicalBinding` of helix-ui. `provideHxShortcuts()` installs the one `keydown` listener that
+runs the bound command (`HxShortcutRegistry.handle`); `HxShortcutsOptions` offers `repeat` and a `shouldHandle` veto.
 
 ### Entry points
 
