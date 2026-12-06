@@ -67,6 +67,13 @@ with `set` and `update`; the store writes the whole object through `hxStorageWri
 start is not written until the app restarts; one that turns out damaged or unreadable later is not written until a
 report of `watch` leads to a valid read.
 
+The layout state of helix-app: `provideHxLayoutState({ defaults, key, backend })` provides `HxLayoutState` and loads it
+in an app initializer, so the remembered layout is there before the first render. It holds the sidebar, the active view
+and the right and bottom panel as signals and writes every change through `hxStorageWriter`, as one document under the
+key `layout`. Unlike the settings, the layout is no file a user edits: a damaged document gives the defaults and is
+replaced by the next write, and a failed read or write is reported to the `ErrorHandler` only once. It knows nothing of
+the frame: the shell limits the sizes, the app checks that the active view exists.
+
 ### Entry points
 
 - `@gravionlabs/helix-app`: the view contract, the platform switch, the registries and services, the settings view and
