@@ -2,6 +2,10 @@
 
 `hx-fieldset` is a native `<fieldset>` with a `<legend>` that groups related controls and can collapse.
 
+```ts
+import { HxFieldset } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-fieldset legend="Shipping address" toggleable [(collapsed)]="closed">
   <label for="street">Street</label> <input hx-input id="street" />

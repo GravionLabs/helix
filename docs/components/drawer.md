@@ -3,6 +3,10 @@
 `hx-drawer` is a panel that slides in from an edge of the screen. It has the same dialog semantics as
 [`hx-dialog`](dialog.md) (it is built on the same CDK dialog and the same frame) and the same slots.
 
+```ts
+import { HxDrawer } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-drawer [(visible)]="open" header="Filters" position="right" width="24rem">
   …

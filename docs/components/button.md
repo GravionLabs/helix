@@ -3,6 +3,10 @@
 `button[hx-button]` and `a[hx-button]`: a native element styled as a Helix button. The label is the content;
 an icon is an inline `<svg>` (or an element with the class `hx-button-icon`) next to it.
 
+```ts
+import { HxButton } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <button hx-button (click)="save()">Save</button>
 <button hx-button severity="success" variant="outlined" size="large">Publish</button>

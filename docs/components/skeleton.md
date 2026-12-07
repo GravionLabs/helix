@@ -2,6 +2,10 @@
 
 `hx-skeleton` is a placeholder shaped like the content that is still loading.
 
+```ts
+import { HxSkeleton } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <div aria-busy="true">
   <hx-skeleton shape="circle" size="4rem" />

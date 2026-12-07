@@ -4,6 +4,10 @@
 `<hx-confirm-popup />` (questions anchored to an element) once in the app, for example in the root component.
 
 ```ts
+import { HxConfirmationService, HxConfirmDialog, HxConfirmPopup } from '@gravionlabs/helix-ui';
+```
+
+```ts
 confirmation.confirm({
   header: 'Delete', message: 'Delete this item?', icon: 'pi pi-trash',
   acceptLabel: 'Delete', acceptSeverity: 'danger', accept: () => this.delete(),

@@ -2,6 +2,10 @@
 
 `hx-tag` is a label for a category or a status. The text is the `value` or the projected content.
 
+```ts
+import { HxTag } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-tag value="New" severity="success" />
 <hx-tag severity="warn" rounded icon="pi pi-exclamation-triangle">Pending</hx-tag>

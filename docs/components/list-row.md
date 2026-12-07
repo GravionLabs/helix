@@ -3,6 +3,10 @@
 `hx-list` with `[hx-list-row]` is a list of rows for sidebars, search results, outlines and pickers. The rows are
 native `button`s and `a`s, so activation and link behaviour stay native; the list adds the keyboard and the states.
 
+```ts
+import { HxList, HxListItem, HxListRow, HxListRowAction } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-list aria-label="Branches">
   <button hx-list-row type="button" [selected]="branch() === 'main'" (click)="branch.set('main')">

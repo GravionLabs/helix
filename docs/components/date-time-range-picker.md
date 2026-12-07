@@ -7,6 +7,10 @@ to) and, below it, a time picker for the start and one for the end. It is built 
 (`HxDateTimeRangeValue`); a side is `null` while it is empty. It works with `ngModel`, reactive forms (including
 `disable()`) and signal forms.
 
+```ts
+import { HxDateTimeRangePicker } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-date-time-range-picker [stepMinute]="15" [(ngModel)]="shift" />
 <hx-date-time-range-picker typeable [(value)]="period" />
@@ -32,6 +36,8 @@ to) and, below it, a time picker for the start and one for the end. It is built 
 | `disabled`, `invalid`                                     | `boolean`                 | `false`                                          |                                                                                            |
 | `ariaLabel`, `ariaLabelledby`                             | `string`                  |                                                  | Name of the field and the popup.                                                           |
 | `ariaDescribedby`                                         | `string \| null`          |                                                  | Id of a text that describes the text field (`aria-describedby`).                           |
+| `value`                                                   | `HxDateTimeRangeValue`    | `{ from: null, to: null }`                       | `[(value)]`: the chosen range.                                                             |
+| `(touch)`                                                 | `void`                    |                                                  | The control was touched; forms mark the field as touched.                                  |
 
 ## Exports
 

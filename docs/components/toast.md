@@ -3,6 +3,10 @@
 `hx-toast` shows short messages that go away. Put one in the root component and send messages with
 `HxMessageService`.
 
+```ts
+import { HxMessageService, HxToast } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-toast position="top-right" />
 <hx-toast key="form" position="bottom-center" />
@@ -43,6 +47,14 @@ const id = this.messages.add({
 });
 // later, when the hidden thing is gone: this.messages.remove(id);
 ```
+
+## `hx-toast-item`
+
+`hx-toast` renders one `hx-toast-item` per message; an app does not place it itself.
+
+| Input     | Type             | Default  | Description           |
+| --------- | ---------------- | -------- | --------------------- |
+| `message` | `HxToastMessage` | required | The message it shows. |
 
 ## Tokens
 

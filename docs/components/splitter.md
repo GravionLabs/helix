@@ -2,6 +2,10 @@
 
 `hx-splitter`: the handle between two areas that the user resizes by dragging. It draws a gutter with a line on each side and a centered grip of three squares, as in VS Code. The grip shows on hover, keyboard focus and while dragging; the hit area is larger than the visible line.
 
+```ts
+import { HxSplitter } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <div class="flex">
   <nav [style.width.px]="width()">...</nav>

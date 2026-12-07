@@ -15,7 +15,7 @@ one date while the range is open and two when it is complete). It works with `ng
 ```
 
 ```ts
-import { HX_DATE_RANGE_DAY_PRESETS } from '@gravionlabs/helix-ui';
+import { HX_DATE_RANGE_DAY_PRESETS, HxDatePicker } from '@gravionlabs/helix-ui';
 
 readonly dayPresets = HX_DATE_RANGE_DAY_PRESETS; // Today, Last 7 days, This month
 ```
@@ -37,6 +37,12 @@ readonly dayPresets = HX_DATE_RANGE_DAY_PRESETS; // Today, Last 7 days, This mon
 | `presetDisplay`               | `'buttons' \| 'select'`             | `'buttons'`                              | The presets as a row of buttons or in a select.                               |
 | `presetsLabel`                | `string`                            | `'Presets'`                              | Name of the preset group and the select's placeholder.                        |
 | `presetRefusedLabel`          | `string`                            | `'This range cannot be chosen.'`         | Message shown when a preset is refused.                                       |
+| `todayLabel`, `clearLabel`    | `string`                            | `'Today'`, `'Clear'`                     | Text of the button bar.                                                       |
+| `chooseLabel`                 | `string`                            | `'Choose date'`                          | Name of the calendar button and the popup.                                    |
+| `ariaDescribedby`             | `string \| null`                    |                                          | Id of a text of your own that describes the field.                            |
+| `value`                       | `Date \| Date[] \| null`            | `null`                                   | `[(value)]`: the chosen day or days.                                          |
+| `disabled`, `invalid`         | `boolean`                           | `false`                                  | Disables the control; shows it as invalid.                                    |
+| `(touch)`                     | `void`                              |                                          | The control was touched; forms mark the field as touched.                     |
 
 - **Range presets:** with `selectionMode="range"`, `presets` lists ready-made ranges above the calendar. They are
   opt-in: the list is empty by default, so no preset shows until you pass one (for the built-in day presets,

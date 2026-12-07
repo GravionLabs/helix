@@ -5,6 +5,10 @@ paging, filtering and selection are not part of it: [`hx-data-table`](data-table
 data grids use AG Grid through `helix-ag-grid` (the `helixGridTheme`, formatters and cell renderer recipes are on
 the [Helix AG Grid](../HELIX-AG-GRID.md#data-grids) page).
 
+```ts
+import { HxTable } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <div class="hx-table-scroll">
   <table hx-table striped hoverable>

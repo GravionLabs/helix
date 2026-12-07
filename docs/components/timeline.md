@@ -2,6 +2,10 @@
 
 `hx-timeline` shows events along a line, as an ordered list.
 
+```ts
+import { HxTimeline, HxTimelineContent, HxTimelineMarker, HxTimelineOpposite } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-timeline [value]="events" align="alternate">
   <ng-template hxTimelineContent let-event>{{ event.status }}</ng-template>

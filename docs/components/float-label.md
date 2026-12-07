@@ -3,6 +3,10 @@
 `hx-float-label` wraps one control and its `<label for>` (the label comes after the control). The label sits in
 the field and moves up when the control has focus or a value.
 
+```ts
+import { HxFloatLabel, HxInput } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-float-label variant="on">
   <input hx-input id="email" [(ngModel)]="email" />

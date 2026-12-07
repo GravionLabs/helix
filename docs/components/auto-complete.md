@@ -5,22 +5,38 @@
 answer. The value is the chosen suggestion (an array with `multiple`); without `forceSelection` it is the typed text
 while nothing is chosen. It works with `ngModel`, reactive forms (including `disable()`) and signal forms.
 
+```ts
+import { HxAutoComplete } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <label for="country">Country</label>
 <hx-auto-complete inputId="country" [suggestions]="found()" optionLabel="name" (complete)="search($event.query)"
                   forceSelection dropdown [(ngModel)]="country" />
 ```
 
-| Input            | Type                 | Default              | Description                                                    |
-| ---------------- | -------------------- | -------------------- | -------------------------------------------------------------- |
-| `suggestions`    | `unknown[]`          | `[]`                 | What to show; set it in answer to `(complete)`.                |
-| `optionLabel`    | `string \| function` | `'label'`            | The text of a suggestion (primitives are their own text).      |
-| `minLength`      | `number`             | `1`                  | Characters before `(complete)` fires.                          |
-| `delay`          | `number`             | `300`                | Milliseconds after the last key before `(complete)` fires.     |
-| `forceSelection` | `boolean`            | `false`              | Text that matches no suggestion is cleared on blur.            |
-| `dropdown`       | `boolean`            | `false`              | A button that asks for all suggestions (empty query).          |
-| `multiple`       | `boolean`            | `false`              | Chosen values are removable chips; Backspace removes the last. |
-| `emptyMessage`   | `string`             | `'No results found'` | Shown and announced when the query finds nothing.              |
+| Input / output                | Type                             | Default              | Description                                                    |
+| ----------------------------- | -------------------------------- | -------------------- | -------------------------------------------------------------- |
+| `suggestions`                 | `unknown[]`                      | `[]`                 | What to show; set it in answer to `(complete)`.                |
+| `optionLabel`                 | `string \| function`             | `'label'`            | The text of a suggestion (primitives are their own text).      |
+| `minLength`                   | `number`                         | `1`                  | Characters before `(complete)` fires.                          |
+| `delay`                       | `number`                         | `300`                | Milliseconds after the last key before `(complete)` fires.     |
+| `forceSelection`              | `boolean`                        | `false`              | Text that matches no suggestion is cleared on blur.            |
+| `dropdown`                    | `boolean`                        | `false`              | A button that asks for all suggestions (empty query).          |
+| `multiple`                    | `boolean`                        | `false`              | Chosen values are removable chips; Backspace removes the last. |
+| `emptyMessage`                | `string`                         | `'No results found'` | Shown and announced when the query finds nothing.              |
+| `optionDisabled`              | `string \| function`             | `'disabled'`         | What disables a suggestion.                                    |
+| `placeholder`                 | `string`                         | `''`                 | Placeholder of the text field.                                 |
+| `size`                        | `'small' \| 'medium' \| 'large'` | `'medium'`           | Field size.                                                    |
+| `fluid`                       | `boolean`                        | `false`              | Full width of the container.                                   |
+| `inputId`                     | `string`                         |                      | Id of the text field, for `<label for>`.                       |
+| `ariaLabel`, `ariaLabelledby` | `string`                         |                      | Accessible name when there is no visible label.                |
+| `ariaDescribedby`             | `string \| null`                 |                      | Id of a text of your own that describes the field.             |
+| `compareWith`                 | `(a, b) => boolean`              | `Object.is`          | How values are compared to mark the chosen suggestions.        |
+| `value`                       | `unknown`                        | `null`               | `[(value)]`: the chosen suggestion, an array with `multiple`.  |
+| `disabled`, `invalid`         | `boolean`                        | `false`              | Disables the control; shows it as invalid.                     |
+| `(complete)`                  | `{ query }`                      |                      | Look up the suggestions for `query`.                           |
+| `(touch)`                     | `void`                           |                      | The control was touched; forms mark the field as touched.      |
 
 - **Keyboard:** Arrow Down/Up open the panel and move, Home and End jump, Enter chooses, Escape closes, Tab leaves.
 - **Accessibility:** the field is a `combobox` with `aria-autocomplete="list"`, `aria-expanded`, `aria-controls` and

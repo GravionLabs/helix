@@ -3,6 +3,10 @@
 `hx-image` shows a picture and, with `preview`, opens it in a modal overlay on a click: a toolbar rotates and zooms
 it, Escape or the close button return to the page.
 
+```ts
+import { HxImage } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-image src="product.jpg" alt="Bamboo watch" width="250" preview />
 <hx-image src="thumb.jpg" previewImageSrc="large.jpg" alt="Bamboo watch" preview>
