@@ -57,6 +57,7 @@ export function sidebarOf(componentIndex: string): SidebarGroup[] {
         { text: 'UX platform', link: '/styleguide/platform' },
         { text: 'UX rules', link: '/styleguide/ux-rules' },
         { text: 'UX review rubric', link: '/styleguide/ux-review-rubric' },
+        { text: 'Accessibility and i18n', link: '/ACCESSIBILITY' },
         { text: 'Lint preset', link: '/LINT' },
         { text: 'Roadmap', link: '/ROADMAP' },
         { text: 'Releasing', link: '/RELEASING' },
