@@ -1,6 +1,6 @@
 # Helix Tauri
 
-`@gravionlabs/helix-tauri` holds the Tauri bindings of a Helix app: the platform of the running app, its version, the updater and the IPC with the Rust side. It is the only library that imports `@tauri-apps/*` (`pnpm lint:no-tauri`). The Rust crate `tauri-plugin-helix` sits next to it in `projects/tauri/crate`. The decision is [ADR 0036](https://github.com/GravionLabs/helix/blob/main/docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md); where the symbols of the former `/tauri` entry went is in the [migration note](MIGRATION-helix-app.md#the-tauri-entry).
+`@gravionlabs/helix-tauri` holds the Tauri bindings of a Helix app: the platform of the running app, its version, the updater, the settings file and the IPC with the Rust side. It is the only library that imports `@tauri-apps/*` (`pnpm lint:no-tauri`). The Rust crate `tauri-plugin-helix` sits next to it in `projects/tauri/crate`. The decision is [ADR 0036](https://github.com/GravionLabs/helix/blob/main/docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md); where the symbols of the former `/tauri` entry went is in the [migration note](MIGRATION-helix-app.md#the-tauri-entry).
 
 Outside Tauri everything but the [IPC](#ipc) is a no-op, so the same app also runs in a browser.
 
@@ -55,6 +55,7 @@ bootstrapApplication(App, {
 | `readTauriIdentifier(fallback)`                                      | The bundle identifier of the running app; `fallback` outside Tauri.                                               |
 | `provideHxTauriZoom()`, `tauriZoomBackend()`, `defaultZoomBackend()` | `HxZoom` of [helix-app](HELIX-APP.md) zooms the webview, see [Zoom](#zoom).                                       |
 | `provideTauriUpdater()`                                              | Let `HxUpdateService` of [helix-app](HELIX-APP.md#update-service-and-app-info) update the app through Tauri.      |
+| `provideHxTauriStorage()`, `tauriStorageBackend()`                   | Keep the settings in a file, see [Settings file](#settings-file).                                                 |
 | `tauriUpdateBackend()`, `defaultUpdateBackend()`                     | The `HxUpdateBackend` on the Tauri plugins; the one for the current environment.                                  |
 | `isTauri()`                                                          | Whether the app runs inside a Tauri webview.                                                                      |
 | `HX_IPC_INVOKE`, `HX_IPC_LISTEN`, `HX_IPC_CHANNEL`                   | Call commands, listen to events and open channels, see [IPC](#ipc).                                               |
@@ -247,6 +248,39 @@ The webview needs a permission in `src-tauri/capabilities/default.json`; `core:d
 ```
 
 Without it `apply` rejects with the message of Tauri, and `HxZoom` reports it.
+
+## Settings file
+
+`provideHxTauriStorage()` keeps the documents of `HX_STORAGE_BACKEND` of [helix-app](HELIX-APP.md#storage-backends), and so the settings of [`HxSettingsStore`](HELIX-APP.md#settings-store), in files. The app code is the same in both environments: inside Tauri the store writes `settings.json`, in a browser it writes `localStorage` (the default of helix-app stays, and no `@tauri-apps/*` module is loaded).
+
+```ts
+bootstrapApplication(App, {
+  providers: [provideHxTauriStorage(), provideHxSettingsStore({ token: AppSettings, defaults, sanitize })],
+});
+```
+
+`settings.json` lies in the app config directory (`app_config_dir()` of Tauri): `~/.config/<bundle identifier>/` on Linux, `~/Library/Application Support/<bundle identifier>/` on macOS, `%APPDATA%\<bundle identifier>\` on Windows. A document of another key is the file `<key>.json` next to it. The file is JSON with an indent of two spaces.
+
+The backend calls the [storage commands](#storage-commands) of the crate, so the app needs both:
+
+1. The registered plugin, see [the crate](#the-crate-tauri-plugin-helix):
+
+   ```rust
+   tauri::Builder::default()
+       .plugin(tauri_plugin_helix::init())
+   ```
+
+2. The permission `helix:default` in `src-tauri/capabilities/default.json`:
+
+   ```json
+   {
+     "identifier": "default",
+     "windows": ["main"],
+     "permissions": ["core:default", "helix:default"]
+   }
+   ```
+
+Without them a read or write rejects with the message of Tauri, as an `HxCommandError`. `tauriStorageBackend()` is the backend itself. A file that is no JSON object is read as `damaged`. The backend has no `watch`: a change made to the file by someone else is not reported.
 
 ## Window size and position
 
