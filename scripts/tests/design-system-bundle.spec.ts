@@ -27,6 +27,11 @@ describe('previews', () => {
     }
   });
 
+  it('cover the overlay, menu and tab families', () => {
+    const names = PREVIEWS.map((p) => p.name);
+    expect(names).toEqual(expect.arrayContaining(['Dialog', 'Popover', 'Menu', 'Tabs']));
+  });
+
   it('render hx- markup', () => {
     for (const p of PREVIEWS) expect(classesOf(p.body).size).toBeGreaterThan(0);
   });
