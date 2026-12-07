@@ -1,31 +1,30 @@
 name: Feature
-description: A user-facing or system capability, part of an Epic.
-title: '[Feature] '
-labels: ['feature']
+description: A capability that delivers a set of PBIs, part of an Epic.
+title: "[Feature] "
+labels: ["feature"]
 body:
   - type: input
     id: epic
     attributes:
       label: Parent Epic
-      description: '#<issue number>'
+      description: "#<issue number>. Link it as a native sub-issue after you create this issue."
     validations:
       required: true
   - type: textarea
-    id: description
+    id: goal
     attributes:
-      label: Description
+      label: Goal
+      description: What capability this Feature delivers and why.
     validations:
       required: true
   - type: textarea
-    id: subissues
+    id: acceptance
     attributes:
-      label: Sub-issues
-      description: >-
-        List PBI children as they are created, one per line (e.g. "- #12 PBI title"). Keep this in
-        sync by hand — it's for readability; the native panel below is the source of truth for
-        progress.
+      label: Acceptance criteria
+      description: Testable checkboxes ("- [ ] …").
+    validations:
+      required: true
   - type: markdown
     attributes:
       value: |
-        Add PBI children via GitHub's native **sub-issues** panel on this issue (not a manual checklist) — it keeps progress and completion % in sync automatically. Also list them in the Sub-issues field above so they're readable inline.
-        Set this issue's **Parent** to the Epic above using the same panel, so the hierarchy is linked both ways.
+        Add the PBIs as native **sub-issues** of this issue, with "blocked by" links for their order; no list in this body. A Feature is planned into one milestone or none (`/github-milestone assign`).
