@@ -1,104 +1,143 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  signal,
+  type WritableSignal,
+} from '@angular/core';
 import {
   HxCommandPalette,
   HxCommandRegistry,
   HxPaletteRegistry,
   HxShortcutRegistry,
 } from '@gravionlabs/helix-app';
-import { HxButton, HxSwitch, HxTooltip } from '@gravionlabs/helix-ui';
+import { HxButton, HxKbd, type HxQuickPickItem, HxSwitch, HxTooltip } from '@gravionlabs/helix-ui';
 import { SourceTabsComponent } from '../../../shared/source-tabs/source-tabs';
+import {
+  COMMANDS,
+  type DemoCondition,
+  HEADINGS,
+  PEOPLE,
+  PEOPLE_DELAY,
+  PREFIX_SAMPLE,
+  rankHelp,
+  SWITCHES,
+} from './commands-demo-data';
 
-/** The headings the mode `#` lists. */
-const HEADINGS = ['Introduction', 'Installation', 'Commands', 'Palette modes', 'Recently used'];
-
-/** The commands with a button, tooltip and default binding. */
-const BUTTONS = [
-  { id: 'demo.new', title: 'New file' },
-  { id: 'demo.save', title: 'Save file' },
-  { id: 'demo.tag', title: 'Create tag' },
-] as const;
+const PEOPLE_MODE = 'demo.people';
 
 /**
- * The command registry and the palette of `@gravionlabs/helix-app` with sample commands in two groups (one
- * conditional, bound to a switch), a button that opens the palette, the mode `#` over a list of headings and a line
- * with default bindings (`Mod+Shift+P` opens the palette), a button per command with the binding in its tooltip, the last command run and the `recent` list.
+ * A tour of the command registry and the palette of `@gravionlabs/helix-app`: commands in three groups (some bound to
+ * switches), the modes `#`, `@` (an async source) and `?` (ranks itself), the hints and the prefix option, and the
+ * result of what ran last.
  */
 @Component({
   selector: 'app-commands-demo',
-  imports: [HxButton, HxCommandPalette, HxSwitch, HxTooltip, SourceTabsComponent],
+  imports: [HxButton, HxCommandPalette, HxKbd, HxSwitch, HxTooltip, SourceTabsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './commands-demo.html',
+  styleUrl: './commands-demo.scss',
 })
 export class CommandsDemo {
   protected readonly palette = inject(HxPaletteRegistry);
   protected readonly shortcuts = inject(HxShortcutRegistry);
-  protected readonly buttons = BUTTONS;
   private readonly commands = inject(HxCommandRegistry);
+
+  protected readonly switches = SWITCHES;
+  protected readonly prefixSample = PREFIX_SAMPLE;
+  protected readonly groups = (['File', 'Release', 'View'] as const).map((name) => ({
+    name,
+    commands: COMMANDS.filter((c) => c.group === name),
+  }));
+  protected readonly conditions: Record<DemoCondition, WritableSignal<boolean>> = {
+    changes: signal(true),
+    canPublish: signal(true),
+    released: signal(false),
+  };
+
   protected readonly lastRun = signal('none');
   protected readonly lastHeading = signal('none');
-  /** The condition of "Publish". */
-  protected readonly canPublish = signal(true);
+  protected readonly lastPerson = signal('none');
+  protected readonly lastHelp = signal('none');
+
+  /** The answer of the simulated request; `null` until it arrived. */
+  private readonly people = signal<readonly HxQuickPickItem[] | null>(null);
+  private readonly peopleWanted = computed(
+    () =>
+      this.palette.isOpen() && this.palette.parse(this.palette.query()).mode?.id === PEOPLE_MODE,
+  );
 
   constructor() {
-    const commands = this.commands;
-    const run = (title: string) => () => this.lastRun.set(title);
-    const undo = [
-      commands.register({
-        id: 'demo.new',
-        title: 'New file',
-        group: 'File',
-        shortcut: 'Mod+N',
-        run: run('New file'),
+    effect((onCleanup) => {
+      if (!this.peopleWanted()) return;
+      const request = setTimeout(() => this.people.set(PEOPLE), PEOPLE_DELAY);
+      onCleanup(() => clearTimeout(request));
+    });
+
+    const undo = COMMANDS.map(({ needs, ...command }) =>
+      this.commands.register({
+        ...command,
+        enabled: needs && this.conditions[needs],
+        run:
+          command.id === 'demo.palette'
+            ? () => this.palette.open()
+            : () => this.lastRun.set(command.title),
       }),
-      commands.register({
-        id: 'demo.save',
-        title: 'Save file',
-        group: 'File',
-        shortcut: 'Mod+S',
-        run: run('Save file'),
-      }),
-      commands.register({
-        id: 'demo.publish',
-        title: 'Publish',
-        group: 'Release',
-        detail: 'Only while the switch is on',
-        enabled: () => this.canPublish(),
-        run: run('Publish'),
-      }),
-      commands.register({
-        id: 'demo.tag',
-        title: 'Create tag',
-        group: 'Release',
-        shortcut: 'Mod+Shift+T',
-        run: run('Create tag'),
-      }),
-      commands.register({
-        id: 'demo.palette',
-        title: 'Open the palette',
-        group: 'Palette',
-        shortcut: 'Mod+Shift+P',
-        run: () => this.palette.open(),
-      }),
+    );
+
+    const people = this.people;
+    undo.push(
       this.palette.registerMode({
         id: 'demo.headings',
         prefix: '#',
         label: 'headings',
         placeholder: 'Go to a heading',
-        items: () => HEADINGS.map((h) => ({ id: h, label: h })),
+        emptyMessage: 'No heading found',
+        items: () => HEADINGS,
         run: (item) => this.lastHeading.set(item.label),
       }),
-    ];
+      this.palette.registerMode({
+        id: PEOPLE_MODE,
+        prefix: '@',
+        label: 'people',
+        placeholder: 'Find a person',
+        // a getter: the palette reads it again when the answer arrives
+        get emptyMessage() {
+          return people() ? 'No person found' : 'Loading people…';
+        },
+        items: () => people() ?? [],
+        run: (item) => this.lastPerson.set(item.label),
+      }),
+      this.palette.registerMode({
+        id: 'demo.help',
+        prefix: '?',
+        label: 'help',
+        placeholder: 'Search the help of the palette',
+        emptyMessage: 'No help found',
+        filter: false,
+        items: rankHelp,
+        run: (item) => this.lastHelp.set(item.label),
+      }),
+    );
+
     inject(DestroyRef).onDestroy(() => {
       undo.forEach((remove) => remove());
       this.palette.close();
     });
   }
 
+  protected isEnabled(id: string): boolean {
+    return this.commands.isEnabled(id);
+  }
+
   protected run(id: string): void {
     this.commands.execute(id);
   }
 
-  protected setPublish(event: Event): void {
-    this.canPublish.set((event.target as HTMLInputElement).checked);
+  protected setCondition(key: DemoCondition, event: Event): void {
+    this.conditions[key].set((event.target as HTMLInputElement).checked);
   }
 }

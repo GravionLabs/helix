@@ -1,0 +1,37 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--h-space-4);
+}
+
+.groups {
+  display: grid;
+  gap: var(--h-space-4);
+}
+
+.group ul,
+.modes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.group li,
+.modes li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--h-space-2);
+  padding-block: var(--h-space-1);
+}
+
+.detail {
+  color: var(--h-text-muted-color);
+}
+
+.sample {
+  overflow: auto;
+  border: 1px solid var(--h-content-border-color);
+  border-radius: var(--h-content-border-radius);
+  padding: var(--h-space-3);
+}

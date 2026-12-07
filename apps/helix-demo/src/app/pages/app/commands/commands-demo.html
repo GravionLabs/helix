@@ -1,46 +1,135 @@
-<app-source-tabs library="helix-app" directory="app/commands" componentName="commands-demo">
+<app-source-tabs
+  library="helix-app"
+  directory="app/commands"
+  componentName="commands-demo"
+  [extraSources]="['commands-demo-data.ts']"
+>
   <h2>Commands and palette</h2>
   <p>
-    The commands of this page are registered with <code>HxCommandRegistry</code> and listed by
-    <code>hx-command-palette</code>. <strong>Publish</strong> is only available while the switch is
-    on. Type <code>#</code> in the palette to list the headings of the demo mode.
+    An app registers its commands with <code>HxCommandRegistry</code> and places one
+    <code>hx-command-palette</code>. <code>HxPaletteRegistry</code> opens it and holds its modes.
   </p>
-
   <p>
-    <button hx-button type="button" (click)="palette.open()">Open the palette</button>
-    <label>
-      <input
-        type="checkbox"
-        hx-switch
-        [checked]="canPublish()"
-        (change)="setPublish($event)"
-        aria-label="Publish is available"
-      />
-      Publish is available
-    </label>
+    <button hx-button type="button" class="open-palette" (click)="palette.open()">
+      Open the palette
+    </button>
   </p>
 
-  <p class="buttons">
-    @for (b of buttons; track b.id) {
-      <button
-        hx-button
-        type="button"
-        [id]="b.id"
-        [hx-tooltip]="b.title"
-        [hxTooltipShortcut]="shortcuts.keysOf(b.id)"
-        [attr.aria-keyshortcuts]="shortcuts.ariaOf(b.id) || null"
-        (click)="run(b.id)"
-      >
-        {{ b.title }}
-      </button>
+  <h3>Commands</h3>
+  <p>
+    Each command has an <code>id</code>, a <code>title</code> and a <code>run</code> function. The
+    palette lists it under its <code>group</code> with its <code>icon</code> (CSS classes), its
+    <code>detail</code> and the caps of its <code>shortcut</code>, the default binding.
+    <code>enabled</code> is the condition: while it is false the command cannot run and the palette
+    leaves it out. This page then shows the <code>detail</code> as the reason.
+  </p>
+
+  <p class="row">
+    @for (s of switches; track s.key) {
+      <label>
+        <input
+          type="checkbox"
+          hx-switch
+          [id]="'switch-' + s.key"
+          [checked]="conditions[s.key]()"
+          (change)="setCondition(s.key, $event)"
+          [attr.aria-label]="s.label"
+        />
+        {{ s.label }}
+      </label>
     }
   </p>
 
+  <div class="groups">
+    @for (group of groups; track group.name) {
+      <section class="group">
+        <h4>{{ group.name }}</h4>
+        <ul>
+          @for (c of group.commands; track c.id) {
+            @let enabled = isEnabled(c.id);
+            <li [attr.data-command]="c.id">
+              <button
+                hx-button
+                type="button"
+                [id]="c.id"
+                [disabled]="!enabled"
+                [hx-tooltip]="c.title"
+                [hxTooltipShortcut]="shortcuts.keysOf(c.id)"
+                [attr.aria-keyshortcuts]="shortcuts.ariaOf(c.id) || null"
+                (click)="run(c.id)"
+              >
+                <i [class]="c.icon" aria-hidden="true"></i>
+                {{ c.title }}
+              </button>
+              <hx-kbd size="sm" [keys]="shortcuts.keysOf(c.id)" />
+              <span class="detail">{{ enabled ? c.detail : 'Disabled: ' + c.detail }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+
+  <h3>Modes</h3>
+  <p>
+    The first character of the query picks a mode. <code>HxPaletteRegistry.registerMode</code> takes
+    its <code>id</code>, <code>prefix</code> (one character), <code>label</code> (the hint),
+    <code>placeholder</code>, <code>emptyMessage</code>, <code>items(text)</code> and
+    <code>run(item)</code>. The palette ranks the items by the text unless <code>filter</code> is
+    <code>false</code>.
+  </p>
+  <ul class="modes">
+    <li>
+      <button hx-button type="button" class="open-headings" (click)="palette.open('#')">
+        Open with <code>#</code>
+      </button>
+      Headings: a fixed list that the palette ranks.
+    </li>
+    <li>
+      <button hx-button type="button" class="open-people" (click)="palette.open('@')">
+        Open with <code>&#64;</code>
+      </button>
+      People: <code>items</code> reads a signal that a delayed request sets.
+    </li>
+    <li>
+      <button hx-button type="button" class="open-help" (click)="palette.open('?')">
+        Open with <code>?</code>
+      </button>
+      Help: <code>filter: false</code>, the mode ranks matching labels before matching details.
+    </li>
+  </ul>
+
+  <h3>Prefix</h3>
+  <p>
+    While the field is empty the palette shows the <code>prefix label</code> hints of
+    <code>HxPaletteRegistry.hints()</code>:
+  </p>
+  <ul class="hints">
+    @for (hint of palette.hints(); track hint) {
+      <li>
+        <code>{{ hint }}</code>
+      </li>
+    }
+  </ul>
+  <p>
+    The commands need no prefix. <code>provideHxCommandPalette</code> can give them one, so that the
+    app can register its own mode without prefix. The root service reads the option once, so this
+    page does not switch it.
+  </p>
+  <pre class="sample"><code>{{ prefixSample }}</code></pre>
+
+  <h3>State</h3>
   <p>
     Last command run: <code class="last-run">{{ lastRun() }}</code>
   </p>
   <p>
     Last heading: <code class="last-heading">{{ lastHeading() }}</code>
+  </p>
+  <p>
+    Last person: <code class="last-person">{{ lastPerson() }}</code>
+  </p>
+  <p>
+    Last help entry: <code class="last-help">{{ lastHelp() }}</code>
   </p>
   <p>
     Recently used: <code class="recent">{{ palette.recent().join(', ') || 'none' }}</code>
