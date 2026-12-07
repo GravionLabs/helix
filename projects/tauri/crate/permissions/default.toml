@@ -1,5 +1,10 @@
 "$schema" = "schemas/schema.json"
 
 [default]
-description = "Allows checking for an update of the app and installing it."
-permissions = ["allow-update-check", "allow-update-install"]
+description = "Allows reading and writing the JSON documents of the app, checking for an update of the app and installing it."
+permissions = [
+  "allow-storage-read",
+  "allow-storage-write",
+  "allow-update-check",
+  "allow-update-install",
+]

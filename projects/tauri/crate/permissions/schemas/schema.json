@@ -295,6 +295,30 @@
       "type": "string",
       "oneOf": [
         {
+          "description": "Enables the storage_read command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-storage-read",
+          "markdownDescription": "Enables the storage_read command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the storage_read command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-storage-read",
+          "markdownDescription": "Denies the storage_read command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the storage_write command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-storage-write",
+          "markdownDescription": "Enables the storage_write command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the storage_write command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-storage-write",
+          "markdownDescription": "Denies the storage_write command without any pre-configured scope."
+        },
+        {
           "description": "Enables the update_check command without any pre-configured scope.",
           "type": "string",
           "const": "allow-update-check",
@@ -319,10 +343,10 @@
           "markdownDescription": "Denies the update_install command without any pre-configured scope."
         },
         {
-          "description": "Allows checking for an update of the app and installing it.\n#### This default permission set includes:\n\n- `allow-update-check`\n- `allow-update-install`",
+          "description": "Allows reading and writing the JSON documents of the app, checking for an update of the app and installing it.\n#### This default permission set includes:\n\n- `allow-storage-read`\n- `allow-storage-write`\n- `allow-update-check`\n- `allow-update-install`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Allows checking for an update of the app and installing it.\n#### This default permission set includes:\n\n- `allow-update-check`\n- `allow-update-install`"
+          "markdownDescription": "Allows reading and writing the JSON documents of the app, checking for an update of the app and installing it.\n#### This default permission set includes:\n\n- `allow-storage-read`\n- `allow-storage-write`\n- `allow-update-check`\n- `allow-update-install`"
         }
       ]
     }

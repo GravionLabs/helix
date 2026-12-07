@@ -21,12 +21,15 @@ describe('Tauri zoom backend', () => {
     });
     TestBed.configureTestingModule({ providers: [provideHxTauriZoom()] });
     const zoom = TestBed.inject(HxZoom);
+    const zoomCalls = () => calls.filter((c) => c.cmd === 'plugin:webview|set_webview_zoom');
+    // `load` does not wait for the zoom it applies, and the first one imports the Tauri module.
     await zoom.load();
-    await flush();
+    await vi.waitFor(() => expect(zoomCalls()).toHaveLength(1));
     calls.length = 0;
     zoom.set(120);
+    await vi.waitFor(() => expect(zoomCalls()).not.toHaveLength(0));
     await flush();
-    const set = calls.filter((c) => c.cmd === 'plugin:webview|set_webview_zoom');
+    const set = zoomCalls();
     expect(set).toHaveLength(1);
     expect(set[0].args).toMatchObject({ value: 1.2 });
     expect(TestBed.inject(DOCUMENT).documentElement.style.zoom).toBe('');
