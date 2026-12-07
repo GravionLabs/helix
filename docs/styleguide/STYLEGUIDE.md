@@ -56,6 +56,7 @@ A deviation needs a reason in the PR. Names are those of `@gravionlabs/helix-ui`
 - Read [form-patterns.md](form-patterns.md) when you build a dialog with a form: a complete example.
 - An icon-only `hx-button` (`iconOnly`) has an `aria-label` and an `hx-tooltip`.
 - Hover, focus, active and disabled states are the component's; the app sets `disabled`, it draws no state itself.
+- Read [Accessibility and i18n](../ACCESSIBILITY.md) when you handle focus or keys, or translate a component's texts.
 
 ## UX rules
 

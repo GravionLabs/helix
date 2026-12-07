@@ -201,6 +201,10 @@ describe('the guides of the sidebar', () => {
     expect(guides).toContainEqual({ text: 'Helix AG Grid', link: '/HELIX-AG-GRID' });
   });
 
+  it('lists the accessibility and i18n page', () => {
+    expect(guides).toContainEqual({ text: 'Accessibility and i18n', link: '/ACCESSIBILITY' });
+  });
+
   it('lists the lint preset guide', () => {
     expect(guides).toContainEqual({ text: 'Lint preset', link: '/LINT' });
   });
