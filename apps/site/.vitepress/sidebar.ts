@@ -35,6 +35,7 @@ export function sidebarOf(componentIndex: string): SidebarGroup[] {
     {
       text: 'Guides',
       items: [
+        { text: 'Getting started', link: '/GETTING-STARTED' },
         { text: 'Overview', link: '/' },
         { text: 'Components', link: '/components/' },
         { text: 'Shell API', link: '/HELIX-SHELL' },

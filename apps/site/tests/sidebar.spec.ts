@@ -187,6 +187,10 @@ describe('the sidebar of the real docs', () => {
 describe('the guides of the sidebar', () => {
   const guides = sidebarOf(index)[0].items;
 
+  it('lists the getting-started guide first', () => {
+    expect(guides[0]).toEqual({ text: 'Getting started', link: '/GETTING-STARTED' });
+  });
+
   it('lists the Helix Code guide, and its file exists', () => {
     expect(guides).toContainEqual({ text: 'Helix Code', link: '/HELIX-CODE' });
     expect(readFileSync(resolve(docs, 'HELIX-CODE.md'), 'utf8')).toContain('# Helix Code');
