@@ -2,7 +2,7 @@
 
 `@gravionlabs/helix-app` is what an app has exactly once: the view contract, the platform switch, the settings view, the update service and the app info and, in the `/frame` entry, the desktop frame (an activity bar with views, a sidebar or tab area and a status bar). The decision is [ADR 0036](https://github.com/GravionLabs/helix/blob/main/docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md). The package was named differently before; see the [migration note](MIGRATION-helix-app.md).
 
-The package builds, is tested and is published with the other packages. Components: `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`, `HxStatusBar` with its items (all in `/frame`), `HxSettingsView` with the settings model and `HxSettingsRegistry` (main entry), and in `/frame` the status items `HxStatusUpdate` and `HxStatusAppVersion`. The Tauri bindings are in [`@gravionlabs/helix-tauri`](HELIX-TAURI.md).
+The package builds, is tested and is published with the other packages. Components in `/frame`: `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`, `HxStatusBar` and the status items `HxStatusItem`, `HxStatusVersion`, `HxStatusAppVersion`, `HxStatusUpdate` and `HxStatusZoom`. Components in the main entry: `HxViewOutlet`, `HxCommandPalette`, `HxEditorArea` and `HxSettingsView` (with the settings model and `HxSettingsRegistry`). The Tauri bindings are in [`@gravionlabs/helix-tauri`](HELIX-TAURI.md).
 
 ## Entry points
 

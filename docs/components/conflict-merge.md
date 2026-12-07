@@ -1,6 +1,6 @@
 # Conflict merge
 
-`<hx-conflict-merge>` from `@gravionlabs/helix-code` merges two versions of a text. Lines both versions share are shown once; each differing part shows both sides and offers **mine**, **theirs** or **both**. The result is a textarea and can be edited before it is taken.
+`<hx-conflict-merge>` (class `HxConflictMerge`) from `@gravionlabs/helix-code` merges two versions of a text. Lines both versions share are shown once; each differing part shows both sides and offers **mine**, **theirs** or **both**. The result is a textarea and can be edited before it is taken.
 
 ```html
 <hx-dialog [(visible)]="visible" header="Merge" width="48rem">
