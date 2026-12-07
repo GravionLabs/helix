@@ -482,7 +482,8 @@ variables to the `--h-*` ones, so site and components share one palette.
 ## The Design System
 
 The tokens, the brand book and static previews of the components are generated as a Design System
-(`pnpm design-system:build`); see [CONTRIBUTING-design-system](CONTRIBUTING-design-system.md).
+(`pnpm design-system:build`). What it holds and how to get access: [Design System](DESIGN-SYSTEM.md); how it is
+generated and published: [CONTRIBUTING-design-system](CONTRIBUTING-design-system.md).
 
 ## Where things are
 
