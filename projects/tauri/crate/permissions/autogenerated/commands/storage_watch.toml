@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-storage-watch"
+description = "Enables the storage_watch command without any pre-configured scope."
+commands.allow = ["storage_watch"]
+
+[[permission]]
+identifier = "deny-storage-watch"
+description = "Denies the storage_watch command without any pre-configured scope."
+commands.deny = ["storage_watch"]

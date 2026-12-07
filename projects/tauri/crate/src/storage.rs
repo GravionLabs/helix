@@ -1,5 +1,6 @@
 //! The storage commands: `storage_read` and `storage_write` read and write a JSON document
-//! `<key>.json` in the config directory of the app.
+//! `<key>.json` in the config directory of the app; `storage_watch` and `storage_unwatch` start
+//! and stop the event for a change of it from outside.
 //!
 //! A write is atomic: the file is either the old document or the complete new one.
 
@@ -8,37 +9,95 @@ use std::{
     io::{self, Write},
     path::{Path, PathBuf},
     process,
-    sync::{
-        atomic::{AtomicU64, Ordering},
-        Mutex, PoisonError,
-    },
+    sync::atomic::{AtomicU64, Ordering},
+    time::Duration,
 };
 
-use serde_json::{Map, Value};
-use tauri::{AppHandle, Manager, Runtime, State};
+use serde_json::{json, Map, Value};
+use tauri::{AppHandle, Emitter, Manager, Runtime, State, Webview};
 
-use crate::{CommandError, CommandResult};
+use crate::{storage_watch::Watcher, CommandError, CommandResult};
 
 const MAX_KEY_LENGTH: usize = 64;
 const MAX_CONTENT_BYTES: usize = 1024 * 1024;
 
-/// Serialises the writes of the plugin.
-#[derive(Default)]
-pub(crate) struct Storage(Mutex<()>);
+const WATCH_INTERVAL: Duration = Duration::from_secs(1);
+const CHANGED_EVENT: &str = "helix://storage-changed";
+
+/// The documents of a directory. Reads, writes and the checks of the watcher run one at a time.
+pub(crate) struct Storage {
+    pub(crate) watcher: Watcher,
+}
 
 impl Storage {
-    fn write(&self, dir: &Path, key: &str, content: &str) -> CommandResult<()> {
-        let _guard = self.0.lock().unwrap_or_else(PoisonError::into_inner);
-        write_document(dir, key, content)
+    /// The documents of the directory of `watcher`.
+    pub(crate) fn new(watcher: Watcher) -> Self {
+        Self { watcher }
+    }
+
+    /// The text of the document; `None` when the file does not exist. The text is not checked, so
+    /// the caller can tell a damaged file; bytes that are no UTF-8 become U+FFFD.
+    pub(crate) fn read(&self, key: &str) -> CommandResult<Option<String>> {
+        let mut documents = self.watcher.lock();
+        let bytes = read_document(self.watcher.dir(), key)?;
+        documents.note(key, bytes.as_deref());
+        Ok(bytes.map(|bytes| String::from_utf8_lossy(&bytes).into_owned()))
+    }
+
+    pub(crate) fn write(&self, key: &str, content: &str) -> CommandResult<()> {
+        let mut documents = self.watcher.lock();
+        write_document(self.watcher.dir(), key, content)?;
+        documents.note(key, Some(content.as_bytes()));
+        Ok(())
+    }
+
+    /// Reports changes of the document from outside until `owner` stops it.
+    pub(crate) fn watch(&self, key: &str, owner: &str) -> CommandResult<()> {
+        document_path(self.watcher.dir(), key)?;
+        self.watcher
+            .watch(key, owner)
+            .map_err(|error| io_error("watch", key, &error))
+    }
+
+    pub(crate) fn unwatch(&self, key: &str, owner: &str) -> CommandResult<()> {
+        document_path(self.watcher.dir(), key)?;
+        self.watcher.unwatch(key, owner);
+        Ok(())
     }
 }
 
-/// The text of `<dir>/<key>.json`; `None` when the file does not exist. The text is not checked,
-/// so the caller can tell a damaged file; bytes that are no UTF-8 become U+FFFD.
-fn read_document(dir: &Path, key: &str) -> CommandResult<Option<String>> {
+/// The storage of the app, or why it has none.
+pub(crate) struct AppStorage(CommandResult<Storage>);
+
+impl AppStorage {
+    pub(crate) fn new<R: Runtime>(app: &AppHandle<R>) -> Self {
+        Self(config_dir(app).map(|dir| {
+            let app = app.clone();
+            Storage::new(Watcher::new(dir, WATCH_INTERVAL, move |key| {
+                if let Err(error) = app.emit(CHANGED_EVENT, json!({ "key": key })) {
+                    let _ = writeln!(io::stderr(), "helix: could not emit a change: {error}");
+                }
+            }))
+        }))
+    }
+
+    fn get(&self) -> CommandResult<&Storage> {
+        self.0.as_ref().map_err(Clone::clone)
+    }
+
+    /// Ends the watching. Does not wait for the thread, which may be reading a file.
+    pub(crate) fn stop(&self) {
+        if let Ok(storage) = &self.0 {
+            drop(storage.watcher.stop());
+        }
+    }
+}
+
+/// The bytes of `<dir>/<key>.json`; `None` when the file does not exist.
+fn read_document(dir: &Path, key: &str) -> CommandResult<Option<Vec<u8>>> {
     let path = document_path(dir, key)?;
     match fs::read(&path) {
-        Ok(bytes) => Ok(Some(String::from_utf8_lossy(&bytes).into_owned())),
+        Ok(bytes) => Ok(Some(bytes)),
         Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
         Err(error) => Err(io_error("read", key, &error)),
     }
@@ -131,35 +190,54 @@ fn config_dir<R: Runtime>(app: &AppHandle<R>) -> CommandResult<PathBuf> {
 
 /// Reads the document `key`; `None` when there is none.
 #[tauri::command(async)]
-pub(crate) fn storage_read<R: Runtime>(
-    app: AppHandle<R>,
+pub(crate) fn storage_read(
+    storage: State<'_, AppStorage>,
     key: String,
 ) -> CommandResult<Option<String>> {
-    read_document(&config_dir(&app)?, &key)
+    storage.get()?.read(&key)
 }
 
 /// Writes the document `key`.
 #[tauri::command(async)]
-pub(crate) fn storage_write<R: Runtime>(
-    app: AppHandle<R>,
-    storage: State<'_, Storage>,
+pub(crate) fn storage_write(
+    storage: State<'_, AppStorage>,
     key: String,
     content: String,
 ) -> CommandResult<()> {
-    storage.write(&config_dir(&app)?, &key, &content)
+    storage.get()?.write(&key, &content)
+}
+
+/// Starts the event `helix://storage-changed` for the document `key`.
+#[tauri::command(async)]
+pub(crate) fn storage_watch<R: Runtime>(
+    webview: Webview<R>,
+    storage: State<'_, AppStorage>,
+    key: String,
+) -> CommandResult<()> {
+    storage.get()?.watch(&key, webview.label())
+}
+
+/// Stops the event for the document `key`, unless another webview watches it too.
+#[tauri::command(async)]
+pub(crate) fn storage_unwatch<R: Runtime>(
+    webview: Webview<R>,
+    storage: State<'_, AppStorage>,
+    key: String,
+) -> CommandResult<()> {
+    storage.get()?.unwatch(&key, webview.label())
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use std::{sync::mpsc, thread, time::Duration};
 
     use super::*;
 
     /// A directory that does not exist yet and is removed at the end of the test.
-    struct TestDir(PathBuf);
+    pub(crate) struct TestDir(pub(crate) PathBuf);
 
     impl TestDir {
-        fn new() -> Self {
+        pub(crate) fn new() -> Self {
             static COUNTER: AtomicU64 = AtomicU64::new(0);
             let n = COUNTER.fetch_add(1, Ordering::Relaxed);
             let dir = std::env::temp_dir().join(format!("helix-storage-{}-{n}", process::id()));
@@ -183,6 +261,10 @@ mod tests {
         }
     }
 
+    fn storage(dir: &TestDir) -> Storage {
+        Storage::new(Watcher::new(dir.0.clone(), WATCH_INTERVAL, |_| {}))
+    }
+
     /// A JSON object of exactly `length` bytes.
     fn object_of(length: usize) -> String {
         format!(r#"{{"a":"{}"}}"#, "x".repeat(length - 8))
@@ -194,7 +276,7 @@ mod tests {
         let text = "{ \"theme\": \"dark\",\n  \"name\": \"Jürg\" }\n";
         write_document(&dir.0, "settings", text).unwrap();
         assert_eq!(
-            read_document(&dir.0, "settings").unwrap().as_deref(),
+            storage(&dir).read("settings").unwrap().as_deref(),
             Some(text)
         );
     }
@@ -202,9 +284,9 @@ mod tests {
     #[test]
     fn a_missing_file_or_directory_reads_as_none() {
         let dir = TestDir::new();
-        assert_eq!(read_document(&dir.0, "settings"), Ok(None));
+        assert_eq!(storage(&dir).read("settings"), Ok(None));
         write_document(&dir.0, "settings", "{}").unwrap();
-        assert_eq!(read_document(&dir.0, "other"), Ok(None));
+        assert_eq!(storage(&dir).read("other"), Ok(None));
     }
 
     #[test]
@@ -227,7 +309,7 @@ mod tests {
             "", "/", "a/b", "/etc/x", "..", "../x", "a\\b", "Settings", "a.b", ".", "a b", "a_b",
             "ä", "a\0", "c:", &long,
         ] {
-            let read = read_document(&dir.0, key).unwrap_err();
+            let read = storage(&dir).read(key).unwrap_err();
             let write = write_document(&dir.0, key, "{}").unwrap_err();
             assert_eq!(read.code, "invalid-key", "{key:?}");
             assert_eq!(write.code, "invalid-key", "{key:?}");
@@ -241,7 +323,7 @@ mod tests {
         for key in ["a", "window-2", &"a".repeat(64)] {
             write_document(&dir.0, key, "{}").unwrap();
             assert_eq!(
-                read_document(&dir.0, key).unwrap().as_deref(),
+                storage(&dir).read(key).unwrap().as_deref(),
                 Some("{}"),
                 "{key}"
             );
@@ -312,7 +394,7 @@ mod tests {
         ] {
             fs::write(dir.0.join("settings.json"), bytes).unwrap();
             assert_eq!(
-                read_document(&dir.0, "settings").unwrap().as_deref(),
+                storage(&dir).read("settings").unwrap().as_deref(),
                 Some(text)
             );
         }
@@ -332,7 +414,7 @@ mod tests {
                 });
             }
             for _ in 0..200 {
-                let text = read_document(&dir.0, "settings").unwrap().unwrap();
+                let text = storage(&dir).read("settings").unwrap().unwrap();
                 assert!(documents.contains(&text), "{} bytes", text.len());
             }
         });
@@ -342,13 +424,13 @@ mod tests {
     #[test]
     fn a_write_waits_for_the_write_before_it() {
         let dir = TestDir::new();
-        let storage = Storage::default();
+        let storage = storage(&dir);
         thread::scope(|scope| {
-            let running = storage.0.lock().unwrap();
+            let running = storage.watcher.lock();
             let (sender, receiver) = mpsc::channel();
             let (storage, path) = (&storage, &dir.0);
             scope.spawn(move || {
-                storage.write(path, "settings", "{}").unwrap();
+                storage.write("settings", "{}").unwrap();
                 sender.send(()).unwrap();
             });
             let waiting = receiver.recv_timeout(Duration::from_millis(100));

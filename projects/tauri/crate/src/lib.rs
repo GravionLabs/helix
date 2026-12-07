@@ -3,6 +3,7 @@
 
 mod error;
 mod storage;
+mod storage_watch;
 #[cfg(desktop)]
 mod update;
 
@@ -10,7 +11,7 @@ pub use error::{CommandError, CommandResult};
 #[cfg(desktop)]
 pub use update::{UpdateChannel, UpdateInfo};
 
-use tauri::{plugin::TauriPlugin, Manager, Runtime};
+use tauri::{plugin::TauriPlugin, Manager, RunEvent, Runtime};
 
 /// Builds the plugin `helix` with the default options; register it with `tauri::Builder::plugin`.
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
@@ -40,16 +41,23 @@ impl Builder {
             .invoke_handler(tauri::generate_handler![
                 storage::storage_read,
                 storage::storage_write,
+                storage::storage_watch,
+                storage::storage_unwatch,
                 #[cfg(desktop)]
                 update::update_check,
                 #[cfg(desktop)]
                 update::update_install
             ])
             .setup(move |app, _api| {
-                app.manage(storage::Storage::default());
+                app.manage(storage::AppStorage::new(app));
                 #[cfg(desktop)]
                 update::setup(app, self.channel)?;
                 Ok(())
+            })
+            .on_event(|app, event| {
+                if let RunEvent::Exit = event {
+                    app.state::<storage::AppStorage>().stop();
+                }
             })
             .build()
     }
@@ -103,6 +111,10 @@ mod tests {
         assert_eq!(error["code"], "invalid-key", "{error}");
         let error = error_of("storage_write", json!({ "key": "../x", "content": "{}" }));
         assert_eq!(error["code"], "invalid-key", "{error}");
+        let error = error_of("storage_watch", json!({ "key": "../x" }));
+        assert_eq!(error["code"], "invalid-key", "{error}");
+        let error = error_of("storage_unwatch", json!({ "key": "../x" }));
+        assert_eq!(error["code"], "invalid-key", "{error}");
     }
 
     #[test]
@@ -110,6 +122,8 @@ mod tests {
         let permissions = include_str!("../permissions/default.toml");
         assert!(permissions.contains("\"allow-storage-read\""));
         assert!(permissions.contains("\"allow-storage-write\""));
+        assert!(permissions.contains("\"allow-storage-watch\""));
+        assert!(permissions.contains("\"allow-storage-unwatch\""));
     }
 
     #[test]

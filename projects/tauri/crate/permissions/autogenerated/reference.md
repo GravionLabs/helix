@@ -1,11 +1,13 @@
 ## Default Permission
 
-Allows reading and writing the JSON documents of the app, checking for an update of the app and installing it.
+Allows reading, writing and watching the JSON documents of the app, checking for an update of the app and installing it.
 
 #### This default permission set includes the following:
 
 - `allow-storage-read`
 - `allow-storage-write`
+- `allow-storage-watch`
+- `allow-storage-unwatch`
 - `allow-update-check`
 - `allow-update-install`
 
@@ -40,6 +42,58 @@ Enables the storage_read command without any pre-configured scope.
 <td>
 
 Denies the storage_read command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`helix:allow-storage-unwatch`
+
+</td>
+<td>
+
+Enables the storage_unwatch command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`helix:deny-storage-unwatch`
+
+</td>
+<td>
+
+Denies the storage_unwatch command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`helix:allow-storage-watch`
+
+</td>
+<td>
+
+Enables the storage_watch command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`helix:deny-storage-watch`
+
+</td>
+<td>
+
+Denies the storage_watch command without any pre-configured scope.
 
 </td>
 </tr>
