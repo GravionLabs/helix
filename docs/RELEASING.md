@@ -25,7 +25,7 @@ Release job tags the commit and creates the GitHub Release. Any other npm error 
 - Release tags (`v<major>.<minor>.<patch>`) follow the major and minor version of Angular.
 - The `version` fields in the `package.json` files of the repository (`0.x`) are independent of the tags until the two are aligned. The publish job writes the release version into each package before it publishes it, so that is the version you install from npm.
 
-The release job does not enforce the first rule: it computes the next version from the [Conventional Commits](https://www.conventionalcommits.org/) since the last tag. Existing tags therefore differ from it: releases up to `v22.20.0` and `v23.0.0` were all built on Angular 22.3 or earlier. Read the Angular versions a package supports from its `peerDependencies`, not from its version number.
+The release job does not enforce the first rule: it computes the next version from the [Conventional Commits](https://www.conventionalcommits.org/) since the last tag. Not every existing tag matches it: `v22.20.0` and `v23.0.0`, for example, were both built on Angular 22.3. Read the Angular versions a package supports from its `peerDependencies`, not from its version number.
 
 ## Changelog
 
