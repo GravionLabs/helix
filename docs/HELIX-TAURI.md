@@ -280,7 +280,16 @@ The backend calls the [storage commands](#storage-commands) of the crate, so the
    }
    ```
 
-Without them a read or write rejects with the message of Tauri, as an `HxCommandError`. `tauriStorageBackend()` is the backend itself. A file that is no JSON object is read as `damaged`. The backend has no `watch`: a change made to the file by someone else is not reported.
+Without them a read or write rejects with the message of Tauri, as an `HxCommandError`. `tauriStorageBackend()` is the backend itself. A file that is no JSON object is read as `damaged`.
+
+### Edits from outside
+
+When someone edits `settings.json` while the app runs, e.g. the user in an editor, the signals of the store follow, without code in the app: `watch` of the backend calls `storage_watch` and listens to the event `helix://storage-changed` of the [storage commands](#storage-commands). Listening needs `core:default`, as above.
+
+- The delay is up to about one second: the crate checks the file once a second.
+- What the app itself writes is not reported. A change of the app that is not written yet wins over the edit.
+- A damaged edit (no JSON object) leaves the signals as they are and the store writes nothing, until the file is valid again. When the file was already damaged at the start, the signals follow a valid edit, but the store writes again only after the app restarts.
+- A `watch` that fails, e.g. with a crate that does not have the commands yet, is logged to the console; reading and writing still work.
 
 ## Window size and position
 
@@ -344,19 +353,23 @@ tauri::Builder::default()
 
 ### Storage commands
 
-Two commands keep a JSON document, such as the settings, in the file `<key>.json` of the app config directory (`app_config_dir()` of Tauri, e.g. `~/.config/<bundle identifier>/settings.json` on Linux). The permission `helix:default` allows both.
+Four commands keep a JSON document, such as the settings, in the file `<key>.json` of the app config directory (`app_config_dir()` of Tauri, e.g. `~/.config/<bundle identifier>/settings.json` on Linux). The permission `helix:default` allows them.
 
-| Command                       | Arguments        | Result                                                          |
-| ----------------------------- | ---------------- | --------------------------------------------------------------- |
-| `plugin:helix\|storage_read`  | `key`            | The text of `<key>.json`; `null` when the file does not exist   |
-| `plugin:helix\|storage_write` | `key`, `content` | Replaces `<key>.json`; creates the directory when it is missing |
+| Command                         | Arguments        | Result                                                                                        |
+| ------------------------------- | ---------------- | --------------------------------------------------------------------------------------------- |
+| `plugin:helix\|storage_read`    | `key`            | The text of `<key>.json`; `null` when the file does not exist                                 |
+| `plugin:helix\|storage_write`   | `key`, `content` | Replaces `<key>.json`; creates the directory when it is missing                               |
+| `plugin:helix\|storage_watch`   | `key`            | Starts the event `helix://storage-changed` for `<key>.json`; calling it again changes nothing |
+| `plugin:helix\|storage_unwatch` | `key`            | Stops it, unless another webview watches the key too                                          |
 
 - `key` is 1 to 64 characters of `a-z`, `0-9` and `-`.
 - `content` is the text of a JSON object of at most 1 MiB.
 - `storage_read` does not check the text, so the caller can tell a damaged file. Bytes that are no UTF-8 become U+FFFD.
 - A write goes to a temporary file that is synced and renamed, so the file is always the old document or the complete new one. After an error the old file is unchanged.
+- While a key is watched, `helix://storage-changed` with the payload `{ "key": "<key>" }` goes to all windows when the content of the file differs from what the plugin last read or wrote: after an edit, a replace by rename, a creation or a deletion. A `storage_write`, or the same bytes again, gives no event.
+- The plugin checks the watched files once a second, in one thread that exists only while a key is watched. A file that cannot be read is logged to stderr and tried again.
 
-Both fail with a [`CommandError`](#commanderror) of the code `invalid-key`, `invalid-content` or `io`:
+They fail with a [`CommandError`](#commanderror) of the code `invalid-key`, `invalid-content` or `io`:
 
 ```ts
 await this.invoke<void>("plugin:helix|storage_write", { key: "settings", content: JSON.stringify(settings) });

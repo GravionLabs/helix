@@ -8,10 +8,10 @@ import { toCommandError } from './ipc/command-error';
 import { isTauri } from './update-backend';
 
 /**
- * The storage backend on the commands `storage_read` and `storage_write` of `tauri-plugin-helix`, which the app
- * registers in Rust and allows with `helix:default`: the document `key` is the file `<key>.json` in the app
- * config directory. `@tauri-apps/api/core` is loaded on first use. A failed command rejects with an
- * `HxCommandError`.
+ * The storage backend on the storage commands of `tauri-plugin-helix`, which the app registers in Rust and
+ * allows with `helix:default`: the document `key` is the file `<key>.json` in the app config directory.
+ * `@tauri-apps/api` is loaded on first use. A failed read or write rejects with an `HxCommandError`; a failed
+ * `watch` is logged to the console and reports nothing.
  */
 export function tauriStorageBackend(): HxStorageBackend {
   return {
@@ -22,6 +22,7 @@ export function tauriStorageBackend(): HxStorageBackend {
       const content = `${JSON.stringify(value, null, 2)}\n`;
       await command('plugin:helix|storage_write', { key, content });
     },
+    watch,
   };
 }
 
@@ -33,6 +34,52 @@ export function provideHxTauriStorage(): EnvironmentProviders {
   return makeEnvironmentProviders(
     isTauri() ? [{ provide: HX_STORAGE_BACKEND, useFactory: tauriStorageBackend }] : [],
   );
+}
+
+/** The number of active `watch` calls per key: the plugin knows only whether this webview watches a key. */
+const watches = new Map<string, number>();
+/** The running `storage_watch` or `storage_unwatch`: the plugin may run two at once in any order. */
+let switching = Promise.resolve();
+
+function watch(key: string, listener: () => void): () => void {
+  let stopped = false;
+  const listening = listenToChanges((changed) => {
+    if (!stopped && changed === key) listener();
+  }).catch(logError);
+  const count = watches.get(key) ?? 0;
+  watches.set(key, count + 1);
+  // The event first, so that no report is missed.
+  if (count === 0) switchWatch('plugin:helix|storage_watch', key, listening);
+
+  return () => {
+    if (stopped) return;
+    stopped = true;
+    const unlistened = listening.then((unlisten) => unlisten?.()).catch(logError);
+    const left = (watches.get(key) ?? 1) - 1;
+    if (left > 0) {
+      watches.set(key, left);
+    } else {
+      watches.delete(key);
+      switchWatch('plugin:helix|storage_unwatch', key, unlistened);
+    }
+  };
+}
+
+function switchWatch(name: string, key: string, after: Promise<unknown>): void {
+  switching = Promise.all([switching, after])
+    .then(() => command<void>(name, { key }))
+    .catch(logError);
+}
+
+async function listenToChanges(handler: (key: string) => void): Promise<() => void> {
+  const { listen } = await import('@tauri-apps/api/event');
+  return await listen<{ key: string }>('helix://storage-changed', ({ payload }) =>
+    handler(payload.key),
+  );
+}
+
+function logError(error: unknown): void {
+  console.error(error);
 }
 
 async function command<T>(name: string, args: Record<string, unknown>): Promise<T> {
