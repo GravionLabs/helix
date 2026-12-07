@@ -61,7 +61,6 @@ The brand book says the same under "Not synced"; change both together.
 
 - **Previews:** only the components in `PREVIEWS` have one. The shell's chrome (topbar, nav rail, status bar),
   the desktop frame, the code views and the table, overlay and menu families are not rendered.
-- **Tokens:** the surface roles are described in the brand book but are not entries of the token list.
 - **Icons:** the glyphs the components draw themselves (`projects/ui/styles/_icons.scss`) are not a separate
   asset group; a preview has them only through its compiled stylesheet. The PrimeIcons font, which the shell and
   the demo use for application icons, is not redistributed here.
