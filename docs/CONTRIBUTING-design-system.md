@@ -28,7 +28,8 @@ checks the files against the type's grammar and caps, and fails when a preview u
 | `assets/Logos/…`                | the double strand: the tile from `apps/helix-demo/public/favicon.svg`, the single ink from the shell's `helix-mark.svg` |
 
 To add a component: capture its markup from the demo (class names only, no Angular attributes), add an entry
-to `PREVIEWS` with `css` (the stylesheets of `projects/ui/styles` it needs, e.g. `'button'`) and run the build;
+to `PREVIEWS` with `css` (the stylesheets of `projects/ui/styles` it needs, e.g. `'button'`, or a shell or frame
+sheet of `CHROME_SHEETS` in `bundle.mjs`, e.g. `'shell/topbar'`) and run the build;
 the drift test tells you which class or `--h-*` variable is missing. Components are Angular and the type's
 runtime is React, so there is no `bundle.js`: previews are static renditions of the real markup and CSS.
 
@@ -59,8 +60,8 @@ preview's first line (`<!-- @dsCard group=… height=… -->`) is what the Desig
 
 The brand book says the same under "Not synced"; change both together.
 
-- **Previews:** only the components in `PREVIEWS` have one. The shell's chrome (topbar, nav rail, status bar),
-  the desktop frame, the code views, the table family, Drawer and the confirm dialog and popup are not rendered.
+- **Previews:** only the components in `PREVIEWS` have one. The code views, the plain table (`hx-table`),
+  Drawer and the confirm dialog and popup are not rendered.
 - **Icons:** the glyphs the components draw themselves (`projects/ui/styles/_icons.scss`) are not a separate
   asset group; a preview has them only through its compiled stylesheet. The PrimeIcons font, which the shell and
   the demo use for application icons, is not redistributed here.

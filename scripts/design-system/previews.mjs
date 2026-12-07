@@ -23,8 +23,8 @@ const row = (html) => `<div class="row">${html}</div>`;
 const sev = (prefix, s) => (s && s !== 'primary' ? ` ${prefix}-${s}` : '');
 
 // hx-select: the host draws the field, the trigger is a combobox button in it.
-const select = (label, { cls = '', placeholder = false, attrs = '', expanded = false } = {}) =>
-  `<hx-select class="hx-select${cls}"><button type="button" class="hx-select-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="${expanded}" aria-label="City"${attrs}><span class="hx-select-label${placeholder ? ' hx-select-placeholder' : ''}">${label}</span><span class="hx-select-chevron" aria-hidden="true"></span></button></hx-select>`;
+const select = (label, { cls = '', placeholder = false, attrs = '', expanded = false, name = 'City' } = {}) =>
+  `<hx-select class="hx-select${cls}"><button type="button" class="hx-select-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="${expanded}" aria-label="${name}"${attrs}><span class="hx-select-label${placeholder ? ' hx-select-placeholder' : ''}">${label}</span><span class="hx-select-chevron" aria-hidden="true"></span></button></hx-select>`;
 const option = (label, selected = false) =>
   `<div role="option" class="cdk-option hx-select-option${selected ? ' cdk-option-active' : ''}" aria-selected="${selected}"><span class="hx-select-check" aria-hidden="true"></span><span>${label}</span></div>`;
 
@@ -61,7 +61,46 @@ const tabList = (tabs, { scrollable = false } = {}) =>
 const toast = (severity, summary, detail, action = '') =>
   `<hx-toast-item class="hx-toast-item hx-toast-${severity}" role="${severity === 'warn' || severity === 'error' ? 'alert' : 'status'}"><div class="hx-toast-content"><span class="hx-toast-icon" aria-hidden="true"></span><div class="hx-toast-text"><span class="hx-toast-summary">${summary}</span><div class="hx-toast-detail">${detail}</div></div>${action ? `<button type="button" class="hx-toast-action">${action}</button>` : ''}<button type="button" class="hx-toast-close" aria-label="Close"><span class="hx-toast-close-icon" aria-hidden="true"></span></button></div></hx-toast-item>`;
 
-/** Previews in display order. `css` lists the stylesheets of `projects/ui/styles` the preview needs. */
+// hx-data-table: the header buttons sort, the first column selects, the paginator sits below the table.
+const sortHeader = (label, order = '') =>
+  `<button type="button" class="hx-data-table-sort"><span>${label}</span><span class="hx-data-table-sort-icon${order ? ` hx-data-table-sort-${order}` : ''}" aria-hidden="true"></span></button>`;
+const dataRow = (i, name, role, commits, selected = false) =>
+  `<tr class="hx-data-table-selectable" aria-selected="${selected}" tabindex="0"><td class="hx-data-table-select-cell"><input type="checkbox" class="hx-checkbox" aria-label="Select row ${i}"${selected ? ' checked' : ''}></td><td class="hx-data-table-align-left">${name}</td><td class="hx-data-table-align-left">${role}</td><td class="hx-data-table-align-right">${commits}</td></tr>`;
+const pageButton = (kind, label, disabled = false) =>
+  `<button type="button" class="hx-paginator-button hx-paginator-${kind}" aria-label="${label}" title="${label}"${disabled ? ' disabled' : ''}></button>`;
+const pageLink = (page, current = false) =>
+  `<button type="button" class="hx-paginator-button hx-paginator-page${current ? ' hx-paginator-page-current' : ''}" aria-label="Page ${page}"${current ? ' aria-current="page"' : ''}>${page}</button>`;
+
+// The glyphs of the shell and the frame: an application passes icon classes (PrimeIcons), which are not
+// redistributed here, so the previews draw them inline.
+const glyph = (d) => icon(`<path d="${d}"/>`);
+const BARS = glyph('M4 6h16M4 12h16M4 18h16');
+const HOUSE = glyph('M4 11l8-7 8 7v9H4z');
+const GRID = glyph('M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z');
+const GEAR = glyph('M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3');
+const SEARCH = glyph('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4');
+const SUN = glyph('M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2');
+const FILES = glyph('M6 3h8l4 4v14H6zM14 3v4h4');
+const GIT = glyph('M6 4v16M6 14c8 0 12-2 12-8');
+
+// hx-nav-rail-item: a link in an `li`; the active one has an accent pill beside it.
+const navLink = (label, glyphSvg, active = false) =>
+  `<li><a class="helix-nav-rail-link${active ? ' active' : ''}" href="#" title="${label}"${active ? ' aria-current="page"' : ''} tabindex="0">${active ? '<span class="helix-nav-rail-accent"></span>' : ''}<i class="helix-nav-rail-icon">${glyphSvg}</i><span class="helix-nav-rail-label">${label}</span></a></li>`;
+const navGroup = (section, links) =>
+  `<div class="helix-nav-rail-group"><button type="button" class="helix-nav-rail-section" aria-expanded="true"><span>${section}</span><i class="helix-nav-rail-section-chevron" aria-hidden="true">${glyph('M6 9l6 6 6-6')}</i></button><ul class="helix-nav-rail-list">${links}</ul></div>`;
+
+// hx-activity-bar and hx-status-item of the desktop frame.
+const activity = (label, glyphSvg, { active = false, badge = '', view = true } = {}) =>
+  `<button type="button" class="hx-activity-bar-item${active ? ' hx-activity-bar-active' : ''}" aria-label="${label}"${view ? ` aria-pressed="${active}"` : ''} title="${label}" tabindex="${active ? 0 : -1}"><span class="hx-activity-bar-icon" aria-hidden="true">${glyphSvg}</span>${badge ? `<span class="hx-activity-bar-badge">${badge}</span>` : ''}</button>`;
+const statusItem = (label, { button = false, tone = '' } = {}) => {
+  const tag = button ? 'button type="button"' : 'span';
+  return `<hx-status-item class="hx-status-item${tone ? ` hx-status-${tone}` : ''}"><${tag} class="hx-status-control">${label}</${button ? 'button' : 'span'}></hx-status-item>`;
+};
+
+/**
+ * Previews in display order. `css` lists the stylesheets the preview needs: those of `projects/ui/styles` by name,
+ * and the chrome of `helix-shell` and `helix-app` by the keys of `CHROME_SHEETS` (bundle.mjs).
+ */
 export const PREVIEWS = [
   {
     name: 'Button',
@@ -529,10 +568,97 @@ export const PREVIEWS = [
   <hx-tabs class="hx-tabs" style="max-width:360px;overflow:hidden">${tabList(['Overview', 'Activity', 'Settings', 'Members', 'Integrations'].map((l, i) => tab(l, { active: i === 1 })).join(''), { scrollable: true })}</hx-tabs>
 </div>`,
   },
+  {
+    name: 'DataTable',
+    group: 'Data display',
+    height: 360,
+    // select.scss (the rows-per-page select of the paginator) reads a `--h-multiselect-*` token, as in Select.
+    css: ['table', 'data-table', 'paginator', 'select', 'multi-select', 'checkbox'],
+    selector: 'hx-data-table',
+    exportName: 'HxDataTable',
+    entry: '@gravionlabs/helix-ui',
+    summary: 'DataTable shows rows in columns with sorting, selection and pages.',
+    guidelines: [
+      'Describe the columns with `columns` and pass the rows as `value`; name the table with `caption` or `ariaLabel`.',
+      'Mark a column `sortable` or `filter` only where it helps; align numbers to the right.',
+      'With `paginator` and `rows` the table pages itself and shows an `hx-paginator` below; `rowsPerPageOptions` adds the page size select.',
+      'Variants: `stripedRows`, `showGridlines`, `size` (`small`, `large`); `loading` covers the table with a spinner.',
+    ],
+    tokens: 'Tokens: `--h-datatable-*` (header, row, striped, selected, sort icon, cell padding), `--h-paginator-*` (bar, button, current page).',
+    body: `<hx-data-table class="hx-data-table"><div class="hx-data-table-frame">
+  <div class="hx-table-scroll hx-data-table-scroll"><table class="hx-table hx-table-striped hx-table-hoverable">
+    <caption class="hx-data-table-caption-hidden">Contributors</caption>
+    <thead><tr><th scope="col" class="hx-data-table-select-cell"><input type="checkbox" class="hx-checkbox" aria-label="Select all rows"></th><th scope="col" class="hx-data-table-align-left hx-data-table-sorted" aria-sort="ascending">${sortHeader('Name', 'asc')}</th><th scope="col" class="hx-data-table-align-left">Role</th><th scope="col" class="hx-data-table-align-right" aria-sort="none">${sortHeader('Commits')}</th></tr></thead>
+    <tbody>${dataRow(1, 'Ada Lovelace', 'Maintainer', 152)}${dataRow(2, 'Alan Turing', 'Reviewer', 98, true)}${dataRow(3, 'Grace Hopper', 'Maintainer', 211)}${dataRow(4, 'Linus Pauling', 'Contributor', 17)}</tbody>
+  </table></div>
+  <hx-paginator class="hx-paginator hx-data-table-paginator"><nav class="hx-paginator-nav" aria-label="Pagination"><span class="hx-paginator-report">1 - 4 of 12</span><div class="hx-paginator-pages">${pageButton('first', 'First page', true)}${pageButton('prev', 'Previous page', true)}${pageLink(1, true)}${pageLink(2)}${pageLink(3)}${pageButton('next', 'Next page')}${pageButton('last', 'Last page')}</div>${select('4', { cls: ' hx-paginator-rows hx-filled', name: 'Rows per page' })}</nav></hx-paginator>
+</div></hx-data-table>`,
+  },
+  {
+    name: 'Shell',
+    group: 'Application',
+    height: 480,
+    css: ['breadcrumb', 'input', 'shell/variables', 'shell/topbar', 'shell/nav-rail', 'shell/nav-rail-item', 'shell/status-bar', 'shell/app-layout'],
+    selector: 'helix-topbar, helix-nav-rail',
+    exportName: 'HelixAppLayout, HelixTopbar, HelixNavRail, HelixStatusBar',
+    entry: '@gravionlabs/helix-shell',
+    summary: 'The shell chrome of a web application: a navigation rail, a page header and a status bar around the content panel.',
+    guidelines: [
+      '`helix-app-layout` composes the parts; use them alone only for a layout of your own.',
+      'The rail takes grouped items (`model`), filters them with Mod+K and collapses to icons.',
+      'The topbar is the head of the content panel: breadcrumbs or the page title, then the actions of its `actions` list.',
+      'The application also loads `@gravionlabs/helix-shell/styles.css`; its icons are CSS classes (PrimeIcons).',
+    ],
+    tokens: 'Tokens: `--helix-*` (nav width, topbar and status bar height, panel gap and radius, surfaces), which alias the `--h-surface-*` and `--h-border-*` roles.',
+    body: `<div class="layout-wrapper layout-static" style="position:relative;transform:translateZ(0);height:440px">
+  <helix-nav-rail style="display:contents"><aside class="helix-nav-rail">
+    <div class="helix-nav-rail-brand"><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" style="color:var(--primary-color)" aria-hidden="true"><path d="M6 2.5C6 8 18 10 18 14s-6 6-6 7.5M18 2.5C18 8 6 10 6 14s6 6 6 7.5"/></svg><span class="helix-nav-rail-brand-text"><span>Helix</span></span></a></div>
+    <div class="helix-nav-rail-search"><i aria-hidden="true">${SEARCH}</i><input type="search" placeholder="Search" aria-label="Filter navigation"><kbd aria-hidden="true">Ctrl K</kbd></div>
+    <nav class="helix-nav-rail-nav" aria-label="Main">${navGroup('Home', `${navLink('Dashboard', HOUSE, true)}${navLink('Projects', GRID)}`)}${navGroup('Admin', navLink('Settings', GEAR))}</nav>
+    <div class="helix-nav-rail-footer"><button type="button" class="helix-nav-rail-collapse-button" aria-label="Collapse navigation" aria-expanded="true"><i>${glyph('M12 6l-6 6 6 6M18 6l-6 6 6 6')}</i></button></div>
+  </aside></helix-nav-rail>
+  <div class="layout-main-container"><div class="layout-panel">
+    <helix-topbar><div class="layout-topbar">
+      <div class="layout-topbar-start"><button type="button" class="layout-menu-button layout-topbar-action layout-menu-button-mobile-only" aria-label="Toggle navigation"><i>${BARS}</i></button><hx-breadcrumb class="hx-breadcrumb"><nav aria-label="Breadcrumb"><ol class="hx-breadcrumb-list"><li class="hx-breadcrumb-item"><a class="hx-breadcrumb-link" href="#" aria-label="Home">${HOME}</a></li><li class="hx-breadcrumb-separator" aria-hidden="true"></li><li class="hx-breadcrumb-item"><span class="hx-breadcrumb-link" aria-current="page"><span>Dashboard</span></span></li></ol></nav></hx-breadcrumb></div>
+      <div class="layout-topbar-center layout-topbar-zone" style="width:10rem"><helix-search-action style="display:flex;flex:1 1 auto;min-width:0"><input type="search" class="hx-input helix-search-action-input" style="flex:1 1 auto;min-width:0;height:var(--helix-control-height,32px);padding-block:0" aria-label="Search" placeholder="Search"></helix-search-action></div>
+      <div class="layout-topbar-end layout-topbar-zone"><helix-dark-mode-action style="display:inline-flex;align-items:center;justify-content:center;width:var(--helix-control-height,32px);height:var(--helix-control-height,32px)"><button type="button" class="layout-topbar-action" aria-label="Toggle dark mode"><i style="font-size:1.4rem">${SUN}</i></button></helix-dark-mode-action></div>
+    </div></helix-topbar>
+    <div class="layout-main">The page of the active route.</div>
+  </div></div>
+  <helix-status-bar><div class="helix-status-bar"><span class="helix-status-bar-brand">Helix</span><div class="helix-status-bar-versions"><span class="helix-status-bar-version"><span class="helix-status-bar-version-label">App:</span><span class="helix-status-bar-version-value">1.4.0</span></span></div><div class="helix-status-bar-end"></div></div></helix-status-bar>
+</div>`,
+  },
+  {
+    name: 'AppShell',
+    group: 'Application',
+    height: 400,
+    css: ['splitter', 'app/frame'],
+    selector: 'hx-app-shell',
+    exportName: 'HxAppShell, HxAppToolbar, HxActivityBar, HxStatusBar, HxStatusItem',
+    entry: '@gravionlabs/helix-app/frame',
+    summary: 'AppShell is the frame of a desktop application: toolbar, activity bar, sidebar, content and status bar.',
+    guidelines: [
+      'Fill the slots `toolbar`, `activity`, `sidebar`, `status` and, if needed, `panel`, `bottom` and `activity-end`; the unslotted content is the main area.',
+      'The activity bar picks the one sidebar view; selecting the active view again collapses the sidebar.',
+      'The splitter resizes the sidebar with the pointer or the arrow keys; keep `sidebarWidth` and `collapsed` between sessions.',
+      'The application also loads `@gravionlabs/helix-app/frame.css`.',
+    ],
+    tokens: 'Tokens: `--h-surface-frame`, `--h-content-*`, `--h-splitter-*`; `--helix-panel-gap` and `--helix-panel-radius` set the inset of the panels.',
+    body: `<hx-app-shell class="hx-app-shell" style="height:360px">
+  <hx-app-toolbar class="hx-app-toolbar" slot="toolbar"><div class="hx-app-toolbar-start"></div><div class="hx-app-toolbar-centre">helix — main</div><div class="hx-app-toolbar-end"></div></hx-app-toolbar>
+  <div class="hx-app-shell-body">
+    <hx-activity-bar class="hx-activity-bar" role="toolbar" aria-orientation="vertical" aria-label="Activity bar"><div class="hx-activity-bar-group">${activity('Explorer', FILES, { active: true })}${activity('Source control', GIT, { badge: '3' })}${activity('Search', SEARCH)}</div><div class="hx-activity-bar-group hx-activity-bar-bottom">${activity('Settings', GEAR, { view: false })}</div></hx-activity-bar>
+    <div class="hx-app-shell-sidebar" style="width:180px"><nav style="padding:8px 12px" aria-label="Explorer">README.md<br>package.json<br>projects</nav></div>
+    <hx-splitter class="hx-splitter hx-splitter-vertical hx-app-shell-resizer" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" aria-valuenow="180" aria-valuemin="160" aria-valuemax="480" tabindex="0"><span class="hx-splitter-grip" aria-hidden="true"><i></i><i></i><i></i></span></hx-splitter>
+    <div class="hx-app-shell-main"><main class="hx-app-shell-content"><div style="padding:12px 16px">The tabs and editors of the application.</div></main><div class="hx-app-shell-bottom" hidden></div></div>
+  </div>
+  <hx-status-bar class="hx-status-bar" slot="status"><div class="hx-status-group hx-status-start">${statusItem('main', { button: true })}${statusItem('2 warnings', { tone: 'warn' })}</div><div class="hx-status-group hx-status-end">${statusItem('Update 1.5.0', { button: true, tone: 'accent' })}${statusItem('UTF-8')}</div></hx-status-bar>
+</hx-app-shell>`,
+  },
 ];
 
 /** Classes the components put on their markup that no CSS rule targets (state or part markers). */
-export const MARKER_CLASSES = ['hx-card-content', 'hx-card-footer', 'hx-dialog-panel', 'hx-divider-center', 'hx-filled', 'hx-menu-item-submenu', 'hx-menu-root', 'hx-menu-submenu', 'hx-message-icon', 'hx-message-text'];
+export const MARKER_CLASSES = ['hx-card-content', 'hx-card-footer', 'hx-dialog-panel', 'hx-divider-center', 'helix-search-action-input', 'hx-activity-bar-bottom', 'hx-data-table-align-left', 'hx-filled', 'hx-menu-item-submenu', 'hx-menu-root', 'hx-menu-submenu', 'hx-message-icon', 'hx-message-text', 'hx-paginator-page', 'hx-status-end', 'hx-status-start'];
 
 /** The classes a preview's markup uses (everything in `class="…"`). */
 export function classesOf(html) {
