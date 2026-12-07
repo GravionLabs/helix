@@ -358,6 +358,9 @@ provideHxTheme({
 });
 ```
 
+`HX_THEME_OPTIONS` is the injection token that holds these options (type `HxThemeOptions`, default `{}`).
+`provideHxTheme(options)` provides it; inject it to read what the app configured, for example the `storageKey`.
+
 **The `vitepress` scale** is hand-written (`VITEPRESS_PRIMARY` in `presets.ts`), not derived from Tailwind: step 600
 `#3451b2` and step 400 `#a8b1ff` are VitePress's brand colours, with 7.08:1 on white and 8.5:1 on the dark panel
 (`#1b1b1f`) against 5.9:1 and 5.9:1 for Helix indigo.
@@ -413,6 +416,9 @@ Where the compact values come from:
   (an override would be a no-op). It scales the layout gap (content padding, 1.5rem to 1rem) instead.
 
 The nav rail, page header and components follow through the `rem` tokens and the three shell variables.
+
+`HX_DENSITIES` is the exported list of the densities (`['comfortable', 'compact']`), for a chooser of your own;
+`HxDensity` is the type of its entries.
 
 ## Overriding tokens in an application
 
@@ -476,7 +482,8 @@ variables to the `--h-*` ones, so site and components share one palette.
 ## The Design System
 
 The tokens, the brand book and static previews of the components are generated as a Design System
-(`pnpm design-system:build`); see [CONTRIBUTING-design-system](CONTRIBUTING-design-system.md).
+(`pnpm design-system:build`). What it holds and how to get access: [Design System](DESIGN-SYSTEM.md); how it is
+generated and published: [CONTRIBUTING-design-system](CONTRIBUTING-design-system.md).
 
 ## Where things are
 

@@ -50,6 +50,16 @@ export interface HxSidebarState {
  * `panelWidth` px with an `inverse` splitter at its left edge, and `panelOpen` false hides both
  * (`togglePanel()`, `resizePanelTo()`). `fixedWidth` disables this splitter too.
  *
+ * `panelId` is the view of the right panel, which the app puts into `slot="panel"`. `selectPanel` is the
+ * handler of a right activity bar: it closes the panel when the open view is selected again and opens it
+ * for another one; `showPanel` only shows a view. `views` does not restrict these ids. Without
+ * `panelResizable` both only change the models, and the app shows or hides its panel.
+ *
+ * ```html
+ * <hx-activity-bar slot="activity-end" side="right" size="small" [items]="items" [activeId]="shell.panelId()"
+ *   [expanded]="shell.panelOpen()" (selected)="shell.selectPanel($event)" />
+ * ```
+ *
  * `slot="bottom"` is a panel below the content (not under the activity bar), for an output panel or the
  * panel of an editor. It shows when `bottomOpen` is true; its horizontal splitter resizes `bottomHeight`
  * with the pointer or the Up and Down keys (Shift for a larger step), Home and End.
@@ -90,8 +100,13 @@ export class HxAppShell {
 
   /** The width in px of the right panel (two-way); it is kept between `minPanelWidth` and `maxPanelWidth`. */
   readonly panelWidth = model(320);
-  /** Whether the right panel (`slot="panel"`) is open (two-way); only with `panelResizable`. */
+  /**
+   * Whether the right panel (`slot="panel"`) is open (two-way). With `panelResizable` the shell hides a
+   * closed panel; without it the app does.
+   */
   readonly panelOpen = model(true);
+  /** The id of the view of the right panel (two-way). */
+  readonly panelId = model<string | null>(null);
   readonly minPanelWidth = input(180, { transform: numberAttribute });
   readonly maxPanelWidth = input(640, { transform: numberAttribute });
   readonly panelResizerLabel = input('Resize panel');
@@ -155,6 +170,25 @@ export class HxAppShell {
   /** Open the right panel when it is closed and close it when it is open. */
   togglePanel(): void {
     this.panelOpen.update((open) => !open);
+  }
+
+  /**
+   * Select a view of the right panel: the open one closes the panel (and stays `panelId`), any other
+   * shows it and opens the panel.
+   */
+  selectPanel(id: string): void {
+    if (id === this.panelId() && this.panelOpen()) {
+      this.panelOpen.set(false);
+    } else {
+      this.showPanel(id);
+    }
+  }
+
+  /** Show a view in the right panel: activates it and opens the panel, and never closes it. */
+  showPanel(id: string): void {
+    // The id first: a listener of both never opens the old view.
+    this.panelId.set(id);
+    this.panelOpen.set(true);
   }
 
   /** Set the width of the right panel, clamped to the minimum and the maximum. */

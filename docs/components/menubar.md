@@ -2,6 +2,10 @@
 
 `hx-menubar` is a horizontal menu of [`HxMenuItem`s](../HELIX-UI.md#menu-item-model) with dropdown submenus, on the CDK menubar.
 
+```ts
+import { HxMenubar, type HxMenuItem } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-menubar ariaLabel="Main" [model]="items">
   <a hxMenubarStart routerLink="/">Helix</a>

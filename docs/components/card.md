@@ -4,6 +4,10 @@
 `hxCardTitle`, a subtitle with `hxCardSubtitle`, the content, and a footer with `hxCardFooter`; or use the `title` and
 `subtitle` inputs as a shortcut. Regions without content take no space.
 
+```ts
+import { HxCard } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-card title="Billing" subtitle="October" [headingLevel]="3">
   <img hxCardHeader src="chart.png" alt="" />

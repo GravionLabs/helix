@@ -4,6 +4,10 @@
 `role="tooltip"`, the host gets `aria-describedby` while it is open, and Escape or a click closes it. Use it for
 hints, for example the name of an icon-only button, never for essential information.
 
+```ts
+import { HxTooltip } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <button hx-button iconOnly aria-label="Add" hx-tooltip="Add item" hxTooltipPosition="right">+</button>
 ```

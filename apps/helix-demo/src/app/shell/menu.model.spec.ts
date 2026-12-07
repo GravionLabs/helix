@@ -206,7 +206,7 @@ describe('DEMO_MENU_MODEL tauri group', () => {
 });
 
 describe('DEMO_MENU_MODEL app group', () => {
-  it('lists the overview, components, commands, editor area and settings pages under /app', () => {
+  it('lists the overview, components, commands, editor area, settings and updates pages under /app', () => {
     const appGroup = DEMO_MENU_MODEL.find((item) => item.label === 'App');
     expect(appGroup?.path).toBe('app');
     expect(appGroup?.items?.map((i) => [i.label, i.routerLink])).toEqual([
@@ -215,6 +215,7 @@ describe('DEMO_MENU_MODEL app group', () => {
       ['Commands', ['/app/commands']],
       ['Editor area', ['/app/editor-area']],
       ['Settings', ['/app/settings']],
+      ['Updates', ['/app/updates']],
     ]);
   });
 });

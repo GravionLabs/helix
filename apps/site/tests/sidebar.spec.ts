@@ -187,9 +187,40 @@ describe('the sidebar of the real docs', () => {
 describe('the guides of the sidebar', () => {
   const guides = sidebarOf(index)[0].items;
 
+  it('links the changelog of the repository', () => {
+    expect(guides).toContainEqual({
+      text: 'Changelog',
+      link: 'https://github.com/GravionLabs/helix/blob/main/CHANGELOG.md',
+    });
+  });
+
+  it('lists the getting-started guide first', () => {
+    expect(guides[0]).toEqual({ text: 'Getting started', link: '/GETTING-STARTED' });
+  });
+
   it('lists the Helix Code guide, and its file exists', () => {
     expect(guides).toContainEqual({ text: 'Helix Code', link: '/HELIX-CODE' });
     expect(readFileSync(resolve(docs, 'HELIX-CODE.md'), 'utf8')).toContain('# Helix Code');
+  });
+
+  it('lists the Helix Zod and Helix AG Grid guides', () => {
+    expect(guides).toContainEqual({ text: 'Helix Zod', link: '/HELIX-ZOD' });
+    expect(guides).toContainEqual({ text: 'Helix AG Grid', link: '/HELIX-AG-GRID' });
+  });
+
+  it('lists the accessibility and i18n page', () => {
+    expect(guides).toContainEqual({ text: 'Accessibility and i18n', link: '/ACCESSIBILITY' });
+  });
+
+  it('lists the migration guide from helix-core and PrimeNG', () => {
+    expect(guides).toContainEqual({
+      text: 'helix-core and PrimeNG migration',
+      link: '/MIGRATION-HELIX-CORE',
+    });
+  });
+
+  it('lists the Design System page', () => {
+    expect(guides).toContainEqual({ text: 'Design System', link: '/DESIGN-SYSTEM' });
   });
 
   it('lists the lint preset guide', () => {
@@ -214,7 +245,8 @@ describe('the guides of the sidebar', () => {
   it('links every guide to an existing file', () => {
     const missing = guides
       .map((g) => g.link)
-      .filter((l) => l !== '/' && l !== '/components/')
+      // An address on GitHub is not a page of the site.
+      .filter((l) => l.startsWith('/') && l !== '/' && l !== '/components/')
       .filter((l) => !existsSync(resolve(docs, `${l.slice(1)}.md`)));
     expect(missing).toEqual([]);
   });

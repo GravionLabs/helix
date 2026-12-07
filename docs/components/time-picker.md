@@ -5,6 +5,10 @@
 `Date | null`); clearing the field gives `null`. It works with `ngModel`, reactive forms (including `disable()`) and
 signal forms (`[formField]`).
 
+```ts
+import { HxTimePicker } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-time-picker inputId="alarm" hourFormat="12" showIcon showButtonBar [(ngModel)]="alarm" />
 <hx-time-picker [showMinutes]="false" [(value)]="opens" />
@@ -28,6 +32,9 @@ signal forms (`[formField]`).
 | `nowLabel`, `clearLabel`, `chooseLabel`                               | `string`                     | `Now`, `Clear`, `Choose time`               | Text of the button bar; name of the button and the popup.                                                                                     |
 | `disabled`, `invalid`                                                 | `boolean`                    | `false`                                     |                                                                                                                                               |
 | `ariaLabel`, `ariaLabelledby`                                         | `string`                     |                                             | Name of the field (or of the inline row) and the popup.                                                                                       |
+| `ariaDescribedby`                                                     | `string \| null`             |                                             | Id of a text of your own that describes the field.                                                                                            |
+| `value`                                                               | `Date \| null`               | `null`                                      | `[(value)]`: today at the chosen time.                                                                                                        |
+| `(touch)`                                                             | `void`                       |                                             | The control was touched; forms mark the field as touched.                                                                                     |
 
 - **Field:** it shows the value with `Intl.DateTimeFormat`. Typing parses `14:30`, `14:30:05`, `2:30 PM` or, with
   `[showMinutes]="false"`, `14` or `2 PM`; Enter or leaving the field commits it, an unreadable time puts the value back.

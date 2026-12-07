@@ -4,6 +4,10 @@
 state, striped rows, gridlines, sizes and a scrolling body with a sticky header. It draws with the CSS of
 [`table[hx-table]`](table.md). Sorting, paging (client side or lazy), selection, filters and row expansion are built in.
 
+```ts
+import { HxCell, HxDataTable, type HxColumn } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-data-table [value]="invoices" [columns]="columns" dataKey="id" caption="Invoices" stripedRows>
   <ng-template hxCell="amount" let-value="value">{{ value | currency: 'EUR' }}</ng-template>
@@ -66,6 +70,14 @@ parts (`Item 2` before `Item 10`); `compareValues` is exported.
 <hx-data-table [value]="rows" [columns]="columns" paginator [(first)]="first" [(rows)]="rows" [rowsPerPageOptions]="[10, 25, 50]" />
 ```
 
+| Name                            | Type                  | Default   |                                                    |
+| ------------------------------- | --------------------- | --------- | -------------------------------------------------- |
+| `paginator`                     | `boolean`             | `false`   | Shows a paginator below the table.                 |
+| `rows` (model), `first` (model) | `number`              | `10`, `0` | Rows per page; index of the first row of the page. |
+| `rowsPerPageOptions`            | `(number \| 'all')[]` | none      | The choices of the rows-per-page select.           |
+| `showCurrentPageReport`         | `boolean`             | `true`    | The text that says which rows are shown.           |
+| `allLabel`                      | `string`              | `'All'`   | Label of the `'all'` entry.                        |
+
 `paginator` adds an [`hx-paginator`](paginator.md) below the table; `rows`, `first`, `rowsPerPageOptions` and
 `showCurrentPageReport` (default on) are its settings. `rowsPerPageOptions` accepts `'all'` (`[10, 25, 'all']`): the
 select gets an "All" entry (label: `allLabel`, default `'All'`) and the table shows every row. `rows` is left as it was;
@@ -100,10 +112,12 @@ The select-all box selects all _filtered_ rows of every page and is indeterminat
   button; the button shows an active state while the column is filtered. Keyboard: Tab to the button, Enter or Space
   opens, the focus moves to the input, Enter in the input or Escape closes and returns the focus to the button.
 
-| Input                       | Type              | Default                        | Description                                                                                    |
-| --------------------------- | ----------------- | ------------------------------ | ---------------------------------------------------------------------------------------------- |
-| `filterDisplay`             | `'row' \| 'menu'` | none                           | Where the column filters are: a filter row, or a popover from the header.                      |
-| `filterLabel`, `clearLabel` | `string`          | `'Filter {header}'`, `'Clear'` | The accessible name of the filter inputs and buttons, and the text of the menu's clear button. |
+| Input                       | Type                     | Default                        | Description                                                                                    |
+| --------------------------- | ------------------------ | ------------------------------ | ---------------------------------------------------------------------------------------------- |
+| `filterDisplay`             | `'row' \| 'menu'`        | none                           | Where the column filters are: a filter row, or a popover from the header.                      |
+| `filterLabel`, `clearLabel` | `string`                 | `'Filter {header}'`, `'Clear'` | The accessible name of the filter inputs and buttons, and the text of the menu's clear button. |
+| `globalFilterFields`        | `string[]`               | `[]`                           | The properties `filterGlobal(text)` looks in.                                                  |
+| `filters` (model)           | `Record<string, string>` | `{}`                           | The texts of the column filters, by field.                                                     |
 
 A change of a filter goes back to the first page. In `lazy` mode nothing is filtered by the table: the texts are in `lazyLoad`.
 
@@ -119,6 +133,11 @@ A `hxRowExpansion` template adds an expander column: a button with `aria-expande
 `collapseLabel`) opens a row below the row, across all columns. `expandedRowKeys` holds the open rows by `dataKey` (the
 row index without one).
 
+| Name                           | Type                      | Default                          |                                   |
+| ------------------------------ | ------------------------- | -------------------------------- | --------------------------------- |
+| `expandedRowKeys` (model)      | `Record<string, boolean>` | `{}`                             | The open rows.                    |
+| `expandLabel`, `collapseLabel` | `string`                  | `'Expand row'`, `'Collapse row'` | Accessible names of the expander. |
+
 ## Lazy loading
 
 With `lazy` the table neither sorts nor pages: it shows `value` as given and emits `lazyLoad` when the sort, the page
@@ -128,6 +147,13 @@ all records so the paginator knows how many pages there are.
 ```html
 <hx-data-table [value]="page" [columns]="columns" lazy paginator [totalRecords]="total" [rows]="20" (lazyLoad)="load($event)" />
 ```
+
+| Name                | Type              | Default           |                                                         |
+| ------------------- | ----------------- | ----------------- | ------------------------------------------------------- |
+| `lazy`              | `boolean`         | `false`           | Sorting, paging and filtering happen outside the table. |
+| `totalRecords`      | `number`          | length of `value` | The number of all records.                              |
+| `lazyLoadOnInit`    | `boolean`         | `true`            | Emits `lazyLoad` once on init.                          |
+| `lazyLoad` (output) | `HxLazyLoadEvent` |                   | Load the data for this state.                           |
 
 `HxLazyLoadEvent` is `{ first, rows, sortField, sortOrder, multiSortMeta, filters, globalFilter }`.
 
@@ -155,6 +181,11 @@ Templates are `ng-template`s inside the table:
 | `hxTableCaption`         | the caption text                                                                     | none                                |
 | `hxRowExpansion`         | adds the content of an opened row                                                    | `$implicit` row, `index`, `columns` |
 | `hxTableEmpty`           | the content of the empty row (instead of `emptyMessage`)                             | none                                |
+
+| `hxCell`, `hxColumnHeader` input | Type     | Default  | Description                                               |
+| -------------------------------- | -------- | -------- | --------------------------------------------------------- |
+| `hxCell`                         | `string` | required | The `field` of the column whose cells the template draws. |
+| `hxColumnHeader`                 | `string` | required | The `field` of the column whose header gets the content.  |
 
 ## Accessibility
 

@@ -2,6 +2,10 @@
 
 One page per component: usage, inputs and outputs, accessibility and tokens. The pages are those of `@gravionlabs/helix-ui`, except the group Code (`@gravionlabs/helix-code`); [Testing](testing.md) describes the test harnesses. Selectors use the `hx-` prefix. The helix-ui overview, install, theming and rules are in [HELIX-UI](../HELIX-UI.md).
 
+```ts
+import { HxButton } from '@gravionlabs/helix-ui';
+```
+
 ## Buttons and actions (5)
 
 | Component                         | Description                                                                                                                                             |

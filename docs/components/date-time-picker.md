@@ -5,6 +5,10 @@ optionally second and AM/PM), or with `[inline]="true"` the calendar and the tim
 (`HxDateTimePickerValue`, `Date | null`); clearing the field gives `null`. It works with `ngModel`, reactive forms
 (including `disable()`) and signal forms (`[formField]`).
 
+```ts
+import { HxDateTimePicker } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-date-time-picker inputId="start" showIcon showButtonBar [stepMinute]="15" [(ngModel)]="start" />
 <hx-date-time-picker hourFormat="12" [minDate]="opening" [maxDate]="closing" [(value)]="visit" />
@@ -30,6 +34,9 @@ optionally second and AM/PM), or with `[inline]="true"` the calendar and the tim
 | `todayLabel`, `clearLabel`, `chooseLabel`                             | `string`                     | `Today`, `Clear`, `Choose date and time`               | Text of the button bar; name of the button and the popup.                                                                                                  |
 | `disabled`, `invalid`                                                 | `boolean`                    | `false`                                                |                                                                                                                                                            |
 | `ariaLabel`, `ariaLabelledby`                                         | `string`                     |                                                        | Name of the field (or of the inline control) and the popup.                                                                                                |
+| `ariaDescribedby`                                                     | `string \| null`             |                                                        | Id of a text of your own that describes the field.                                                                                                         |
+| `value`                                                               | `Date \| null`               | `null`                                                 | `[(value)]`: the chosen moment.                                                                                                                            |
+| `(touch)`                                                             | `void`                       |                                                        | The control was touched; forms mark the field as touched.                                                                                                  |
 
 - **Field:** it shows the value with `Intl.DateTimeFormat` (`10/09/2026, 14:05`). Typing parses the date in the order
   of the locale (also `yyyy-mm-dd`) and the time (`14:30`, `03:45 PM` or `3:45 pm`); with `[showMinutes]="false"` the

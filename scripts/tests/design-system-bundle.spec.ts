@@ -14,6 +14,22 @@ describe('stylesheets', () => {
     expect(css).toContain('var(--h-button-primary-background)');
     expect(css).not.toMatch(/\.h-button\b/);
   });
+
+  it('bundle the shell and frame chrome as global desktop CSS', async () => {
+    const css = (await buildComponents())['components/bundle.css'];
+    expect(css).toContain('.helix-nav-rail');
+    expect(css).toContain('.hx-app-shell');
+    expect(css).toContain('--helix-nav-width:');
+    // Angular's encapsulation selectors mean nothing here, and a narrow card must not hide the rail
+    expect(css).not.toMatch(/^:host\b|::ng-deep|width <= 991px/m);
+    // the page globals of the desktop frame would restyle every other preview
+    expect(css).not.toContain('::-webkit-scrollbar-thumb');
+  });
+
+  it('reports a shell class that no stylesheet defines', () => {
+    const files = { 'components/bundle.css': '' };
+    expect(undefinedClasses(files)['Shell']).toContain('helix-nav-rail');
+  });
 });
 
 describe('previews', () => {
@@ -25,6 +41,16 @@ describe('previews', () => {
       expect(p.summary).toMatch(/\.$/);
       expect(readmeOf(p).startsWith(`${p.summary}\n`)).toBe(true);
     }
+  });
+
+  it('cover the overlay, menu and tab families', () => {
+    const names = PREVIEWS.map((p) => p.name);
+    expect(names).toEqual(expect.arrayContaining(['Dialog', 'Popover', 'Menu', 'Tabs']));
+  });
+
+  it('cover the data table, the shell chrome and the desktop frame', () => {
+    const names = PREVIEWS.map((p) => p.name);
+    expect(names).toEqual(expect.arrayContaining(['DataTable', 'Shell', 'AppShell']));
   });
 
   it('render hx- markup', () => {

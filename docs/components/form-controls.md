@@ -5,6 +5,10 @@ components: they work unchanged with template-driven forms, reactive forms and A
 the native keyboard and screen-reader behaviour, and need no `ControlValueAccessor`. The look comes from the
 tokens `--h-inputtext-*`, `--h-checkbox-*`, `--h-radiobutton-*` and `--h-toggleswitch-*`.
 
+```ts
+import { HxCheckbox, HxInput, HxRadio, HxSwitch } from '@gravionlabs/helix-ui';
+```
+
 ### Text field and textarea: `hx-input`
 
 ```html
@@ -36,7 +40,11 @@ tokens `--h-inputtext-*`, `--h-checkbox-*`, `--h-radiobutton-*` and `--h-toggles
 <label><input type="checkbox" hx-switch [(ngModel)]="darkMode" /> Dark mode</label>
 ```
 
-`hx-checkbox` and `hx-radio` take `size` (`'small' | 'medium' | 'large'`). `hx-switch` sets `role="switch"` on its
+| `hx-checkbox`, `hx-radio` input | Type                             | Default    | Description                |
+| ------------------------------- | -------------------------------- | ---------- | -------------------------- |
+| `size`                          | `'small' \| 'medium' \| 'large'` | `'medium'` | Size of the box or circle. |
+
+`hx-switch` sets `role="switch"` on its
 checkbox; use it for a setting that takes effect immediately and name the setting, not the action.
 
 ### Labels, invalid state, messages

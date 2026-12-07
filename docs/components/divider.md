@@ -2,6 +2,10 @@
 
 `hx-divider`: a line between content. Projected content is a label sitting on the line.
 
+```ts
+import { HxDivider } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-divider />
 <hx-divider align="center">OR</hx-divider>

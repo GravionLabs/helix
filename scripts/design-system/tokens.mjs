@@ -92,6 +92,17 @@ const SURFACE_USAGE = {
   950: 'Chrome and fields on dark.',
 };
 
+/** The surface roles (ADR 0004): [token name, usage]; the custom property is `--h-<name>`. */
+const SURFACE_ROLES = [
+  ['surface-frame', 'Role: the frame behind the application shell.'],
+  ['surface-panel', 'Role: the panel that holds the page, and the nav rail.'],
+  ['surface-card', 'Role: cards and table heads.'],
+  ['surface-overlay', 'Role: dialogs, popovers, menus and select panels.'],
+  ['surface-hover', 'Role: hover on rows, options and menu items, on any of the surface roles.'],
+  ['border-panel', 'Role: the hairline around panels, cards and overlays.'],
+  ['border-divider', 'Role: dividers inside a panel or card.'],
+];
+
 /** [token name, custom property, usage] — the curated colour tokens, in display order. */
 export function colorSpec() {
   const spec = [];
@@ -102,6 +113,7 @@ export function colorSpec() {
   }
   for (const s of STEPS) spec.push([`primary-${s}`, `--h-primary-${s}`, `Primary scale step ${s}: the brand colour's tints and shades (indigo).`]);
   for (const s of [0, ...STEPS]) spec.push([`surface-${s}`, `--h-surface-${s}`, SURFACE_USAGE[s]]);
+  for (const [name, usage] of SURFACE_ROLES) spec.push([name, `--h-${name}`, usage]);
   spec.push(
     ['primary', '--h-primary-color', 'Brand colour: filled buttons, links, focus ring, selected state. 600 on light, 400 on dark.'],
     ['primary-hover', '--h-primary-hover-color', 'Primary on hover.'],
@@ -136,7 +148,10 @@ export function colorSpec() {
 export function buildColors(tokens) {
   const { literal, value } = createResolver(tokens);
   const spec = colorSpec();
-  const byVar = new Map(spec.map(([name, prop]) => [prop, name]));
+  // The roles are no alias targets: entries that read them in the preset (content-bg, content-border) keep
+  // their values, as consumers of tokens.json know them.
+  const roles = new Set(SURFACE_ROLES.map(([name]) => name));
+  const byVar = new Map(spec.filter(([name]) => !roles.has(name)).map(([name, prop]) => [prop, name]));
   const skipped = [];
   const out = [];
   for (const [name, prop, usage] of spec) {

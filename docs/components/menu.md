@@ -3,6 +3,10 @@
 `hx-menu` shows a list of [`HxMenuItem`s](../HELIX-UI.md#menu-item-model), inline or as a popup, with nested submenus. It is built on
 `@angular/cdk/menu`.
 
+```ts
+import { HxMenu, type HxMenuItem } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <button hx-button aria-haspopup="menu" (click)="menu.toggle($event)">Actions</button>
 <hx-menu #menu popup ariaLabel="Actions" [model]="items" (triggered)="onPick($event)" />
@@ -10,12 +14,13 @@
 <hx-menu [model]="items" ariaLabel="Account" />
 ```
 
-| Input / output | Type           | Default | Description                                                                                                                |
-| -------------- | -------------- | ------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `model`        | `HxMenuItem[]` | `[]`    | The entries: label, icon, `routerLink`, `url`, `command`, `disabled`, `separator`, `badge`, `shortcut`, `active`, `items`. |
-| `popup`        | `boolean`      | `false` | Open in an overlay with `toggle(event)` / `show(event)`; otherwise inline.                                                 |
-| `ariaLabel`    | `string`       |         | Name of the menu.                                                                                                          |
-| `(triggered)`  | `HxMenuItem`   |         | An item was activated (after its `command`).                                                                               |
+| Input / output        | Type           | Default | Description                                                                                                                |
+| --------------------- | -------------- | ------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `model`               | `HxMenuItem[]` | `[]`    | The entries: label, icon, `routerLink`, `url`, `command`, `disabled`, `separator`, `badge`, `shortcut`, `active`, `items`. |
+| `popup`               | `boolean`      | `false` | Open in an overlay with `toggle(event)` / `show(event)`; otherwise inline.                                                 |
+| `ariaLabel`           | `string`       |         | Name of the menu.                                                                                                          |
+| `(triggered)`         | `HxMenuItem`   |         | An item was activated (after its `command`).                                                                               |
+| `(shown)`, `(hidden)` | `void`         |         | A popup opened, closed.                                                                                                    |
 
 `toggle(event)`, `show(event)` and `hide()` control a popup; it opens at the element of the event.
 

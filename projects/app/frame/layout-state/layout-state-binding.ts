@@ -44,6 +44,7 @@ export class HxLayoutStateBinding {
         bottomHeight: layout.bottomHeight(),
         panelOpen: layout.panelOpen(),
         panelWidth: layout.panelWidth(),
+        panelId: layout.panelId(),
       };
       untracked(() => this.toShell(values, this.hxLayoutStateViews()));
     });
@@ -60,6 +61,7 @@ export class HxLayoutStateBinding {
         bottomHeight: shell.bottomHeight(),
         panelOpen: shell.panelOpen(),
         panelWidth: shell.panelWidth(),
+        panelId: shell.panelId(),
       };
       untracked(() => this.layout.patch(values));
     });
@@ -87,6 +89,8 @@ export class HxLayoutStateBinding {
       values.activeId !== null && views !== undefined && !views.includes(values.activeId);
     const activeId =
       unknown || (first && values.activeId === null) ? shell.activeId() : values.activeId;
+    // The same for the view of the right panel; its ids are the app's, so none is unknown.
+    const panelId = first && values.panelId === null ? shell.panelId() : values.panelId;
 
     if (changed('sidebarWidth') && shell.sidebarWidth() !== sidebarWidth)
       shell.sidebarWidth.set(sidebarWidth);
@@ -97,6 +101,8 @@ export class HxLayoutStateBinding {
       shell.bottomOpen.set(values.bottomOpen);
     if (changed('bottomHeight') && shell.bottomHeight() !== bottomHeight)
       shell.bottomHeight.set(bottomHeight);
+    // Before panelOpen, so a listener of both never opens the old view.
+    if (changed('panelId') && shell.panelId() !== panelId) shell.panelId.set(panelId);
     if (changed('panelOpen') && shell.panelOpen() !== values.panelOpen)
       shell.panelOpen.set(values.panelOpen);
     if (changed('panelWidth') && shell.panelWidth() !== panelWidth)
@@ -104,7 +110,7 @@ export class HxLayoutStateBinding {
 
     // What the service holds is what the shell shows (the restore only).
     if (first) {
-      this.layout.patch({ sidebarWidth, bottomHeight, panelWidth, activeId });
+      this.layout.patch({ sidebarWidth, bottomHeight, panelWidth, activeId, panelId });
       this.restored.set(true);
     }
   }
@@ -118,6 +124,7 @@ interface Values {
   bottomHeight: number;
   panelOpen: boolean;
   panelWidth: number;
+  panelId: string | null;
 }
 
 function clamp(value: number, min: number, max: number): number {

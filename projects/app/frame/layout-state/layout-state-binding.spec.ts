@@ -63,6 +63,7 @@ describe('HxLayoutStateBinding', () => {
     first.shell.bottomHeight.set(222);
     first.shell.panelOpen.set(true);
     first.shell.panelWidth.set(400);
+    first.shell.panelId.set('changes');
     first.fixture.detectChanges();
     await first.layout.flush();
 
@@ -74,6 +75,7 @@ describe('HxLayoutStateBinding', () => {
     expect(second.shell.bottomHeight()).toBe(222);
     expect(second.shell.panelOpen()).toBe(true);
     expect(second.shell.panelWidth()).toBe(400);
+    expect(second.shell.panelId()).toBe('changes');
   });
 
   it('clamps a restored size to the limits and the service holds the clamped value', async () => {
@@ -178,6 +180,54 @@ describe('HxLayoutStateBinding', () => {
     fixture.componentInstance.views.set(['files', 'search']);
     fixture.detectChanges();
     expect(fixture.debugElement.children[0]!.injector.get(HxAppShell).activeId()).toBe('search');
+  });
+
+  it('restores the view of the right panel, also one that hxLayoutStateViews does not list', async () => {
+    const { fixture, shell, layout } = await create({ panelId: 'changes' });
+    fixture.componentInstance.views.set(['files']);
+    fixture.detectChanges();
+    expect(shell.panelId()).toBe('changes');
+    expect(layout.panelId()).toBe('changes');
+  });
+
+  it('keeps the panel view of the shell when none is stored', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: HX_STORAGE_BACKEND,
+          useValue: hxMemoryStorageBackend({ layout: { panelOpen: true } }),
+        },
+        provideHxLayoutState(),
+      ],
+    });
+    await TestBed.inject(ApplicationInitStatus).donePromise;
+    const fixture = TestBed.createComponent(Host);
+    const shell = fixture.debugElement.children[0]!.injector.get(HxAppShell);
+    shell.panelId.set('own');
+    fixture.detectChanges();
+    expect(shell.panelId()).toBe('own');
+    expect(shell.panelOpen()).toBe(true);
+    expect(TestBed.inject(HxLayoutState).panelId()).toBe('own');
+  });
+
+  it('brings a panel view set on the service to the shell before it opens the panel', async () => {
+    const { fixture, shell, layout } = await create({ panelId: 'a', panelOpen: false });
+    const seen: (string | null)[] = [];
+    shell.panelOpen.subscribe(() => seen.push(shell.panelId()));
+    layout.patch({ panelId: 'b', panelOpen: true });
+    fixture.detectChanges();
+    expect(seen).toEqual(['b']);
+  });
+
+  it('remembers what selectPanel does', async () => {
+    const { fixture, shell, layout } = await create();
+    shell.selectPanel('changes');
+    fixture.detectChanges();
+    expect([layout.panelId(), layout.panelOpen()]).toEqual(['changes', true]);
+    shell.selectPanel('changes');
+    fixture.detectChanges();
+    expect([layout.panelId(), layout.panelOpen()]).toEqual(['changes', false]);
   });
 
   it('works on the root HxLayoutState without provideHxLayoutState', async () => {

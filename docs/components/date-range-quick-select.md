@@ -7,6 +7,10 @@ used** list and one summary line each for the start and the end. The value is `{
 (`HxDateRangeQuickSelectValue`); a side is `null` while it is empty. It works with `ngModel`, reactive forms (including
 `disable()`) and signal forms (`[formField]`).
 
+```ts
+import { HxDateRangeQuickSelect } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-date-range-quick-select [(ngModel)]="range" [(expression)]="expression" />
 <hx-date-range-quick-select [(value)]="period" recentStorageKey="reports-recent" />
@@ -27,6 +31,8 @@ used** list and one summary line each for the start and the end. The value is `{
 | `chooseLabel`                 | `string`                               | `Choose date range`             | Name of the button and (without `ariaLabel`) the popup.                               |
 | `disabled`, `invalid`         | `boolean`                              | `false`                         |                                                                                       |
 | `ariaLabel`, `ariaLabelledby` | `string`                               |                                 | Name of the field and the popup.                                                      |
+| `value`                       | `HxDateRangeQuickSelectValue`          | `{ from: null, to: null }`      | `[(value)]`: the resolved range.                                                      |
+| `(touch)`                     | `void`                                 |                                 | The control was touched; forms mark the field as touched.                             |
 
 ## Exports
 

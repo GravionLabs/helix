@@ -2,6 +2,10 @@
 
 `hx-toolbar` groups actions in a start, a center and an end area. It wraps on small screens.
 
+```ts
+import { HxToolbar } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-toolbar>
   <button hxToolbarStart hx-button>New</button>

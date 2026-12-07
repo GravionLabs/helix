@@ -1,3 +1,5 @@
+import { REPO_BRANCH, REPO_URL } from './repo-links';
+
 export interface SidebarItem {
   text: string;
   link: string;
@@ -35,6 +37,7 @@ export function sidebarOf(componentIndex: string): SidebarGroup[] {
     {
       text: 'Guides',
       items: [
+        { text: 'Getting started', link: '/GETTING-STARTED' },
         { text: 'Overview', link: '/' },
         { text: 'Components', link: '/components/' },
         { text: 'Shell API', link: '/HELIX-SHELL' },
@@ -42,7 +45,10 @@ export function sidebarOf(componentIndex: string): SidebarGroup[] {
         { text: 'Helix App', link: '/HELIX-APP' },
         { text: 'Helix Tauri', link: '/HELIX-TAURI' },
         { text: 'Helix Code', link: '/HELIX-CODE' },
+        { text: 'Helix Zod', link: '/HELIX-ZOD' },
+        { text: 'Helix AG Grid', link: '/HELIX-AG-GRID' },
         { text: 'Theming', link: '/THEMING' },
+        { text: 'Design System', link: '/DESIGN-SYSTEM' },
         { text: 'UX style guide', link: '/styleguide/STYLEGUIDE' },
         { text: 'UX forms', link: '/styleguide/forms' },
         { text: 'UX dialogs', link: '/styleguide/dialogs' },
@@ -52,9 +58,12 @@ export function sidebarOf(componentIndex: string): SidebarGroup[] {
         { text: 'UX platform', link: '/styleguide/platform' },
         { text: 'UX rules', link: '/styleguide/ux-rules' },
         { text: 'UX review rubric', link: '/styleguide/ux-review-rubric' },
+        { text: 'Accessibility and i18n', link: '/ACCESSIBILITY' },
         { text: 'Lint preset', link: '/LINT' },
         { text: 'Roadmap', link: '/ROADMAP' },
         { text: 'Releasing', link: '/RELEASING' },
+        { text: 'Changelog', link: `${REPO_URL}/blob/${REPO_BRANCH}/CHANGELOG.md` },
+        { text: 'helix-core and PrimeNG migration', link: '/MIGRATION-HELIX-CORE' },
         { text: 'Inset shell migration', link: '/MIGRATION-inset-shell' },
         { text: 'helix-app migration', link: '/MIGRATION-helix-app' },
       ],

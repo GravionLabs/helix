@@ -36,6 +36,7 @@ import { HxChart } from '@gravionlabs/helix-ui/chart';
 | `responsive`                  | `boolean`                                                                                   | `true`  | Resize with the container.                                        |
 | `ariaLabel`, `ariaLabelledBy` | `string`                                                                                    |         | Accessible name of the canvas.                                    |
 | `(dataSelect)`                | `{ originalEvent, element, dataset }`                                                       |         | A point or dataset was clicked.                                   |
+| `themeDelay`                  | `number`                                                                                    | `50`    | Milliseconds before the redraw after a theme change.              |
 
 - **Theme:** datasets without `backgroundColor` / `borderColor` get the Helix palette (`--h-primary-color`, then orange,
   green, purple, sky, red, yellow, teal; every point of a pie). Text, legend, tick and grid colours come from

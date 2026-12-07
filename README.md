@@ -26,6 +26,8 @@ showcase application used for development — live at
 
 ## Quick Start
 
+The whole setup, from a fresh `ng new` app to the shell with its icons: [Getting started](docs/GETTING-STARTED.md).
+
 ```bash
 npm install @gravionlabs/helix-ui
 ```
@@ -65,20 +67,25 @@ The Angular agent skills are installed with [`npx skills`](https://github.com/Gr
 
 Browse it as a website at [gravionlabs.github.io/helix](https://gravionlabs.github.io/helix/), or read the Markdown here:
 
+- [Getting started](docs/GETTING-STARTED.md) — install, styles, theme, font, icons, shell and lint preset
 - [Component docs](docs/components/README.md) — one page per `@gravionlabs/helix-ui` component
 - [`helix-shell` API reference](docs/HELIX-SHELL.md)
 - [Helix UI](docs/HELIX-UI.md) — the component library: install, theming, validators, rules
 - [Helix App](docs/HELIX-APP.md) — `@gravionlabs/helix-app`: the desktop frame, settings and the update service
 - [Helix Tauri](docs/HELIX-TAURI.md) — `@gravionlabs/helix-tauri` and the crate `tauri-plugin-helix`
 - [Helix Code](docs/HELIX-CODE.md) — `@gravionlabs/helix-code`: editor, diff, merge and Git views
+- [Helix Zod](docs/HELIX-ZOD.md) — `@gravionlabs/helix-zod`: dynamic forms and the validator bridge
+- [Helix AG Grid](docs/HELIX-AG-GRID.md) — `@gravionlabs/helix-ag-grid`: theme, formatters and parsers
 - [Lint preset](docs/LINT.md) — `@gravionlabs/helix-lint`: the Stylelint and ESLint configs
 - [Theming](docs/THEMING.md) — the Helix tokens, dark mode, overriding tokens, static token export
 - [UX style guide](docs/styleguide/STYLEGUIDE.md) — the base guide for apps: tokens, color, type and spacing, components, UX rules, platform, lint
-- [Design System](docs/CONTRIBUTING-design-system.md) — the generated brand book, tokens and component previews
+- [Design System](docs/DESIGN-SYSTEM.md) — the generated brand book, tokens and component previews, and how to get access
 - [Roadmap](docs/ROADMAP.md)
 - [Architecture decision records](docs/adr/README.md)
 - [File structure conventions](docs/CONTRIBUTING-file-structure.md)
-- [Releasing](docs/RELEASING.md) — publishing the packages to npm
+- [Releasing](docs/RELEASING.md) — publishing the packages to npm, the versioning policy
+- [Contributing](CONTRIBUTING.md) — setup, branches and commits
+- [Security policy](SECURITY.md) — how to report a vulnerability
 - [Changelog](CHANGELOG.md)
 
 ## Development

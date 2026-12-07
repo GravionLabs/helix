@@ -13,6 +13,7 @@ const DEFAULTS = {
   bottomHeight: 200,
   panelOpen: false,
   panelWidth: 320,
+  panelId: null,
 };
 
 const handleError = vi.fn<ErrorHandler['handleError']>();
@@ -48,6 +49,7 @@ function values(layout: HxLayoutState) {
     bottomHeight: layout.bottomHeight(),
     panelOpen: layout.panelOpen(),
     panelWidth: layout.panelWidth(),
+    panelId: layout.panelId(),
   };
 }
 
@@ -71,6 +73,7 @@ describe('HxLayoutState', () => {
     layout.setBottomHeight(240);
     layout.setPanelOpen(true);
     layout.setPanelWidth(400);
+    layout.setPanelId('changes');
     await layout.flush();
 
     const next = await createLoaded(backend);
@@ -82,6 +85,7 @@ describe('HxLayoutState', () => {
       bottomHeight: 240,
       panelOpen: true,
       panelWidth: 400,
+      panelId: 'changes',
     });
   });
 
@@ -118,6 +122,7 @@ describe('HxLayoutState', () => {
       ['bottomOpen', 1],
       ['panelOpen', null],
       ['activeId', 5],
+      ['panelId', 5],
     ])('takes the default for a stored %s of %j', async (key, value) => {
       const backend: HxStorageBackend = {
         read: async () => ({ state: 'ok', value: { [key]: value } }),
@@ -222,6 +227,22 @@ describe('HxLayoutState', () => {
       expect(values(layout)).toEqual({ ...DEFAULTS, bottomOpen: true, bottomHeight: 240 });
       await layout.flush();
       expect(write).toHaveBeenCalledTimes(1);
+    });
+
+    it('loads a layout stored without panelId unchanged and writes nothing', async () => {
+      const { panelId: _, ...stored } = { ...DEFAULTS, collapsed: true, panelOpen: true };
+      const backend = hxMemoryStorageBackend({ layout: stored });
+      const write = vi.spyOn(backend, 'write');
+      const layout = await createLoaded(backend);
+      await layout.flush();
+      expect(values(layout)).toEqual({ ...stored, panelId: null });
+      expect(write).not.toHaveBeenCalled();
+    });
+
+    it('can set the view of the right panel back to null', async () => {
+      const layout = await createLoaded(hxMemoryStorageBackend({ layout: { panelId: 'a' } }));
+      layout.setPanelId(null);
+      expect(layout.panelId()).toBeNull();
     });
 
     it('can set the active view back to null', async () => {

@@ -2,6 +2,10 @@
 
 `hx-shortcut-recorder` records a keyboard shortcut. The user clicks the button (or presses Enter or Space on it), presses a combination and the control holds it and shows it as key caps ([`hx-kbd`](kbd.md)). The value is a spec of [`hxShortcut`](kbd.md), such as `Mod+Shift+K`, or `null`.
 
+```ts
+import { HxShortcutRecorder } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-shortcut-recorder ariaLabel="Command palette" [(ngModel)]="palette" />
 
@@ -23,6 +27,7 @@
 
 | Output            | Description                                                                                |
 | ----------------- | ------------------------------------------------------------------------------------------ |
+| `touch`           | The control was touched; forms mark the field as touched.                                  |
 | `recordingChange` | `true` when recording starts, `false` when it ends. The `recording` signal holds the same. |
 
 - **Recording:** the next key event that `hxBindingFromEvent` turns into a binding which `hxIsBindingAllowed` accepts becomes the value and ends recording. Modifiers alone are ignored. Escape without modifiers, a blur and a second click cancel and keep the old value.

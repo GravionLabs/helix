@@ -41,3 +41,8 @@ with its own resolver, theming runs on CSS custom properties and `HxTheme`, and 
 The deferred Paginator and Table were built after this decision: `hx-paginator` and `hx-data-table` (column model,
 sorting, paging, lazy loading, selection, filters, row expansion) are part of `helix-ui`, so the last bullet of the
 consequences above no longer holds. AG Grid remains the choice for large or very interactive grids.
+
+## Addendum (2026-12-07)
+
+There is a migration guide after all, for apps that still run on `helix-core` or PrimeNG (#1364):
+[Migrating from helix-core or PrimeNG](../MIGRATION-HELIX-CORE.md).
