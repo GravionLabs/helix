@@ -18,6 +18,8 @@ import { APP_MENU_ITEMS } from './app-menu-items';
 import { EditorAreaDemo } from './editor-area/editor-area-demo';
 import { DesktopOverviewDemo } from './overview/desktop-overview-demo';
 import { SettingsDemo } from './settings/settings-demo';
+import { provideSampleUpdates } from './updates/sample-update-backend';
+import { UpdatesDemo } from './updates/updates-demo';
 
 /** A backend that finds an update after a moment, so the page "Updates" has something to show. */
 const fakeUpdateBackend: HxUpdateBackend = {
@@ -46,6 +48,7 @@ const COMPONENTS: Record<string, Type<unknown>> = {
   commands: CommandsDemo,
   'editor-area': EditorAreaDemo,
   settings: SettingsDemo,
+  updates: UpdatesDemo,
 };
 
 /** The providers of a route, for the pages that need the settings of the shared groups. */
@@ -72,6 +75,7 @@ const PROVIDERS: Record<string, Routes[number]['providers']> = {
     // The service is `providedIn: 'root'`: only an instance of this route sees the providers above.
     HxUpdateService,
   ],
+  updates: provideSampleUpdates(),
 };
 
 export default [
