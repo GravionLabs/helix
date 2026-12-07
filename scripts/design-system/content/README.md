@@ -52,4 +52,4 @@ An application's own icons are passed as CSS classes (`icon="pi pi-home"`); the 
 
 ## Not synced
 
-Twelve of the roughly 60 components of `helix-ui` have previews (Button, Input, Textarea, Checkbox, Radio, Switch, Tag, Badge, Message, Card, Divider, ProgressBar); the shell's chrome (topbar, nav rail, status bar), the desktop frame, the code views and the table, overlay and menu families are not rendered yet. The component glyphs are not a separate asset group (a preview has them only through its stylesheet), and the PrimeIcons font for application icons is not redistributed here.
+Fifteen of the roughly 60 components of `helix-ui` have previews (Button, Input, Textarea, Checkbox, Radio, Switch, Select, SelectButton, ListRow, Tag, Badge, Message, Card, Divider, ProgressBar); the shell's chrome (topbar, nav rail, status bar), the desktop frame, the code views and the table, overlay and menu families are not rendered yet. The component glyphs are not a separate asset group (a preview has them only through its stylesheet), and the PrimeIcons font for application icons is not redistributed here.
