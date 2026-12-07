@@ -192,6 +192,11 @@ describe('the guides of the sidebar', () => {
     expect(readFileSync(resolve(docs, 'HELIX-CODE.md'), 'utf8')).toContain('# Helix Code');
   });
 
+  it('lists the Helix Zod and Helix AG Grid guides', () => {
+    expect(guides).toContainEqual({ text: 'Helix Zod', link: '/HELIX-ZOD' });
+    expect(guides).toContainEqual({ text: 'Helix AG Grid', link: '/HELIX-AG-GRID' });
+  });
+
   it('lists the lint preset guide', () => {
     expect(guides).toContainEqual({ text: 'Lint preset', link: '/LINT' });
   });

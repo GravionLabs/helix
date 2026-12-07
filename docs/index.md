@@ -34,14 +34,22 @@ features:
     link: /HELIX-SHELL
   - title: '@gravionlabs/helix-zod'
     details: Dynamic forms from annotated Zod v4 schemas, on Angular signal forms.
+    link: /HELIX-ZOD
   - title: '@gravionlabs/helix-ag-grid'
     details: Value formatters, number parsers and cell styles for AG Grid.
+    link: /HELIX-AG-GRID
   - title: '@gravionlabs/helix-app'
     details: 'The desktop frame: app shell, activity bar, status bar, settings view, mobile shell and the platform switch and the update service.'
     link: /HELIX-APP
   - title: '@gravionlabs/helix-tauri'
     details: 'Tauri bindings for helix-app: the platform, the app version and the updater, and the Rust crate tauri-plugin-helix.'
     link: /HELIX-TAURI
+  - title: '@gravionlabs/helix-code'
+    details: A CodeMirror editor, diff and merge views, and Git views for changed files and the commit graph.
+    link: /HELIX-CODE
+  - title: '@gravionlabs/helix-lint'
+    details: Stylelint and ESLint presets that check the UX rules, and a check for Tauri configs.
+    link: /LINT
 ---
 
 ## Install

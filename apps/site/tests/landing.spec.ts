@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { componentGroups } from '../.vitepress/sidebar';
@@ -34,6 +34,25 @@ describe('landing page', () => {
       .flatMap((g) => g.items).length;
     const feature = /title: '@gravionlabs\/helix-ui'\n\s+details: (.+)/.exec(frontMatter)?.[1];
     expect(feature).toContain(`${rows} component pages`);
+  });
+
+  it('has one card with a link to an existing page per published package', () => {
+    const projects = resolve(__dirname, '../../../projects');
+    const published = readdirSync(projects)
+      .map((dir) => resolve(projects, dir, 'package.json'))
+      .filter((file) => existsSync(file))
+      .map((file) => JSON.parse(readFileSync(file, 'utf8')) as { name: string; private?: boolean })
+      .filter((pkg) => !pkg.private)
+      .map((pkg) => pkg.name);
+    const cards = (/\nfeatures:\n([\s\S]*)$/.exec(frontMatter)?.[1] ?? '').split(/^ {2}- /m);
+    const titles = cards.filter(Boolean).map((card) => /title: '(.+)'/.exec(card)?.[1] ?? '');
+    expect([...titles].sort()).toEqual([...published].sort());
+
+    for (const card of cards.filter(Boolean)) {
+      const link = /\n {4}link: \/(\S+)/.exec(card)?.[1] ?? '';
+      const page = link.endsWith('/') ? `${link}README.md` : `${link}.md`;
+      expect(link && existsSync(resolve(__dirname, '../../../docs', page)), card).toBe(true);
+    }
   });
 
   it('has the hero actions the test reads', () => {
