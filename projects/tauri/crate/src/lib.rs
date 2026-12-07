@@ -1,6 +1,8 @@
-//! Tauri 2 plugin of Helix: the updater commands (desktop only) and the error of a command.
+//! Tauri 2 plugin of Helix: the storage commands, the updater commands (desktop only)
+//! and the error of a command.
 
 mod error;
+mod storage;
 #[cfg(desktop)]
 mod update;
 
@@ -8,7 +10,7 @@ pub use error::{CommandError, CommandResult};
 #[cfg(desktop)]
 pub use update::{UpdateChannel, UpdateInfo};
 
-use tauri::{plugin::TauriPlugin, Runtime};
+use tauri::{plugin::TauriPlugin, Manager, Runtime};
 
 /// Builds the plugin `helix` with the default options; register it with `tauri::Builder::plugin`.
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
@@ -34,20 +36,82 @@ impl Builder {
 
     /// Builds the plugin; register it with `tauri::Builder::plugin`.
     pub fn build<R: Runtime>(self) -> TauriPlugin<R> {
-        let builder = tauri::plugin::Builder::new("helix");
-        #[cfg(desktop)]
-        let builder = builder
+        tauri::plugin::Builder::new("helix")
             .invoke_handler(tauri::generate_handler![
+                storage::storage_read,
+                storage::storage_write,
+                #[cfg(desktop)]
                 update::update_check,
+                #[cfg(desktop)]
                 update::update_install
             ])
-            .setup(move |app, _api| update::setup(app, self.channel));
-        builder.build()
+            .setup(move |app, _api| {
+                app.manage(storage::Storage::default());
+                #[cfg(desktop)]
+                update::setup(app, self.channel)?;
+                Ok(())
+            })
+            .build()
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use serde_json::{json, Value};
+    use tauri::{
+        ipc::{CallbackFn, InvokeBody},
+        test::{get_ipc_response, mock_builder, mock_context, noop_assets, INVOKE_KEY},
+        utils::acl::ExecutionContext,
+        webview::InvokeRequest,
+        WebviewWindowBuilder,
+    };
+
+    /// Calls a command of the plugin from a webview that may call it; returns its error.
+    fn error_of(command: &str, args: Value) -> Value {
+        let command = format!("plugin:helix|{command}");
+        let mut context = mock_context(noop_assets());
+        context
+            .runtime_authority_mut()
+            .__allow_command(command.clone(), ExecutionContext::Local);
+        let app = mock_builder()
+            .plugin(super::init())
+            .build(context)
+            .expect("the app builds with the plugin");
+        let webview = WebviewWindowBuilder::new(&app, "main", Default::default())
+            .build()
+            .expect("the window builds");
+        let url = if cfg!(windows) {
+            "http://tauri.localhost"
+        } else {
+            "tauri://localhost"
+        };
+        let request = InvokeRequest {
+            cmd: command,
+            callback: CallbackFn(0),
+            error: CallbackFn(1),
+            url: url.parse().unwrap(),
+            body: InvokeBody::Json(args),
+            headers: Default::default(),
+            invoke_key: INVOKE_KEY.into(),
+        };
+        get_ipc_response(&webview, request).expect_err("the command fails")
+    }
+
+    #[test]
+    fn the_storage_commands_are_registered_and_refuse_an_invalid_key() {
+        let error = error_of("storage_read", json!({ "key": "../x" }));
+        assert_eq!(error["code"], "invalid-key", "{error}");
+        let error = error_of("storage_write", json!({ "key": "../x", "content": "{}" }));
+        assert_eq!(error["code"], "invalid-key", "{error}");
+    }
+
+    #[test]
+    fn the_default_permission_set_allows_the_storage_commands() {
+        let permissions = include_str!("../permissions/default.toml");
+        assert!(permissions.contains("\"allow-storage-read\""));
+        assert!(permissions.contains("\"allow-storage-write\""));
+    }
+
     #[test]
     fn registers_on_the_mock_builder_and_builds_the_app() {
         let app = tauri::test::mock_builder()

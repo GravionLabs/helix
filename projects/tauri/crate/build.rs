@@ -1,4 +1,9 @@
-const COMMANDS: &[&str] = &["update_check", "update_install"];
+const COMMANDS: &[&str] = &[
+    "storage_read",
+    "storage_write",
+    "update_check",
+    "update_install",
+];
 
 fn main() {
     tauri_plugin::Builder::new(COMMANDS).build();
