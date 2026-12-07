@@ -26,6 +26,8 @@ showcase application used for development — live at
 
 ## Quick Start
 
+The whole setup, from a fresh `ng new` app to the shell with its icons: [Getting started](docs/GETTING-STARTED.md).
+
 ```bash
 npm install @gravionlabs/helix-ui
 ```
@@ -65,6 +67,7 @@ The Angular agent skills are installed with [`npx skills`](https://github.com/Gr
 
 Browse it as a website at [gravionlabs.github.io/helix](https://gravionlabs.github.io/helix/), or read the Markdown here:
 
+- [Getting started](docs/GETTING-STARTED.md) — install, styles, theme, font, icons, shell and lint preset
 - [Component docs](docs/components/README.md) — one page per `@gravionlabs/helix-ui` component
 - [`helix-shell` API reference](docs/HELIX-SHELL.md)
 - [Helix UI](docs/HELIX-UI.md) — the component library: install, theming, validators, rules
