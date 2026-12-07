@@ -11,11 +11,30 @@ const icon = (d, cls = '') =>
 const PLUS = icon('<path d="M12 5v14M5 12h14"/>', 'hx-button-icon');
 const BOOKMARK = icon('<path d="M6 4h12v17l-6-4-6 4z"/>', 'hx-button-icon');
 
+const FILE = icon('<path d="M6 3h8l4 4v14H6zM14 3v4h4"/>', 'hx-list-row-icon');
+const BRANCH = icon('<path d="M6 4v16M6 14c8 0 12-2 12-8"/>', 'hx-list-row-icon');
+const CLOSE = icon('<path d="M6 6l12 12M18 6 6 18"/>', 'hx-button-icon');
+
 const btn = (label, cls = '') => `<button class="hx-button ${cls}" type="button">${label}</button>`;
 const SEVERITIES = ['secondary', 'success', 'info', 'warn', 'help', 'danger', 'contrast'];
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const row = (html) => `<div class="row">${html}</div>`;
 const sev = (prefix, s) => (s && s !== 'primary' ? ` ${prefix}-${s}` : '');
+
+// hx-select: the host draws the field, the trigger is a combobox button in it.
+const select = (label, { cls = '', placeholder = false, attrs = '', expanded = false } = {}) =>
+  `<hx-select class="hx-select${cls}"><button type="button" class="hx-select-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="${expanded}" aria-label="City"${attrs}><span class="hx-select-label${placeholder ? ' hx-select-placeholder' : ''}">${label}</span><span class="hx-select-chevron" aria-hidden="true"></span></button></hx-select>`;
+const option = (label, selected = false) =>
+  `<div role="option" class="cdk-option hx-select-option${selected ? ' cdk-option-active' : ''}" aria-selected="${selected}"><span class="hx-select-check" aria-hidden="true"></span><span>${label}</span></div>`;
+
+// hx-select-button: a group of native buttons with aria-pressed.
+const selectButton = (label, options, { cls = '', checked = [], disabled = false } = {}) =>
+  `<hx-select-button role="group" aria-label="${label}" class="hx-select-button${cls}">${options
+    .map((o) => {
+      const on = checked.includes(o);
+      return `<button type="button" class="hx-select-button-option${on ? ' hx-select-button-option-checked' : ''}" aria-pressed="${on}"${disabled ? ' disabled' : ''}><span class="hx-select-button-content">${o}</span></button>`;
+    })
+    .join('')}</hx-select-button>`;
 
 /** Previews in display order. `css` lists the stylesheets of `projects/ui/styles` the preview needs. */
 export const PREVIEWS = [
@@ -142,6 +161,86 @@ export const PREVIEWS = [
     ),
   },
   {
+    name: 'Select',
+    group: 'Form',
+    height: 440,
+    // select.scss pads its filter header with a `--h-multiselect-*` token, which only `multi-select` brings in.
+    css: ['select', 'multi-select'],
+    selector: 'hx-select',
+    exportName: 'HxSelect',
+    entry: '@gravionlabs/helix-ui',
+    summary: 'Select picks one value from a list that opens below the field.',
+    guidelines: [
+      'Use for more than about five options; radios or a select button show a short list at once.',
+      'Name it with a visible `<label for>` (`inputId`), an `ariaLabel` or an `hx-field`; the placeholder is a hint, not a label.',
+      'Turn on `filter` for long lists and `showClear` when "no value" is a valid answer.',
+      'Variants: `outlined` (default), `filled`; sizes `small`, `medium`, `large`; `fluid` fills its container.',
+    ],
+    tokens: 'Tokens: `--h-select-*` (field, hover, focus, invalid, disabled, overlay, option, checkmark).',
+    body: `<div class="stack" style="max-width:280px">
+  ${select('Select a city', { placeholder: true })}
+  ${select('Rome', { cls: ' hx-filled' })}
+  ${select('Filled', { cls: ' hx-select-filled hx-filled' })}
+  ${select('Disabled', { cls: ' hx-select-disabled hx-filled', attrs: ' disabled' })}
+  ${select('Invalid', { cls: ' hx-select-invalid', placeholder: true, attrs: ' aria-invalid="true"' })}
+  ${select('Rome', { cls: ' hx-filled hx-select-open', expanded: true })}
+  <div class="hx-select-panel"><div role="listbox" class="cdk-listbox hx-select-list" aria-label="City">${option('London')}${option('Rome', true)}${option('Paris')}</div></div>
+</div>`,
+  },
+  {
+    name: 'SelectButton',
+    group: 'Form',
+    height: 230,
+    css: ['select-button'],
+    selector: 'hx-select-button',
+    exportName: 'HxSelectButton',
+    entry: '@gravionlabs/helix-ui',
+    summary: 'SelectButton shows a few options as a joined group of toggle buttons.',
+    guidelines: [
+      'Use for two to four short options that should all be visible, such as a view or an alignment; a select for more.',
+      'Single choice by default, `multiple` for a list of values; set `allowEmpty` to `false` when one option must stay chosen.',
+      'Name the group (`ariaLabel`, `ariaLabelledby` or an `<hx-field group>`).',
+      'Sizes `small`, `medium`, `large`; `fluid` fills its container.',
+    ],
+    tokens: 'Tokens: `--h-selectbutton-*` (radius, invalid), `--h-togglebutton-*` (option, checked, hover, disabled, focus ring, sizes).',
+    body: [
+      row(selectButton('Alignment', ['Left', 'Center', 'Right'], { checked: ['Left'] })),
+      row(selectButton('Style', ['Bold', 'Italic', 'Underline'], { checked: ['Bold', 'Italic'] })),
+      row(selectButton('Layout', ['List', 'Grid'], { cls: ' hx-select-button-sm', checked: ['List'] }) + selectButton('Disabled', ['Off', 'On'], { cls: ' hx-select-button-disabled', disabled: true })),
+      row(selectButton('Invalid', ['Yes', 'No'], { cls: ' hx-select-button-invalid' })),
+    ].join(''),
+  },
+  {
+    name: 'ListRow',
+    group: 'Form',
+    height: 290,
+    css: ['list', 'button', 'badge'],
+    selector: 'button[hx-list-row], a[hx-list-row]',
+    exportName: 'HxList, HxListRow',
+    entry: '@gravionlabs/helix-ui',
+    summary: 'ListRow is a selectable or navigable row of an `hx-list`, for sidebars, results and pickers.',
+    guidelines: [
+      'Put the rows in an `hx-list` with an accessible name; the list is one tab stop and the arrow keys move between rows.',
+      'A row is a native `button` or `a`, with `.hx-list-row-icon`, `.hx-list-row-label` (truncates) and `.hx-list-row-meta` (text or badge).',
+      '`selected` marks a choice, `current` the open page or item.',
+      'A second action sits next to its row in an `[hxListItem]` (`hxListRowAction`), only in a list, not in a `listbox`.',
+    ],
+    tokens: 'Tokens: `--h-list-row-*` (padding, gap, radius, hover, selected, current, meta, icon, disabled, focus ring).',
+    body: `<div class="stack" style="max-width:320px">
+  <hx-list class="hx-list" role="group" aria-label="Branches">
+    <button type="button" class="hx-list-row hx-list-row-selected" aria-pressed="true">${BRANCH}<span class="hx-list-row-label">main</span><span class="hx-list-row-meta">2 h ago</span></button>
+    <button type="button" class="hx-list-row" aria-pressed="false">${BRANCH}<span class="hx-list-row-label">feature/list-rows-with-a-long-name-that-truncates</span><span class="hx-list-row-meta">1 d ago</span></button>
+    <button type="button" class="hx-list-row" aria-pressed="false" disabled>${BRANCH}<span class="hx-list-row-label">release (locked)</span></button>
+    <a href="#" class="hx-list-row hx-list-row-current" aria-current="page">${FILE}<span class="hx-list-row-label">Current page</span></a>
+    <div class="hx-list-item"><button type="button" class="hx-list-row">${FILE}<span class="hx-list-row-label">notes.md</span></button><button type="button" class="hx-list-row-action hx-button hx-button-text hx-button-danger hx-button-sm hx-button-icon-only" aria-label="Remove notes.md">${CLOSE}</button></div>
+  </hx-list>
+  <hx-list class="hx-list" role="listbox" aria-label="Results">
+    <button type="button" class="hx-list-row hx-list-row-selected" role="option" aria-selected="true"><span class="hx-list-row-label">Button</span><span class="hx-badge hx-list-row-meta">12</span></button>
+    <button type="button" class="hx-list-row" role="option" aria-selected="false"><span class="hx-list-row-label">Select</span><span class="hx-badge hx-list-row-meta">3</span></button>
+  </hx-list>
+</div>`,
+  },
+  {
     name: 'Tag',
     group: 'Data display',
     height: 100,
@@ -239,7 +338,7 @@ export const PREVIEWS = [
 ];
 
 /** Classes the components put on their markup that no CSS rule targets (state or part markers). */
-export const MARKER_CLASSES = ['hx-card-content', 'hx-card-footer', 'hx-divider-center', 'hx-message-icon', 'hx-message-text'];
+export const MARKER_CLASSES = ['hx-card-content', 'hx-card-footer', 'hx-divider-center', 'hx-filled', 'hx-message-icon', 'hx-message-text'];
 
 /** The classes a preview's markup uses (everything in `class="…"`). */
 export function classesOf(html) {
