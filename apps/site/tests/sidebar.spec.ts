@@ -212,6 +212,13 @@ describe('the guides of the sidebar', () => {
     expect(guides).toContainEqual({ text: 'Accessibility and i18n', link: '/ACCESSIBILITY' });
   });
 
+  it('lists the migration guide from helix-core and PrimeNG', () => {
+    expect(guides).toContainEqual({
+      text: 'helix-core and PrimeNG migration',
+      link: '/MIGRATION-HELIX-CORE',
+    });
+  });
+
   it('lists the Design System page', () => {
     expect(guides).toContainEqual({ text: 'Design System', link: '/DESIGN-SYSTEM' });
   });

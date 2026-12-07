@@ -2,6 +2,7 @@
 
 From a fresh Angular app to a themed Helix component and, if you want it, the application shell. Helix needs
 Angular 22 or newer.
+An app that still runs on `helix-core` or PrimeNG also needs the [migration guide](MIGRATION-HELIX-CORE.md).
 
 ```bash
 ng new my-app
