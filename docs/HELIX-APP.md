@@ -589,9 +589,9 @@ interface HxStorageBackend {
 type HxStorageRead = { state: "missing" } | { state: "ok"; value: Record<string, unknown> } | { state: "damaged" };
 ```
 
-In a Tauri app, `provideHxTauriStorage()` of helix-tauri keeps the documents in files instead, see [Settings file](HELIX-TAURI.md#settings-file).
-
 `damaged` means something is stored, but it is no JSON object. `write` rejects when the document cannot be stored. The optional `watch` reports a change made by someone else; the returned function stops it.
+
+In a Tauri app, `provideHxTauriStorage()` of helix-tauri keeps the documents in files instead, see [Settings file](HELIX-TAURI.md#settings-file).
 
 | Function                                      | What it does                                                                                                                                                                                                                |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

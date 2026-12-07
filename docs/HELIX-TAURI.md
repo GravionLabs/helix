@@ -259,7 +259,7 @@ bootstrapApplication(App, {
 });
 ```
 
-`settings.json` lies in the app config directory (`app_config_dir()` of Tauri): `~/.config/<bundle identifier>/` on Linux, `~/Library/Application Support/<bundle identifier>/` on macOS, `%APPDATA%\<bundle identifier>\` on Windows. A document of another key is the file `<key>.json` next to it. The file is JSON with an indent of two spaces.
+`settings.json` lies in the app config directory (`app_config_dir()` of Tauri): `~/.config/<bundle identifier>/` on Linux, `~/Library/Application Support/<bundle identifier>/` on macOS, `%APPDATA%\<bundle identifier>\` on Windows. A document of another key is the file `<key>.json` next to it. Inside Tauri a key is 1 to 64 characters of `a-z`, `0-9` and `-`; another key is rejected, although `localStorage` takes it in a browser. The file is JSON with an indent of two spaces.
 
 The backend calls the [storage commands](#storage-commands) of the crate, so the app needs both:
 

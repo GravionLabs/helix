@@ -2,7 +2,7 @@
 
 - Status: Proposed
 - Date: 2026-12-06
-- Issues: #1409, #1434, #1457, #1461
+- Issues: #1409, #1434, #1457, #1461, #1465
 - Supersedes: [ADR 0005](0005-helix-desktop-package.md) in part (package name, the `/tauri` entry, the view contract)
 - Builds on: [ADR 0014](0014-settings-view-in-helix-desktop.md), [ADR 0035](0035-hx-splitter-shared-resize-handle.md)
 
@@ -103,6 +103,9 @@ every platform. `HelixView` gains platform variants instead of a second registra
 - helix-tauri also gives an app its version and channel: `provideTauriAppInfo()` provides `HX_APP_INFO` and reads
   both from Tauri (`readTauriVersion()`, `readTauriIdentifier()`) in an app initializer, so the app does not delay its
   bootstrap for them. `provideHxAppInfo` of helix-app stays for values known before bootstrap.
+- helix-tauri implements `HxStorageBackend` with `tauriStorageBackend()` on the storage commands of the crate.
+  `provideHxTauriStorage()` provides it as `HX_STORAGE_BACKEND` inside Tauri only; outside, the default of helix-app
+  stays.
 - The Rust crate `tauri-plugin-helix` lives next to it (`projects/tauri/crate`, with a Cargo workspace at the
   repository root). It holds the commands the npm package calls: the settings file, the updater commands and, later,
   logging and tray helpers.
