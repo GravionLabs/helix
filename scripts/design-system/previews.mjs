@@ -163,7 +163,7 @@ export const PREVIEWS = [
   {
     name: 'Select',
     group: 'Form',
-    height: 390,
+    height: 440,
     // select.scss pads its filter header with a `--h-multiselect-*` token, which only `multi-select` brings in.
     css: ['select', 'multi-select'],
     selector: 'hx-select',
