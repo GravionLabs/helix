@@ -28,6 +28,8 @@ Dark mode keys on the `.app-dark` class, through CSS only. The defaults of `--hx
 | `--hx-code-font-family`                                                                                                                         | `--h-font-family-mono`      |
 | `--hx-code-font-size`                                                                                                                           | `0.875rem`                  |
 
+`HX_CODE_PALETTE` exports the color defaults by role (type `HxCodeRole`), each `{ light, dark }`.
+
 Set one on `:root` or any container to override it in both themes:
 
 ```css

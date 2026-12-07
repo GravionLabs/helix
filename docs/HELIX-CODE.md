@@ -45,6 +45,8 @@ const extensions = [hxCodeTheme(), hxCodeHighlight()];
 
 Colors follow the CSS variables, so a switch between light and dark (`.app-dark`) needs no rebuild. Details, variables and contrast: [Code theme](components/code-theme.md).
 
+The defaults are exported as data: `HX_CODE_PALETTE` holds the light and dark color of each syntax role (`--hx-code-<role>`), `HX_DIFF_PALETTE` those of the added and removed colors (`--hx-diff-*`).
+
 ## Languages
 
 `hxLanguageFor(path, languages?)` returns the `LanguageDescription` for a file name, or `null`. `hxLoadLanguage(path, languages?)` resolves to the `LanguageSupport`, or `null`; a failed load resolves to `null` and does not throw. Both are plain functions and need no injection context; `languages` defaults to `@codemirror/language-data`. Each grammar is a lazy chunk, so none is in the first bundle.
@@ -62,7 +64,7 @@ To ship fewer grammars, provide a shorter list with the token `HX_CODE_LANGUAGES
 
 ## Editor
 
-`<hx-code-editor>` hosts a CodeMirror editor: `[(value)]` for the text, `path` for the language, `readOnly`, `lineNumbers`, `lineWrapping`, and `extensions` for the features of the app. The Helix theme and highlighting are on by default, and it works in template-driven, reactive and signal forms.
+`<hx-code-editor>` (class `HxCodeEditor`) hosts a CodeMirror editor: `[(value)]` for the text, `path` for the language, `readOnly`, `lineNumbers`, `lineWrapping`, and `extensions` for the features of the app. The Helix theme and highlighting are on by default, and it works in template-driven, reactive and signal forms.
 
 ```html
 <hx-code-editor aria-label="Source" path="src/app/app.ts" [(value)]="text" [extensions]="extra" />
@@ -72,7 +74,7 @@ Inputs change the running view; it is never rebuilt. Details: [Code editor](comp
 
 ## Diff
 
-`<hx-diff-view>` shows two versions of a text, read-only: `original` and `modified` (both required), `path` for the language, `layout` (`'split'` default, `'unified'`, or `'auto'`: split from `splitMinWidth` px of the host, default 900, else unified; it follows the host, not the window) and `collapseUnchanged` (default on: margin 3, minimum 4). Changed words are marked and the gutter shows `+` and `-`, so the change does not rely on color alone. `next()` and `previous()` step through the changes (with wrap-around), `changeCount()` and `currentChange()` give "3 of 12", and `revealLine(line, side)` scrolls to a line and expands the collapsed region around it.
+`<hx-diff-view>` (class `HxDiffView`) shows two versions of a text, read-only: `original` and `modified` (both required), `path` for the language, `layout` (`'split'` default, `'unified'`, or `'auto'`: split from `splitMinWidth` px of the host, default 900, else unified; it follows the host, not the window) and `collapseUnchanged` (default on: margin 3, minimum 4). Changed words are marked and the gutter shows `+` and `-`, so the change does not rely on color alone. `next()` and `previous()` step through the changes (with wrap-around), `changeCount()` and `currentChange()` give "3 of 12", and `revealLine(line, side)` scrolls to a line and expands the collapsed region around it.
 
 ```html
 <hx-diff-view aria-label="Changes" path="src/app/app.ts" [original]="before" [modified]="after" />
@@ -132,7 +134,7 @@ Details: [Conflict markers](components/conflict-markers.md).
 
 ## Conflict merge
 
-`<hx-conflict-merge [mine] [theirs]>` merges two versions of a text: shared lines are shown once, each differing part shows both sides and offers mine, theirs or both (default mine), and the result can be edited by hand. `merged` emits the final text, `cancelled` the cancel. It renders no dialog and imports nothing from helix-ui; the app places it, for example in `hx-dialog`. Details: [Conflict merge](components/conflict-merge.md).
+`<hx-conflict-merge [mine] [theirs]>` (class `HxConflictMerge`) merges two versions of a text: shared lines are shown once, each differing part shows both sides and offers mine, theirs or both (default mine), and the result can be edited by hand. `merged` emits the final text, `cancelled` the cancel. It renders no dialog and imports nothing from helix-ui; the app places it, for example in `hx-dialog`. Details: [Conflict merge](components/conflict-merge.md).
 
 ## Commit graph
 

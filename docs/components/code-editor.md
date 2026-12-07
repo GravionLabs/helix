@@ -1,6 +1,6 @@
 # Code editor
 
-`hx-code-editor` from `@gravionlabs/helix-code` hosts a CodeMirror editor in an Angular template: text in and out, the language by file path, the Helix theme and highlighting, and `extensions` for the features of the app. It needs the optional peers `@codemirror/state`, `@codemirror/view`, `@codemirror/commands`, `@codemirror/language` and `@lezer/highlight`, plus `@codemirror/language-data` for the default language list.
+`hx-code-editor` (class `HxCodeEditor`) from `@gravionlabs/helix-code` hosts a CodeMirror editor in an Angular template: text in and out, the language by file path, the Helix theme and highlighting, and `extensions` for the features of the app. It needs the optional peers `@codemirror/state`, `@codemirror/view`, `@codemirror/commands`, `@codemirror/language` and `@lezer/highlight`, plus `@codemirror/language-data` for the default language list.
 
 ```html
 <hx-code-editor aria-label="Source" path="src/app/app.ts" [(value)]="text" />

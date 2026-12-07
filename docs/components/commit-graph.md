@@ -57,6 +57,12 @@ Lanes at index `maxLanes - 1` and beyond are folded: their dots and segments are
 
 The lane colors are the CSS variables `--hx-graph-lane-1` to `--hx-graph-lane-8`. `commit-graph.scss` sets defaults on `:host` for light and, under `.app-dark`, for dark; each has at least 3:1 contrast against the content background (`#ffffff` and `#1b1b1f`). Override them on the component or an ancestor.
 
+`HX_GRAPH_COLORS` is the number of lane colors (8).
+
+## Time format
+
+`hxFormatCommitTime(secs: number, now?: number): string` is the default of `formatTime`: the relative time of `secs` (Unix seconds) seen from `now` (Unix seconds, default the current time), and the UTC date (`2026-01-31`) from 30 days on.
+
 ## Keyboard
 
 The list is a `listbox` with `aria-activedescendant`; each row is an `option` named "message, author, time". Arrow up and down move the selection, Home and End jump to the first and last commit.
