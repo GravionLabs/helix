@@ -2,6 +2,10 @@
 
 `hx-diff-view` from `@gravionlabs/helix-code` shows two versions of a text, side by side or unified, read-only. It highlights the syntax, marks the changed words inside a changed line, shows a change gutter and collapses long unchanged regions. It needs the optional peers `@codemirror/state`, `@codemirror/view`, `@codemirror/merge`, `@codemirror/language` and `@lezer/highlight`, plus `@codemirror/language-data` for the default language list.
 
+```ts
+import { HxDiffView } from '@gravionlabs/helix-code';
+```
+
 ```html
 <hx-diff-view aria-label="Changes in app.ts" path="src/app/app.ts" [original]="before" [modified]="after" layout="unified" />
 ```
@@ -25,6 +29,7 @@
 | `renderComment`                 | `(text: string) => string`                         | Optional: comment text to HTML (Markdown). The result passes Angular `DomSanitizer` before it is inserted. Default: plain text.                          |
 | `replyAdded`                    | output `{ threadId, text }`                        | The reply field at the end of a thread was sent.                                                                                                         |
 | `resolvedChange`                | output `{ threadId, resolved }`                    | The resolve button of a thread was pressed.                                                                                                              |
+| `commentAdded`                  | output `HxDiffCommentAdded`                        | A comment was written; store it and pass it back through `comments`.                                                                                     |
 | `reviewable`                    | `boolean`                                          | `true`: each change has an Accept and a Reject button. Unified layout only; ignored with `layout="split"`. Default `false`.                              |
 | `changeDecided`                 | output `{ index, decision }`                       | A change was accepted or rejected; `index` is its position in the initial list of changes and stays stable.                                              |
 | `aria-label`, `aria-labelledby` | `string`                                           | The accessible name; it is moved onto the content element.                                                                                               |

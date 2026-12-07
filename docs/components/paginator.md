@@ -4,6 +4,10 @@
 and an optional rows-per-page [select](select.md). It is a `nav` landmark; the current page link has
 `aria-current="page"`.
 
+```ts
+import { HxPaginator, type HxPageEvent } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-paginator [rows]="10" [totalRecords]="120" [(first)]="first" [rowsPerPageOptions]="[10, 20, 50]"
   showCurrentPageReport (pageChange)="load($event)" />

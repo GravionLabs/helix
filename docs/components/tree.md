@@ -3,6 +3,10 @@
 `hx-tree` shows hierarchical data with expand and collapse, selection, a filter and lazy children, in the WAI-ARIA tree
 view pattern.
 
+```ts
+import { HxTree, type HxTreeNode } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-tree [value]="nodes" selectionMode="single" [(selection)]="selected" ariaLabel="Files" />
 <hx-tree [value]="nodes" selectionMode="checkbox" [(selection)]="checked" filter filterMode="strict" />

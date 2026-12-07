@@ -3,6 +3,10 @@
 `hx-icon-field` puts an icon inside a text field. Wrap an `hx-input` (or `hx-password`) and one element with
 `hx-input-icon`: an icon font class such as `<i class="pi pi-search">` or an inline `<svg>`.
 
+```ts
+import { HxIconField, HxInput, HxInputIcon } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-icon-field>
   <i class="pi pi-search" hx-input-icon></i>

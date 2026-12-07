@@ -4,20 +4,27 @@
 elements (one, or two for a range), so the keyboard and screen readers work natively; the track and thumbs are drawn
 with the `--h-slider-*` tokens. It works with `ngModel`, reactive forms (including `disable()`) and signal forms.
 
+```ts
+import { HxSlider } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-slider ariaLabel="Volume" [(ngModel)]="volume" />
 <hx-slider range ariaLabelStart="Minimum price" ariaLabelEnd="Maximum price" [min]="0" [max]="500" [(value)]="price" />
 <hx-slider orientation="vertical" ariaLabel="Gain" [(value)]="gain" />
 ```
 
-| Input                                    | Type                         | Default         | Description                                      |
-| ---------------------------------------- | ---------------------------- | --------------- | ------------------------------------------------ |
-| `range`                                  | `boolean`                    | `false`         | Two thumbs; the value is `[start, end]`.         |
-| `min`, `max`, `step`                     | `number`                     | `0`, `100`, `1` | Bounds and step.                                 |
-| `orientation`                            | `'horizontal' \| 'vertical'` | `'horizontal'`  | A vertical slider has its minimum at the bottom. |
-| `inputId`, `ariaLabel`, `ariaLabelledby` | `string`                     |                 | `id` and name of the thumb of a single slider.   |
-| `ariaLabelStart`, `ariaLabelEnd`         | `string`                     |                 | Names of the two thumbs of a range.              |
-| `ariaDescribedby`                        | `string`                     |                 | `id` of a text that describes the thumbs.        |
+| Input                                    | Type                         | Default         | Description                                               |
+| ---------------------------------------- | ---------------------------- | --------------- | --------------------------------------------------------- |
+| `range`                                  | `boolean`                    | `false`         | Two thumbs; the value is `[start, end]`.                  |
+| `min`, `max`, `step`                     | `number`                     | `0`, `100`, `1` | Bounds and step.                                          |
+| `orientation`                            | `'horizontal' \| 'vertical'` | `'horizontal'`  | A vertical slider has its minimum at the bottom.          |
+| `inputId`, `ariaLabel`, `ariaLabelledby` | `string`                     |                 | `id` and name of the thumb of a single slider.            |
+| `ariaLabelStart`, `ariaLabelEnd`         | `string`                     |                 | Names of the two thumbs of a range.                       |
+| `ariaDescribedby`                        | `string \| null`             |                 | `id` of a text that describes the thumbs.                 |
+| `value`                                  | `number \| [number, number]` | `0`             | `[(value)]`: the number, or `[start, end]` with `range`.  |
+| `disabled`, `invalid`                    | `boolean`                    | `false`         | Disables the control; shows it as invalid.                |
+| `(touch)`                                | `void`                       |                 | The control was touched; forms mark the field as touched. |
 
 - **Behaviour:** in a range the start thumb never passes the end thumb. Only the thumbs take the pointer in a
   range.

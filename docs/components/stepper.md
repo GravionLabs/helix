@@ -2,6 +2,10 @@
 
 `hx-stepper` shows the steps of a process as a row of headers above the panel of the active step.
 
+```ts
+import { HxStep, HxStepContent, HxStepList, HxStepPanel, HxStepPanels, HxStepper } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-stepper [(value)]="step" linear>
   <hx-step-list>
@@ -25,7 +29,7 @@
 | `linear`    | `boolean`                  | `false` | Steps after the active one are disabled in the header.                       |
 | `keepAlive` | `boolean`                  | `false` | Keep the content of lazy panels after their step is left.                    |
 
-`hx-step` and `hx-step-panel` take `value` (required); a step also takes `disabled`. `next()` and `previous()` on the
+`next()` and `previous()` on the
 stepper (a template reference works) move to the neighbouring step.
 
 - **Completed steps:** the steps before the active one show a check mark and their separator in the active colour.
@@ -38,6 +42,19 @@ stepper (a template reference works) move to the neighbouring step.
   panel (`role="region"`, `aria-labelledby`). Disabled steps are really `disabled`. Below 40rem only the title of
   the active step is shown. Motion stops under `prefers-reduced-motion`.
 - Horizontal layout only; a vertical stepper is not part of this version.
+
+## `hx-step`
+
+| Input      | Type               | Default  | Description                        |
+| ---------- | ------------------ | -------- | ---------------------------------- |
+| `value`    | `string \| number` | required | Identifies the step and its panel. |
+| `disabled` | `boolean`          | `false`  | The header cannot be chosen.       |
+
+## `hx-step-panel`
+
+| Input   | Type               | Default  | Description                                    |
+| ------- | ------------------ | -------- | ---------------------------------------------- |
+| `value` | `string \| number` | required | The `value` of the step this panel belongs to. |
 
 ## Tokens
 

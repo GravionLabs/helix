@@ -3,6 +3,10 @@
 `hx-input-group` joins a field with text or button addons into one control. Children: `hx-input`, `hx-select`,
 `hx-input-number`, `hx-icon-field`, `button[hx-button]` and `hx-input-group-addon` (text or an icon).
 
+```ts
+import { HxInput, HxInputGroup, HxInputGroupAddon } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-input-group>
   <hx-input-group-addon id="scheme">https://</hx-input-group-addon>

@@ -2,6 +2,10 @@
 
 `hx-tabs` shows one panel at a time, chosen by a row of tabs, in the WAI-ARIA tabs pattern.
 
+```ts
+import { HxTab, HxTabContent, HxTabList, HxTabPanel, HxTabPanels, HxTabs } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-tabs [(value)]="tab" scrollable>
   <hx-tab-list>
@@ -22,8 +26,6 @@
 | `scrollable` | `boolean`        | `false` | Buttons at the ends of the list scroll tabs that overflow.                 |
 | `keepAlive`  | `boolean`        | `false` | Keep the content of lazy panels after their tab is left.                   |
 
-`hx-tab` and `hx-tab-panel` take `value` (required); a tab also takes `disabled`.
-
 - **Lazy panels:** a panel whose content is in `<ng-template hxTabContent>` creates it when its tab first becomes
   active, and destroys it when the tab is left unless the tabs are `keepAlive`. Plain panel content is created up front
   and only hidden.
@@ -33,6 +35,19 @@
 - **Accessibility:** `role="tablist"`, `role="tab"` with `aria-selected` and `aria-controls`, `role="tabpanel"` with
   `aria-labelledby`; disabled tabs are `aria-disabled` and skipped by the arrows. The scroll buttons are for the pointer
   and are not tab stops. Motion stops under `prefers-reduced-motion`.
+
+## `hx-tab`
+
+| Input      | Type      | Default  | Description                       |
+| ---------- | --------- | -------- | --------------------------------- |
+| `value`    | `string`  | required | Identifies the tab and its panel. |
+| `disabled` | `boolean` | `false`  | The tab cannot be chosen.         |
+
+## `hx-tab-panel`
+
+| Input   | Type     | Default  | Description                                   |
+| ------- | -------- | -------- | --------------------------------------------- |
+| `value` | `string` | required | The `value` of the tab this panel belongs to. |
 
 ## Tokens
 

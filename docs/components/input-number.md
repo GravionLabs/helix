@@ -4,6 +4,10 @@
 `number | null`. The text is formatted with `Intl.NumberFormat` when the field loses focus and parsed in the same
 locale while the user types. It works with `ngModel`, reactive forms and signal forms, like the Select.
 
+```ts
+import { HxInputNumber } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <label for="qty">Quantity</label>
 <hx-input-number inputId="qty" [(ngModel)]="qty" [min]="0" [max]="99" showButtons />
@@ -18,6 +22,7 @@ locale while the user types. It works with `ngModel`, reactive forms and signal 
 | `locale`                                 | `string`                    | browser       | BCP 47 tag used to format and parse.                              |
 | `useGrouping`                            | `boolean`                   | `true`        | Thousands separators.                                             |
 | `mode`                                   | `'decimal' \| 'currency'`   | `'decimal'`   | `currency` needs `currency` (ISO 4217, default `USD`).            |
+| `currency`                               | `string`                    | `'USD'`       | ISO 4217 code for `mode="currency"`.                              |
 | `prefix`, `suffix`                       | `string`                    |               | Text around the number, ignored when parsing.                     |
 | `showButtons`                            | `boolean`                   | `false`       | Increment and decrement buttons.                                  |
 | `buttonLayout`                           | `'stacked' \| 'horizontal'` | `'stacked'`   | One column on the end edge, or minus and plus on both sides.      |
@@ -25,6 +30,10 @@ locale while the user types. It works with `ngModel`, reactive forms and signal 
 | `inputId`, `ariaLabel`, `ariaLabelledby` | `string`                    |               | Id for `<label for>`, or the accessible name.                     |
 | `placeholder`                            | `string`                    |               | A hint, not a label.                                              |
 | `variant`, `size`, `fluid`               |                             | as `hx-input` | Same look as the text field.                                      |
+| `ariaDescribedby`                        | `string \| null`            |               | Id of a text of your own that describes the field.                |
+| `value`                                  | `number \| null`            | `null`        | `[(value)]`: the number.                                          |
+| `disabled`, `invalid`                    | `boolean`                   | `false`       | Disables the control; shows it as invalid.                        |
+| `(touch)`                                | `void`                      |               | The control was touched; forms mark the field as touched.         |
 
 - **Behaviour:** the value follows what is typed (clamped), the text is reformatted on blur or Enter. Text that is
   not a number leaves the value as it was. Arrow Up/Down step, Home/End jump to `min`/`max` when they are set.

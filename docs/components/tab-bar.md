@@ -2,6 +2,10 @@
 
 `hx-tab-bar` is an editor-style tab strip: tabs that the user closes, reorders, moves between bars and scrolls. It has no panels, the app renders the content of the active tab itself.
 
+```ts
+import { HxTabBar, type HxTabBarItem } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-tab-bar
   ariaLabel="Open files"

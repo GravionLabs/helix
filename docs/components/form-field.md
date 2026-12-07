@@ -3,6 +3,10 @@
 `hx-field` is a form field around one control. It renders the label, the hint, the error and the required marker
 and does the wiring between them, so a form writes no `<label for>`, no message id and no `aria-*` attribute.
 
+```ts
+import { HxField, HxForm, HxInput } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-field label="Name" error="Enter your name">
   <input hx-input formControlName="name" />

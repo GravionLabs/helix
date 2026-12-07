@@ -3,19 +3,28 @@
 `hx-password` is a password field with an optional button that shows or hides the text. It works with `ngModel`,
 reactive forms and signal forms, like the Select.
 
+```ts
+import { HxPassword } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <label for="pw">Password</label>
 <hx-password inputId="pw" [(ngModel)]="password" toggleMask fluid />
 ```
 
-| Input                      | Type      | Default              | Description                                   |
-| -------------------------- | --------- | -------------------- | --------------------------------------------- |
-| `toggleMask`               | `boolean` | `false`              | The show/hide button (`aria-pressed`).        |
-| `inputId`                  | `string`  |                      | Id of the field, for `<label for>`.           |
-| `placeholder`              | `string`  |                      | A hint, not a label.                          |
-| `autocomplete`             | `string`  | `'current-password'` | Use `new-password` when choosing one.         |
-| `variant`, `size`, `fluid` |           | as `hx-input`        | Same look as the text field.                  |
-| `showLabel`, `hideLabel`   | `string`  | English              | Accessible names of the toggle, to translate. |
+| Input                         | Type             | Default              | Description                                               |
+| ----------------------------- | ---------------- | -------------------- | --------------------------------------------------------- |
+| `toggleMask`                  | `boolean`        | `false`              | The show/hide button (`aria-pressed`).                    |
+| `inputId`                     | `string`         |                      | Id of the field, for `<label for>`.                       |
+| `placeholder`                 | `string`         |                      | A hint, not a label.                                      |
+| `autocomplete`                | `string`         | `'current-password'` | Use `new-password` when choosing one.                     |
+| `variant`, `size`, `fluid`    |                  | as `hx-input`        | Same look as the text field.                              |
+| `showLabel`, `hideLabel`      | `string`         | English              | Accessible names of the toggle, to translate.             |
+| `ariaLabel`, `ariaLabelledby` | `string`         |                      | Accessible name when there is no visible label.           |
+| `ariaDescribedby`             | `string \| null` |                      | Id of a text of your own that describes the field.        |
+| `value`                       | `string`         | `''`                 | `[(value)]`: the password.                                |
+| `disabled`, `invalid`         | `boolean`        | `false`              | Disables the control; shows it as invalid.                |
+| `(touch)`                     | `void`           |                      | The control was touched; forms mark the field as touched. |
 
 There is no strength meter yet.
 

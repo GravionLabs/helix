@@ -3,6 +3,10 @@
 `hx-split-button` is a default action with a menu of related actions: a button and, joined to it, a button that opens an
 [`hx-menu`](menu.md).
 
+```ts
+import { HxSplitButton, type HxMenuItem } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-split-button label="Save" icon="pi pi-save" [model]="items" (click)="save()" (triggered)="onPick($event)" />
 ```

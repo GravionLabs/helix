@@ -3,6 +3,10 @@
 `hx-galleria` is an image gallery: a stage with the current picture, a strip of thumbnails, previous/next buttons,
 captions and an optional full-screen mode in a modal overlay.
 
+```ts
+import { HxGalleria, HxGalleriaCaption, HxGalleriaItemTemplate, HxGalleriaThumbnail } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-galleria [value]="pictures" [(activeIndex)]="index" [numVisible]="5" circular ariaLabel="Product pictures" />
 ```

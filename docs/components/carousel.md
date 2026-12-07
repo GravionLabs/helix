@@ -4,6 +4,10 @@
 buttons, the page indicators or the arrow keys. It can be `circular`, play by itself and change its counts per
 viewport width.
 
+```ts
+import { HxCarousel, HxCarouselItem, type HxCarouselResponsiveOption } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-carousel [value]="products" [numVisible]="3" [numScroll]="1" [responsiveOptions]="responsive" circular [(page)]="page" ariaLabel="Products">
   <ng-template hxCarouselItem let-product let-index="index">
@@ -35,6 +39,7 @@ Content marked `hxCarouselHeader` / `hxCarouselFooter` is shown above / below th
 | `showIndicators`, `showNavigators`                                              | `boolean`                                 | `true`         | The page indicators below, the previous/next buttons beside the items.                                                                              |
 | `page` (model)                                                                  | `number`                                  | `0`            | The current page (0-based); `pageChange` is its output.                                                                                             |
 | `ariaLabel`, `prevLabel`, `nextLabel`, `pageLabelTemplate`, `itemLabelTemplate` | `string`                                  | English        | The labels (`{page}`, `{pageCount}`, `{index}`, `{count}` are replaced).                                                                            |
+| `verticalViewPortHeight`                                                        | `string`                                  | `'300px'`      | Height of the viewport when vertical.                                                                                                               |
 
 `goTo(page)`, `next()` and `prev()` are public for a template reference.
 

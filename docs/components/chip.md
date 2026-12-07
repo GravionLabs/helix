@@ -2,6 +2,10 @@
 
 `hx-chip` is a compact element for an entity, optionally removable.
 
+```ts
+import { HxChip } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-chip label="Amy Elsner" image="/amy.png" />
 <hx-chip label="Angular" icon="pi pi-code" removable (remove)="drop('Angular')" />

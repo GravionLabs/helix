@@ -3,6 +3,10 @@
 `<hx-kbd>` shows a keyboard shortcut as key caps, one `<kbd>` per key. Use it in menus, palettes, buttons and, through
 `hxTooltipShortcut`, in tooltips, so every shortcut of an app looks the same.
 
+```ts
+import { HxKbd } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-kbd [keys]="['Ctrl', 'Shift', 'P']" />
 <hx-kbd [keys]="['⌘', 'K']" size="sm" separator="none" />

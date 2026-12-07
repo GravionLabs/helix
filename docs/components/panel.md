@@ -4,6 +4,10 @@
 to it (icons, buttons) and `[hxPanelFooter]` is the footer. Expanding and collapsing is animated unless the user prefers
 reduced motion.
 
+```ts
+import { HxPanel } from '@gravionlabs/helix-ui';
+```
+
 ```html
 <hx-panel header="Filters" toggleable [(collapsed)]="closed">
   <button hxPanelHeader hx-button size="small">Reset</button>
