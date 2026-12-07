@@ -60,6 +60,10 @@
     [(activeId)]="viewId"
     [views]="views"
     platform="desktop"
+    panelResizable
+    [(panelId)]="panelId"
+    [(panelOpen)]="panelOpen"
+    [(panelWidth)]="panelWidth"
   >
     <hx-app-toolbar slot="toolbar">
       <button slot="start" type="button" (click)="shell.selectView(viewId() ?? 'files')">
@@ -79,15 +83,16 @@
     <hx-view-outlet [views]="views" [activeId]="shell.activeId()" platform="desktop">
       <p style="padding: 1rem">No view selected.</p>
     </hx-view-outlet>
-    <aside slot="panel" style="width: 120px; padding: 8px">Panel</aside>
+    <aside slot="panel" style="padding: 8px">Panel: {{ shell.panelId() }}</aside>
     <hx-activity-bar
       slot="activity-end"
       side="right"
       size="small"
       label="Right activity bar"
       [items]="rightItems"
-      [activeId]="rightId()"
-      (selected)="rightId.set($event)"
+      [activeId]="shell.panelId()"
+      [expanded]="shell.panelOpen()"
+      (selected)="shell.selectPanel($event)"
     />
     <hx-status-bar slot="status"><hx-status-item slot="start">Ready</hx-status-item></hx-status-bar>
   </hx-app-shell>
@@ -95,7 +100,8 @@
 
 <p>
   Sidebar {{ collapsed() ? 'collapsed' : sidebarWidth() + ' px' }}. Drag the splitter or focus it
-  and use the arrow keys.
+  and use the arrow keys. The right activity bar opens a view of the right panel, switches it and,
+  selected again, closes the panel.
   <button type="button" id="show-desktop-only" (click)="shell.showView(desktopOnlyId)">
     Show the desktop-only view
   </button>

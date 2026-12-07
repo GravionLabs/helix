@@ -359,6 +359,69 @@ describe('HxAppShell right panel', () => {
   });
 });
 
+describe('HxAppShell right panel views', () => {
+  @Component({
+    imports: [HxAppShell],
+    template: `
+      <hx-app-shell
+        [views]="[]"
+        [panelResizable]="panelResizable()"
+        [(panelId)]="panelId"
+        [(panelOpen)]="panelOpen"
+        (panelIdChange)="events.push('id ' + $event)"
+        (panelOpenChange)="events.push('open ' + $event)"
+      />
+    `,
+  })
+  class PanelHost {
+    readonly panelResizable = signal(true);
+    readonly panelId = signal<string | null>(null);
+    readonly panelOpen = signal(false);
+    readonly events: string[] = [];
+  }
+
+  const setup = (resizable = true) => {
+    const fixture = TestBed.createComponent(PanelHost);
+    fixture.componentInstance.panelResizable.set(resizable);
+    fixture.detectChanges();
+    const shell = fixture.debugElement.children[0]!.componentInstance as HxAppShell;
+    return { host: fixture.componentInstance, shell };
+  };
+
+  it('has no panel view by default', () => {
+    const fixture = TestBed.createComponent(HxAppShell);
+    expect(fixture.componentInstance.panelId()).toBeNull();
+  });
+
+  it.each([true, false])('selectPanel opens, switches and closes (resizable %s)', (resizable) => {
+    const { host, shell } = setup(resizable);
+    shell.selectPanel('files');
+    expect([host.panelId(), host.panelOpen()]).toEqual(['files', true]);
+    shell.selectPanel('changes');
+    expect([host.panelId(), host.panelOpen()]).toEqual(['changes', true]);
+    shell.selectPanel('changes');
+    expect([host.panelId(), host.panelOpen()]).toEqual(['changes', false]);
+    shell.selectPanel('changes');
+    expect([host.panelId(), host.panelOpen()]).toEqual(['changes', true]);
+  });
+
+  it('showPanel opens and never closes', () => {
+    const { host, shell } = setup();
+    shell.showPanel('files');
+    shell.showPanel('files');
+    expect([host.panelId(), host.panelOpen()]).toEqual(['files', true]);
+  });
+
+  it.each(['selectPanel', 'showPanel'] as const)(
+    '%s changes panelId before panelOpen',
+    (method) => {
+      const { host, shell } = setup();
+      shell[method]('files');
+      expect(host.events).toEqual(['id files', 'open true']);
+    },
+  );
+});
+
 describe('HxAppToolbar', () => {
   it('is a drag region with start, centre and end slots', () => {
     const fixture = TestBed.createComponent(Host);

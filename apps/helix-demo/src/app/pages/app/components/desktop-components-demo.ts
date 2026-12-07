@@ -42,6 +42,9 @@ export class DesktopComponentsDemo {
   protected readonly sidebarWidth = signal(220);
   protected readonly collapsed = signal(false);
   protected readonly viewId = signal<string | null>('files');
+  protected readonly panelId = signal<string | null>('files');
+  protected readonly panelOpen = signal(true);
+  protected readonly panelWidth = signal(180);
   protected readonly synced = signal(true);
   protected readonly updateOpen = signal(false);
   protected readonly mobileView = signal<string | null>('files');

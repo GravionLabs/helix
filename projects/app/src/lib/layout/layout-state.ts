@@ -25,6 +25,8 @@ export interface HxLayout {
   /** Whether the right panel is open. */
   readonly panelOpen: boolean;
   readonly panelWidth: number;
+  /** The id of the view of the right panel. */
+  readonly panelId: string | null;
 }
 
 export interface HxLayoutStateOptions {
@@ -44,6 +46,7 @@ const DEFAULTS: HxLayout = {
   bottomHeight: 200,
   panelOpen: false,
   panelWidth: 320,
+  panelId: null,
 };
 
 /**
@@ -71,6 +74,7 @@ export class HxLayoutState {
   readonly bottomHeight = computed(() => this.state().bottomHeight);
   readonly panelOpen = computed(() => this.state().panelOpen);
   readonly panelWidth = computed(() => this.state().panelWidth);
+  readonly panelId = computed(() => this.state().panelId);
 
   /** Use `provideHxLayoutState`; without it the root instance has the defaults and the default backend. */
   // oxlint-disable-next-line @angular-eslint/prefer-inject -- the options are not an injectable
@@ -112,6 +116,10 @@ export class HxLayoutState {
 
   setPanelWidth(panelWidth: number): void {
     this.patch({ panelWidth });
+  }
+
+  setPanelId(panelId: string | null): void {
+    this.patch({ panelId });
   }
 
   /** Changes several values with one write. */
@@ -213,6 +221,7 @@ function isValid(key: keyof HxLayout, value: unknown): boolean {
     case 'panelOpen':
       return typeof value === 'boolean';
     case 'activeId':
+    case 'panelId':
       return value === null || typeof value === 'string';
   }
 }

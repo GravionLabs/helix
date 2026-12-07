@@ -72,6 +72,22 @@ describe('DesktopComponentsDemo', () => {
     });
   });
 
+  it('opens, switches and closes the right panel from the right activity bar', () => {
+    const { desktop, click } = setup();
+    const panel = (): HTMLElement => desktop.querySelector('.hx-app-shell-panel') as HTMLElement;
+    const item = (id: string): Element | null =>
+      desktop.querySelector(`.hx-activity-bar-end [data-id="${id}"]`);
+    click(item('changes'));
+    expect(text(panel())).toContain('Panel: changes');
+    expect(item('changes')?.getAttribute('aria-pressed')).toBe('true');
+    click(item('changes'));
+    expect(panel().hidden).toBe(true);
+    expect(item('changes')?.getAttribute('aria-pressed')).toBe('false');
+    click(item('checks'));
+    expect(panel().hidden).toBe(false);
+    expect(text(panel())).toContain('Panel: checks');
+  });
+
   it('the button shows the desktop-only view on the desktop and changes nothing on the phone', () => {
     const { root, desktop, phone, click } = setup();
     click(root.querySelector('#show-desktop-only'));
