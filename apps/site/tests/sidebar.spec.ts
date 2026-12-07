@@ -230,7 +230,8 @@ describe('the guides of the sidebar', () => {
   it('links every guide to an existing file', () => {
     const missing = guides
       .map((g) => g.link)
-      .filter((l) => l !== '/' && l !== '/components/')
+      // An address on GitHub is not a page of the site.
+      .filter((l) => l.startsWith('/') && l !== '/' && l !== '/components/')
       .filter((l) => !existsSync(resolve(docs, `${l.slice(1)}.md`)));
     expect(missing).toEqual([]);
   });
