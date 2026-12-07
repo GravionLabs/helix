@@ -13,8 +13,8 @@
     "typecheck": "tsc --noEmit -p ."
   },
   "devDependencies": {
-    "@types/node": "^26",
+    "@types/node": "^26.6.11",
     "vitepress": "^1.6.4",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.2"
   }
 }
