@@ -63,6 +63,7 @@ export function sidebarOf(componentIndex: string): SidebarGroup[] {
         { text: 'Roadmap', link: '/ROADMAP' },
         { text: 'Releasing', link: '/RELEASING' },
         { text: 'Changelog', link: `${REPO_URL}/blob/${REPO_BRANCH}/CHANGELOG.md` },
+        { text: 'helix-core and PrimeNG migration', link: '/MIGRATION-HELIX-CORE' },
         { text: 'Inset shell migration', link: '/MIGRATION-inset-shell' },
         { text: 'helix-app migration', link: '/MIGRATION-helix-app' },
       ],
