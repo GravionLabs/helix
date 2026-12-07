@@ -57,7 +57,10 @@ preview's first line (`<!-- @dsCard group=… height=… -->`) is what the Desig
 
 ## What is not in it yet
 
-The shell's chrome (topbar, nav rail, status bar), the table, overlay and menu families and most other
-library components have no preview. The components draw their own icons (`projects/ui/styles/_icons.scss`); the
-PrimeIcons font that the shell and the demo use for application icons is not mirrored (not redistributed). The
-previews are the markup of `@gravionlabs/helix-ui`, styled by its compiled stylesheets (`projects/ui/styles`).
+The brand book says the same under "Not synced"; change both together.
+
+- **Previews:** only the components in `PREVIEWS` have one. The shell's chrome (topbar, nav rail, status bar),
+  the desktop frame, the code views and the table, overlay and menu families are not rendered.
+- **Icons:** the glyphs the components draw themselves (`projects/ui/styles/_icons.scss`) are not a separate
+  asset group; a preview has them only through its compiled stylesheet. The PrimeIcons font, which the shell and
+  the demo use for application icons, is not redistributed here.

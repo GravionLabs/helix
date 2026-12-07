@@ -79,7 +79,7 @@ Browse it as a website at [gravionlabs.github.io/helix](https://gravionlabs.gith
 - [Lint preset](docs/LINT.md) — `@gravionlabs/helix-lint`: the Stylelint and ESLint configs
 - [Theming](docs/THEMING.md) — the Helix tokens, dark mode, overriding tokens, static token export
 - [UX style guide](docs/styleguide/STYLEGUIDE.md) — the base guide for apps: tokens, color, type and spacing, components, UX rules, platform, lint
-- [Design System](docs/CONTRIBUTING-design-system.md) — the generated brand book, tokens and component previews
+- [Design System](docs/DESIGN-SYSTEM.md) — the generated brand book, tokens and component previews, and how to get access
 - [Roadmap](docs/ROADMAP.md)
 - [Architecture decision records](docs/adr/README.md)
 - [File structure conventions](docs/CONTRIBUTING-file-structure.md)
