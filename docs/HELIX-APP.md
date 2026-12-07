@@ -162,6 +162,14 @@ The layout: toolbar, activity bar, one sidebar, content, an optional right panel
 - The splitter is `role="separator"` with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`. Drag it, or use Left/Right (Shift: 4 times the step), Home and End.
 - Bottom panel: `slot="bottom"` lies below the content, next to the sidebar and not under the activity bar. Models: `bottomOpen` (closed hides the slot and its splitter; `toggleBottom()` flips it) and `bottomHeight` (px). Inputs: `minBottomHeight` (80), `maxBottomHeight` (480), `bottomResizerLabel`. Its splitter is a horizontal `role="separator"`: drag it, or use Up/Down (Shift: 4 times the step), Home and End.
 - Right panel: `slot="panel"` renders as it is unless the boolean input `panelResizable` is set. Then the shell wraps it in an element of `panelWidth` px with an `inverse` splitter at its left edge. Models: `panelOpen` (default `true`; closed hides the panel and its splitter; `togglePanel()` flips it) and `panelWidth` (default 320, px). Inputs: `minPanelWidth` (180), `maxPanelWidth` (640), `panelResizerLabel` (`'Resize panel'`), `panelResizable` (`false`). `resizePanelTo(width)` clamps. Dragging the splitter to the left widens the panel; Left/Right (Shift: 4 times the step), Home and End work, and RTL is respected. `fixedWidth` disables it too.
+- Views of the right panel: the model `panelId` (`string | null`, default `null`) is the view the app shows in `slot="panel"`. `selectPanel(id)` opens the panel on that view when it is closed, switches the view when another one is open, and closes the panel when `id` is the open view (`panelId` is kept). `showPanel(id)` never closes: it activates the view and opens the panel, for links from outside the activity bar. `panelId` changes before `panelOpen`. `views` does not restrict these ids: the views of the right panel are the app's. Both work without `panelResizable` too: they only change the models, and the app shows or hides its panel.
+
+  ```html
+  <hx-app-shell #shell panelResizable [(panelId)]="panelId" [(panelOpen)]="panelOpen">
+    <aside slot="panel">...the view of panelId...</aside>
+    <hx-activity-bar slot="activity-end" side="right" size="small" [items]="items" [activeId]="shell.panelId()" [expanded]="shell.panelOpen()" (selected)="shell.selectPanel($event)" />
+  </hx-app-shell>
+  ```
 
 ### Inset layout (frame and panels)
 
@@ -703,6 +711,7 @@ await layout.flush(); // everything is written
 | `bottomHeight` | `setBottomHeight` | `number` (px)    | `200`   |
 | `panelOpen`    | `setPanelOpen`    | `boolean`        | `false` |
 | `panelWidth`   | `setPanelWidth`   | `number` (px)    | `320`   |
+| `panelId`      | `setPanelId`      | `string \| null` | `null`  |
 
 | Option     | Default              | Description                                    |
 | ---------- | -------------------- | ---------------------------------------------- |
@@ -714,11 +723,11 @@ await layout.flush(); // everything is written
 - A damaged document gives the defaults and is replaced by the next write.
 - Every change is written, one write at a time; while one runs, only the last change waits. So a drag can set the width on every pointer move.
 - A failed read or write goes to Angular's `ErrorHandler`, only the first time. The signals keep their values.
-- `activeId` is returned as stored: the app checks that the view still exists. Sizes are not limited to the `minWidth` and `maxWidth` of the shell.
+- `activeId` and `panelId` are returned as stored: the app checks that the view still exists. Sizes are not limited to the `minWidth` and `maxWidth` of the shell.
 
 ### hxLayoutState
 
-`<hx-app-shell hxLayoutState>` connects the models of the shell with `HxLayoutState`: it applies the stored `sidebarWidth`, `collapsed`, `activeId`, `bottomOpen`, `bottomHeight`, `panelOpen` and `panelWidth` when it is created and writes every later change back. The app binds nothing and listens to nothing.
+`<hx-app-shell hxLayoutState>` connects the models of the shell with `HxLayoutState`: it applies the stored `sidebarWidth`, `collapsed`, `activeId`, `bottomOpen`, `bottomHeight`, `panelOpen`, `panelWidth` and `panelId` when it is created and writes every later change back. The app binds nothing and listens to nothing.
 
 ```ts
 // app.config.ts
@@ -738,6 +747,7 @@ inject(HxLayoutState).setCollapsed(true); // a command collapses the shell
 
 - Restored sizes are clamped to `minWidth`/`maxWidth`, `minBottomHeight`/`maxBottomHeight` and `minPanelWidth`/`maxPanelWidth` first; the service holds the clamped value. The same applies to a later size set on the service.
 - `hxLayoutStateViews` (optional): a stored `activeId` that is not in the list is replaced by the `activeId` of the shell. Without a stored `activeId` the shell keeps its own.
+- Without a stored `panelId` the shell keeps its own too. `hxLayoutStateViews` does not apply to `panelId`.
 - The first write happens after the stored values were applied, so the defaults of the shell never overwrite the stored layout.
 - The models stay usable: `shell.collapsed()` can be read and an output bound. Do not bind the same models and use `hxLayoutState` at once: there would be two writers.
 - Without `provideHxLayoutState()` the directive uses the root `HxLayoutState` with the default backend and reads the stored layout when it is created.
