@@ -187,6 +187,13 @@ describe('the sidebar of the real docs', () => {
 describe('the guides of the sidebar', () => {
   const guides = sidebarOf(index)[0].items;
 
+  it('links the changelog of the repository', () => {
+    expect(guides).toContainEqual({
+      text: 'Changelog',
+      link: 'https://github.com/GravionLabs/helix/blob/main/CHANGELOG.md',
+    });
+  });
+
   it('lists the getting-started guide first', () => {
     expect(guides[0]).toEqual({ text: 'Getting started', link: '/GETTING-STARTED' });
   });

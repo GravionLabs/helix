@@ -1,3 +1,5 @@
+import { REPO_BRANCH, REPO_URL } from './repo-links';
+
 export interface SidebarItem {
   text: string;
   link: string;
@@ -58,6 +60,7 @@ export function sidebarOf(componentIndex: string): SidebarGroup[] {
         { text: 'Lint preset', link: '/LINT' },
         { text: 'Roadmap', link: '/ROADMAP' },
         { text: 'Releasing', link: '/RELEASING' },
+        { text: 'Changelog', link: `${REPO_URL}/blob/${REPO_BRANCH}/CHANGELOG.md` },
         { text: 'Inset shell migration', link: '/MIGRATION-inset-shell' },
         { text: 'helix-app migration', link: '/MIGRATION-helix-app' },
       ],
