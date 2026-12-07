@@ -179,7 +179,7 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/app/tsconfig.spec.json",
-            "include": ["**/*.spec.ts", "../frame/**/*.spec.ts", "../tauri/**/*.spec.ts"]
+            "include": ["**/*.spec.ts", "../frame/**/*.spec.ts"]
           },
           "configurations": {
             "ci": {
@@ -215,6 +215,41 @@
           "options": {
             "tsConfig": "projects/code/tsconfig.spec.json",
             "include": ["**/*.spec.ts", "../git/**/*.spec.ts"]
+          },
+          "configurations": {
+            "ci": {
+              "coverage": true,
+              "coverageReporters": ["cobertura"],
+              "reporters": ["junit"],
+              "outputFile": "test-results/junit.xml"
+            }
+          }
+        }
+      }
+    },
+    "tauri": {
+      "projectType": "library",
+      "root": "projects/tauri",
+      "sourceRoot": "projects/tauri/src",
+      "prefix": "helix-tauri",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/tauri/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/tauri/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/tauri/tsconfig.spec.json",
+            "include": ["**/*.spec.ts", "../testing/**/*.spec.ts"]
           },
           "configurations": {
             "ci": {

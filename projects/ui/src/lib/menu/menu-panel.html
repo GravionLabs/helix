@@ -35,6 +35,7 @@
           [cdkMenuTriggerFor]="sub"
           [cdkMenuItemDisabled]="!!item.disabled"
           [attr.id]="item.id ?? null"
+          [attr.aria-current]="item.active ? 'true' : null"
           [attr.aria-label]="item.ariaLabel ?? null"
           [attr.aria-keyshortcuts]="shortcut(item)?.aria ?? null"
         >
@@ -58,6 +59,7 @@
           cdkMenuItem
           [cdkMenuItemDisabled]="true"
           [attr.id]="item.id ?? null"
+          [attr.aria-current]="item.active ? 'true' : null"
           [attr.aria-label]="item.ariaLabel ?? null"
           [attr.aria-keyshortcuts]="shortcut(item)?.aria ?? null"
         >
@@ -74,6 +76,7 @@
           [queryParams]="item.queryParams"
           [attr.target]="item.target ?? null"
           [attr.id]="item.id ?? null"
+          [attr.aria-current]="item.active ? 'true' : null"
           [attr.aria-label]="item.ariaLabel ?? null"
           [attr.aria-keyshortcuts]="shortcut(item)?.aria ?? null"
           (click)="run(item, $event)"
@@ -90,6 +93,7 @@
           [href]="item.url"
           [attr.target]="item.target ?? null"
           [attr.id]="item.id ?? null"
+          [attr.aria-current]="item.active ? 'true' : null"
           [attr.aria-label]="item.ariaLabel ?? null"
           [attr.aria-keyshortcuts]="shortcut(item)?.aria ?? null"
           (click)="run(item, $event)"
@@ -105,6 +109,7 @@
           class="hx-menu-item"
           cdkMenuItem
           [attr.id]="item.id ?? null"
+          [attr.aria-current]="item.active ? 'true' : null"
           [attr.aria-label]="item.ariaLabel ?? null"
           [attr.aria-keyshortcuts]="shortcut(item)?.aria ?? null"
           (click)="run(item, $event)"

@@ -1,20 +1,19 @@
 # Helix App
 
-`@gravionlabs/helix-app` is what an app has exactly once: the view contract, the platform switch, the settings view and, in the `/frame` entry, the desktop frame (an activity bar with views, a sidebar or tab area and a status bar). The decision is [ADR 0036](https://github.com/GravionLabs/helix/blob/main/docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md). The package was named differently before; see the [migration note](MIGRATION-helix-app.md).
+`@gravionlabs/helix-app` is what an app has exactly once: the view contract, the platform switch, the settings view, the update service and the app info and, in the `/frame` entry, the desktop frame (an activity bar with views, a sidebar or tab area and a status bar). The decision is [ADR 0036](https://github.com/GravionLabs/helix/blob/main/docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md). The package was named differently before; see the [migration note](MIGRATION-helix-app.md).
 
-The package builds, is tested and is published with the other packages. Components: `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`, `HxStatusBar` with its items (all in `/frame`), `HxSettingsView` with the settings model and `HxSettingsRegistry` (main entry), and in the `/tauri` entry `HxStatusUpdate` with the update service.
+The package builds, is tested and is published with the other packages. Components: `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`, `HxStatusBar` with its items (all in `/frame`), `HxSettingsView` with the settings model and `HxSettingsRegistry` (main entry), and in `/frame` the status items `HxStatusUpdate` and `HxStatusAppVersion`. The Tauri bindings are in [`@gravionlabs/helix-tauri`](HELIX-TAURI.md).
 
 ## Entry points
 
-| Entry                          | Exported symbols                                                                                                                                                                                                                                                                                                                                                     |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@gravionlabs/helix-app`       | `HelixView`, `HelixViewPlacement`, `HelixViewPosition`; `getHxPlatform`, `setHxPlatform`, `getHxPlatformKind`, `HxPlatform`, `HxOs`; `HX_WINDOW_MIN_WIDTH`, `HX_WINDOW_MIN_HEIGHT`; the settings: `provideHxSettings`, `HxSettingsRegistry`, `HxSettingsView`, `hxFilterSettings`, `HX_SETTINGS_GROUP_*`, `HX_SETTINGS_PAGE_APPEARANCE` and the settings model types |
-| `@gravionlabs/helix-app/frame` | `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`, `HxStatusBar`, `HxStatusItem`, `HxStatusVersion`, `HxStatusZoom` and their types and constants                                                                                                                                                                                        |
-| `@gravionlabs/helix-app/tauri` | `HxUpdateService`, `HxUpdateBackend`, `HX_UPDATE_BACKEND`, `HX_UPDATE_BEFORE_INSTALL`, `HxStatusUpdate`, `HxStatusAppVersion`, `provideHxAppInfo`, `providePlatform`                                                                                                                                                                                                 |
+| Entry                          | Exported symbols                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@gravionlabs/helix-app`       | `HelixView`, `HelixViewPlacement`, `HelixViewPosition`; `getHxPlatform`, `setHxPlatform`, `getHxPlatformKind`, `HxPlatform`, `HxOs`; `HX_WINDOW_MIN_WIDTH`, `HX_WINDOW_MIN_HEIGHT`; the update service (`HxUpdateService`, `HxUpdateBackend`, `HX_UPDATE_AUTO_CHECK`, `HX_UPDATE_BACKEND`, `HX_UPDATE_BEFORE_INSTALL`, `noopUpdateBackend`) and the app info (`provideHxAppInfo`, `HX_APP_INFO`); the settings: `provideHxSettings`, `HxSettingsRegistry`, `HxSettingsView`, `hxFilterSettings`, `HX_SETTINGS_GROUP_*`, `HX_SETTINGS_PAGE_APPEARANCE`, `provideHxUpdateSettings`, `HX_SETTINGS_PAGE_UPDATES` and the settings model types |
+| `@gravionlabs/helix-app/frame` | `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`, `HxStatusBar`, `HxStatusItem`, `HxStatusVersion`, `HxStatusZoom`, `HxStatusUpdate`, `HxStatusAppVersion` and their types and constants                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 - The main entry imports nothing from `@tauri-apps/*` and nothing of the frame components, so an app that uses only the view contract, the platform switch and the settings does not load the frames.
 - `/frame` imports the main entry by its package name.
-- `/tauri`: the Tauri bindings (update service, `HxStatusUpdate`, app version and channel, `providePlatform()`). Outside Tauri every service is a no-op. The only entry that may import `@tauri-apps/*`; `pnpm lint:no-tauri` enforces it.
+- The Tauri bindings (`providePlatform()`, the updater backend, the app version) are not in this package: see [Helix Tauri](HELIX-TAURI.md). Outside Tauri the update backend is `noopUpdateBackend`.
 
 ## Peer dependencies
 
@@ -51,9 +50,19 @@ A Tauri app on Helix needs this `app.security` block in `src-tauri/tauri.conf.js
     "font-src": "'self' data:",
     "connect-src": "ipc: http://ipc.localhost"
   },
+  "devCsp": {
+    "default-src": "'self'",
+    "script-src": "'self'",
+    "style-src": "'self' 'unsafe-inline'",
+    "img-src": "'self' data:",
+    "font-src": "'self' data:",
+    "connect-src": "ipc: http://ipc.localhost ws://localhost:1420"
+  },
   "dangerousDisableAssetCspModification": ["style-src"]
 }
 ```
+
+`helix-lint tauri` checks both policies and the `dangerousDisableAssetCspModification` setting; see [Tauri config](LINT.md#tauri-config).
 
 **Why:** when Tauri serves the bundled assets it adds hashes and nonces to `script-src` and `style-src`, for example for the critical CSS Angular inlines into `index.html`. Once a directive carries a hash or a nonce, browsers ignore `'unsafe-inline'` in it. Every `<style>` element inserted at runtime is then blocked: the Angular component styles and the CSS that the AG Grid Theming API (`helixGridTheme` of `@gravionlabs/helix-ag-grid`) injects. Turning the rewriting off for `style-src` only keeps the automatic hashes of `script-src`, so inline scripts stay blocked. Tauri only rewrites `style-src` when `index.html` holds a `<style>` element, so an app that builds with `"inlineCritical": false` works without the setting by accident; set it anyway, the next inline style breaks the app.
 
@@ -77,7 +86,9 @@ A Tauri app on Helix needs this `app.security` block in `src-tauri/tauri.conf.js
 }
 ```
 
-The rule for apps is in the [style guide](styleguide/platform.md#window-size).
+The rule for apps is in the [style guide](styleguide/platform.md#window-size). `helix-lint tauri` checks the values; see [Tauri config](LINT.md#tauri-config).
+
+To restore the size and position the user left, see [Window size and position](HELIX-TAURI.md#window-size-and-position).
 
 ## HxActivityBar
 
@@ -125,12 +136,12 @@ The 22 px bottom bar with a start and an end group. Items are projected, not con
   </hx-status-bar>
   ```
 
-- `HxStatusZoom`: `value` (two-way, percent), `min`, `max`, `step`, `reset`. The percentage resets.
+- `HxStatusZoom`: `value` (two-way, percent), `min`, `max`, `step`, `reset`. The percentage resets. With `bound` it uses `HxZoom` instead (see [Zoom](#zoom)).
 - `HxStatusVersion`: `version` and an optional `channel` badge.
 
 ## HxAppShell
 
-The layout: toolbar, activity bar, one sidebar, content, an optional right panel and the status bar. Project each part with a `slot` attribute; unslotted content is the main area and takes the app's tab layout (the shell has no tab logic).
+The layout: toolbar, activity bar, one sidebar, content, an optional right panel and the status bar. Project each part with a `slot` attribute; unslotted content is the main area and takes the app's tab layout (the shell has no tab logic; see [Editor area](#editor-area)).
 
 ```html
 <hx-app-shell #shell [views]="VIEWS" [(sidebarWidth)]="width" [(collapsed)]="collapsed" [(activeId)]="viewId" (sidebarChange)="store($event)">
@@ -150,6 +161,7 @@ The layout: toolbar, activity bar, one sidebar, content, an optional right panel
 - Models: `sidebarWidth` (px), `collapsed`, `activeId`. Inputs: `minWidth` (160), `maxWidth` (480), `step` (16), `resizerLabel`, `fixedWidth`. Output `sidebarChange` emits `{ width, collapsed }` so the app can store them.
 - The splitter is `role="separator"` with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`. Drag it, or use Left/Right (Shift: 4 times the step), Home and End.
 - Bottom panel: `slot="bottom"` lies below the content, next to the sidebar and not under the activity bar. Models: `bottomOpen` (closed hides the slot and its splitter; `toggleBottom()` flips it) and `bottomHeight` (px). Inputs: `minBottomHeight` (80), `maxBottomHeight` (480), `bottomResizerLabel`. Its splitter is a horizontal `role="separator"`: drag it, or use Up/Down (Shift: 4 times the step), Home and End.
+- Right panel: `slot="panel"` renders as it is unless the boolean input `panelResizable` is set. Then the shell wraps it in an element of `panelWidth` px with an `inverse` splitter at its left edge. Models: `panelOpen` (default `true`; closed hides the panel and its splitter; `togglePanel()` flips it) and `panelWidth` (default 320, px). Inputs: `minPanelWidth` (180), `maxPanelWidth` (640), `panelResizerLabel` (`'Resize panel'`), `panelResizable` (`false`). `resizePanelTo(width)` clamps. Dragging the splitter to the left widens the panel; Left/Right (Shift: 4 times the step), Home and End work, and RTL is respected. `fixedWidth` disables it too.
 
 ### Inset layout (frame and panels)
 
@@ -210,12 +222,199 @@ A flag like `desktopOnly` and an own `availableViews()` become `platforms: ['des
 
 ```ts
 const views = [
-  { id: 'files', label: 'Files', icon: 'files', placement: 'sidebar', position: 'top', mobilePlacement: 'bar', barOrder: 1 },
-  { id: 'terminal', label: 'Terminal', icon: 'terminal', placement: 'tab', position: 'bottom', platforms: ['desktop'] },
+  { id: "files", label: "Files", icon: "files", placement: "sidebar", position: "top", mobilePlacement: "bar", barOrder: 1 },
+  { id: "terminal", label: "Terminal", icon: "terminal", placement: "tab", position: "bottom", platforms: ["desktop"] },
 ] satisfies HelixView[];
 
 hxViewsFor(views); // no terminal on ios, android and web
 ```
+
+### HxViewOutlet
+
+`<hx-view-outlet [views]="views" [activeId]="id" />` (main entry) renders the content of the active view, so an app needs no `@if` or `@case` per view. Inputs: `views` (required), `activeId` (`string | null`, default `null`) and `platform` (default `getHxPlatform()`). It finds the view among `hxViewsFor(views, platform)` and renders `hxViewContent(view, platform)` with `NgComponentOutlet`.
+
+- A component type renders directly. A lazy loader is called once per loader; the resolved type is kept for the life of the outlet. Latest wins: a loader that resolves after `activeId` moved on never renders.
+- Placeholder: while a loader runs, when the view has no content, is not on the platform or `activeId` is `null`, the outlet projects its own content (`<ng-content />`).
+- Output `loadFailed` (`{ id, error }`): a loader rejected. The outlet shows the placeholder; a rejection is not cached, so the next activation of the view calls the loader again.
+- The rendered component gets no inputs and no outputs are wired: it takes its data from DI. The host is `display: contents`.
+
+```html
+<hx-view-outlet [views]="views" [activeId]="shell.shownView()" (loadFailed)="report($event)">
+  <hx-spinner />
+</hx-view-outlet>
+```
+
+## Commands
+
+`HxCommandRegistry` (root service) holds the commands of the app: an app registers a command once, and the palette, shortcuts, the native menu and buttons run it by id.
+
+```ts
+interface HxCommand {
+  id: string;
+  title: string;
+  group?: string; // heading in the palette
+  icon?: string; // CSS classes
+  detail?: string; // a second, muted text
+  enabled?: () => boolean; // absent: always
+  shortcut?: string; // default key binding, an hxShortcut spec such as "Mod+S"
+  run: () => unknown;
+}
+```
+
+```ts
+const commands = inject(HxCommandRegistry);
+
+const unregister = commands.register({
+  id: "file.save",
+  title: "Save",
+  group: "File",
+  icon: "ti ti-device-floppy",
+  enabled: () => editor.dirty(),
+  run: () => editor.save(),
+});
+
+commands.execute("file.save"); // false while nothing is dirty
+```
+
+- `register(command)` replaces a command with the same id in its place and returns a function that removes it. That function does nothing when another command has taken the id since.
+- `commands()` is a signal of all commands in registration order. `available()` holds those whose `enabled` returns `true`; signals read in `enabled` are tracked, so it updates when they change.
+- `get(id)` returns the command or `undefined`; `isEnabled(id)` is `false` for an unknown id.
+- `execute(id)` runs the command and returns `true`. For an unknown id or a false condition it returns `false` and does not run it.
+- `execute` never throws and never waits: what `run` throws, and what a promise returned by `run` rejects with, goes to Angular's `ErrorHandler` once. The command stays registered and can run again.
+
+### Command palette
+
+`<hx-command-palette />` shows the commands in a dialog at the top of the screen. Place it once in the app, for example in the root template, and open it with `HxPaletteRegistry`.
+
+```html
+<hx-command-palette />
+```
+
+```ts
+const palette = inject(HxPaletteRegistry);
+
+palette.open(); // the commands
+palette.open("#"); // opens with a query, here the mode "#"
+palette.toggle(); // opens the closed palette, closes the open one
+palette.close();
+```
+
+Enter or a click closes the palette and then runs the command; commands whose `enabled` returns `false` are not listed. `ariaLabel`, `placeholder` and `recentLabel` are inputs of the component.
+
+#### Modes by prefix
+
+The first character of the query selects a mode. The built-in mode `commands` has no prefix. An app adds a mode with `registerMode`, which returns a function that removes it. A mode with a taken prefix replaces that mode; a prefix has at most one character.
+
+```ts
+const palette = inject(HxPaletteRegistry);
+
+const remove = palette.registerMode({
+  id: "headings",
+  prefix: "#",
+  label: "headings", // the hint "# headings" in the empty field
+  placeholder: "Go to a heading",
+  items: () => headings().map((h) => ({ id: h.id, label: h.title })),
+  run: (item) => scrollTo(item.id),
+});
+```
+
+`items(text)` gets the text after the prefix and is read inside a computed, so signals it reads are tracked. The palette ranks the items by `text`; set `filter: false` when the mode ranks itself.
+
+`provideHxCommandPalette({ commandPrefix: ">" })` moves the commands to a prefix, so a mode of the app can take the empty prefix.
+
+```ts
+bootstrapApplication(App, {
+  providers: [provideHxCommandPalette({ commandPrefix: ">" })],
+});
+```
+
+#### Recently used
+
+`HxPaletteRegistry.recent` is a signal of the ids of the commands run from the palette, newest first, at most `HX_PALETTE_RECENT_LIMIT` (8). While the query is empty the palette lists them first under "Recently used" (`recentLabel`). Ids of commands that are unregistered or not enabled stay in the list and are not shown. Running a command with `HxCommandRegistry.execute` does not change it.
+
+Helix stores nothing. An app sets `recent` at start-up from its own store and saves it when it changes:
+
+```ts
+const palette = inject(HxPaletteRegistry);
+
+palette.recent.set(JSON.parse(localStorage.getItem("recent-commands") ?? "[]"));
+effect(() => localStorage.setItem("recent-commands", JSON.stringify(palette.recent())));
+```
+
+The demo page "Commands" (`/app/commands`) registers commands in two groups, one with a condition, and a mode `#`.
+
+## Keyboard shortcuts
+
+A command's `shortcut` is its default binding, an `hxShortcut` spec of helix-ui (`Mod+K`, `Mod+Shift+ArrowLeft`, `F5`). `HxShortcutRegistry` (root service) adds the user's overrides and answers which binding a command has now and which commands collide. It reads the defaults from `HxCommandRegistry.commands()`.
+
+```ts
+const shortcuts = inject(HxShortcutRegistry);
+
+commands.register({ id: "search", title: "Search", shortcut: "Mod+K", run: () => search() });
+
+shortcuts.bindingOf("search"); // "Mod+K"
+shortcuts.assign("search", "Mod+J"); // overrides() is { search: "Mod+J" }
+shortcuts.assign("search", ""); // unbound: bindingOf is "", keysOf is []
+shortcuts.reset("search"); // back to "Mod+K", the key is removed
+```
+
+- `overrides` is a writable signal of `Record<commandId, binding>` and the only state: `''` means unbound, a missing id means the default. `bindings()`, `conflicts()` and `keysOf()` are computed from it and the registered commands.
+- `bindings()` holds the effective binding of every registered command (`''` without one); `bindingOf(id)` is `''` for an unknown id.
+- `assign(id, binding)` stores the override; a binding equal to the default is stored as no override. `reset(id)` drops the override. Each call writes `overrides` once. `isOverridden(id)` is `true` while `overrides` has the id.
+- `assign` takes the binding from no other command: two commands on one binding are a conflict. `conflicts()` lists the groups of commands whose bindings are equal by `hxCanonicalBinding`; `conflictsOf(id)` the other commands in the group of `id`. `Ctrl+K` and `Mod+K` conflict where Control is the main modifier, not on macOS.
+- An override of a command that is not registered is kept and applies once the command registers (a plugin command, for example).
+- `keysOf(id)` returns the labels for `hx-kbd` and `hxTooltipShortcut`, with the Apple symbols on macOS; the array stays the same instance while the binding is unchanged. `ariaOf(id)` is the value for `aria-keyshortcuts`. Both are empty without a binding or for a spec `hxShortcut` rejects.
+
+Helix stores nothing. An app restores `overrides` at start-up and saves it when it changes; `hxSanitizeBindings` keeps only the string values of what it read:
+
+```ts
+const shortcuts = inject(HxShortcutRegistry);
+
+shortcuts.overrides.set(hxSanitizeBindings(JSON.parse(localStorage.getItem("shortcuts") ?? "{}")));
+effect(() => localStorage.setItem("shortcuts", JSON.stringify(shortcuts.overrides())));
+```
+
+### Running the commands on key presses
+
+`provideHxShortcuts(options?)` installs one `keydown` listener on `document` that runs the command bound to the key. Without it nothing listens; an app that dispatches key events itself calls `HxShortcutRegistry.handle(event)`.
+
+```ts
+bootstrapApplication(App, {
+  providers: [provideHxShortcuts({ shouldHandle: (event, command) => !inTerminal(event) })],
+});
+```
+
+- `commandFor(event)` returns the enabled command whose effective binding matches the event; with a conflict the command registered first wins, and a disabled command is skipped so the next one on the binding can match. `handle(event)` runs it through `HxCommandRegistry.execute`, calls `preventDefault()` and returns `true`; otherwise it does nothing and returns `false`. The listener removes itself when the injector is destroyed.
+- The listener skips an event that is `defaultPrevented`, an IME composition, a key repeat (unless the option `repeat` is `true`), and an event inside an editable target (`input`, `textarea`, `select`, `contenteditable`) whose binding has no Ctrl, Alt or Meta/Command (`Mod` counts) and is no function key. `Mod+K` and `F5` run in a text field, `?` and `Shift+A` do not.
+- `shouldHandle(event, command)` lets the app veto, for example inside a terminal or for Command shortcuts the native menu already runs on macOS; `false` leaves the event untouched.
+
+A button shows the current binding in its tooltip:
+
+```html
+<button hx-button hx-tooltip="Search" [hxTooltipShortcut]="shortcuts.keysOf('search')" [attr.aria-keyshortcuts]="shortcuts.ariaOf('search') || null"></button>
+```
+
+### Showing a shortcut
+
+Wherever a command appears, its current binding appears with it. All of these read the effective binding, so an override changes them without a reload.
+
+- **Palette:** `hx-command-palette` passes `keysOf(command.id)` as `keys` of each row, so a bound command ends with key caps and an unbound one has none. Items of a mode you register yourself set `keys` themselves.
+- **Tooltip:** `[hxTooltipShortcut]="shortcuts.keysOf(id)"` on a button with `hx-tooltip` (the example above).
+- **`aria-keyshortcuts`:** `[attr.aria-keyshortcuts]="shortcuts.ariaOf(id) || null"`; the tooltip only shows the caps.
+- **Menu:** `HxMenuItem.shortcut` takes the binding spec, so feed it from `bindingOf(id)`:
+
+```ts
+const items = computed<HxMenuItem[]>(() => [{ id: "search", label: "Search", shortcut: shortcuts.bindingOf("search") || undefined }]);
+```
+
+The demo page "Commands" binds its commands by default, shows the caps in the palette and in tooltips, and opens the palette with `Mod+Shift+P`.
+
+The pure functions behind the service are exported too:
+
+- `hxEffectiveBindings(defaults, overrides)`: the binding per id of `defaults`; an override replaces the default, `''` removes it.
+- `hxFindConflicts(bindings)`: the groups of ids with the same canonical binding; unbound ids never.
+- `hxSanitizeBindings(raw)`: `{}` for `null`, an array or a non-object; drops values that are not strings.
+- `hxAccelerator(binding)`: the native menu accelerator. `Mod` is `CmdOrCtrl`, `Meta` is `Super`, the arrow keys are `Left`, `Right`, `Up` and `Down`, `Ctrl`, `Alt`, `Shift` and the key stay: `Mod+Shift+ArrowLeft` gives `CmdOrCtrl+Shift+Left`, `''` gives `''`.
 
 ## Settings
 
@@ -239,12 +438,33 @@ const unregister = settings.registerPage({
 ```
 
 - Hierarchy: `HxSettingsGroup` → `HxSettingsPage` (`group`, `title`, `order`, `wide`, `sections()`) → `HxSettingsSection` (`title`, `description`, `items`, optional `form` with `dirty()` and `save()`) → `HxSettingItem`.
-- Item kinds: `toggle`, `select` and `segmented` (`options`), `text` (`placeholder`), `number` (`min`, `max`, `step`), `action` (`buttonLabel`, `run`, `severity`), `readonly` (`value()`, optional `source()` as a secondary line) and `custom` (`template`, `keywords` required). Every item has `id`, `label` and optionally `description`, `keywords` and `disabled()`. The value kinds read and write through `get()` and `set(value)`; the app owns the storage.
+- Item kinds: `toggle`, `select` and `segmented` (`options`), `text` (`placeholder`), `number` (`min`, `max`, `step`), `action` (`buttonLabel`, `run`, `severity`), `readonly` (`value()`, optional `source()` as a secondary line), `shortcut` (`commandId`) and `custom` (`template`, `keywords` required). Every item has `id`, `label` and optionally `description`, `keywords` and `disabled()`. The value kinds read and write through `get()` and `set(value)`; the app owns the storage.
 - Shared groups: `HX_SETTINGS_GROUP_APPEARANCE` ("Appearance & Behavior", order 0) and `HX_SETTINGS_GROUP_GENERAL` ("General", order 1000) are registered from the start; apps add pages to them and register own groups in between. Without `order` an entry has order 100; equal orders sort by title.
 - `registerGroup` and `registerPage` replace an entry with the same id and return an unregister function. `registerPage` throws for a group that is not registered. The pages of a removed group are not listed.
 - `groups()` is a signal of the groups with their pages, including groups without pages.
 - `retire(oldId, newId)` maps a retired page id; `resolve(pageId)` follows it and falls back to the first page.
 - `hxFilterSettings(groups, query)`: every word must appear (ignoring case) in the group title, page title, section title, item label, description or keywords. Only matching groups, pages, sections and items are returned; a page whose title matches keeps all its items.
+
+### Shortcut items
+
+A `shortcut` item is the row of one command in `HxShortcutRegistry`: the recorder shows the effective binding (`Not set` without one); a recorded binding calls `assign(commandId, binding)`, clearing calls `assign(commandId, '')`. `Reset` appears while `isOverridden(commandId)` and calls `reset`. While `conflictsOf(commandId)` is not empty the row shows `Also used by <titles>` (`role="status"`), on every row of the conflict; the binding is saved anyway. `disabled()` disables the recorder and `Reset`; a `commandId` that is not registered renders a disabled recorder. The search finds the row by label, description and keywords.
+
+`HxSettingKind` has the new member `'shortcut'`: an exhaustive `switch` over the kind needs the case.
+
+`hxShortcutSettingsSections(commands)` builds the page from the commands: one section per command `group` (in the order the groups first appear) with one item per command in registration order (label `title`, keywords the id and the default binding); commands without a group form a first section without title.
+
+```ts
+const commands = inject(HxCommandRegistry);
+
+settings.registerPage({
+  id: "keyboard-shortcuts",
+  group: HX_SETTINGS_GROUP_APPEARANCE,
+  title: "Keyboard shortcuts",
+  sections: () => hxShortcutSettingsSections(commands.commands()),
+});
+```
+
+The app stores `HxShortcutRegistry.overrides` itself.
 
 ### HxSettingsView
 
@@ -258,7 +478,7 @@ The frame: a 240 px navigation with the search field and the tree of groups and 
 - Groups without pages are not listed. Each section of the page is a `<section>` with its title as `<h2>` and its description; a `wide` page raises the page width from 800 to 1200 px.
 - The tree is an [`hx-tree`](components/tree.md), so it has its keyboard support. Enter, Space or a click on a group opens or closes it, on a page selects it. The current page has the look of a current list row: grey background, bold text and a bar at its start.
 - Ctrl/Cmd+F inside the view focuses the search, Escape clears it. A search lists the matching pages with every group open and says "No settings match." when there is none; the current page stays.
-- Items: each is an `hx-field` row with the label, the description as hint and the control of its kind: `toggle` a switch, `select` an `hx-select`, `segmented` an `hx-select-button`, `text` an input, `number` an `hx-input-number`, `action` a button, `readonly` the value and its source. The template of a `custom` item gets the item as `$implicit`. An `<ng-template hxSettingItem let-item>` inside the view renders every item instead of the rows.
+- Items: each is an `hx-field` row with the label, the description as hint and the control of its kind: `toggle` a switch, `select` an `hx-select`, `segmented` an `hx-select-button`, `text` an input, `number` an `hx-input-number`, `action` a button, `readonly` the value and its source, `shortcut` an `hx-shortcut-recorder` (see below). The template of a `custom` item gets the item as `$implicit`. An `<ng-template hxSettingItem let-item>` inside the view renders every item instead of the rows.
 - A change calls `set`; a text field calls it on change or blur, not per keystroke. `disabled()` disables the control (a `custom` template applies it itself). During a search the labels of the matching rows are highlighted.
 - A section with a `form` has a Save button, enabled while `dirty()`, that calls `save()`. There `set` only stages the value, so `get` has to return the staged value. What `set` or `save` throw is shown as an error message in the section; outside a form, what `set` throws goes to Angular's `ErrorHandler`.
 
@@ -282,7 +502,28 @@ providers: [provideHxTheme({ storageKey: "my-app-theme" }), provideHxSettings()]
   remembered.
 - `appearance.extraSections` (`() => HxSettingsSection[]`) adds sections of the app after the built-in ones.
 
-An app that keeps these values in its own settings file passes `appearance.store`:
+An app whose settings live in an `HxSettingsStore` (see "Settings store") gets the page on that store with
+`hxAppearanceStore(store, keys?)`. `appearance.store` also takes a function, called in the injection context of the
+setup, so the store can be injected:
+
+```ts
+// app.config.ts: the store is loaded by an app initializer (root injector only)
+provideHxSettingsStore({ token: AppSettings, defaults, sanitize });
+
+// the route or the config
+provideHxSettings({
+  appearance: { store: () => hxAppearanceStore(inject(AppSettings)) },
+});
+```
+
+- The keys default to `mode`, `uiFontFamily`, `uiFontSize` and `density` of `T`; `keys` maps them to other names:
+  `hxAppearanceStore(settings, { mode: 'theme' })`. They are type-checked: `mode` holds an `HxColorMode`,
+  `uiFontSize` a number, `uiFontFamily` a string, `density` an `HxDensity | null`.
+- A `T` without a density key gives a store without `density`, so the page has no density item.
+- The stored mode is applied when the app initializer has finished, so the first render has it; a change of the store
+  from outside (the backend reports it) is applied without a reload.
+
+An app that keeps these values elsewhere writes the store by hand and passes it as an object (or a function):
 
 ```ts
 provideHxSettings({
@@ -319,18 +560,299 @@ effect(() => {
 
 When such a scheme is left, call `theme.setMode(store.mode())`.
 
-## The tauri entry
+### Updates settings
 
-`@tauri-apps/plugin-updater`, `plugin-process` and `api` are optional peer dependencies, loaded on first use. The plugin calls sit behind `HxUpdateBackend` (`check`, `install`, `relaunch`); provide `HX_UPDATE_BACKEND` to replace it in tests. Outside Tauri the backend is `noopUpdateBackend`.
+`provideHxUpdateSettings(options?)` registers the page "Updates" (id `updates`, `HX_SETTINGS_PAGE_UPDATES`) in "General" and provides `HX_UPDATE_AUTO_CHECK`, so `HxUpdateService.start()` honours the toggle. It needs no Tauri: the service and `HX_APP_INFO` come from the main entry; provide `HX_UPDATE_BACKEND` for real checks.
+
+Put both into the root providers of the app. `HxUpdateService` is `providedIn: 'root'`, so from the providers of a route it sees neither the toggle nor the backend: `start()` would ignore the toggle.
+
+```ts
+providers: [provideHxSettings(), provideHxUpdateSettings({ storageKey: 'my-app-auto-update' })];
+```
+
+- One section with: version and channel (read-only; "RC" on a release candidate), the status (checking, up to date, update `<version>` available, installing with percent, error with message), "Check now" (runs `check({ manual: true })`, also with the toggle off), "Install and restart" (disabled unless an update is available or an install failed) and the toggle "Check for updates on start".
+- `autoCheck` (`{ get: () => boolean; set(value): void | Promise<void> }`): the app keeps the toggle in its own settings; the page reads and writes only this store. Without it, `storageKey` keeps the value in `localStorage` (a reload keeps it); without both it lives in memory. Default: on.
+- On an RC build the toggle is disabled and its description says that an RC build never checks by itself.
+- `texts`: every label, description and status text, with English defaults (`available`, `installing` and `error` are functions).
+
+## Storage backends
+
+A storage backend keeps one JSON document (an object) per key. The app injects `HX_STORAGE_BACKEND`: by default `hxLocalStorageBackend()` in the browser and `hxMemoryStorageBackend()` on the server.
+
+```ts
+interface HxStorageBackend {
+  read(key: string): Promise<HxStorageRead>;
+  write(key: string, value: Record<string, unknown>): Promise<void>;
+  watch?(key: string, listener: () => void): () => void;
+}
+
+type HxStorageRead = { state: "missing" } | { state: "ok"; value: Record<string, unknown> } | { state: "damaged" };
+```
+
+`damaged` means something is stored, but it is no JSON object. `write` rejects when the document cannot be stored. The optional `watch` reports a change made by someone else; the returned function stops it.
+
+In a Tauri app, `provideHxTauriStorage()` of helix-tauri keeps the documents in files instead, see [Settings file](HELIX-TAURI.md#settings-file).
+
+| Function                                      | What it does                                                                                                                                                                                                                |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hxLocalStorageBackend({ prefix? })`          | One `localStorage` entry `<prefix><key>` per document; `watch` reports changes of other tabs. With blocked storage `read` gives `missing` and `write` rejects.                                                              |
+| `hxMemoryStorageBackend(initial?)`            | For tests and the server; `initial` are the documents by key. `changeOutside(key, value)` simulates a change by someone else (`null` removes the document), `damage(key)` a damaged document; both report to `watch`.       |
+| `hxStorageWriter(backend, key, { onError? })` | Writes one document, one write at a time. While a write runs, later values replace each other, so only the last is written next. A failed write goes to `onError` (by default to the console) and does not stop later ones. |
+
+```ts
+providers: [{ provide: HX_STORAGE_BACKEND, useFactory: () => hxLocalStorageBackend({ prefix: "my-app." }) }];
+
+const writer = hxStorageWriter(inject(HX_STORAGE_BACKEND), "layout");
+writer.write({ sidebar: 240 }); // queued; do not change the object afterwards
+writer.pending(); // true while a write is queued or running
+await writer.flush(); // resolves when nothing is queued or running
+```
+
+## Settings store
+
+`HxSettingsStore<T>` keeps the settings of an app as signals and stores them as one document of a [storage backend](#storage-backends). The app declares the type, the defaults, a `sanitize` function and a token; loading and the order of the writes are handled by the store.
+
+```ts
+interface Settings {
+  theme: "light" | "dark";
+  fontSize: number;
+}
+
+export const AppSettings = new InjectionToken<HxSettingsStore<Settings>>("AppSettings");
+
+function sanitize(raw: unknown, defaults: Settings): Settings {
+  const value = (raw ?? {}) as Partial<Settings>;
+  return {
+    theme: value.theme === "light" || value.theme === "dark" ? value.theme : defaults.theme,
+    fontSize: typeof value.fontSize === "number" ? value.fontSize : defaults.fontSize,
+  };
+}
+
+// in the application config, not in a route: the store is loaded in an app initializer, before the first render
+providers: [
+  provideHxSettingsStore({
+    token: AppSettings,
+    defaults: { theme: "light", fontSize: 14 },
+    sanitize,
+  }),
+];
+```
+
+| Option     | What it is                                                                                                                                                                               |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `token`    | The app's `InjectionToken<HxSettingsStore<T>>`. One injector can hold several stores, each with its own token and `key`.                                                                 |
+| `defaults` | The settings while nothing is stored.                                                                                                                                                    |
+| `sanitize` | `(raw, defaults) => T`: makes valid settings of a stored document, of every change, and of `undefined` when nothing is stored.                                                           |
+| `key`      | The key of the document in the backend, by default `'settings'`.                                                                                                                         |
+| `backend`  | By default `HX_STORAGE_BACKEND`.                                                                                                                                                         |
+| `legacy`   | `() => unknown`: reads the settings from an older place. Called once, when nothing is stored at the start; what it returns (not `null` or `undefined`) is sanitized and written at once. |
+
+- Read: `value()` is the whole object, `select(key)` a signal of one key. `loaded()` is true once the stored values are in.
+- Write: `set(key, value)` and `update(patch)` change the signals at once and queue one write of the whole object. A value that is already set writes nothing. `flush()` resolves when everything is written.
+- `error()` is what the last read or write failed with, `null` after a later one succeeded. A failed write keeps the new value in the signals.
+- A change from outside (`watch` of the backend) updates the signals and writes nothing. It is read after pending writes have ended.
+- `damaged()`: the stored document is no JSON object. The store does not overwrite it, so the user can repair it; changes apply in memory only. Damaged at the start: the defaults are used, and nothing is written until the app restarts, so `damaged()` stays true. Damaged later by a change from outside: the signals stay, and the next valid change from outside clears `damaged()` and allows writing again.
+- A document that cannot be read is not overwritten either: after a failed read nothing is written until a change from outside is read successfully or the app restarts.
+
+With a page of the settings view:
+
+```ts
+const settings = inject(AppSettings);
+
+inject(HxSettingsRegistry).registerPage({
+  id: "editor",
+  group: HX_SETTINGS_GROUP_GENERAL,
+  title: "Editor",
+  sections: () => [
+    {
+      id: "text",
+      items: [
+        {
+          id: "font-size",
+          kind: "number",
+          label: "Font size",
+          get: settings.select("fontSize"),
+          set: (value) => settings.set("fontSize", value),
+        },
+      ],
+    },
+  ],
+});
+```
+
+## Layout state
+
+`HxLayoutState` holds the layout of the app frame as signals and remembers it in a [storage backend](#storage-backends). `provideHxLayoutState()` belongs in the application config; it loads the stored values before the first render.
+
+```ts
+providers: [provideHxLayoutState({ defaults: { sidebarWidth: 300, activeId: "files" } })];
+
+const layout = inject(HxLayoutState);
+layout.sidebarWidth(); // 300, or what is stored
+layout.setSidebarWidth(320);
+layout.patch({ bottomOpen: true, bottomHeight: 240 }); // several at once
+await layout.flush(); // everything is written
+```
+
+| Signal         | Setter            | Type             | Default |
+| -------------- | ----------------- | ---------------- | ------- |
+| `sidebarWidth` | `setSidebarWidth` | `number` (px)    | `260`   |
+| `collapsed`    | `setCollapsed`    | `boolean`        | `false` |
+| `activeId`     | `setActiveId`     | `string \| null` | `null`  |
+| `bottomOpen`   | `setBottomOpen`   | `boolean`        | `false` |
+| `bottomHeight` | `setBottomHeight` | `number` (px)    | `200`   |
+| `panelOpen`    | `setPanelOpen`    | `boolean`        | `false` |
+| `panelWidth`   | `setPanelWidth`   | `number` (px)    | `320`   |
+
+| Option     | Default              | Description                                    |
+| ---------- | -------------------- | ---------------------------------------------- |
+| `defaults` | the table above      | Any subset of the values                       |
+| `key`      | `'layout'`           | The key of the document in the storage backend |
+| `backend`  | `HX_STORAGE_BACKEND` | Where the document is kept                     |
+
+- A stored value of the wrong type, or a size that is not positive and finite, becomes its default; the others are kept. A setter ignores such a value.
+- A damaged document gives the defaults and is replaced by the next write.
+- Every change is written, one write at a time; while one runs, only the last change waits. So a drag can set the width on every pointer move.
+- A failed read or write goes to Angular's `ErrorHandler`, only the first time. The signals keep their values.
+- `activeId` is returned as stored: the app checks that the view still exists. Sizes are not limited to the `minWidth` and `maxWidth` of the shell.
+
+### hxLayoutState
+
+`<hx-app-shell hxLayoutState>` connects the models of the shell with `HxLayoutState`: it applies the stored `sidebarWidth`, `collapsed`, `activeId`, `bottomOpen`, `bottomHeight`, `panelOpen` and `panelWidth` when it is created and writes every later change back. The app binds nothing and listens to nothing.
+
+```ts
+// app.config.ts
+providers: [provideHxLayoutState({ defaults: { sidebarWidth: 300, activeId: "files" } })];
+
+// app.ts
+imports: [HxAppShell, HxLayoutStateBinding]; // from '@gravionlabs/helix-app/frame'
+```
+
+```html
+<hx-app-shell #shell hxLayoutState [hxLayoutStateViews]="['files', 'search']" [maxWidth]="480"> ... </hx-app-shell>
+```
+
+```ts
+inject(HxLayoutState).setCollapsed(true); // a command collapses the shell
+```
+
+- Restored sizes are clamped to `minWidth`/`maxWidth`, `minBottomHeight`/`maxBottomHeight` and `minPanelWidth`/`maxPanelWidth` first; the service holds the clamped value. The same applies to a later size set on the service.
+- `hxLayoutStateViews` (optional): a stored `activeId` that is not in the list is replaced by the `activeId` of the shell. Without a stored `activeId` the shell keeps its own.
+- The first write happens after the stored values were applied, so the defaults of the shell never overwrite the stored layout.
+- The models stay usable: `shell.collapsed()` can be read and an output bound. Do not bind the same models and use `hxLayoutState` at once: there would be two writers.
+- Without `provideHxLayoutState()` the directive uses the root `HxLayoutState` with the default backend and reads the stored layout when it is created.
+- `HxLayoutStateBinding` is in the frame entry (`@gravionlabs/helix-app/frame`), because it injects `HxAppShell`. The main entry does not import it. `HxMobileShell` is not covered.
+
+## Zoom
+
+`HxZoom` is the zoom of the app in percent, remembered in a [storage backend](#storage-backends) and applied through a backend. `provideHxZoom()` belongs in the application config; it loads the stored value and applies it before the first render.
+
+```ts
+providers: [provideHxZoom({ min: 70, max: 160 })];
+
+const zoom = inject(HxZoom);
+zoom.value(); // 100, or what is stored
+zoom.zoomIn(); // 110
+zoom.set(137.4); // 137
+zoom.reset(); // 100
+```
+
+`value` is a read-only signal; `min`, `max`, `step` and `resetValue` are numbers; `canZoomIn` and `canZoomOut` are signals. A value is rounded to whole percent and kept between `min` and `max`.
+
+| Option     | Default              | Description                                    |
+| ---------- | -------------------- | ---------------------------------------------- |
+| `min`      | `50`                 | The lowest zoom in percent                     |
+| `max`      | `200`                | The highest zoom in percent                    |
+| `step`     | `10`                 | What `zoomIn()` and `zoomOut()` change         |
+| `reset`    | `100`                | The zoom of `reset()` and while nothing is set |
+| `key`      | `'zoom'`             | The key of the document in the storage backend |
+| `storage`  | `HX_STORAGE_BACKEND` | Where the document (`{ value }`) is kept       |
+| `commands` | `true`               | `false` registers no zoom commands             |
+
+- The backend is `HX_ZOOM_BACKEND`: `HxZoomBackend` has `apply(percent): void | Promise<void>`. The default is `hxCssZoomBackend()`, which sets the CSS `zoom` of `<html>` to `percent / 100`, removes it at 100 and does nothing on the server. Provide another one for a webview zoom.
+- The value changes first; `apply` and the write follow, one write at a time. A backend that throws or rejects leaves the value and is reported once to `ErrorHandler`.
+- A stored value that is no number is the reset value; one outside the limits is clamped. A value set before the stored one was read wins.
+- `HxZoom` listens to no keys. The keys (`Mod+=`, `Mod+-`, `Mod+0`) are the `shortcut` values of the zoom commands (below), run by `provideHxShortcuts()` and rebindable in the shortcuts settings.
+- `provideHxZoom()` registers three commands in `HxCommandRegistry`, group "View"; `commands: false` registers none, and destroying the injector unregisters them. The ids are the constants `HX_ZOOM_IN_COMMAND` (`view.zoomIn`, "Zoom In", `Mod+=`), `HX_ZOOM_OUT_COMMAND` (`view.zoomOut`, "Zoom Out", `Mod+-`) and `HX_ZOOM_RESET_COMMAND` (`view.zoomReset`, "Reset Zoom", `Mod+0`). Zoom in is available only below `max`, zoom out only above `min`.
+- `<hx-status-zoom bound />` shows `HxZoom.value()`, takes `min`, `max`, `step` and the reset value from the service, and its buttons call it. Without `bound` it works on `value` as before.
+
+## Editor area
+
+The tabs of an editor window, in groups that sit beside or below each other. `HxEditorTabs` is the model (it owns the tabs, the groups and the layout), `hx-editor-area` renders it. The shell has no tab logic: put `hx-editor-area` in its main area. Both are in the main entry.
+
+### HxEditorTabs
+
+A root service; no tab id is open in two groups. The state is replaced, never changed in place, and a call that changes nothing leaves every signal as it was.
+
+- Signals: `groups` (each `{ id, tabs: { id, pinned }[], activeId }`, in reading order), `focusedId`, `layout` (a tree of splits whose leaves are group ids, each split with `dir` `row` or `column` and `sizes` that sum to 1), `tabs` and `activeId` of the focused group, `openIds`, and `state` (the serialisable state).
+- Open: `open(id, { pin?, groupId? })` opens a preview tab (the next preview open replaces it) or, with `pin`, a permanent one; an open id is only activated. `openToSide(id, { dir, groupId?, ratio?, pin? })` opens in a new group beside another. `pin(id)` keeps a preview tab.
+- Arrange: `activate`, `cycle(delta)`, `move(from, to, groupId?)` within a group, `split(id, dir)` moves a tab into a new group right of or below its own, `moveToGroup(id, groupId, index?)`, `focusGroup`, `setSizes(splitId, sizes)`, `replace(oldId, newId)` for a renamed item.
+- Close: `close`, `closeOthers`, `closeToTheRight`, `closeAll(groupId?)` return the ids they closed, so the app can drop what it keeps per tab; `canClose(scope, id?)` tells whether a command has anything to do. A group that loses its last tab is removed unless it is the only one.
+- `provideHxEditorTabs({ tabLimit })` limits the tabs per group; an open beyond it returns `status: 'rejected'`.
+- `snapshot()` is the state as plain JSON; `restore(raw, { keep? })` replaces the state with a stored one and returns `false`, changing nothing, when the value is not usable. `keep(id)` drops the tabs the app no longer knows. Stored state is read defensively (`parseHxEditorState`): another `version`, a tab in two places or sizes that do not sum to 1 give `false`.
+
+```ts
+const tabs = inject(HxEditorTabs);
+
+// restore on start, before the first render
+tabs.restore(JSON.parse(localStorage.getItem("editors") ?? "null"), {
+  keep: (id) => files.exists(id),
+});
+// store after every change: `state` has a new value only when something changed
+effect(() => localStorage.setItem("editors", JSON.stringify(tabs.state())));
+```
+
+### hx-editor-area
+
+Renders the layout of `HxEditorTabs`: a split lays its children out in a row or a column by their shares with an `hx-splitter` between neighbours, a group is an `hx-tab-bar` with the content of its active tab below. A click, close, double click (pin), reorder, drop from another group, focus and resize go to `HxEditorTabs`.
+
+- Inputs: `tabItem` (a function from the tab id to `label`, `icon` and the marks of `HxTabBarItem`; the id is the label without it), `menu` (the app's own entries of the tab context menu, `HxTabBarMenuItem[]`, shown after the built-in ones), `menuLabels` (replaces the text of any built-in entry, e.g. for a translation), `builtInMenu` (default `true`; `false` leaves only the app's entries), `ariaLabel`.
+- Built-in menu: Close, Close Others, Close to the Right, Close All, Keep Open (preview tabs), Split Right and Split Down. The area runs them on `HxEditorTabs` itself and does not report them. An app entry with the same `action` as a built-in one (`hx-editor-area:close`, `hx-editor-area:close-others`, `hx-editor-area:close-to-the-right`, `hx-editor-area:close-all`, `hx-editor-area:keep-open`, `hx-editor-area:split-right`, `hx-editor-area:split-down`) replaces it and is reported instead.
+- Output: `menuAction` emits `{ id, action }` for a chosen entry of the app's own `menu`; the app runs it.
+- Templates: `<ng-template hxEditorTab let-id let-group="group">` is the content of the active tab of each group; `<ng-template hxEditorEmpty>` is what a group without tabs shows.
+- Only the active tab of a group is rendered, and two areas on one page do not accept each other's tabs.
+
+```html
+<hx-editor-area [tabItem]="item" [menu]="menu" (menuAction)="run($event)">
+  <ng-template hxEditorTab let-id><app-file [path]="id" /></ng-template>
+  <ng-template hxEditorEmpty>Open a file</ng-template>
+</hx-editor-area>
+```
+
+### What the app still does
+
+- The content of a tab and the data per tab (text, scroll position, undo history). Drop it for the ids the close methods return.
+- The prompt for unsaved changes: ask before `close*` and mark the tab with `modified` in `tabItem`.
+- Its own menu entries and their commands (`menu`, `menuAction`), and the shortcuts that run the model methods. The built-in entries need nothing.
+
+### What it replaces in the apps
+
+| App        | Replaced by the editor area                                                                 |
+| ---------- | ------------------------------------------------------------------------------------------- |
+| poimen     | `helix-candidates/tab-bar` and `split-pane`, `core/editor-tabs.ts`, `core/editor-layout.ts` |
+| nixe       | `tabs.service.ts` (the model part: open, preview, pin, order, close) and `tabs/layout.ts`   |
+| mcp-studio | `WorkspaceTabsService`                                                                      |
+
+The gaps found in the comparison with poimen's candidates (as of 2026-12-06) are closed in `hx-tab-bar` (T1 to T6) or stay out of scope:
+
+- `hx-tab-bar` has what the poimen tab bar has (preview and pinned tabs, drag between bars, menu, scroll buttons, all-tabs menu, middle click, keys), and `modified`, `missing`, Home/End, Ctrl+W, the menu key and focus on the neighbour after a close besides.
+- Closed in `hx-tab-bar`: T1 `icon` and T2 `note` on `HxTabBarItem` (#1475); T3 an unread tab is named in its accessible name (#1475); T4 the all-tabs menu marks the active and the unread tab (#1476); T5 the strip shares its width before it scrolls (#1477); T6 the scroll position is kept on a change of `tabs` and background tabs are revealed (#1478).
+- Still out of scope: the tooltip only when the label is truncated (`hx-tab-bar` uses a native `title`) and a menu entry disabled with a reason.
+- Splits: poimen's `app-split-pane` (N panes, fractions) is closed by the editor area, which renders the split tree and converts the share to px with the measured extent. `hx-splitter` is unchanged, so its keyboard step is `step` px (4 times with Shift) instead of 2 % and 10 %, `aria-valuenow` is in px, and the grip is the one of ADR 0035.
+
+## Update service and app info
+
+The update calls sit behind `HxUpdateBackend` (`check`, `install`, `relaunch`); provide `HX_UPDATE_BACKEND` to replace it in tests. Without a backend it is `noopUpdateBackend`. A Tauri app adds `provideTauriUpdater()` of [`@gravionlabs/helix-tauri`](HELIX-TAURI.md).
 
 ```ts
 bootstrapApplication(App, {
-  providers: [providePlatform(), provideHxAppInfo({ version: await readTauriVersion() })],
+  providers: [provideHxAppInfo({ version: "1.4.0" })],
 });
 ```
 
 - `HxUpdateService`: `state` is `idle`, `checking`, `current`, `available` (with `update`: version, notes), `installing` (with `percent`, 0 to 100, `null` while the size is unknown) or `error` (with the failed `step`: `check`, `install` or `relaunch`). `start()` checks once; `check()` checks on request; `check({ manual: true })` leaves `current` visible for a moment (`currentShown()`), then goes back to `idle`; `installAndRestart()` installs and restarts, and retries after a failed `install` step.
+- `HX_UPDATE_AUTO_CHECK`: a function `() => boolean` (default `() => true`) that `start()` calls each time; when it returns `false`, `start()` does not check and the state stays `idle`. An RC build never checks at start, whatever it returns; `check()` is not affected. Provide it with `{ provide: HX_UPDATE_AUTO_CHECK, useValue: () => settings.get('autoUpdate') }`. `version` and `channel` of the service are read from `HX_APP_INFO` when used, so an info filled during app initialisation is seen.
 - `HX_UPDATE_BEFORE_INSTALL`: an async function `(update) => void | Promise<void>` the service awaits after the state is `installing` and before the install, for example to save the open document. When it throws, the state is `error` with step `install` and the update stays available for the retry (`installAndRestart()` again). Provide it with `{ provide: HX_UPDATE_BEFORE_INSTALL, useValue: async () => { await save(); } }`.
-- `provideHxAppInfo({ version, channel? })`: the channel is `stable` or `rc`, derived from a `-rc` version when not given. An RC build shows the badge (`<hx-status-app-version slot="end" />` shows the version and the badge) and `start()` does not check by itself.
+- `provideHxAppInfo({ version, channel? })`: the channel is `stable` or `rc`, derived from a `-rc` version when not given. An RC build shows the badge (`<hx-status-app-version slot="end" />` shows the version and the badge) and `start()` does not check by itself. Use it when the app knows the values before bootstrap; a Tauri app can have them read during app initialisation with [`provideTauriAppInfo()`](HELIX-TAURI.md#version-and-channel).
 - `HxStatusUpdate` (`<hx-status-update slot="end" />`): the state as a status item with the version, the notes and "Install and restart" in the popover. Labels are inputs; while installing it shows the percent ("Installing update 42%"). Not rendered on mobile or while idle or current, unless `alwaysVisible` (default `false`) is set: then it shows "Check for updates", a click runs `check({ manual: true })` and the result "Up to date" stays visible for a moment.
-- `providePlatform()` sets `data-platform` to `macos`, `windows`, `linux`, `ios`, `android` or `web`. `getHxPlatformKind()` maps it to the shell kind `desktop`, `mobile` or `web`.
+- `getHxPlatformKind()` maps `data-platform` (`macos`, `windows`, `linux`, `ios`, `android` or `web`, set by `providePlatform()` of [Helix Tauri](HELIX-TAURI.md)) to the shell kind `desktop`, `mobile` or `web`.

@@ -16,6 +16,7 @@ import {
   HxMessage,
   HxSelect,
   HxSelectButton,
+  HxShortcutRecorder,
   HxSwitch,
 } from '@gravionlabs/helix-ui';
 import type {
@@ -24,7 +25,10 @@ import type {
   HxSettingsForm,
   HxSettingsSection,
   HxSettingValueItem,
+  HxShortcutSettingItem,
 } from './settings-model';
+import { HxCommandRegistry } from '../commands/command-registry';
+import { HxShortcutRegistry } from '../shortcuts/shortcut-registry';
 
 /**
  * One section of a page of `hx-settings-view`, with its item rows and the state of its form. Internal to the
@@ -40,6 +44,7 @@ import type {
     HxMessage,
     HxSelect,
     HxSelectButton,
+    HxShortcutRecorder,
     HxSwitch,
     NgTemplateOutlet,
   ],
@@ -49,6 +54,8 @@ import type {
 })
 export class HxSettingsSectionView {
   private readonly errorHandler = inject(ErrorHandler);
+  private readonly commands = inject(HxCommandRegistry);
+  protected readonly shortcuts = inject(HxShortcutRegistry);
 
   readonly section = input.required<HxSettingsSection>();
   /** The id for the heading. */
@@ -91,6 +98,38 @@ export class HxSettingsSectionView {
   protected async run(item: HxActionSettingItem): Promise<void> {
     try {
       await item.run();
+    } catch (error) {
+      this.errorHandler.handleError(error);
+    }
+  }
+
+  /** Whether the command of a `shortcut` item is registered. */
+  protected known(item: HxShortcutSettingItem): boolean {
+    return this.commands.get(item.commandId) !== undefined;
+  }
+
+  /** The titles of the other commands on the binding of the command. */
+  protected conflictTitles(item: HxShortcutSettingItem): string {
+    return this.shortcuts
+      .conflictsOf(item.commandId)
+      .map((id) => this.commands.get(id)?.title ?? id)
+      .join(', ');
+  }
+
+  /** The recorder reports `null` when cleared; the registry stores `''` for no binding. */
+  protected record(item: HxShortcutSettingItem, binding: string | null): void {
+    // The echo of `[value]` after a registry change is not a recording.
+    if ((binding ?? '') === this.shortcuts.bindingOf(item.commandId)) return;
+    this.shortcut(() => this.shortcuts.assign(item.commandId, binding ?? ''));
+  }
+
+  protected resetShortcut(item: HxShortcutSettingItem): void {
+    this.shortcut(() => this.shortcuts.reset(item.commandId));
+  }
+
+  private shortcut(change: () => void): void {
+    try {
+      change();
     } catch (error) {
       this.errorHandler.handleError(error);
     }

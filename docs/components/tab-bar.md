@@ -33,16 +33,18 @@ Use `hx-tabs` for a page or card split into a few sections; use `hx-tab-bar` for
 
 ## Inputs and outputs
 
-| Input           | Type                 | Default             | Description                                                                  |
-| --------------- | -------------------- | ------------------- | ---------------------------------------------------------------------------- |
-| `tabs`          | `HxTabBarItem[]`     | -                   | Required. The tabs, in order.                                                |
-| `value`         | `string \| null`     | `null`              | `[(value)]`: the `id` of the active tab.                                     |
-| `ariaLabel`     | `string`             | -                   | Accessible name of the tab strip.                                            |
-| `groupId`       | `string`             | `''`                | Identifies the bar when a tab is dragged between bars.                       |
-| `menu`          | `HxTabBarMenuItem[]` | `[]`                | Entries of the context menu; none disables it.                               |
-| `allTabsButton` | `boolean`            | `false`             | While the tabs overflow, a button at the right end opens a menu of all tabs. |
-| `modifiedLabel` | `string`             | `'Unsaved changes'` | Accessible text of the dot of a tab with `modified`.                         |
-| `missingTitle`  | `string`             | `'File missing'`    | Tooltip of a tab with `missing`, also shown in the all-tabs menu.            |
+| Input           | Type                 | Default             | Description                                                                                                                                                                                                                                 |
+| --------------- | -------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tabs`          | `HxTabBarItem[]`     | -                   | Required. The tabs, in order.                                                                                                                                                                                                               |
+| `value`         | `string \| null`     | `null`              | `[(value)]`: the `id` of the active tab.                                                                                                                                                                                                    |
+| `ariaLabel`     | `string`             | -                   | Accessible name of the tab strip.                                                                                                                                                                                                           |
+| `groupId`       | `string`             | `''`                | Identifies the bar when a tab is dragged between bars.                                                                                                                                                                                      |
+| `menu`          | `HxTabBarMenuItem[]` | `[]`                | Entries of the context menu; none disables it.                                                                                                                                                                                              |
+| `allTabsButton` | `boolean`            | `false`             | While the tabs overflow, a button at the right end opens a menu of all tabs.                                                                                                                                                                |
+| `fitTabs`       | `boolean`            | `false`             | The tabs share the strip: each at most its width divided by the number of tabs, between the tokens `tabbar.tab.minWidth` (9rem) and `tabbar.tab.maxWidth`; labels get an ellipsis. The strip scrolls only when all tabs are at the minimum. |
+| `modifiedLabel` | `string`             | `'Unsaved changes'` | Accessible text of the dot of a tab with `modified`.                                                                                                                                                                                        |
+| `unreadLabel`   | `string`             | `'Unread'`          | Accessible text of the unread mark; ends the name of a tab with `unread`.                                                                                                                                                                   |
+| `missingTitle`  | `string`             | `'File missing'`    | Tooltip of a tab with `missing`, also shown in the all-tabs menu.                                                                                                                                                                           |
 
 | Output        | Payload                                       | Description                                                          |
 | ------------- | --------------------------------------------- | -------------------------------------------------------------------- |
@@ -55,9 +57,11 @@ Use `hx-tabs` for a page or card split into a few sections; use `hx-tab-bar` for
 
 The bar reports, the app changes `tabs`: remove the tab on `closed`, reorder on `moved`, take the tab over on `received` (and remove it from the other bar).
 
-`HxTabBarItem`: `id`, `label`, and optional `group` (shown in capitals before the label), `title` (tooltip, the label by default), `preview` (italic), `attention` (rings the tab) and `unread` (a dot), `modified` and `missing` (see below).
+`HxTabBarItem`: `id`, `label`, and optional `icon` (CSS classes of an icon font, drawn before the label), `note` (a quiet mark after the label; its text is the tooltip and part of the tab name), `group` (shown in capitals before the label), `title` (tooltip, the label by default), `preview` (italic), `attention` (rings the tab) and `unread` (a dot), `modified` and `missing` (see below).
 
 **Unsaved and missing files:** `modified` shows a dot in the slot of the close button (hovering or focusing the tab shows the button instead), so the tab width never changes when the dot appears or goes; the dot has the accessible text `modifiedLabel`. `missing` strikes the label through and sets the tooltip to `missingTitle`. Both marks are part of the tab name and show in the all-tabs menu (`●` and the `missingTitle` text).
+
+**All-tabs menu marks:** the entry of the active tab has `aria-current="true"` and a bolder label; the entry shows the `icon` of the tab; `attention` (`!`) comes first in the badge, then `●`, the `missingTitle` text and `○` for `unread`, and `unreadLabel` ends the accessible name of an unread tab.
 
 `HxTabBarMenuItem`: `action`, `label`, and optional `shortcut` (shown next to the label), `disabled` and `appliesTo(tabId)` (the entry is offered only for tabs where it returns `true`).
 
@@ -70,7 +74,8 @@ When the tabs are wider than the bar, the strip scrolls:
 - buttons at both ends scroll it, only while it overflows: the same scroller and tokens as `hx-tabs` with `scrollable`;
 - the vertical mouse wheel scrolls it sideways;
 - with `allTabsButton`, a button opens an `hx-menu` of every tab (label, with `!` for a tab that needs attention) and activates the chosen one;
-- the active tab is scrolled into view when it changes or the tabs change.
+- the active tab is scrolled into view when `value` changes, when it is rendered again after it was gone, and when it is chosen in the all-tabs menu; a new `tabs` array with the same active tab leaves the scroll position alone;
+- a tab added while another one stays active is scrolled into view at once, or, while the pointer is over the strip, when the pointer leaves it (tabs do not move under a click); a tab removed before that is not revealed, and the tabs of the first render are not "added".
 
 Drag and drop works while the strip is scrolled and between two bars.
 

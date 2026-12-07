@@ -5,7 +5,13 @@
 </p>
 
 <h3>HxActivityBar</h3>
-<div style="display: flex; height: 280px; border: 1px solid var(--h-content-border-color)">
+<div
+  style="
+    display: flex;
+    height: 280px;
+    border: 1px solid var(--h-content-border-color);
+  "
+>
   <hx-activity-bar
     [items]="items"
     [activeId]="activeId()"
@@ -15,7 +21,11 @@
   <div style="padding: 1rem">
     <p>
       Selected: {{ activeId() }}. Last: {{ last() }}. Sidebar
-      {{ expanded() ? 'open' : 'collapsed' }}.
+      @if (expanded()) {
+        open.
+      } @else {
+        collapsed.
+      }
     </p>
     <button type="button" (click)="expanded.set(!expanded())">Toggle sidebar</button>
   </div>
@@ -23,7 +33,12 @@
 
 <p>The right bar (<code>side="right"</code>) in the small size (<code>size="small"</code>):</p>
 <div
-  style="display: flex; justify-content: flex-end; height: 200px; border: 1px solid var(--h-content-border-color)"
+  style="
+    display: flex;
+    justify-content: flex-end;
+    height: 200px;
+    border: 1px solid var(--h-content-border-color);
+  "
 >
   <div style="flex: 1; padding: 1rem">Right panel views: {{ rightId() }}</div>
   <hx-activity-bar
@@ -43,6 +58,8 @@
     [(sidebarWidth)]="sidebarWidth"
     [(collapsed)]="collapsed"
     [(activeId)]="viewId"
+    [views]="views"
+    platform="desktop"
   >
     <hx-app-toolbar slot="toolbar">
       <button slot="start" type="button" (click)="shell.selectView(viewId() ?? 'files')">
@@ -53,17 +70,15 @@
     </hx-app-toolbar>
     <hx-activity-bar
       slot="activity"
-      [items]="items"
+      [items]="desktopViews"
       [activeId]="shell.activeId()"
       [expanded]="!shell.collapsed()"
       (selected)="shell.selectView($event)"
     />
     <nav slot="sidebar" style="padding: 8px">View: {{ shell.activeId() }}</nav>
-    <div style="padding: 1rem">
-      Content (the app's tab layout goes here). Sidebar
-      {{ collapsed() ? 'collapsed' : sidebarWidth() + ' px' }}. Drag the splitter or focus it and
-      use the arrow keys.
-    </div>
+    <hx-view-outlet [views]="views" [activeId]="shell.activeId()" platform="desktop">
+      <p style="padding: 1rem">No view selected.</p>
+    </hx-view-outlet>
     <aside slot="panel" style="width: 120px; padding: 8px">Panel</aside>
     <hx-activity-bar
       slot="activity-end"
@@ -78,28 +93,46 @@
   </hx-app-shell>
 </div>
 
+<p>
+  Sidebar {{ collapsed() ? 'collapsed' : sidebarWidth() + ' px' }}. Drag the splitter or focus it
+  and use the arrow keys.
+  <button type="button" id="show-desktop-only" (click)="shell.showView(desktopOnlyId)">
+    Show the desktop-only view
+  </button>
+</p>
+
 <h3>HxMobileShell and HxBottomBar</h3>
 <p>
   The phone shell at 375 px: top bar with the menu button, content, bottom bar (up to five items)
   and a drawer for the sidebar views.
 </p>
 <div
-  style="width: 375px; height: 560px; transform: translateZ(0); border: 1px solid var(--h-content-border-color)"
+  style="
+    width: 375px;
+    height: 560px;
+    transform: translateZ(0);
+    border: 1px solid var(--h-content-border-color);
+  "
 >
   <hx-mobile-shell
     #phone
-    [items]="mobileItems"
+    [views]="views"
+    platform="mobile"
     [(activeId)]="mobileView"
     [(drawerOpen)]="drawerOpen"
     heading="Helix"
   >
-    <nav slot="drawer" style="display: flex; flex-direction: column; padding: 8px">
-      <button type="button" (click)="phone.chooseView('files')">Files</button>
-      <button type="button" (click)="phone.chooseView('search')">Search</button>
-    </nav>
-    <p style="padding: 1rem">View: {{ mobileView() }}.</p>
+    <hx-view-outlet [views]="views" [activeId]="phone.activeId()" platform="mobile">
+      <p style="padding: 1rem">No view selected.</p>
+    </hx-view-outlet>
   </hx-mobile-shell>
 </div>
+<p>
+  <button type="button" id="show-desktop-only-mobile" (click)="phone.showView(desktopOnlyId)">
+    Show the desktop-only view
+  </button>
+  (does nothing here: the view does not exist on mobile)
+</p>
 
 <h3>HxStatusBar</h3>
 <div style="border: 1px solid var(--h-content-border-color)">
@@ -138,11 +171,12 @@
         <hx-status-item>2 queued</hx-status-item>
       </ng-container>
     }
-    <hx-status-zoom slot="end" [(value)]="zoom" />
+    <hx-status-zoom slot="end" bound />
     <hx-status-version slot="end" version="1.4.0" channel="RC" />
   </hx-status-bar>
 </div>
 <p>
-  Zoom {{ zoom() }}%.
+  Zoom {{ zoom.value() }}%, bound to <code>HxZoom</code>; <kbd>Mod</kbd>+<kbd>=</kbd>,
+  <kbd>Mod</kbd>+<kbd>-</kbd> and <kbd>Mod</kbd>+<kbd>0</kbd> work too.
   <button type="button" (click)="synced.set(!synced())">Toggle sync state</button>
 </p>

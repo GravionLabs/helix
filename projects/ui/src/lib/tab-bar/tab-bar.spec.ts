@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { HxTabBar, type HxTabBarItem, type HxTabBarMenuItem } from './tab-bar';
+import { HxTabBar, type HxTabBarItem, type HxTabBarMenuItem, tabShare } from './tab-bar';
 
 @Component({
   imports: [HxTabBar],
@@ -11,6 +11,7 @@ import { HxTabBar, type HxTabBarItem, type HxTabBarMenuItem } from './tab-bar';
       ariaLabel="Editors"
       allTabsButton
       [modifiedLabel]="dotLabel()"
+      [unreadLabel]="unreadText()"
       [missingTitle]="missingText()"
       [tabs]="left()"
       [(value)]="active"
@@ -31,11 +32,13 @@ import { HxTabBar, type HxTabBarItem, type HxTabBarMenuItem } from './tab-bar';
       (received)="log.push('b-received:' + $event.from + ':' + $event.id + '@' + $event.index)"
     />
     <hx-tab-bar id="plain" [tabs]="left()" />
+    <hx-tab-bar id="fit" fitTabs [tabs]="fit()" />
   `,
 })
 class Host {
   log: string[] = [];
   dotLabel = signal('Unsaved changes');
+  unreadText = signal('Unread');
   missingText = signal('File missing');
   active = signal<string | null>('b');
   left = signal<HxTabBarItem[]>([
@@ -46,6 +49,7 @@ class Host {
     { id: 'e', label: 'epsilon', unread: true },
   ]);
   right = signal<HxTabBarItem[]>([{ id: 'x', label: 'xi' }]);
+  fit = signal<HxTabBarItem[]>(['a', 'b', 'c', 'd'].map((id) => ({ id, label: `tab ${id}` })));
   menu: HxTabBarMenuItem[] = [
     { action: 'close', label: 'Close', shortcut: 'Ctrl+W' },
     { action: 'only-c', label: 'Only gamma', appliesTo: (id) => id === 'c' },
@@ -164,8 +168,46 @@ describe('HxTabBar', () => {
         'ws / beta',
         'gamma',
         'delta, needs attention',
-        'epsilon',
+        'epsilon, Unread',
       ]);
+    });
+
+    it('draws an icon before the label and a note after it, both part of the tab', async () => {
+      host.left.set([
+        { id: 'a', label: 'one', icon: 'pi pi-file' },
+        { id: 'b', label: 'two', note: 'Controlled elsewhere', unread: true },
+      ]);
+      await settle();
+      const [one, two] = tabs();
+      const icon = one.querySelector('.hx-tab-bar-icon');
+      expect(icon?.classList.contains('pi-file')).toBe(true);
+      expect(icon?.getAttribute('aria-hidden')).toBe('true');
+      expect(icon?.nextElementSibling?.classList.contains('hx-tab-bar-label')).toBe(true);
+      expect(two.querySelector('.hx-tab-bar-icon')).toBeNull();
+      const note = two.querySelector('.hx-tab-bar-note');
+      expect(note?.getAttribute('role')).toBe('img');
+      expect(note?.getAttribute('aria-label')).toBe('Controlled elsewhere');
+      expect(note?.getAttribute('title')).toBe('Controlled elsewhere');
+      expect(two.getAttribute('aria-label')).toBe('two, Controlled elsewhere, Unread');
+    });
+
+    it('reserves the space of the unread dot on a tab with a note', async () => {
+      host.left.set([{ id: 'b', label: 'two', note: 'Controlled elsewhere' }]);
+      await settle();
+      const slotOf = () => tabs()[0].querySelector('.hx-tab-bar-unread-slot');
+      const before = slotOf();
+      expect(before).not.toBeNull();
+      expect(before?.querySelector('.hx-tab-bar-unread')).toBeNull();
+      host.left.set([{ id: 'b', label: 'two', note: 'Controlled elsewhere', unread: true }]);
+      await settle();
+      expect(slotOf()).toBe(before);
+      expect(slotOf()?.querySelector('.hx-tab-bar-unread')).not.toBeNull();
+    });
+
+    it('names an unread tab with the text of unreadLabel', async () => {
+      host.unreadText.set('Ungelesen');
+      await settle();
+      expect(tabs()[4].getAttribute('aria-label')).toBe('epsilon, Ungelesen');
     });
 
     it('names the close button with the group so equal labels differ', async () => {
@@ -226,7 +268,7 @@ describe('HxTabBar', () => {
       const other = tabs()[2];
       expect(other.classList.contains('hx-tab-bar-tab-attention')).toBe(true);
       expect(other.querySelector('.hx-tab-bar-unread')).not.toBeNull();
-      expect(other.getAttribute('aria-label')).toBe('gamma, needs attention');
+      expect(other.getAttribute('aria-label')).toBe('gamma, needs attention, Unread');
       (other.querySelector('.hx-tab-bar-close') as HTMLElement).click();
       expect(host.log).toContain('closed:c');
     });
@@ -522,6 +564,52 @@ describe('HxTabBar', () => {
     });
   });
 
+  describe('fitTabs', () => {
+    const list = (id: string) => bar(id).querySelector('.hx-tab-bar-tabs') as HTMLElement;
+    const items = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({ id: `t${i}`, label: `t${i}` }));
+
+    it('divides the strip between the tabs, rounded down', () => {
+      expect(tabShare(800, 4)).toBe(200);
+      expect(tabShare(800, 2)).toBe(400);
+      expect(tabShare(800, 10)).toBe(80);
+      expect(tabShare(100, 3)).toBe(33);
+      expect(tabShare(800, 0)).toBe(0);
+      expect(tabShare(0, 4)).toBe(0);
+    });
+
+    it('sets the share of the strip on the tab list', async () => {
+      await overflow(100, 'fit');
+      expect(list('fit').style.getPropertyValue('--hx-tab-fit-width')).toBe('75px');
+      expect(list('fit').classList).toContain('hx-tab-bar-fit');
+    });
+
+    it('recomputes when the strip is resized or a tab is added or removed', async () => {
+      const el = scroller('fit');
+      Object.defineProperty(el, 'scrollWidth', { configurable: true, value: 100 });
+      Object.defineProperty(el, 'clientWidth', { configurable: true, value: 800 });
+      el.dispatchEvent(new Event('scroll'));
+      await settle();
+      expect(list('fit').style.getPropertyValue('--hx-tab-fit-width')).toBe('200px');
+      host.fit.set(items(2));
+      await settle();
+      el.dispatchEvent(new Event('scroll'));
+      await settle();
+      expect(list('fit').style.getPropertyValue('--hx-tab-fit-width')).toBe('400px');
+      host.fit.set(items(10));
+      await settle();
+      el.dispatchEvent(new Event('scroll'));
+      await settle();
+      expect(list('fit').style.getPropertyValue('--hx-tab-fit-width')).toBe('80px');
+    });
+
+    it('leaves a bar without fitTabs as it is', async () => {
+      await overflow(100, 'plain');
+      expect(list('plain').getAttribute('style')).toBeNull();
+      expect(list('plain').classList).not.toContain('hx-tab-bar-fit');
+    });
+  });
+
   describe('overflow', () => {
     it('shows the scroll buttons and the all tabs button only while the strip overflows', async () => {
       expect(navButtons()).toEqual([]);
@@ -578,7 +666,7 @@ describe('HxTabBar', () => {
         'ws / beta',
         'gamma',
         'delta!',
-        'epsilon',
+        'epsilon○',
       ]);
       expect(menuItems()[3].getAttribute('aria-label')).toBe('delta, needs attention');
       menuItems()[4].click();
@@ -598,6 +686,25 @@ describe('HxTabBar', () => {
       expect(menuItems().map((i) => i.textContent?.trim())).toEqual(['alpha●', 'betaFile missing']);
       expect(menuItems()[0].getAttribute('aria-label')).toBe('alpha, unsaved changes');
       expect(menuItems()[1].getAttribute('aria-label')).toBe('beta, file missing');
+    });
+
+    it('marks the active tab, the unread mark and the icon in the all-tabs menu', async () => {
+      host.left.set([
+        { id: 'a', label: 'alpha', icon: 'pi pi-file', unread: true },
+        { id: 'b', label: 'beta', attention: true, unread: true },
+        { id: 'c', label: 'gamma' },
+      ]);
+      host.active.set('c');
+      await overflow(1200);
+      (allButton() as HTMLElement).click();
+      await settle();
+      const items = menuItems();
+      expect(items.map((i) => i.getAttribute('aria-current'))).toEqual([null, null, 'true']);
+      expect(items[0].textContent).toContain('○');
+      expect(items[0].getAttribute('aria-label')).toBe('alpha, Unread');
+      expect(items[1].querySelector('.hx-menu-badge')?.textContent?.trim()).toBe('! ○');
+      expect(items[0].querySelector('.hx-menu-icon')?.classList).toContain('pi-file');
+      expect(items[2].querySelector('.hx-menu-icon')).toBeNull();
     });
 
     it('scrolls the active tab into view when it changes', async () => {
@@ -620,6 +727,90 @@ describe('HxTabBar', () => {
       host.active.set('c');
       await settle();
       expect(scroller().scrollLeft).toBe(0);
+    });
+
+    describe('scrolling by itself', () => {
+      const withView = async () => {
+        await overflow(1200);
+        scroller().getBoundingClientRect = () => ({ left: 0, right: 300 }) as DOMRect;
+      };
+
+      it('leaves the scroll position alone when only the tabs array changes', async () => {
+        await withView();
+        scroller().scrollLeft = 250;
+        host.left.set(host.left().map((tab) => ({ ...tab, label: `${tab.label}!` })));
+        await settle();
+        expect(scroller().scrollLeft).toBe(250);
+      });
+
+      /** Places every tab whose text contains `text` at `left`..`right` for the duration of `run`. */
+      const placing = async (
+        text: string,
+        left: number,
+        right: number,
+        run: () => Promise<void>,
+      ) => {
+        const proto = HTMLElement.prototype.getBoundingClientRect;
+        HTMLElement.prototype.getBoundingClientRect = function () {
+          return this.classList.contains('hx-tab-bar-tab') && this.textContent?.includes(text)
+            ? ({ left, right } as DOMRect)
+            : proto.call(this);
+        };
+        try {
+          await run();
+        } finally {
+          HTMLElement.prototype.getBoundingClientRect = proto;
+        }
+      };
+
+      it('reveals the active tab again after it was removed and added again', async () => {
+        await withView();
+        const all = host.left();
+        host.left.set(all.filter((tab) => tab.id !== 'b'));
+        await settle();
+        await placing('beta', 520, 620, async () => {
+          host.left.set(all);
+          await settle();
+        });
+        expect(scroller().scrollLeft).toBe(320);
+      });
+
+      const added = { id: 'f', label: 'zeta' };
+
+      it('reveals a background tab at once when the pointer is outside the strip', async () => {
+        await withView();
+        await placing('zeta', 700, 800, async () => {
+          host.left.set([...host.left(), added]);
+          await settle();
+        });
+        expect(scroller().scrollLeft).toBe(500);
+      });
+
+      it('waits for pointerleave while the pointer is over the strip', async () => {
+        await withView();
+        const strip = bar('a').querySelector('.hx-tab-bar-strip') as HTMLElement;
+        strip.dispatchEvent(new Event('pointerenter'));
+        host.left.set([...host.left(), added]);
+        await settle();
+        const el = tabs()[5];
+        place(el, 700, 800);
+        expect(scroller().scrollLeft).toBe(0);
+        strip.dispatchEvent(new Event('pointerleave'));
+        expect(scroller().scrollLeft).toBe(500);
+      });
+
+      it('does not reveal a tab that was added and removed before the pointer left', async () => {
+        await withView();
+        const strip = bar('a').querySelector('.hx-tab-bar-strip') as HTMLElement;
+        strip.dispatchEvent(new Event('pointerenter'));
+        host.left.set([...host.left(), added]);
+        await settle();
+        place(tabs()[5], 700, 800);
+        host.left.set(host.left().filter((t) => t.id !== 'f'));
+        await settle();
+        strip.dispatchEvent(new Event('pointerleave'));
+        expect(scroller().scrollLeft).toBe(0);
+      });
     });
   });
 });

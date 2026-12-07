@@ -1,0 +1,50 @@
+<app-source-tabs library="helix-app" directory="app/commands" componentName="commands-demo">
+  <h2>Commands and palette</h2>
+  <p>
+    The commands of this page are registered with <code>HxCommandRegistry</code> and listed by
+    <code>hx-command-palette</code>. <strong>Publish</strong> is only available while the switch is
+    on. Type <code>#</code> in the palette to list the headings of the demo mode.
+  </p>
+
+  <p>
+    <button hx-button type="button" (click)="palette.open()">Open the palette</button>
+    <label>
+      <input
+        type="checkbox"
+        hx-switch
+        [checked]="canPublish()"
+        (change)="setPublish($event)"
+        aria-label="Publish is available"
+      />
+      Publish is available
+    </label>
+  </p>
+
+  <p class="buttons">
+    @for (b of buttons; track b.id) {
+      <button
+        hx-button
+        type="button"
+        [id]="b.id"
+        [hx-tooltip]="b.title"
+        [hxTooltipShortcut]="shortcuts.keysOf(b.id)"
+        [attr.aria-keyshortcuts]="shortcuts.ariaOf(b.id) || null"
+        (click)="run(b.id)"
+      >
+        {{ b.title }}
+      </button>
+    }
+  </p>
+
+  <p>
+    Last command run: <code class="last-run">{{ lastRun() }}</code>
+  </p>
+  <p>
+    Last heading: <code class="last-heading">{{ lastHeading() }}</code>
+  </p>
+  <p>
+    Recently used: <code class="recent">{{ palette.recent().join(', ') || 'none' }}</code>
+  </p>
+
+  <hx-command-palette />
+</app-source-tabs>

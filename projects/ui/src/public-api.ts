@@ -166,6 +166,12 @@ export {
 export { HxSplitter, type HxSplitterOrientation } from './lib/splitter/splitter';
 export { hxFuzzyMatch, hxFuzzyRank, type HxFuzzyMatch, type HxTextRange } from './lib/fuzzy/fuzzy';
 export { HxKbd, type HxKbdSeparator, type HxKbdSize } from './lib/kbd/kbd';
+export { HxQuickPick, type HxQuickPickItem } from './lib/quick-pick/quick-pick';
+export { hxBindingFromEvent, hxCanonicalBinding, hxIsBindingAllowed } from './lib/kbd/binding';
+export {
+  HxShortcutRecorder,
+  type HxShortcutRecorderSize,
+} from './lib/shortcut-recorder/shortcut-recorder';
 export { type HxShortcut, hxShortcut } from './lib/kbd/shortcut';
 export {
   HxList,

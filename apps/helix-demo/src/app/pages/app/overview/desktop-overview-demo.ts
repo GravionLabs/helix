@@ -18,6 +18,7 @@ import {
   type HxActivityBarItem,
   HxAppShell,
   HxAppToolbar,
+  HxLayoutStateBinding,
   HxStatusBar,
   HxStatusItem,
   HxStatusVersion,
@@ -158,6 +159,7 @@ const FILES = [
     HxActivityBar,
     HxAppShell,
     HxAppToolbar,
+    HxLayoutStateBinding,
     HxSettingsView,
     HxStatusBar,
     HxStatusItem,
@@ -173,13 +175,10 @@ const FILES = [
 export class DesktopOverviewDemo {
   protected readonly version = HELIX_DESKTOP_VERSION;
   protected readonly files = FILES;
+  protected readonly viewIds = ['spaces', 'explorer', 'notifications'];
   protected readonly minWindowWidth = HX_WINDOW_MIN_WIDTH;
   protected readonly minWindowHeight = HX_WINDOW_MIN_HEIGHT;
 
-  protected readonly view = signal<string | null>('spaces');
-  protected readonly collapsed = signal(false);
-  protected readonly sidebarWidth = signal(300);
-  protected readonly outputOpen = signal(false);
   /** The state of the settings view, kept while its tab is closed. */
   protected readonly settingsPage = signal('appearance-demo');
   protected readonly settingsCollapsed = signal<readonly string[]>([]);

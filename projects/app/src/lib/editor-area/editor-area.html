@@ -1,0 +1,75 @@
+<ng-template #nodeTpl let-node>
+  @if (node.kind === 'group') {
+    @if (group(node.id); as g) {
+      <div
+        class="hx-editor-group"
+        [class.hx-editor-group-focused]="focused(g.id)"
+        (pointerdown)="model.focusGroup(g.id)"
+        (focusin)="model.focusGroup(g.id)"
+      >
+        <hx-tab-bar
+          [tabs]="items(g)"
+          [value]="g.activeId"
+          [groupId]="barId(g.id)"
+          [menu]="menuOf(g.id)"
+          [ariaLabel]="ariaLabel()"
+          (valueChange)="choose($event ?? '')"
+          (closed)="model.close($event)"
+          (pinned)="model.pin($event)"
+          (moved)="move(g.id, $event)"
+          (received)="receive(g.id, $event)"
+          (menuAction)="onMenuAction($event)"
+        />
+        <div class="hx-editor-group-content">
+          @if (g.activeId === null) {
+            @if (empty(); as tpl) {
+              <ng-container
+                [ngTemplateOutlet]="tpl.template"
+                [ngTemplateOutletContext]="{ $implicit: g.id, group: g.id }"
+              />
+            }
+          } @else if (content(); as tpl) {
+            @for (open of [{ id: g.activeId }]; track open.id) {
+              <ng-container
+                [ngTemplateOutlet]="tpl.template"
+                [ngTemplateOutletContext]="{ $implicit: open.id, group: g.id }"
+              />
+            }
+          }
+        </div>
+      </div>
+    }
+  } @else {
+    <div
+      [class]="'hx-editor-split-' + node.dir"
+      [hxEditorSplitExtent]="node.dir"
+      [count]="node.children.length"
+      (measured)="setExtent(node.id, $event)"
+    >
+      @for (child of node.children; track child.id; let i = $index) {
+        @if (i > 0) {
+          <hx-splitter
+            [orientation]="node.dir === 'row' ? 'vertical' : 'horizontal'"
+            [value]="px(node, i - 1)"
+            [min]="minPx(node, i - 1)"
+            [max]="maxPx(node, i - 1)"
+            [step]="stepPx(node)"
+            [disabled]="!measured(node)"
+            label="Resize editor groups"
+            (valueChange)="resize(node, i - 1, $event)"
+          />
+        }
+        <div class="hx-editor-pane" [style.flex-grow]="node.sizes[i]">
+          <ng-container
+            [ngTemplateOutlet]="nodeTpl"
+            [ngTemplateOutletContext]="{ $implicit: child }"
+          />
+        </div>
+      }
+    </div>
+  }
+</ng-template>
+<ng-container
+  [ngTemplateOutlet]="nodeTpl"
+  [ngTemplateOutletContext]="{ $implicit: model.layout() }"
+/>

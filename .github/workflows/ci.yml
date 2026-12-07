@@ -85,7 +85,7 @@ jobs:
       # id-token: write permission) — no NPM_TOKEN secret needed, and no auth
       # token is configured below on purpose. This requires a one-time setup
       # on npmjs.com per package — for each of @gravionlabs/helix-ui,
-      # helix-shell, helix-zod, helix-ag-grid, helix-app, helix-code, helix-lint: Settings → Trusted Publisher →
+      # helix-shell, helix-zod, helix-ag-grid, helix-app, helix-tauri, helix-code, helix-lint: Settings → Trusted Publisher →
       # GitHub Actions → owner GravionLabs, repo helix, workflow ci.yml. Until
       # that's configured for a given package, its publish step below 404s /
       # 401s with no trusted publisher found — configuring it is a manual,
@@ -99,13 +99,13 @@ jobs:
       - name: Set package versions
         run: |
           set -euo pipefail
-          for dir in ui shell zod ag-grid app code lint; do
+          for dir in ui shell zod ag-grid app tauri code lint; do
             npm --prefix "./$dir" version "${{ needs.determine-version.outputs.npm-version }}" --no-git-tag-version --allow-same-version
           done
 
       # Skips a package whose version is already on npm, so a re-run after a partial publish completes (#1107).
       - name: Publish packages
-        run: node scripts/publish-packages.mjs "${{ needs.determine-version.outputs.npm-version }}" ui shell zod ag-grid app code lint
+        run: node scripts/publish-packages.mjs "${{ needs.determine-version.outputs.npm-version }}" ui shell zod ag-grid app tauri code lint
 
   release:
     name: Release
@@ -119,6 +119,10 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+
       - name: Create GitHub Release
         uses: GravionLabs/ci/versioning/gh-release@v1
         with:
@@ -126,5 +130,9 @@ jobs:
           tag-prefix: v
           changelog-file: CHANGELOG.md
           cliff-config: cliff.toml
+          # Writes the release version into Cargo.toml and Cargo.lock; the action commits them with the changelog and tags that commit.
+          version-command: node scripts/set-crate-version.mjs
           # Merging the release PR deletes release/next (delete_branch_on_merge); recreated here at the released commit.
           recreate-branch: release/next
+          # The push to the protected main needs a bypass the GITHUB_TOKEN lacks (ruleset main: only the admin role bypasses).
+          token: ${{ secrets.GH_PAT }}

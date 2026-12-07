@@ -31,6 +31,21 @@
     </div>
 
     <div class="card">
+      <h2 class="demo-title mb-2!">Tabs that share the strip</h2>
+      <p class="mb-3 text-muted-color">
+        With <code>fitTabs</code> the tabs share the width of the strip, between the minimum and the
+        maximum width; the strip scrolls only when all tabs are at the minimum.
+      </p>
+      <hx-tab-bar
+        ariaLabel="Fitted files"
+        fitTabs
+        [tabs]="pinnedFiles()"
+        [(value)]="activePinned"
+        (closed)="close('right', $event)"
+      />
+    </div>
+
+    <div class="card">
       <h2 class="demo-title mb-2!">A second bar</h2>
       <hx-tab-bar
         ariaLabel="Pinned files"

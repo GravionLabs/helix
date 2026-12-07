@@ -1,4 +1,10 @@
-import { Component, signal } from '@angular/core';
+import { ApplicationInitStatus, Component, signal } from '@angular/core';
+import {
+  HX_ZOOM_BACKEND,
+  HxZoom,
+  hxMemoryStorageBackend,
+  provideHxZoom,
+} from '@gravionlabs/helix-app';
 import { TestBed } from '@angular/core/testing';
 import { HxStatusBar } from './status-bar';
 import { HxStatusItem, HxStatusPopover } from './status-item';
@@ -10,10 +16,34 @@ import { HxStatusZoom } from './status-zoom';
   template: `
     <button id="outside" type="button">outside</button>
     <hx-status-bar>
-      <hx-status-item slot="start" id="text" tone="warn" title="Tip" ariaLabel="Warnings" (pressed)="presses = presses + 100">2 warnings</hx-status-item>
-      <hx-status-item slot="start" id="sync" [announce]="true">Synced</hx-status-item>
-      <hx-status-item slot="start" id="btn" kind="button" [disabled]="disabled()" (pressed)="presses = presses + 1">Go</hx-status-item>
-      <hx-status-item slot="start" id="upd" kind="button" tone="accent" [(popoverOpen)]="open" (pressed)="updatePresses = updatePresses + 1">
+      <hx-status-item
+        slot="start"
+        id="text"
+        tone="warn"
+        title="Tip"
+        ariaLabel="Warnings"
+        (pressed)="presses = presses + 100"
+        >2 warnings</hx-status-item
+      >
+      <hx-status-item slot="start" id="sync" [announce]="true"
+        >Synced</hx-status-item
+      >
+      <hx-status-item
+        slot="start"
+        id="btn"
+        kind="button"
+        [disabled]="disabled()"
+        (pressed)="presses = presses + 1"
+        >Go</hx-status-item
+      >
+      <hx-status-item
+        slot="start"
+        id="upd"
+        kind="button"
+        tone="accent"
+        [(popoverOpen)]="open"
+        (pressed)="updatePresses = updatePresses + 1"
+      >
         Update
         <div hxStatusPopover id="details">Details</div>
       </hx-status-item>
@@ -225,7 +255,11 @@ describe('status bar', () => {
   it('projects the label of an item that is created later inside a block', () => {
     @Component({
       imports: [HxStatusItem],
-      template: `@if (on()) {<hx-status-item kind="button"><span id="late">Late</span></hx-status-item>}`,
+      template: `@if (on()) {
+        <hx-status-item kind="button"
+          ><span id="late">Late</span></hx-status-item
+        >
+      }`,
     })
     class Late {
       readonly on = signal(false);
@@ -267,5 +301,45 @@ describe('status bar', () => {
     fixture.componentInstance.on.set(false);
     fixture.detectChanges();
     expect(root.querySelector('.hx-status-end #a')).toBeNull();
+  });
+
+  describe('hx-status-zoom bound', () => {
+    @Component({
+      imports: [HxStatusZoom],
+      template: '<hx-status-zoom bound />',
+    })
+    class BoundHost {}
+
+    const bound = () => {
+      TestBed.configureTestingModule({
+        providers: [
+          { provide: HX_ZOOM_BACKEND, useValue: { apply: () => undefined } },
+          provideHxZoom({ storage: hxMemoryStorageBackend() }),
+        ],
+      });
+      const zoom = TestBed.inject(HxZoom);
+      const fixture = TestBed.createComponent(BoundHost);
+      fixture.detectChanges();
+      const root = fixture.nativeElement as HTMLElement;
+      return { zoom, fixture, root };
+    };
+
+    it('shows the service value and its buttons call the service', async () => {
+      const { zoom, fixture, root } = bound();
+      await TestBed.inject(ApplicationInitStatus).donePromise;
+      zoom.zoomIn();
+      fixture.detectChanges();
+      expect(root.querySelector('.hx-status-zoom-level')?.textContent?.trim()).toBe('110%');
+      root.querySelector<HTMLButtonElement>('.hx-status-zoom-in')?.click();
+      expect(zoom.value()).toBe(120);
+    });
+
+    it('disables minus at min of the service', async () => {
+      const { zoom, fixture, root } = bound();
+      await TestBed.inject(ApplicationInitStatus).donePromise;
+      zoom.set(zoom.min);
+      fixture.detectChanges();
+      expect(root.querySelector<HTMLButtonElement>('.hx-status-zoom-out')?.disabled).toBe(true);
+    });
   });
 });

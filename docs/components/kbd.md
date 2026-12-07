@@ -53,6 +53,28 @@ protected onKeydown(event: KeyboardEvent): void {
 - `matches` is exact: an extra or a missing modifier is no match. An event of an IME composition never matches.
 - Where Option, or Shift on a digit, types another character, the physical key of the letter or digit counts.
 
+### Binding from a key event
+
+Three pure functions for a shortcut editor or a command registry. The platform is that of `isApplePlatform()`, so
+`data-platform` decides, not `navigator.platform`.
+
+- `hxBindingFromEvent(event)` is the `hxShortcut` spec of a key event, for example `Mod+Shift+K`, or `null` while only
+  modifiers are held or during an IME composition. Command on Apple and Control elsewhere is `Mod`; Control on Apple
+  is `Ctrl`, the Meta key elsewhere is `Meta`. The order is `Mod`, `Ctrl`, `Alt`, `Shift`, `Meta`. A letter or digit
+  comes from the physical key when Alt or Shift changed `event.key`. `hxShortcut(binding).matches(event)` is true
+  for every binding returned.
+- `hxCanonicalBinding(spec)` is one spelling of a binding, to compare two: `shift+mod+k` and `Mod+Shift+K` are equal;
+  `Ctrl+K` and `Mod+K` are equal only where Control is the main modifier. An empty spec gives `''`.
+- `hxIsBindingAllowed(spec)` is true for a binding with Ctrl, Alt or Meta/Command (`Mod` counts) or a function key,
+  false for `K` and `Shift+K`: a shortcut that does not eat typed text.
+
+```ts
+const binding = hxBindingFromEvent(event);
+if (binding && hxIsBindingAllowed(binding)) this.save(hxCanonicalBinding(binding));
+```
+
+`+` has no spelling in a spec, so `hxBindingFromEvent` returns `null` for the `+` key.
+
 ## In a tooltip
 
 `hxTooltipShortcut` on `[hx-tooltip]` takes the keys as an array and shows them after the text, in small caps.

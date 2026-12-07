@@ -9,19 +9,26 @@ import {
   type TemplateRef,
 } from '@angular/core';
 import { HxButton } from '@gravionlabs/helix-ui';
-import { HxSettingsRegistry, HxSettingsView, type HxSettingsSection } from '@gravionlabs/helix-app';
+import {
+  HxCommandRegistry,
+  HxSettingsRegistry,
+  HxSettingsView,
+  hxShortcutSettingsSections,
+  type HxSettingsSection,
+} from '@gravionlabs/helix-app';
 import { SourceTabsComponent } from '../../../shared/source-tabs/source-tabs';
 
 /** The id of the app group, and of the pages of it. */
 const WORKSPACE = 'workspace';
 const PROJECTS = 'projects';
 const EDITOR = 'editor';
+const SHORTCUTS = 'keyboard-shortcuts';
 /** A page id that was renamed to `PROJECTS`; an old deep link to it still opens that page. No other demo uses it. */
 const RETIRED_PAGE = 'projects-legacy';
 
 /**
  * The settings view of `@gravionlabs/helix-app` with sample pages: an app group "Workspace" with the pages
- * "Projects" (every item kind) and "Editor" (a form section), a custom item, a retired page id and a deep link.
+ * "Projects" (every item kind) and "Editor" (a form section) and "Keyboard shortcuts" (built with `hxShortcutSettingsSections`), a custom item, a retired page id and a deep link.
  * The route provides `provideHxSettings()`, so the shared page "Appearance" is there as well.
  */
 @Component({
@@ -56,6 +63,30 @@ export class SettingsDemo {
 
   constructor() {
     const registry = inject(HxSettingsRegistry);
+    const commands = inject(HxCommandRegistry);
+    const demoCommands = [
+      commands.register({
+        id: 'demo.open',
+        title: 'Open file',
+        group: 'File',
+        shortcut: 'Mod+O',
+        run: () => {},
+      }),
+      commands.register({
+        id: 'demo.save',
+        title: 'Save file',
+        group: 'File',
+        shortcut: 'Mod+S',
+        run: () => {},
+      }),
+      commands.register({
+        id: 'demo.palette',
+        title: 'Show the command palette',
+        group: 'View',
+        shortcut: 'Mod+Shift+P',
+        run: () => {},
+      }),
+    ];
     const undo = [
       registry.registerGroup({ id: WORKSPACE, title: 'Workspace', order: 10 }),
       registry.registerPage({
@@ -72,10 +103,17 @@ export class SettingsDemo {
         order: 20,
         sections: () => [this.editorSection()],
       }),
+      registry.registerPage({
+        id: SHORTCUTS,
+        group: WORKSPACE,
+        title: 'Keyboard shortcuts',
+        order: 30,
+        sections: () => hxShortcutSettingsSections(commands.commands()),
+      }),
     ];
     // Retired ids are kept by the registry; the id of the old page now opens "Projects".
     registry.retire(RETIRED_PAGE, PROJECTS);
-    inject(DestroyRef).onDestroy(() => undo.forEach((remove) => remove()));
+    inject(DestroyRef).onDestroy(() => [...undo, ...demoCommands].forEach((remove) => remove()));
   }
 
   /** The deep link: opens "Editor" from outside the view. */

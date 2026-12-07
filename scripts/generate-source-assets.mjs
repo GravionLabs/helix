@@ -21,6 +21,7 @@ const PAGE_GROUPS = [
   { dir: `${PAGES}/charts`, prefix: 'charts/' },
   { dir: `${PAGES}/app`, prefix: 'app/' },
   { dir: `${PAGES}/code`, prefix: 'code/' },
+  { dir: `${PAGES}/tauri`, prefix: 'tauri/' },
 ];
 const OUT_DIR = 'apps/helix-demo/public/source';
 

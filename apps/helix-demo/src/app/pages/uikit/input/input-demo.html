@@ -3,7 +3,7 @@
   library="helix-ui"
   directory="input"
   componentName="input-demo"
-  [docs]="['auto-complete', 'date-picker', 'date-range-quick-select', 'date-time-picker', 'date-time-range-picker', 'float-label', 'form-controls', 'icon-field', 'input-group', 'input-number', 'listbox', 'multi-select', 'password', 'rating', 'select', 'select-button', 'slider', 'time-picker', 'toggle-button']"
+  [docs]="['auto-complete', 'date-picker', 'date-range-quick-select', 'date-time-picker', 'date-time-range-picker', 'float-label', 'form-controls', 'icon-field', 'input-group', 'input-number', 'listbox', 'multi-select', 'password', 'rating', 'select', 'select-button', 'shortcut-recorder', 'slider', 'time-picker', 'toggle-button']"
 >
   <div class="flex flex-col gap-layout">
     <div class="flex flex-col md:flex-row gap-layout">
@@ -151,6 +151,10 @@
 
           <h2 class="demo-title">Rating</h2>
           <hx-rating ariaLabel="Rating" [(value)]="rating" />
+
+          <h2 class="demo-title">Shortcut recorder</h2>
+          <hx-shortcut-recorder ariaLabel="Command palette" [(value)]="shortcut" />
+          <span>Value: {{ shortcut() ?? 'null' }}</span>
         </div>
       </div>
       <div class="md:w-1/2 flex flex-col">

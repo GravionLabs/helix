@@ -1,0 +1,42 @@
+# Rust crate checks: cargo fmt, clippy and test, through the composite action of GravionLabs/ci.
+# Path-filtered: other changes do not start it. Not a required check (a path-filtered check that does not start blocks).
+name: Rust
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'projects/tauri/crate/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust-toolchain.toml'
+      - '.github/workflows/rust.yml'
+  pull_request:
+    branches: [main, 'release/**']
+    paths:
+      - 'projects/tauri/crate/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust-toolchain.toml'
+      - '.github/workflows/rust.yml'
+
+jobs:
+  rust:
+    name: Rust
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Cargo fmt, clippy and test
+        uses: GravionLabs/ci/rust/ci@v1
+        with:
+          tauri-linux-deps: 'true'
+          locked: 'true'
+          working-directory: '.'

@@ -20,6 +20,7 @@ export const DEMO_ROUTES: Readonly<Record<string, readonly string[]>> = {
     'rating',
     'select',
     'select-button',
+    'shortcut-recorder',
     'slider',
     'time-picker',
     'toggle-button',
@@ -40,7 +41,7 @@ export const DEMO_ROUTES: Readonly<Record<string, readonly string[]>> = {
     'tabs',
     'toolbar',
   ],
-  'uikit/overlay': ['confirm', 'dialog', 'drawer', 'kbd', 'popover', 'tooltip'],
+  'uikit/overlay': ['confirm', 'dialog', 'drawer', 'kbd', 'popover', 'quick-pick', 'tooltip'],
   'uikit/menu': ['breadcrumb', 'menu', 'menubar', 'paginator', 'stepper'],
   'uikit/tab-bar': ['tab-bar'],
   'uikit/message': ['message', 'toast'],
@@ -53,7 +54,18 @@ export const DEMO_ROUTES: Readonly<Record<string, readonly string[]>> = {
 /** The demo page that runs the example of a guide: `{ guide page, relative to `docs`: demo route }`. */
 export const GUIDE_DEMO_ROUTES: Readonly<Record<string, string>> = {
   'styleguide/form-patterns.md': 'uikit/form-patterns',
+  // The desktop frame components (`hx-app-shell`, `hx-activity-bar`, `hx-mobile-shell`, `hx-view-outlet`) have no page in `docs/components`.
+  'HELIX-APP.md': 'app/components',
 };
+
+/**
+ * The demo page that runs the example of one section of a guide: `{ guide page: { heading of the section: demo route } }`.
+ * The link goes under that heading, besides the link of the whole page.
+ */
+export const GUIDE_SECTION_DEMO_ROUTES: Readonly<Record<string, Readonly<Record<string, string>>>> =
+  {
+    'HELIX-APP.md': { 'Editor area': 'app/editor-area' },
+  };
 
 /** The demo route that shows a component page (`button`), or null when there is none. */
 export function demoRouteOf(component: string): string | null {
@@ -77,6 +89,14 @@ function pageDemoLinkOf(path: string, base: string): string | null {
   return component ? demoLinkOf(component, base) : null;
 }
 
+/** The "Open in the demo" paragraph. */
+function linkBlock(state: State, href: string): Token {
+  const block = new state.Token('html_block', '', 0);
+  // A full page load (target _self): the demo is not a page of this single-page site.
+  block.content = `<p class="demo-link"><a href="${href}" target="_self">Open in the demo →</a></p>\n`;
+  return block;
+}
+
 interface Token {
   type: string;
   tag: string;
@@ -97,13 +117,18 @@ interface Markdown {
  */
 export function demoLinksPlugin(md: Markdown, base: string): void {
   md.core.ruler.push('helix_demo_links', (state) => {
-    const href = pageDemoLinkOf(state.env.relativePath ?? '', base);
+    const path = state.env.relativePath ?? '';
+    const sections = GUIDE_SECTION_DEMO_ROUTES[path] ?? {};
+    // Backwards, so that an insert does not move the positions still to visit.
+    for (let i = state.tokens.length - 1; i >= 0; i--) {
+      const route =
+        state.tokens[i].type === 'heading_close' && sections[state.tokens[i - 1]?.content];
+      if (route) state.tokens.splice(i + 1, 0, linkBlock(state, `${base}demo/${route}`));
+    }
+    const href = pageDemoLinkOf(path, base);
     if (!href) return;
     const at = state.tokens.findIndex((t) => t.type === 'heading_close');
     if (at < 0) return;
-    const block = new state.Token('html_block', '', 0);
-    // A full page load (target _self): the demo is not a page of this single-page site.
-    block.content = `<p class="demo-link"><a href="${href}" target="_self">Open in the demo →</a></p>\n`;
-    state.tokens.splice(at + 1, 0, block);
+    state.tokens.splice(at + 1, 0, linkBlock(state, href));
   });
 }

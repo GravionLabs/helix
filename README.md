@@ -11,7 +11,8 @@ schemas, AG Grid helpers and a lint preset. Helix began as a PrimeNG fork and is
 | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`@gravionlabs/helix-ui`](projects/ui)           | Vanilla Angular components on the Helix tokens (plain CSS, no PrimeNG): form controls, date pickers, data table, tree, dialogs, menus, tabs and more. |
 | [`@gravionlabs/helix-shell`](projects/shell)     | Application shell: layout (topbar, nav rail, status bar, footer), auth pages, landing widgets, layout signal store, and form field.                   |
-| [`@gravionlabs/helix-app`](projects/app)         | Desktop frame: app shell, activity bar, status bar, mobile shell, settings view and platform switch; Tauri bindings in the `/tauri` entry.            |
+| [`@gravionlabs/helix-app`](projects/app)         | Desktop frame: app shell, activity bar, status bar, mobile shell, settings view, update service and platform switch.                                  |
+| [`@gravionlabs/helix-tauri`](projects/tauri)     | Tauri bindings: platform, app version and updater for helix-app; the Rust crate `tauri-plugin-helix` in `projects/tauri/crate`.                       |
 | [`@gravionlabs/helix-code`](projects/code)       | Code editing: CodeMirror editor, diff view with comments and conflict merge; changed files and commit graph in the `/git` entry.                      |
 | [`@gravionlabs/helix-zod`](projects/zod)         | Zod v4 adapter: reactive-forms validator bridge and dynamic forms from annotated Zod schemas.                                                         |
 | [`@gravionlabs/helix-ag-grid`](projects/ag-grid) | AG Grid helpers: the Helix grid theme, value formatters, number parsers, and cell styles.                                                             |
@@ -67,7 +68,8 @@ Browse it as a website at [gravionlabs.github.io/helix](https://gravionlabs.gith
 - [Component docs](docs/components/README.md) — one page per `@gravionlabs/helix-ui` component
 - [`helix-shell` API reference](docs/HELIX-SHELL.md)
 - [Helix UI](docs/HELIX-UI.md) — the component library: install, theming, validators, rules
-- [Helix App](docs/HELIX-APP.md) — `@gravionlabs/helix-app`: the desktop frame, settings and Tauri
+- [Helix App](docs/HELIX-APP.md) — `@gravionlabs/helix-app`: the desktop frame, settings and the update service
+- [Helix Tauri](docs/HELIX-TAURI.md) — `@gravionlabs/helix-tauri` and the crate `tauri-plugin-helix`
 - [Helix Code](docs/HELIX-CODE.md) — `@gravionlabs/helix-code`: editor, diff, merge and Git views
 - [Lint preset](docs/LINT.md) — `@gravionlabs/helix-lint`: the Stylelint and ESLint configs
 - [Theming](docs/THEMING.md) — the Helix tokens, dark mode, overriding tokens, static token export

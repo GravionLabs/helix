@@ -84,6 +84,20 @@ describe('HxMenu', () => {
     expect(inline.querySelector('[role=group]')?.getAttribute('aria-label')).toBe('Profile');
   });
 
+  it('sets aria-current only on an item with active', async () => {
+    host.items.update((list) => list.map((i) => (i.label === 'Docs' ? { ...i, active: true } : i)));
+    trigger().click();
+    await settle();
+    expect(items().map((i) => i.getAttribute('aria-current'))).toEqual([
+      null,
+      null,
+      'true',
+      null,
+      null,
+      null,
+    ]);
+  });
+
   it('opens a popup at the trigger with menuitems, separators, links and a badge; hidden items are left out', async () => {
     trigger().click();
     await settle();

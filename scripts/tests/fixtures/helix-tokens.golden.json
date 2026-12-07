@@ -2222,6 +2222,7 @@
     "--h-tabbar-tab-border-color": "var(--h-content-border-color)",
     "--h-tabbar-tab-padding": "0 0.375rem 0 0.75rem",
     "--h-tabbar-tab-gap": "0.375rem",
+    "--h-tabbar-tab-min-width": "9rem",
     "--h-tabbar-tab-max-width": "20rem",
     "--h-tabbar-tab-focus-ring-width": "var(--h-focus-ring-width)",
     "--h-tabbar-tab-focus-ring-style": "var(--h-focus-ring-style)",

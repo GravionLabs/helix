@@ -14,6 +14,9 @@ import type { HelixView } from '@gravionlabs/helix-app';
       [(activeId)]="activeId"
       [(bottomHeight)]="bottomHeight"
       [(bottomOpen)]="bottomOpen"
+      [(panelWidth)]="panelWidth"
+      [(panelOpen)]="panelOpen"
+      [panelResizable]="panelResizable()"
       (sidebarChange)="changes.push($event)"
     >
       <hx-app-toolbar slot="toolbar"><span slot="centre">Title</span></hx-app-toolbar>
@@ -36,6 +39,9 @@ class Host {
   readonly activeId = signal<string | null>('files');
   readonly bottomHeight = signal(200);
   readonly bottomOpen = signal(false);
+  readonly panelWidth = signal(320);
+  readonly panelOpen = signal(true);
+  readonly panelResizable = signal(false);
   readonly changes: HxSidebarState[] = [];
 }
 
@@ -272,6 +278,84 @@ describe('HxAppShell bottom panel', () => {
     el.dispatchEvent(ev('pointerup', -2000));
     el.dispatchEvent(ev('pointermove', 900));
     expect(host.bottomHeight()).toBe(480);
+  });
+});
+
+describe('HxAppShell right panel', () => {
+  const setup = (resizable = true) => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.panelResizable.set(resizable);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector(s) as T;
+    const press = (key: string, shiftKey = false) => {
+      $('.hx-app-shell-resizer-panel').dispatchEvent(
+        new KeyboardEvent('keydown', { key, shiftKey, bubbles: true, cancelable: true }),
+      );
+      fixture.detectChanges();
+    };
+    return { fixture, host: fixture.componentInstance, $, press };
+  };
+
+  it('renders the slot as before without panelResizable', () => {
+    const { $ } = setup(false);
+    expect($('.hx-app-shell-body > #panel')).toBeTruthy();
+    expect($('.hx-app-shell-panel')).toBeNull();
+    expect($('.hx-app-shell-resizer-panel')).toBeNull();
+  });
+
+  it('wraps the panel with panelWidth px and a separator', () => {
+    const { $ } = setup();
+    expect($('.hx-app-shell-body > .hx-app-shell-panel > #panel')).toBeTruthy();
+    expect($('.hx-app-shell-panel').style.width).toBe('320px');
+    const sp = $('.hx-app-shell-resizer-panel');
+    expect(sp.getAttribute('role')).toBe('separator');
+    expect(sp.getAttribute('aria-label')).toBe('Resize panel');
+    expect(sp.getAttribute('aria-valuenow')).toBe('320');
+  });
+
+  it('drags left to grow, with the keys and clamped', () => {
+    const { host, fixture, $, press } = setup();
+    const el = $('.hx-app-shell-resizer-panel');
+    const ev = (type: string, clientX: number) =>
+      new PointerEvent(type, { clientX, pointerId: 1, button: 0, bubbles: true, cancelable: true });
+    el.dispatchEvent(ev('pointerdown', 500));
+    el.dispatchEvent(ev('pointermove', 460));
+    el.dispatchEvent(ev('pointerup', 460));
+    fixture.detectChanges();
+    expect(host.panelWidth()).toBe(360);
+    press('ArrowLeft');
+    expect(host.panelWidth()).toBe(376);
+    press('ArrowRight');
+    press('ArrowRight');
+    expect(host.panelWidth()).toBe(344);
+    press('End');
+    expect(host.panelWidth()).toBe(640);
+    press('Home');
+    expect(host.panelWidth()).toBe(180);
+  });
+
+  it('shows the limits for a width out of range', () => {
+    const { host, fixture, $ } = setup();
+    host.panelWidth.set(5000);
+    fixture.detectChanges();
+    expect($('.hx-app-shell-panel').style.width).toBe('640px');
+    host.panelWidth.set(10);
+    fixture.detectChanges();
+    expect($('.hx-app-shell-panel').style.width).toBe('180px');
+  });
+
+  it('hides the panel and its splitter when closed; togglePanel switches', () => {
+    const { host, fixture, $ } = setup();
+    host.panelOpen.set(false);
+    fixture.detectChanges();
+    expect($('.hx-app-shell-panel').hidden).toBe(true);
+    expect($('.hx-app-shell-resizer-panel')).toBeNull();
+    const shell = fixture.debugElement.children[0].componentInstance as HxAppShell;
+    shell.togglePanel();
+    fixture.detectChanges();
+    expect(host.panelOpen()).toBe(true);
+    expect($('.hx-app-shell-panel').hidden).toBe(false);
   });
 });
 

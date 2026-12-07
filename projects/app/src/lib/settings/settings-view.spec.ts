@@ -7,7 +7,14 @@ import {
   viewChild,
 } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { HxSettingItem, HxSettingsPage, HxSettingsSection } from './settings-model';
+import type {
+  HxSettingItem,
+  HxSettingsPage,
+  HxSettingsSection,
+  HxShortcutSettingItem,
+} from './settings-model';
+import { HxCommandRegistry } from '../commands/command-registry';
+import { HxShortcutRegistry } from '../shortcuts/shortcut-registry';
 import { HX_SETTINGS_GROUP_GENERAL, HxSettingsRegistry } from './settings-registry';
 import { HxSettingItemTemplate, HxSettingsView } from './settings-view';
 
@@ -837,5 +844,171 @@ describe('HxSettingsView rows', () => {
 
       expect(hits()).toEqual([]);
     });
+  });
+});
+
+describe('HxSettingsView shortcut rows', () => {
+  let fixture: ComponentFixture<Host>;
+  let root: HTMLElement;
+  let shortcuts: HxShortcutRegistry;
+  let errors: unknown[];
+  const off = signal(false);
+
+  const settle = async () => {
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+  const row = (label: string) =>
+    [...root.querySelectorAll<HTMLElement>('.hx-settings-item')].find((r) =>
+      r.querySelector('label')?.textContent?.includes(label),
+    )!;
+  const caps = (label: string) =>
+    [...row(label).querySelectorAll('.hx-kbd-key, kbd kbd')].map((k) => k.textContent?.trim());
+  const resetButton = (label: string) =>
+    [...row(label).querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent?.trim() === 'Reset',
+    );
+  const recorderButton = (label: string) =>
+    row(label).querySelector<HTMLButtonElement>('.hx-shortcut-recorder-button')!;
+  const conflict = (label: string) =>
+    row(label).querySelector('[role="status"].hx-settings-conflict')?.textContent?.trim();
+
+  async function record(label: string, init: KeyboardEventInit) {
+    recorderButton(label).click();
+    await settle();
+    recorderButton(label).dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }),
+    );
+    await settle();
+  }
+
+  async function show(extra: Partial<HxShortcutSettingItem> = {}) {
+    const commands = TestBed.inject(HxCommandRegistry);
+    commands.register({ id: 'open', title: 'Open file', shortcut: 'Mod+O', run: () => {} });
+    commands.register({ id: 'save', title: 'Save file', shortcut: 'Mod+S', run: () => {} });
+    TestBed.inject(HxSettingsRegistry).registerPage(
+      page('keys', HX_SETTINGS_GROUP_GENERAL, 'Keys', {
+        sections: () => [
+          {
+            id: 'k',
+            items: [
+              {
+                id: 'open',
+                kind: 'shortcut',
+                label: 'Open file',
+                description: 'Opens a file',
+                keywords: ['open'],
+                commandId: 'open',
+                disabled: () => off(),
+                ...extra,
+              },
+              { id: 'save', kind: 'shortcut', label: 'Save file', commandId: 'save' },
+              { id: 'ghost', kind: 'shortcut', label: 'Ghost', commandId: 'ghost' },
+            ],
+          },
+        ],
+      }),
+    );
+    fixture = TestBed.createComponent(Host);
+    root = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(root);
+    await settle();
+  }
+
+  beforeEach(() => {
+    document.documentElement.setAttribute('data-platform', 'linux');
+    off.set(false);
+    errors = [];
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ErrorHandler, useValue: { handleError: (e: unknown) => errors.push(e) } },
+      ],
+    });
+    shortcuts = TestBed.inject(HxShortcutRegistry);
+  });
+
+  afterEach(() => {
+    root.remove();
+    document.documentElement.removeAttribute('data-platform');
+  });
+
+  it('shows the recorder with the key caps, the label and the description', async () => {
+    await show();
+
+    expect(row('Open file').textContent).toContain('Opens a file');
+    expect(caps('Open file')).toEqual(['Ctrl', 'O']);
+    expect(resetButton('Open file')).toBeUndefined();
+  });
+
+  it('records a binding, offers Reset and restores the default with it', async () => {
+    await show();
+
+    await record('Open file', { key: 'p', ctrlKey: true });
+
+    expect(shortcuts.bindingOf('open')).toBe('Mod+P');
+    expect(caps('Open file')).toEqual(['Ctrl', 'P']);
+    expect(resetButton('Open file')).toBeDefined();
+
+    resetButton('Open file')!.click();
+    await settle();
+
+    expect(shortcuts.bindingOf('open')).toBe('Mod+O');
+    expect(caps('Open file')).toEqual(['Ctrl', 'O']);
+    expect(resetButton('Open file')).toBeUndefined();
+  });
+
+  it('unbinds the command on clear and shows Not set with Reset', async () => {
+    await show();
+
+    row('Open file').querySelector<HTMLButtonElement>('.hx-shortcut-recorder-clear')!.click();
+    await settle();
+
+    expect(shortcuts.bindingOf('open')).toBe('');
+    expect(row('Open file').textContent).toContain('Not set');
+    expect(resetButton('Open file')).toBeDefined();
+  });
+
+  it('shows the conflict on both rows and removes it with the conflict', async () => {
+    await show();
+
+    await record('Open file', { key: 's', ctrlKey: true });
+
+    expect(shortcuts.bindingOf('open')).toBe('Mod+S');
+    expect(conflict('Open file')).toBe('Also used by Save file');
+    expect(conflict('Save file')).toBe('Also used by Open file');
+
+    resetButton('Open file')!.click();
+    await settle();
+
+    expect(conflict('Open file')).toBeUndefined();
+    expect(conflict('Save file')).toBeUndefined();
+  });
+
+  it('disables recorder and reset with disabled()', async () => {
+    shortcuts.overrides.set({ open: 'Mod+P' });
+    await show();
+    off.set(true);
+    fixture.componentRef.changeDetectorRef.detectChanges();
+    await settle();
+
+    expect(recorderButton('Open file').disabled).toBe(true);
+    expect(resetButton('Open file')!.disabled).toBe(true);
+  });
+
+  it('renders a disabled recorder for a command that is not registered', async () => {
+    await show();
+
+    expect(recorderButton('Ghost').disabled).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  it.each(['file opens', 'open', 'OPEN'])('finds the item by "%s"', async (query) => {
+    await show();
+    const field = root.querySelector<HTMLInputElement>('input[type="search"]')!;
+    field.value = query;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    await settle();
+
+    expect(root.querySelectorAll('.hx-settings-hit').length).toBeGreaterThan(0);
   });
 });

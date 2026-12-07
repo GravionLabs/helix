@@ -1,0 +1,15 @@
+:host {
+  display: contents;
+}
+
+.hx-command-palette {
+  display: block;
+  min-width: 0;
+  color: var(--h-text-color);
+}
+
+.hx-command-palette-hints {
+  margin: 0;
+  padding: var(--h-space-2) var(--h-space-3);
+  color: var(--h-text-muted-color);
+}

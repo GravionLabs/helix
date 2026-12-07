@@ -1,9 +1,16 @@
-<hx-tab-scroller class="hx-tab-bar-strip" wheel>
+<hx-tab-scroller
+  class="hx-tab-bar-strip"
+  wheel
+  (pointerenter)="pointerEnter()"
+  (pointerleave)="pointerLeave()"
+>
   <div
     class="hx-tab-bar-tabs"
     role="tablist"
     aria-orientation="horizontal"
     [attr.aria-label]="ariaLabel() ?? null"
+    [class.hx-tab-bar-fit]="fitTabs()"
+    [style.--hx-tab-fit-width]="fitWidth()"
     [class.hx-tab-bar-drop-end]="foreignAt() === tabs().length"
     (dragover)="stripOver($event)"
     (dragleave)="foreignAt.set(null)"
@@ -42,8 +49,25 @@
         @if (tab.group) {
           <span class="hx-tab-bar-group">{{ tab.group }} /</span>
         }
+        @if (tab.icon) {
+          <span class="hx-tab-bar-icon" [class]="tab.icon" aria-hidden="true"></span>
+        }
         <span class="hx-tab-bar-label">{{ tab.label }}</span>
-        @if (tab.unread) {
+        @if (tab.note) {
+          <span
+            class="hx-tab-bar-note"
+            role="img"
+            [attr.aria-label]="tab.note"
+            [title]="tab.note"
+          ></span>
+        }
+        @if (tab.note) {
+          <span class="hx-tab-bar-unread-slot">
+            @if (tab.unread) {
+              <span class="hx-tab-bar-unread" aria-hidden="true"></span>
+            }
+          </span>
+        } @else if (tab.unread) {
           <span class="hx-tab-bar-unread" aria-hidden="true"></span>
         }
         <span class="hx-tab-bar-slot">

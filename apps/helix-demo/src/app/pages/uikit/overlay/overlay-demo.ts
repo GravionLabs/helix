@@ -12,6 +12,8 @@ import {
   HxKbd,
   HxMessageService,
   HxPopover,
+  HxQuickPick,
+  type HxQuickPickItem,
   HxTable,
   HxToast,
   HxTooltip,
@@ -36,6 +38,7 @@ import { HxOverlaysSection } from '../sections/overlays/overlays-section';
     HxDialog,
     HxDrawer,
     HxPopover,
+    HxQuickPick,
     HxConfirmDialog,
     HxConfirmPopup,
     HxTable,
@@ -58,6 +61,29 @@ export class OverlayDemo implements OnInit {
   readonly drawer = signal<'left' | 'right' | 'top' | 'bottom' | null>(null);
   full = false;
   readonly searchShortcut = hxShortcut('Mod+K');
+  readonly quickDialog = signal(false);
+  readonly picked = signal<string | null>(null);
+  readonly commands: HxQuickPickItem[] = [
+    { id: 'new', label: 'New file', group: 'File', icon: 'pi pi-file', keys: ['Ctrl', 'N'] },
+    { id: 'open', label: 'Open folder', group: 'File', icon: 'pi pi-folder-open', hint: 'Recent' },
+    {
+      id: 'save',
+      label: 'Save all',
+      group: 'File',
+      icon: 'pi pi-save',
+      keys: ['Ctrl', 'Shift', 'S'],
+    },
+    {
+      id: 'find',
+      label: 'Find in files',
+      group: 'Search',
+      icon: 'pi pi-search',
+      keys: ['Ctrl', 'Shift', 'F'],
+    },
+    { id: 'replace', label: 'Replace in files', group: 'Search', detail: 'All open editors' },
+    { id: 'theme', label: 'Toggle dark theme', group: 'View', icon: 'pi pi-moon', disabled: true },
+    { id: 'zoom', label: 'Zoom in', group: 'View', keys: ['Ctrl', '+'] },
+  ];
   readonly lorem =
     'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.';
 
@@ -102,6 +128,10 @@ export class OverlayDemo implements OnInit {
       rejectLabel: 'No',
       acceptSeverity: 'danger',
     });
+  }
+
+  pick(item: HxQuickPickItem) {
+    this.picked.set(item.label);
   }
 
   selectProduct(popover: HxPopover, product: Product) {

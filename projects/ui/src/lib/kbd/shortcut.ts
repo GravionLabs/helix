@@ -10,10 +10,10 @@ export interface HxShortcut {
   matches(event: KeyboardEvent): boolean;
 }
 
-type Modifier = 'Control' | 'Alt' | 'Shift' | 'Meta';
+export type Modifier = 'Control' | 'Alt' | 'Shift' | 'Meta';
 
 /** The order of `keys` and of `aria`; on Apple this is `⌃ ⌥ ⇧ ⌘`. */
-const ORDER: readonly Modifier[] = ['Control', 'Alt', 'Shift', 'Meta'];
+export const ORDER: readonly Modifier[] = ['Control', 'Alt', 'Shift', 'Meta'];
 const APPLE_LABELS: Record<Modifier, string> = { Control: '⌃', Alt: '⌥', Shift: '⇧', Meta: '⌘' };
 const LABELS: Record<Modifier, string> = {
   Control: 'Ctrl',
@@ -21,9 +21,9 @@ const LABELS: Record<Modifier, string> = {
   Shift: 'Shift',
   Meta: 'Meta',
 };
-const MODIFIERS = ['Mod', 'Ctrl', 'Alt', 'Shift', 'Meta'];
+export const MODIFIERS = ['Mod', 'Ctrl', 'Alt', 'Shift', 'Meta'];
 
-function toModifier(name: string, apple: boolean): Modifier {
+export function toModifier(name: string, apple: boolean): Modifier {
   if (name === 'Mod') return apple ? 'Meta' : 'Control';
   return name === 'Ctrl' ? 'Control' : (name as Modifier);
 }

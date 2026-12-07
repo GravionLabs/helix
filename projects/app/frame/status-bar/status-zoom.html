@@ -3,8 +3,8 @@
   class="hx-status-control hx-status-zoom-out"
   title="Zoom out"
   aria-label="Zoom out"
-  [disabled]="value() <= min()"
-  (click)="change(-step())"
+  [disabled]="level() <= lowest()"
+  (click)="change(-stepSize())"
 >
   &minus;
 </button>
@@ -12,18 +12,18 @@
   type="button"
   class="hx-status-control hx-status-zoom-level"
   title="Reset zoom"
-  [attr.aria-label]="'Reset zoom, ' + value() + ' percent'"
-  (click)="set(reset())"
+  [attr.aria-label]="'Reset zoom, ' + level() + ' percent'"
+  (click)="resetLevel()"
 >
-  {{ value() }}%
+  {{ level() }}%
 </button>
 <button
   type="button"
   class="hx-status-control hx-status-zoom-in"
   title="Zoom in"
   aria-label="Zoom in"
-  [disabled]="value() >= max()"
-  (click)="change(step())"
+  [disabled]="level() >= highest()"
+  (click)="change(stepSize())"
 >
   +
 </button>

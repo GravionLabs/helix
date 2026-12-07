@@ -40,6 +40,7 @@ export function sidebarOf(componentIndex: string): SidebarGroup[] {
         { text: 'Shell API', link: '/HELIX-SHELL' },
         { text: 'Helix UI', link: '/HELIX-UI' },
         { text: 'Helix App', link: '/HELIX-APP' },
+        { text: 'Helix Tauri', link: '/HELIX-TAURI' },
         { text: 'Helix Code', link: '/HELIX-CODE' },
         { text: 'Theming', link: '/THEMING' },
         { text: 'UX style guide', link: '/styleguide/STYLEGUIDE' },

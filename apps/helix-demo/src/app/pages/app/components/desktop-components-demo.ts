@@ -1,11 +1,10 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { HELIX_DESKTOP_VERSION } from '@gravionlabs/helix-app';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { HELIX_DESKTOP_VERSION, HxViewOutlet, HxZoom, hxViewsFor } from '@gravionlabs/helix-app';
 import {
   HxActivityBar,
   type HxActivityBarItem,
   HxAppShell,
   HxAppToolbar,
-  type HxBottomBarItem,
   HxMobileShell,
   HxStatusBar,
   HxStatusItem,
@@ -13,6 +12,7 @@ import {
   HxStatusVersion,
   HxStatusZoom,
 } from '@gravionlabs/helix-app/frame';
+import { DEMO_VIEWS, DESKTOP_ONLY_VIEW_ID } from './demo-views';
 
 /** The components of `@gravionlabs/helix-app` one by one, each with a live demo. */
 @Component({
@@ -28,6 +28,7 @@ import {
     HxStatusPopover,
     HxStatusZoom,
     HxStatusVersion,
+    HxViewOutlet,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './desktop-components-demo.html',
@@ -37,7 +38,7 @@ export class DesktopComponentsDemo {
   protected readonly activeId = signal<string | null>('files');
   protected readonly expanded = signal(true);
   protected readonly last = signal('none');
-  protected readonly zoom = signal(100);
+  protected readonly zoom = inject(HxZoom);
   protected readonly sidebarWidth = signal(220);
   protected readonly collapsed = signal(false);
   protected readonly viewId = signal<string | null>('files');
@@ -45,14 +46,24 @@ export class DesktopComponentsDemo {
   protected readonly updateOpen = signal(false);
   protected readonly mobileView = signal<string | null>('files');
   protected readonly drawerOpen = signal(false);
-  protected readonly mobileItems: HxBottomBarItem[] = [
-    { id: 'files', label: 'Files', icon: 'pi pi-folder', position: 'top' },
-    { id: 'search', label: 'Search', icon: 'pi pi-search', position: 'top', badge: 3 },
-    { id: 'settings', label: 'Settings', icon: 'pi pi-cog', position: 'bottom' },
-  ];
+  protected readonly views = DEMO_VIEWS;
+
+  constructor() {
+    // The route providers have no app initializer: read the remembered zoom here.
+    void this.zoom.load();
+  }
+
+  protected readonly desktopViews = hxViewsFor(DEMO_VIEWS, 'desktop');
+  protected readonly desktopOnlyId = DESKTOP_ONLY_VIEW_ID;
   protected readonly items: HxActivityBarItem[] = [
     { id: 'files', label: 'Files', icon: 'pi pi-folder', position: 'top' },
-    { id: 'search', label: 'Search', icon: 'pi pi-search', position: 'top', badge: 3 },
+    {
+      id: 'search',
+      label: 'Search',
+      icon: 'pi pi-search',
+      position: 'top',
+      badge: 3,
+    },
     {
       id: 'sync',
       label: 'Sync now',
@@ -61,7 +72,12 @@ export class DesktopComponentsDemo {
       kind: 'action',
       badge: true,
     },
-    { id: 'settings', label: 'Settings', icon: 'pi pi-cog', position: 'bottom' },
+    {
+      id: 'settings',
+      label: 'Settings',
+      icon: 'pi pi-cog',
+      position: 'bottom',
+    },
   ];
 
   protected readonly rightId = signal<string>('files');

@@ -116,6 +116,16 @@ export interface HxReadonlySettingItem extends HxSettingItemBase {
 }
 
 /**
+ * The keyboard shortcut of one command: a recorder with the effective binding, a Reset button while the user
+ * overrides the default, and the commands that share the binding. It reads and writes `HxShortcutRegistry`.
+ */
+export interface HxShortcutSettingItem extends HxSettingItemBase {
+  readonly kind: 'shortcut';
+  /** The id of the command in `HxCommandRegistry`; one that is not registered shows a disabled recorder. */
+  readonly commandId: string;
+}
+
+/**
  * A control the app renders itself, in the row of the item. The template gets the item as `$implicit`; it
  * applies `disabled` itself.
  */
@@ -135,6 +145,7 @@ export type HxSettingItem =
   | HxNumberSettingItem
   | HxActionSettingItem
   | HxReadonlySettingItem
+  | HxShortcutSettingItem
   | HxCustomSettingItem;
 
 export type HxSettingKind = HxSettingItem['kind'];
