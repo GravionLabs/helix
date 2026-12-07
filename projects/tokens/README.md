@@ -22,6 +22,52 @@ its path in kebab case with the structural keys (`colorScheme`, `light`, `dark`,
 `semantic.primary.color` is `--h-primary-color` and `components.button.primary.background` is
 `--h-button-primary-background`. The order of the keys is the order of the CSS.
 
+## Which sets have a component
+
+`src/components` holds 91 sets. helix-ui has a component for 61 of them; the other 30 have none.
+`TOKEN_COMPONENTS` in `scripts/build-ui-css.mjs` says which sets each stylesheet of `projects/ui/styles` reads, and
+the `tokens.css` of helix-ui carries those 61 sets only. The full export (`pnpm tokens:export`,
+`dist/tokens/helix.css` and `helix.json`) carries all 91.
+
+### Sets with a helix-ui component (61)
+
+Same name as the stylesheet: `accordion`, `avatar`, `badge`, `breadcrumb`, `button`, `card`, `carousel`, `checkbox`,
+`chip`, `dialog`, `divider`, `drawer`, `fieldset`, `galleria`, `image`, `kbd`, `listbox`, `menu`, `menubar`,
+`message`, `paginator`, `panel`, `password`, `popover`, `rating`, `select`, `skeleton`, `slider`, `splitter`,
+`stepper`, `tabs`, `tag`, `timeline`, `toast`, `toolbar`, `tooltip`, `tree`.
+
+Same name, hyphenated in the stylesheet (`autocomplete` is `auto-complete`): `autocomplete`, `fileupload`,
+`floatlabel`, `iconfield`, `inputgroup`, `inputnumber`, `multiselect`, `selectbutton`, `splitbutton`, `tabbar`,
+`togglebutton`.
+
+Another name:
+
+| Set                              | Stylesheet                                                         |
+| -------------------------------- | ------------------------------------------------------------------ |
+| `confirmdialog`, `confirmpopup`  | `confirm`                                                          |
+| `datatable`                      | `data-table`, `table`                                              |
+| `datepicker`                     | the date and time pickers (`date-picker`, `time-picker`, `date-*`) |
+| `inputtext`, `textarea`          | `input`                                                            |
+| `listRow` (file `listrow.ts`)    | `list`                                                             |
+| `overlaybadge`                   | `badge`                                                            |
+| `progressbar`, `progressspinner` | `progress`                                                         |
+| `radiobutton`                    | `radio`                                                            |
+| `tieredmenu`                     | `menu`                                                             |
+| `toggleswitch`                   | `switch`                                                           |
+
+### Sets without a component (30), kept on purpose
+
+`blockui`, `cascadeselect`, `colorpicker`, `contextmenu`, `dataview`, `dock`, `editor`, `iftalabel`, `imagecompare`,
+`inlinemessage`, `inplace`, `inputchips`, `inputotp`, `knob`, `megamenu`, `metergroup`, `orderlist`,
+`organizationchart`, `panelmenu`, `picklist`, `ripple`, `scrollpanel`, `speeddial`, `steps`, `tabmenu`, `tabview`,
+`terminal`, `treeselect`, `treetable`, `virtualscroller`.
+
+They come from components of the former `helix-core` that helix-ui did not rebuild. They stay on purpose
+([#1376](https://github.com/GravionLabs/helix/issues/1376)): an app may read their `--h-*` variables, so removing a set
+would be a breaking change. Do not delete one as dead code.
+
+A context menu exists (`hx-menu` opened with `showAt`), but it reads `menu` and `tieredmenu`, not `contextmenu`.
+
 ## Change a token
 
 1. Edit the value in the file of its layer. Prefer changing a semantic token to changing many component tokens.
