@@ -83,7 +83,9 @@ Browse it as a website at [gravionlabs.github.io/helix](https://gravionlabs.gith
 - [Roadmap](docs/ROADMAP.md)
 - [Architecture decision records](docs/adr/README.md)
 - [File structure conventions](docs/CONTRIBUTING-file-structure.md)
-- [Releasing](docs/RELEASING.md) — publishing the packages to npm
+- [Releasing](docs/RELEASING.md) — publishing the packages to npm, the versioning policy
+- [Contributing](CONTRIBUTING.md) — setup, branches and commits
+- [Security policy](SECURITY.md) — how to report a vulnerability
 - [Changelog](CHANGELOG.md)
 
 ## Development
