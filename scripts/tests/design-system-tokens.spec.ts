@@ -211,6 +211,43 @@ describe.skipIf(!existsSync(EXPORT))('buildTokens (Helix tokens)', () => {
     }
   });
 
+  it('lists the surface roles as aliases of the surface steps, with a usage note', () => {
+    const steps = (light: number, dark: number) => ({
+      light: `{surface-${light}}`,
+      dark: `{surface-${dark}}`,
+    });
+    const roles = colors.filter((t) => /^(surface-[a-z]+|border-[a-z]+)$/.test(t.name));
+    expect(roles.map((t) => [t.name, t.value])).toEqual([
+      ['surface-frame', steps(50, 950)],
+      ['surface-panel', steps(0, 900)],
+      ['surface-card', steps(0, 800)],
+      ['surface-overlay', steps(0, 800)],
+      ['surface-hover', steps(100, 700)],
+      ['border-panel', steps(200, 700)],
+      ['border-divider', steps(100, 700)],
+    ]);
+    for (const { usage } of roles) expect(usage).toMatch(/^Role: /);
+  });
+
+  it.each(['light', 'dark'] as const)('text on each surface role meets 4.5:1 in %s', (theme) => {
+    const surfaces = ['frame', 'panel', 'card', 'overlay', 'hover'].map((r) => `surface-${r}`);
+    const pairs: [string, string][] = [
+      ...surfaces.flatMap((bg): [string, string][] => [
+        ['text', bg],
+        ['text-muted', bg],
+      ]),
+      // the border roles are lines, not grounds: body text only, where a line runs behind it
+      ['text', 'border-panel'],
+      ['text', 'border-divider'],
+    ];
+    for (const [fg, bg] of pairs) {
+      const ratio = contrast(hex(fg, theme), hex(bg, theme));
+      expect({ pair: `${fg} on ${bg}`, ok: ratio >= 4.5, ratio: ratio.toFixed(2) }).toMatchObject({
+        ok: true,
+      });
+    }
+  });
+
   it('flags severity text below 4.5:1 in its usage note', () => {
     const onSuccess = colors.find((t) => t.name === 'on-success');
     expect(onSuccess?.usage).toMatch(/below 4\.5:1/);
