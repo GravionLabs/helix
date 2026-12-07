@@ -60,7 +60,7 @@ preview's first line (`<!-- @dsCard group=… height=… -->`) is what the Desig
 The brand book says the same under "Not synced"; change both together.
 
 - **Previews:** only the components in `PREVIEWS` have one. The shell's chrome (topbar, nav rail, status bar),
-  the desktop frame, the code views and the table, overlay and menu families are not rendered.
+  the desktop frame, the code views, the table family, Drawer and the confirm dialog and popup are not rendered.
 - **Icons:** the glyphs the components draw themselves (`projects/ui/styles/_icons.scss`) are not a separate
   asset group; a preview has them only through its compiled stylesheet. The PrimeIcons font, which the shell and
   the demo use for application icons, is not redistributed here.
