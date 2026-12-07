@@ -1,0 +1,73 @@
+<app-source-tabs
+  library="helix-app"
+  directory="app/updates"
+  componentName="updates-demo"
+  [extraSources]="['sample-update-backend.ts']"
+>
+  <h2>Updates</h2>
+  <p>
+    <code>HxUpdateService</code> of <code>&#64;gravionlabs/helix-app</code> on a sample
+    <code>HxUpdateBackend</code>, which runs in the browser. A Tauri app provides
+    <code>provideTauriUpdater()</code> instead.
+  </p>
+
+  <p>
+    Failing step:
+    <hx-select-button
+      ariaLabel="Failing step"
+      [allowEmpty]="false"
+      [options]="failures"
+      [value]="sample.failAt()"
+      (valueChange)="setFailure($event)"
+    />
+  </p>
+  <p>
+    <label>
+      <input
+        type="checkbox"
+        hx-switch
+        [checked]="sample.published()"
+        (change)="setPublished($event)"
+      />
+      Version 2.0.0 is published
+    </label>
+  </p>
+
+  <p class="flex gap-2">
+    <button hx-button type="button" class="check" [disabled]="busy()" (click)="check()">
+      Check for updates
+    </button>
+    <button hx-button type="button" class="install" [disabled]="!canInstall()" (click)="install()">
+      Install and restart
+    </button>
+  </p>
+
+  <p>
+    Running version: <code>{{ updates.version }}</code> ({{ updates.channel }})
+  </p>
+  <p role="status">
+    State: <code class="update-state">{{ stateText() }}</code>
+  </p>
+  @if (percent() !== null) {
+    <hx-progress-bar [value]="percent()!" ariaLabel="Download progress" />
+  }
+  @if (updates.update(); as update) {
+    <p class="release-notes">Release notes of {{ update.version }}: {{ update.notes }}</p>
+  }
+  @if (sample.relaunched()) {
+    <p class="relaunch-note" role="status">
+      Relaunched. A real app would now restart into the new version; reload the browser tab to start
+      again.
+    </p>
+  }
+
+  <h3>Settings page "Updates"</h3>
+  <p>
+    Registered by <code>provideHxUpdateSettings()</code>. <code>HX_UPDATE_AUTO_CHECK</code> returns
+    <code class="auto-check">{{ autoCheck() }}</code
+    >.
+  </p>
+  <div style="height: 520px; border: 1px solid var(--h-content-border-color)">
+    <hx-settings-view [(page)]="settingsPage" />
+  </div>
+</app-source-tabs>
