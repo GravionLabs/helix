@@ -42,12 +42,8 @@
     </button>
   </p>
 
-  <p>
-    Running version: <code>{{ updates.version }}</code> ({{ updates.channel }})
-  </p>
-  <p role="status">
-    State: <code class="update-state">{{ stateText() }}</code>
-  </p>
+  <p>Running version: <code>{{ updates.version }}</code> ({{ updates.channel }})</p>
+  <p role="status">State: <code class="update-state">{{ stateText() }}</code></p>
   @if (percent() !== null) {
     <hx-progress-bar [value]="percent()!" ariaLabel="Download progress" />
   }
@@ -64,8 +60,7 @@
   <h3>Settings page "Updates"</h3>
   <p>
     Registered by <code>provideHxUpdateSettings()</code>. <code>HX_UPDATE_AUTO_CHECK</code> returns
-    <code class="auto-check">{{ autoCheck() }}</code
-    >.
+    <code class="auto-check">{{ autoCheck() }}</code>.
   </p>
   <div style="height: 520px; border: 1px solid var(--h-content-border-color)">
     <hx-settings-view [(page)]="settingsPage" />

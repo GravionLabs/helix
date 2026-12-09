@@ -35,9 +35,7 @@
         scrollHeight="14rem"
       >
         <ng-template hxColumnHeader="price"><a href="#pricing">Pricing</a></ng-template>
-        <ng-template hxCell="price" let-value="value"
-          ><b>{{ value }} EUR</b></ng-template
-        >
+        <ng-template hxCell="price" let-value="value"><b>{{ value }} EUR</b></ng-template>
       </hx-data-table>
     </div>
 
@@ -110,9 +108,7 @@
         >
         in the docs.
       </p>
-      <p class="m-0">
-        Filters: <code>{{ menuFilters() | json }}</code>
-      </p>
+      <p class="m-0">Filters: <code>{{ menuFilters() | json }}</code></p>
       <hx-data-table
         [value]="manyProducts"
         [columns]="menuColumns"
