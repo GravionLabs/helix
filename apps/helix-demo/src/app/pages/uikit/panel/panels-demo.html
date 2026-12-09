@@ -57,9 +57,7 @@
             @for (text of texts; track $index) {
               <hx-accordion-panel [value]="'' + $index">
                 <hx-accordion-header>Header {{ $index + 1 }}</hx-accordion-header>
-                <hx-accordion-content
-                  ><p class="m-0">{{ text }}</p></hx-accordion-content
-                >
+                <hx-accordion-content><p class="m-0">{{ text }}</p></hx-accordion-content>
               </hx-accordion-panel>
             }
           </hx-accordion>
@@ -74,9 +72,7 @@
             </hx-tab-list>
             <hx-tab-panels>
               @for (text of texts; track $index) {
-                <hx-tab-panel [value]="'' + $index"
-                  ><p class="m-0">{{ text }}</p></hx-tab-panel
-                >
+                <hx-tab-panel [value]="'' + $index"><p class="m-0">{{ text }}</p></hx-tab-panel>
               }
             </hx-tab-panels>
           </hx-tabs>

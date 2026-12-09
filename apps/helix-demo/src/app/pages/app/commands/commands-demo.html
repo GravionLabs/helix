@@ -119,21 +119,11 @@
   <pre class="sample"><code>{{ prefixSample }}</code></pre>
 
   <h3>State</h3>
-  <p>
-    Last command run: <code class="last-run">{{ lastRun() }}</code>
-  </p>
-  <p>
-    Last heading: <code class="last-heading">{{ lastHeading() }}</code>
-  </p>
-  <p>
-    Last person: <code class="last-person">{{ lastPerson() }}</code>
-  </p>
-  <p>
-    Last help entry: <code class="last-help">{{ lastHelp() }}</code>
-  </p>
-  <p>
-    Recently used: <code class="recent">{{ palette.recent().join(', ') || 'none' }}</code>
-  </p>
+  <p>Last command run: <code class="last-run">{{ lastRun() }}</code></p>
+  <p>Last heading: <code class="last-heading">{{ lastHeading() }}</code></p>
+  <p>Last person: <code class="last-person">{{ lastPerson() }}</code></p>
+  <p>Last help entry: <code class="last-help">{{ lastHelp() }}</code></p>
+  <p>Recently used: <code class="recent">{{ palette.recent().join(', ') || 'none' }}</code></p>
 
   <hx-command-palette />
 </app-source-tabs>
