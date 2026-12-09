@@ -9,6 +9,13 @@ allowBuilds:
 # 7 days, in minutes: a younger release reaches neither the lockfile nor an install (GravionLabs/ci#239).
 minimumReleaseAge: 10080
 shamefullyHoist: true
+# Security floors for transitive dependencies whose parents still allow or require a vulnerable release.
+overrides:
+  cross-spawn@<7.1.1: ^7.1.1
+  minimatch@>=7.0.0 <11.0.10: ^11.0.10
+  # vitepress 1.x (latest) asks for vite 5, which gets no fix.
+  vitepress>vite: ^6.4.4
+  '@vitejs/plugin-vue>vite': ^6.4.4
 minimumReleaseAgeExclude:
   # Angular 22.3.0 (2026-11-18) is exempt from the 7-day rule on purpose; remove after 2026-11-26.
   - '@angular-devkit/architect@0.2203.0'
