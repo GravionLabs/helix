@@ -1,13 +1,13 @@
 name: Feature
 description: A capability that delivers a set of PBIs, part of an Epic.
-title: "[Feature] "
-labels: ["feature"]
+title: '[Feature] '
+labels: ['feature']
 body:
   - type: input
     id: epic
     attributes:
       label: Parent Epic
-      description: "#<issue number>. Link it as a native sub-issue after you create this issue."
+      description: '#<issue number>. Link it as a native sub-issue after you create this issue.'
     validations:
       required: true
   - type: textarea

@@ -1,13 +1,13 @@
 name: PBI
 description: Product backlog item — one session and one pull request, part of a Feature.
-title: "[PBI] "
-labels: ["pbi", "needs-refinement"]
+title: '[PBI] '
+labels: ['pbi', 'needs-refinement']
 body:
   - type: input
     id: feature
     attributes:
       label: Parent Feature
-      description: "#<issue number>. Link it as a native sub-issue after you create this issue."
+      description: '#<issue number>. Link it as a native sub-issue after you create this issue.'
     validations:
       required: true
   - type: textarea
@@ -50,7 +50,7 @@ body:
     attributes:
       label: Risk
       description: '"Level: low|medium|high." and the reason.'
-      value: "Level: low. "
+      value: 'Level: low. '
     validations:
       required: true
   - type: textarea
