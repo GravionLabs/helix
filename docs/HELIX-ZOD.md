@@ -20,7 +20,7 @@ npm install @gravionlabs/helix-zod zod
 | `@angular/core` / `@angular/common` / `@angular/forms` | `>=22`    |
 | `@gravionlabs/helix-ui`                                | `>=0.1.0` |
 | `@gravionlabs/helix-shell`                             | `>=22`    |
-| `zod`                                                  | `^4.0.0`  |
+| `zod`                                                  | `^4.6.6`  |
 
 ---
 

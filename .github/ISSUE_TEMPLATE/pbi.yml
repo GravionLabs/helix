@@ -1,50 +1,70 @@
 name: PBI
-description: Product backlog item — a scoped, demoable slice of a Feature.
+description: Product backlog item — one session and one pull request, part of a Feature.
 title: '[PBI] '
-labels: ['pbi']
+labels: ['pbi', 'needs-refinement']
 body:
   - type: input
     id: feature
     attributes:
       label: Parent Feature
-      description: '#<issue number>'
+      description: '#<issue number>. Link it as a native sub-issue after you create this issue.'
+    validations:
+      required: true
+  - type: textarea
+    id: overview
+    attributes:
+      label: Overview
+      description: Why this PBI exists, in two or three sentences.
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Current behavior
+      description: What is true today, stated as behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: desired
+    attributes:
+      label: Desired behavior
+      description: What is true afterwards, stated as behavior, not as steps.
     validations:
       required: true
   - type: textarea
     id: acceptance
     attributes:
-      label: Acceptance criteria
+      label: Acceptance Criteria
+      description: Testable checkboxes ("- [ ] …").
     validations:
       required: true
   - type: textarea
-    id: depends
+    id: technical
     attributes:
-      label: Depends on
+      label: Technical Notes
       description: >-
-        PBIs that must be closed first, one per line ("- #12 title"), or "Nothing". Also add them
-        as native "blocked by" dependencies.
-      value: '- Nothing; this PBI can start any time.'
+        Files and symbols (no line numbers), a "Tests: <seam>" line and a "Touches: <paths>" line.
+        Name protected paths (.github/, package manifests) here.
+  - type: textarea
+    id: risk
+    attributes:
+      label: Risk
+      description: '"Level: low|medium|high." and the reason.'
+      value: 'Level: low. '
     validations:
       required: true
   - type: textarea
-    id: verification
+    id: out-of-scope
     attributes:
-      label: Verification
-      description: The commands that prove the PBI works, as run from the repo root.
-      render: sh
-      value: pnpm format:check && pnpm lint && pnpm test:ci && pnpm build
+      label: Out of scope
     validations:
       required: true
-  - type: textarea
-    id: subissues
+  - type: input
+    id: tier
     attributes:
-      label: Sub-issues
-      description: >-
-        List Task children as they are created, one per line (e.g. "- #12 Task title"). Keep this
-        in sync by hand — it's for readability; the native panel below is the source of truth for
-        progress.
+      label: Tier
+      description: '"Tier: fast|standard|strong|interactive — <reason>"; planner refine adds it when it is missing.'
   - type: markdown
     attributes:
       value: |
-        Add Task children via GitHub's native **sub-issues** panel on this issue (not a manual checklist) — it keeps progress and completion % in sync automatically. Also list them in the Sub-issues field above so they're readable inline.
-        Set this issue's **Parent** to the Feature above using the same panel, so the hierarchy is linked both ways.
+        Order between PBIs is a native **blocked by** link on this issue, not text. Details: `.github/ISSUE_CONVENTIONS.md` and the `github-issue` skill.
