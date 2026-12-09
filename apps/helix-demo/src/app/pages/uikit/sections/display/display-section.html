@@ -159,18 +159,14 @@
       </hx-timeline>
       <hx-timeline [value]="orders" align="alternate">
         <ng-template hxTimelineContent let-event>{{ event.status }}</ng-template>
-        <ng-template hxTimelineOpposite let-event
-          ><small>{{ event.date }}</small></ng-template
-        >
+        <ng-template hxTimelineOpposite let-event><small>{{ event.date }}</small></ng-template>
         <ng-template hxTimelineMarker let-event><span [class]="event.icon"></span></ng-template>
       </hx-timeline>
     </div>
     <h3 class="demo-title">Horizontal</h3>
     <hx-timeline [value]="orders" layout="horizontal" align="alternate">
       <ng-template hxTimelineContent let-event>{{ event.status }}</ng-template>
-      <ng-template hxTimelineOpposite let-event
-        ><small>{{ event.date }}</small></ng-template
-      >
+      <ng-template hxTimelineOpposite let-event><small>{{ event.date }}</small></ng-template>
     </hx-timeline>
   </div>
 </div>
