@@ -408,6 +408,10 @@
   .hx-mobile-shell-bottom-safe {
     padding-block-end: env(safe-area-inset-bottom, 0);
   }
+  /* Without a bottom bar and with an empty slot the content is the last thing, so it keeps the safe area. */
+  .hx-mobile-shell-content:has(+ .hx-mobile-shell-bottom-safe:empty) {
+    padding-block-end: max(env(keyboard-inset-height, 0px), env(safe-area-inset-bottom, 0px));
+  }
   .hx-mobile-shell-drawer {
     padding-block: env(safe-area-inset-top, 0) env(safe-area-inset-bottom, 0);
     padding-inline-start: env(safe-area-inset-left, 0);

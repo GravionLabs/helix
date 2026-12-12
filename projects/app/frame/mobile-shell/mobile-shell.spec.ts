@@ -219,6 +219,16 @@ describe('HxMobileShell', () => {
       expect(bottom?.querySelector('#context')).not.toBeNull();
     });
 
+    it('lets the content keep the safe area only while the bottom slot is empty', async () => {
+      const { fixture, root } = await setupNoBar();
+      // The selector of the rule in styles/frame.css.
+      const selector = '.hx-mobile-shell-content:has(+ .hx-mobile-shell-bottom-safe:empty)';
+      expect(root.querySelector(selector)).not.toBeNull();
+      fixture.componentInstance.context.set(true);
+      fixture.detectChanges();
+      expect(root.querySelector(selector)).toBeNull();
+    });
+
     it('lists the bar views in the drawer too', async () => {
       await setupNoBar();
       const ids = [...document.querySelectorAll<HTMLElement>('.hx-mobile-shell-drawer-item')].map(

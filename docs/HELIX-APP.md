@@ -213,7 +213,7 @@ The phone layout: the same views, a different shell. A top bar with the menu but
   | `drawer` | the drawer, below the listed views: the sidebar views                                                          |
   | `bottom` | below the content, above the bottom bar or, without one, above `env(safe-area-inset-bottom)`: a contextual bar |
 
-  An empty `bottom` slot takes no space.
+  An empty `bottom` slot takes no space; without a bottom bar the content then keeps the safe area itself.
 
 - `[bottomBar]="false"` renders no `hx-bottom-bar`, for an app that navigates with the drawer alone. `items` are not shown then, and with `views` the drawer lists all views of the platform, the ones with `mobilePlacement: 'bar'` too.
 - The drawer opens with the menu button; it closes with a tap outside, a swipe toward its edge, Escape and after a view was chosen.
