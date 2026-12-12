@@ -47,22 +47,22 @@ bootstrapApplication(App, {
 
 ## API
 
-| Export                                                               | Purpose                                                                                                           |
-| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `providePlatform()`, `detectHxOs()`                                  | Set `data-platform` on the root element to `macos`, `windows`, `linux`, `ios`, `android`, or `web` outside Tauri. |
-| `provideTauriAppInfo(options?)`                                      | `HX_APP_INFO` from the running app, see [Version and channel](#version-and-channel).                              |
-| `readTauriVersion(fallback)`                                         | The version of the running app; `fallback` outside Tauri.                                                         |
-| `readTauriIdentifier(fallback)`                                      | The bundle identifier of the running app; `fallback` outside Tauri.                                               |
-| `provideHxTauriZoom()`, `tauriZoomBackend()`, `defaultZoomBackend()` | `HxZoom` of [helix-app](HELIX-APP.md) zooms the webview, see [Zoom](#zoom).                                       |
-| `provideTauriUpdater()`                                              | Let `HxUpdateService` of [helix-app](HELIX-APP.md#update-service-and-app-info) update the app through Tauri.      |
-| `provideHxTauriStorage()`, `tauriStorageBackend()`                   | Keep the settings in a file, see [Settings file](#settings-file).                                                 |
-| `tauriUpdateBackend()`, `defaultUpdateBackend()`                     | The `HxUpdateBackend` on the Tauri plugins; the one for the current environment.                                  |
-| `isTauri()`                                                          | Whether the app runs inside a Tauri webview.                                                                      |
-| `HX_IPC_INVOKE`, `HX_IPC_LISTEN`, `HX_IPC_CHANNEL`                   | Call commands, listen to events and open channels, see [IPC](#ipc).                                               |
-| `provideHxIpc({ sample?, expose? })`, `hxSampleBackend(options)`     | Choose the IPC: Tauri, or sample answers in a browser, see [Browser sample](#browser-sample).                     |
-| `eventSignal(event, options?)`                                       | The last payload of a backend event as a signal, see [Events as a signal](#events-as-a-signal).                   |
-| `HxCommandError`, `isHxCommandError()`                               | A failed command.                                                                                                 |
-| `HELIX_TAURI_VERSION`                                                | The version of the package.                                                                                       |
+| Export                                                               | Purpose                                                                                                                                                                               |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `providePlatform()`, `detectHxOs()`                                  | Set `data-platform` on the root element to `macos`, `windows`, `linux`, `ios`, `android`, or `web` outside Tauri. A Mac user agent with more than one touch point is an iPad (`ios`). |
+| `provideTauriAppInfo(options?)`                                      | `HX_APP_INFO` from the running app, see [Version and channel](#version-and-channel).                                                                                                  |
+| `readTauriVersion(fallback)`                                         | The version of the running app; `fallback` outside Tauri.                                                                                                                             |
+| `readTauriIdentifier(fallback)`                                      | The bundle identifier of the running app; `fallback` outside Tauri.                                                                                                                   |
+| `provideHxTauriZoom()`, `tauriZoomBackend()`, `defaultZoomBackend()` | `HxZoom` of [helix-app](HELIX-APP.md) zooms the webview, see [Zoom](#zoom).                                                                                                           |
+| `provideTauriUpdater()`                                              | Let `HxUpdateService` of [helix-app](HELIX-APP.md#update-service-and-app-info) update the app through Tauri.                                                                          |
+| `provideHxTauriStorage()`, `tauriStorageBackend()`                   | Keep the settings in a file, see [Settings file](#settings-file).                                                                                                                     |
+| `tauriUpdateBackend()`, `defaultUpdateBackend()`                     | The `HxUpdateBackend` on the Tauri plugins; the one for the current environment.                                                                                                      |
+| `isTauri()`                                                          | Whether the app runs inside a Tauri webview.                                                                                                                                          |
+| `HX_IPC_INVOKE`, `HX_IPC_LISTEN`, `HX_IPC_CHANNEL`                   | Call commands, listen to events and open channels, see [IPC](#ipc).                                                                                                                   |
+| `provideHxIpc({ sample?, expose? })`, `hxSampleBackend(options)`     | Choose the IPC: Tauri, or sample answers in a browser, see [Browser sample](#browser-sample).                                                                                         |
+| `eventSignal(event, options?)`                                       | The last payload of a backend event as a signal, see [Events as a signal](#events-as-a-signal).                                                                                       |
+| `HxCommandError`, `isHxCommandError()`                               | A failed command.                                                                                                                                                                     |
+| `HELIX_TAURI_VERSION`                                                | The version of the package.                                                                                                                                                           |
 
 Without `provideTauriUpdater()` the update service uses `noopUpdateBackend` and never finds an update.
 

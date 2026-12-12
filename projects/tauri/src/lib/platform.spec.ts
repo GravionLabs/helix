@@ -9,11 +9,18 @@ describe('providePlatform', () => {
   });
 
   it('detects the operating system inside Tauri', () => {
-    expect(detectHxOs('Mozilla/5.0 (Macintosh; Intel Mac OS X)', true)).toBe('macos');
-    expect(detectHxOs('Mozilla/5.0 (Windows NT 10.0)', true)).toBe('windows');
-    expect(detectHxOs('Mozilla/5.0 (X11; Linux x86_64)', true)).toBe('linux');
-    expect(detectHxOs('Mozilla/5.0 (iPhone; CPU iPhone OS 17)', true)).toBe('ios');
-    expect(detectHxOs('Mozilla/5.0 (Linux; Android 14)', true)).toBe('android');
+    expect(detectHxOs('Mozilla/5.0 (Macintosh; Intel Mac OS X)', true, 0)).toBe('macos');
+    expect(detectHxOs('Mozilla/5.0 (Windows NT 10.0)', true, 0)).toBe('windows');
+    expect(detectHxOs('Mozilla/5.0 (X11; Linux x86_64)', true, 0)).toBe('linux');
+    expect(detectHxOs('Mozilla/5.0 (iPhone; CPU iPhone OS 17)', true, 5)).toBe('ios');
+    expect(detectHxOs('Mozilla/5.0 (Linux; Android 14)', true, 5)).toBe('android');
+  });
+
+  it('detects an iPad with a Mac user agent by its touch points', () => {
+    const iPadUa = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15';
+    expect(detectHxOs(iPadUa, true, 5)).toBe('ios');
+    expect(detectHxOs(iPadUa, true, 1)).toBe('macos');
+    expect(detectHxOs(iPadUa, true, 0)).toBe('macos');
   });
 
   it('sets data-platform on the root element', () => {
