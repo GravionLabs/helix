@@ -140,6 +140,94 @@ describe('HxMobileShell', () => {
     expect(host.open()).toBe(false);
   });
 
+  it('projects the start and bottom slots, the bottom slot above the bottom bar', () => {
+    @Component({
+      imports: [HxMobileShell],
+      template: `
+        <hx-mobile-shell heading="Helix">
+          <button slot="start" id="back" type="button">Back</button>
+          <div slot="bottom" id="context">Context</div>
+          <p>Content</p>
+        </hx-mobile-shell>
+      `,
+    })
+    class SlotsHost {}
+    const fixture = TestBed.createComponent(SlotsHost);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const back = root.querySelector('.hx-mobile-shell-bar > #back');
+    expect(back?.previousElementSibling?.classList).toContain('hx-mobile-shell-menu');
+    expect(back?.nextElementSibling?.classList).toContain('hx-mobile-shell-title');
+    const bottom = root.querySelector('.hx-mobile-shell-bottom');
+    expect(bottom?.querySelector('#context')).not.toBeNull();
+    expect(bottom?.classList).not.toContain('hx-mobile-shell-bottom-safe');
+    expect(bottom?.nextElementSibling?.tagName).toBe('HX-BOTTOM-BAR');
+  });
+
+  describe('without a bottom bar', () => {
+    @Component({
+      imports: [HxMobileShell],
+      template: `
+        <hx-mobile-shell
+          [bottomBar]="false"
+          [views]="views"
+          platform="ios"
+          [(drawerOpen)]="open"
+        >
+          @if (context()) {
+            <div slot="bottom" id="context">Context</div>
+          }
+        </hx-mobile-shell>
+      `,
+    })
+    class NoBarHost {
+      readonly views: HxMobileShellView[] = [
+        { id: 'a', label: 'a', icon: 'pi pi-a', placement: 'sidebar', position: 'top' },
+        {
+          id: 'b',
+          label: 'b',
+          icon: 'pi pi-b',
+          placement: 'sidebar',
+          position: 'top',
+          mobilePlacement: 'bar',
+        },
+      ];
+      readonly context = signal(false);
+      readonly open = signal(true);
+    }
+
+    const setupNoBar = async () => {
+      const fixture = TestBed.createComponent(NoBarHost);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      return { fixture, root: fixture.nativeElement as HTMLElement };
+    };
+
+    it('renders no bottom bar and leaves the empty bottom slot without nodes', async () => {
+      const { root } = await setupNoBar();
+      expect(root.querySelector('hx-bottom-bar')).toBeNull();
+      expect(root.querySelector('.hx-mobile-shell-bottom')?.matches(':empty')).toBe(true);
+    });
+
+    it('keeps the bottom slot above the safe area', async () => {
+      const { fixture, root } = await setupNoBar();
+      fixture.componentInstance.context.set(true);
+      fixture.detectChanges();
+      const bottom = root.querySelector('.hx-mobile-shell-bottom');
+      expect(bottom?.classList).toContain('hx-mobile-shell-bottom-safe');
+      expect(bottom?.querySelector('#context')).not.toBeNull();
+    });
+
+    it('lists the bar views in the drawer too', async () => {
+      await setupNoBar();
+      const ids = [...document.querySelectorAll<HTMLElement>('.hx-mobile-shell-drawer-item')].map(
+        (b) => b.dataset['id'],
+      );
+      expect(ids).toEqual(['a', 'b']);
+    });
+  });
+
   describe('with views', () => {
     const view = (id: string, extra: Partial<HxMobileShellView> = {}): HxMobileShellView => ({
       id,

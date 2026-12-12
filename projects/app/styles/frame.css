@@ -397,6 +397,17 @@
     /* The keyboard overlays the page where the browser does not resize it. */
     padding-block-end: env(keyboard-inset-height, 0);
   }
+  .hx-mobile-shell-bottom {
+    flex: none;
+  }
+  /* An empty slot takes no space, not even the safe area. */
+  .hx-mobile-shell-bottom:empty {
+    display: none;
+  }
+  /* Without a bottom bar the slot is the last thing of the shell; otherwise the bar keeps the safe area. */
+  .hx-mobile-shell-bottom-safe {
+    padding-block-end: env(safe-area-inset-bottom, 0);
+  }
   .hx-mobile-shell-drawer {
     padding-block: env(safe-area-inset-top, 0) env(safe-area-inset-bottom, 0);
     padding-inline-start: env(safe-area-inset-left, 0);
