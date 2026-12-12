@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -28,6 +29,10 @@ const SWIPE_DISTANCE = 48;
  * The layout of a phone app: a top bar with the menu button, the content, a bottom bar, and a drawer for
  * the sidebar views. It has no status bar and no hover tooltips. The notch, the home indicator and the
  * keyboard are kept clear with `env(safe-area-inset-*)`.
+ *
+ * Slots: `start` and `end` in the top bar (after the menu button and after the title), `drawer` in the
+ * drawer and `bottom` for a contextual bar below the content and above the safe area. An app without a
+ * bottom bar sets `[bottomBar]="false"`.
  *
  * ```html
  * <hx-mobile-shell #shell [items]="items" [(activeId)]="viewId" [(drawerOpen)]="drawer" heading="Helix">
@@ -61,6 +66,11 @@ export class HxMobileShell {
    * others above the `drawer` slot.
    */
   readonly views = input<readonly HxMobileShellView[] | undefined>(undefined);
+  /**
+   * Whether the bottom bar is rendered. Without it `items` are not shown, and the drawer lists all views
+   * of the platform, the ones with `mobilePlacement: 'bar'` too.
+   */
+  readonly bottomBar = input(true, { transform: booleanAttribute });
   /** The platform the views are filtered for. */
   readonly platform = input<HxPlatform>(getHxPlatform());
   /** The id of the active view (two-way). */
@@ -82,9 +92,10 @@ export class HxMobileShell {
   protected readonly barItems = computed<readonly HxBottomBarItem[]>(
     () => this.split()?.bar ?? this.items(),
   );
-  protected readonly drawerViews = computed<readonly HxMobileShellView[]>(
-    () => this.split()?.drawer ?? [],
-  );
+  protected readonly drawerViews = computed<readonly HxMobileShellView[]>(() => {
+    if (this.bottomBar()) return this.split()?.drawer ?? [];
+    return hxViewsFor(this.views() ?? [], this.platform());
+  });
 
   private touchX: number | null = null;
 
