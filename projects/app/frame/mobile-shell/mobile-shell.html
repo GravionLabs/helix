@@ -9,16 +9,22 @@
   >
     <span aria-hidden="true">&#9776;</span>
   </button>
+  <ng-content select="[slot=start]" />
   <span class="hx-mobile-shell-title">{{ heading() }}</span>
   <ng-content select="[slot=end]" />
 </header>
 <main class="hx-mobile-shell-content"><ng-content /></main>
-<hx-bottom-bar
-  [items]="barItems()"
-  [activeId]="activeId()"
-  [label]="barLabel()"
-  (selected)="onSelect($event)"
-/>
+<div class="hx-mobile-shell-bottom" [class.hx-mobile-shell-bottom-safe]="!bottomBar()">
+  <ng-content select="[slot=bottom]" />
+</div>
+@if (bottomBar()) {
+  <hx-bottom-bar
+    [items]="barItems()"
+    [activeId]="activeId()"
+    [label]="barLabel()"
+    (selected)="onSelect($event)"
+  />
+}
 <hx-drawer
   [(visible)]="drawerOpen"
   position="left"
