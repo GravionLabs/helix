@@ -91,6 +91,15 @@ Persistence and deep links are the app's: keep `page` and `collapsed` in the app
 <hx-settings-view [(page)]="page" [(collapsed)]="collapsed" />
 ```
 
+- `narrow` (default `false`), for a phone: one column at a time. While `page` is `''` the list of pages (search and
+  tree) shows; a tap on a page sets `page` and shows it over the full width. The app decides when the view is narrow
+  (there is no media query in it), and its back button returns to the list by setting `page` to `''`. A search shows the
+  list with its matches, and the opened page highlights the matching rows.
+
+```html
+<hx-settings-view [narrow]="mobile()" [(page)]="page" />
+```
+
 - Set `page` to open a deep link. A retired page id, registered with `settings.retire(oldId, newId)`, still opens its
   page, and an unknown id shows the first page; the view does not overwrite the id.
 - Opening in a tab: keep the view in an editor tab and its `page` and `collapsed` in the tab state, as the desktop

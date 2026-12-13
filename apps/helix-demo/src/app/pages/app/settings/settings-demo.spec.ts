@@ -140,6 +140,21 @@ describe('SettingsDemo', () => {
     expect(root.querySelectorAll('hx-shortcut-recorder').length).toBe(3);
   });
 
+  it('switches to the narrow mode: the list, a page, and back', async () => {
+    const view = () => root.querySelector('hx-settings-view')!;
+    root.querySelector<HTMLInputElement>('.narrow-switch')!.click();
+    await render();
+    expect(view().querySelector('h1')).toBeNull();
+
+    fixture.componentInstance['page'].set('editor');
+    await render();
+    expect(view().querySelector('h1')?.textContent).toContain('Editor');
+
+    button('Back to the list').click();
+    await render();
+    expect(view().querySelector('h1')).toBeNull();
+  });
+
   it('opens Editor from the deep link', async () => {
     button('deep link').click();
     await render();

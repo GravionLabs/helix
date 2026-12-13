@@ -92,3 +92,25 @@
 .hx-settings-page-wide {
   max-width: 1200px;
 }
+
+/* One column at a time (`narrow`): the list or the page over the full width. */
+:host(.hx-settings-view-narrow) {
+  .hx-settings-nav {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    border-inline-end: 0;
+  }
+
+  .hx-settings-nav[hidden] {
+    display: none;
+  }
+
+  .hx-settings-header {
+    padding-inline: var(--h-space-4);
+  }
+
+  .hx-settings-page {
+    padding-inline: var(--h-space-4);
+  }
+}

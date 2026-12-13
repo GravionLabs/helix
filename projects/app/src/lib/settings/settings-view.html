@@ -1,4 +1,5 @@
-<nav class="hx-settings-nav" aria-label="Settings categories">
+<!-- hidden, not removed: the search and its matches are still there after the way back -->
+<nav class="hx-settings-nav" aria-label="Settings categories" [hidden]="pageOnly()">
   <hx-field>
     <input
       #search
@@ -42,27 +43,29 @@
   </div>
 </nav>
 
-<div class="hx-settings-main">
-  @if (current(); as shown) {
-    <header class="hx-settings-header">
-      <h1>
-        <span class="hx-settings-crumb-group">{{ shown.group.title }}</span>
-        <span class="hx-settings-crumb-separator"> › </span>
-        <span>{{ shown.page.title }}</span>
-      </h1>
-    </header>
-    <div class="hx-settings-scroll">
-      <div class="hx-settings-page" [class.hx-settings-page-wide]="shown.page.wide">
-        <!-- the page id is part of the key: another page starts with fresh sections, without old errors -->
-        @for (section of sections(); track sectionKey(section)) {
-          <hx-settings-section
-            [section]="section"
-            [headingId]="idPrefix + '-section-' + $index"
-            [hits]="hits(shown.group.title, shown.page.title, section)"
-            [itemTemplate]="itemTemplate()?.template"
-          />
-        }
+@if (!narrow() || pageOnly()) {
+  <div class="hx-settings-main">
+    @if (current(); as shown) {
+      <header class="hx-settings-header">
+        <h1>
+          <span class="hx-settings-crumb-group">{{ shown.group.title }}</span>
+          <span class="hx-settings-crumb-separator"> › </span>
+          <span>{{ shown.page.title }}</span>
+        </h1>
+      </header>
+      <div class="hx-settings-scroll">
+        <div class="hx-settings-page" [class.hx-settings-page-wide]="shown.page.wide">
+          <!-- the page id is part of the key: another page starts with fresh sections, without old errors -->
+          @for (section of sections(); track sectionKey(section)) {
+            <hx-settings-section
+              [section]="section"
+              [headingId]="idPrefix + '-section-' + $index"
+              [hits]="hits(shown.group.title, shown.page.title, section)"
+              [itemTemplate]="itemTemplate()?.template"
+            />
+          }
+        </div>
       </div>
-    </div>
-  }
-</div>
+    }
+  </div>
+}

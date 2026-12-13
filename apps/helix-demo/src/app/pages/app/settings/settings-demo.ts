@@ -8,7 +8,7 @@ import {
   viewChild,
   type TemplateRef,
 } from '@angular/core';
-import { HxButton } from '@gravionlabs/helix-ui';
+import { HxButton, HxSwitch } from '@gravionlabs/helix-ui';
 import {
   HxCommandRegistry,
   HxSettingsRegistry,
@@ -33,12 +33,14 @@ const RETIRED_PAGE = 'projects-legacy';
  */
 @Component({
   selector: 'app-settings-demo',
-  imports: [HxButton, HxSettingsView, SourceTabsComponent],
+  imports: [HxButton, HxSettingsView, HxSwitch, SourceTabsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './settings-demo.html',
 })
 export class SettingsDemo {
   protected readonly page = signal(PROJECTS);
+  /** The phone layout: the list of pages or one page, in a box of 390 px. */
+  protected readonly narrow = signal(false);
   protected readonly retired = RETIRED_PAGE;
   protected readonly collapsed = signal<readonly string[]>([]);
 
@@ -119,6 +121,12 @@ export class SettingsDemo {
   /** The deep link: opens "Editor" from outside the view. */
   protected openEditor(): void {
     this.page.set(EDITOR);
+  }
+
+  /** A phone app starts with the list, so turning `narrow` on clears the page. */
+  protected setNarrow(narrow: boolean): void {
+    this.narrow.set(narrow);
+    this.page.set(narrow ? '' : PROJECTS);
   }
 
   /** The button that opens the retired id, as a link from an old version of the app would. */
