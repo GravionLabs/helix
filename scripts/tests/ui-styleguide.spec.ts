@@ -13,7 +13,8 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { packagedLink, rewriteLinks } from '../build-styleguide.mjs';
+import { componentGroups } from '../../apps/site/.vitepress/sidebar';
+import { componentsIndex, packagedLink, rewriteLinks } from '../build-styleguide.mjs';
 
 const ROOT = resolve(__dirname, '../..');
 const SOURCE = join(ROOT, 'docs/styleguide');
@@ -43,11 +44,11 @@ describe('helix-ui style guide in the package (#1236)', () => {
 
   afterAll(() => rmSync(app, { recursive: true, force: true }));
 
-  it('copies the core file and every deep dive, and nothing else', () => {
+  it('copies the core file and every deep dive, adds the component index, and nothing else', () => {
     expect(GUIDES).toContain('STYLEGUIDE.md');
     expect(GUIDES.length).toBeGreaterThan(1);
     expect(readdirSync(join(out, 'styleguide')).sort((a, b) => a.localeCompare(b))).toEqual(
-      [...GUIDES].sort((a, b) => a.localeCompare(b)),
+      [...GUIDES, 'components-index.md'].sort((a, b) => a.localeCompare(b)),
     );
   });
 
@@ -112,6 +113,66 @@ describe('helix-ui style guide in the package (#1236)', () => {
       expect(require.resolve(`@gravionlabs/helix-ui/styleguide/${file}`)).toBe(
         join(out, 'styleguide', file),
       );
+    }
+  });
+});
+
+describe('component index in the package (#1611)', () => {
+  const readme = readFileSync(join(ROOT, 'docs/components/README.md'), 'utf8');
+  const index = componentsIndex(readme);
+  /** Every table row that links a page, found independently of the generator. */
+  const rows = [...readme.matchAll(/^\|\s*\[([^\]]+)\]\(([^)#\s]+)\.md[^|]*\|(.*)\|\s*$/gm)].map(
+    ([, name, stem, description]) => ({ name, stem, description: description.trim() }),
+  );
+  /** The lines of the index under each `## heading`. */
+  const sections = new Map(
+    index
+      .split(/^## /m)
+      .slice(1)
+      .map((section) => {
+        const [heading, ...lines] = section.split('\n');
+        return [heading, lines.filter(Boolean)] as const;
+      }),
+  );
+
+  it('has one line for every README row, under the heading of its group', () => {
+    const groups = componentGroups(readme);
+    expect(groups.flatMap((g) => g.items)).toHaveLength(rows.length);
+    expect([...sections.keys()]).toEqual(
+      groups.map((g) => (g.text === 'Code' ? 'Code (`@gravionlabs/helix-code`)' : g.text)),
+    );
+    [...sections.values()].forEach((lines, i) => {
+      expect(lines.map((line) => /^- [^(]+ \(([a-z0-9-]+)\): \S/.exec(line)?.[1])).toEqual(
+        groups[i].items.map((item) => item.link.slice('/components/'.length)),
+      );
+    });
+  });
+
+  it('has a line for every component page', () => {
+    const pages = readdirSync(join(ROOT, 'docs/components'))
+      .filter((f) => f.endsWith('.md') && f !== 'README.md')
+      .map((f) => f.slice(0, -'.md'.length));
+    for (const page of pages) expect(index, page).toContain(` (${page}): `);
+  });
+
+  it('names the address of a page and carries no Markdown link', () => {
+    expect(index).toContain(`\`${SITE}/components/<stem>\``);
+    expect(linksOf(index)).toEqual([]);
+    expect(componentsIndex('## A (1)\n| [B](b.md) | `hx-b` in an [`hx-c`](c.md). |')).toContain(
+      '## A\n\n- B (b): `hx-b` in an `hx-c`.\n',
+    );
+  });
+
+  it('stays within 8,000 characters, and every README description within 120', () => {
+    expect(index.length).toBeLessThanOrEqual(8000);
+    for (const row of rows) expect(row.description.length, row.stem).toBeLessThanOrEqual(120);
+  });
+
+  it('is named by the guide with a reading condition', () => {
+    for (const file of ['STYLEGUIDE.md', 'components.md']) {
+      const text = readFileSync(join(SOURCE, file), 'utf8').replace(/\s+/g, ' ');
+      expect(text, file).toMatch(/[Bb]efore you add or choose a control or build a component/);
+      expect(text, file).toContain('components-index.md, next to this file in the package');
     }
   });
 });
