@@ -1,0 +1,34 @@
+---
+// Override of Footer: Starlight's footer (edit link, pagination) on content pages; the VitePress footer message of
+// the plugin options on the home page (`template: splash`).
+import Default from '@astrojs/starlight/components/Footer.astro';
+import config from 'virtual:helix-starlight/config';
+
+const splash = Astro.locals.starlightRoute.entry.data.template === 'splash';
+---
+
+{
+  splash && config.footer ? (
+    <footer class="VPFooter">
+      <p class="message">{config.footer}</p>
+    </footer>
+  ) : (
+    <Default />
+  )
+}
+
+<style>
+  .VPFooter {
+    border-top: 1px solid var(--vp-c-gutter);
+    padding: 32px 24px;
+    text-align: center;
+    margin-top: 2rem;
+  }
+  .message {
+    margin: 0;
+    line-height: 24px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--vp-c-text-2);
+  }
+</style>

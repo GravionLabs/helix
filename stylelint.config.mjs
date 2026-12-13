@@ -108,6 +108,12 @@ export default {
         'Demo layout that resets the font of raw buttons and the width of raw fields: stays until these pages move to the Helix primitives',
     }),
     helixAllow({
+      files: ['projects/starlight/styles/vitepress.css'],
+      rules: ['color-no-hex', 'function-disallowed-list', FONT_SIZE, 'selector-id-pattern'],
+      reason:
+        'The Starlight theme reproduces the VitePress default theme, not Helix: its palette and px sizes are the VitePress values, and #_top is the title id Starlight renders (#1618)',
+    }),
+    helixAllow({
       files: ['projects/shell/globals-src.css'],
       rules: [FONT_SIZE],
       reason:

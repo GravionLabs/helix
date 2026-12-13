@@ -1,0 +1,60 @@
+{
+  "name": "@gravionlabs/helix-starlight",
+  "version": "0.1.0",
+  "description": "Helix Starlight theme: the look of the VitePress default theme for Astro Starlight sites, as a Starlight plugin.",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "helix",
+    "astro",
+    "starlight",
+    "starlight-plugin",
+    "vitepress",
+    "theme"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GravionLabs/helix.git",
+    "directory": "projects/starlight"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@astrojs/starlight": "~0.43",
+    "astro": "^7"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.mjs"
+    },
+    "./schema": {
+      "types": "./schema.d.ts",
+      "default": "./schema.mjs"
+    },
+    "./remark": {
+      "types": "./remark.d.ts",
+      "default": "./remark.mjs"
+    },
+    "./components/*": "./components/*",
+    "./styles/*": "./styles/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.mjs",
+    "index.d.ts",
+    "schema.mjs",
+    "schema.d.ts",
+    "remark.mjs",
+    "remark.d.ts",
+    "virtual.d.ts",
+    "components",
+    "styles",
+    "README.md",
+    "LICENSE.md"
+  ]
+}

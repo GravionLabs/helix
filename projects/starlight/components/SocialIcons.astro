@@ -1,0 +1,52 @@
+---
+// Override of SocialIcons: Starlight has no top navigation, so the nav links of the plugin options come before the
+// social icons (in the header on desktop, in the footer of the mobile menu on narrow screens).
+import Default from '@astrojs/starlight/components/SocialIcons.astro';
+import config from 'virtual:helix-starlight/config';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const path = Astro.url.pathname;
+const nav = config.nav.map((n) => {
+  const internal = n.link.startsWith('/');
+  const link = internal && !n.link.startsWith(`${base}/`) ? `${base}${n.link}` : n.link;
+  const active = internal && (link === `${base}/` ? path === link : path.startsWith(link));
+  return { ...n, link, active };
+});
+---
+
+{
+  nav.length > 0 && (
+    <nav class="VPNavBarMenu" aria-label="Main">
+      {nav.map((n) => (
+        <a
+          class:list={['VPNavBarMenuLink', { active: n.active }]}
+          href={n.link}
+          aria-current={n.active ? 'page' : undefined}
+        >
+          {n.text}
+        </a>
+      ))}
+    </nav>
+  )
+}
+<Default />
+
+<style>
+  .VPNavBarMenu {
+    display: flex;
+    gap: 0;
+  }
+  .VPNavBarMenuLink {
+    padding: 0 12px;
+    line-height: var(--sl-nav-height);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--vp-c-text-1);
+    text-decoration: none;
+    transition: color 0.25s;
+  }
+  .VPNavBarMenuLink:hover,
+  .VPNavBarMenuLink.active {
+    color: var(--vp-c-brand-1);
+  }
+</style>
