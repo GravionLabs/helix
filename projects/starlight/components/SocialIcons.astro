@@ -1,16 +1,17 @@
 ---
 // Override of SocialIcons: Starlight has no top navigation, so the nav links of the plugin options come before the
-// social icons (in the header on desktop, in the footer of the mobile menu on narrow screens).
+// social icons (in the header on desktop, in the footer of the mobile menu on narrow screens). An external link opens
+// in a new tab and carries the VitePress arrow (↗) after its text.
 import Default from '@astrojs/starlight/components/SocialIcons.astro';
 import config from 'virtual:helix-starlight/config';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const path = Astro.url.pathname;
 const nav = config.nav.map((n) => {
-  const internal = n.link.startsWith('/');
+  const internal = n.link.startsWith('/') && !n.link.startsWith('//');
   const link = internal && !n.link.startsWith(`${base}/`) ? `${base}${n.link}` : n.link;
   const active = internal && (link === `${base}/` ? path === link : path.startsWith(link));
-  return { ...n, link, active };
+  return { ...n, link, active, internal };
 });
 ---
 
@@ -22,8 +23,15 @@ const nav = config.nav.map((n) => {
           class:list={['VPNavBarMenuLink', { active: n.active }]}
           href={n.link}
           aria-current={n.active ? 'page' : undefined}
+          target={n.internal ? undefined : '_blank'}
+          rel={n.internal ? undefined : 'noreferrer'}
         >
           {n.text}
+          {!n.internal && (
+            <svg class="external" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 5v2h6.59L4 18.59 5.41 20 17 8.41V15h2V5H9z" />
+            </svg>
+          )}
         </a>
       ))}
     </nav>
@@ -43,7 +51,18 @@ const nav = config.nav.map((n) => {
     font-weight: 500;
     color: var(--vp-c-text-1);
     text-decoration: none;
+    white-space: nowrap;
     transition: color 0.25s;
+  }
+  /* VitePress draws the arrow (its external-link icon) 11px wide in the third text color */
+  .external {
+    display: inline-block;
+    margin-inline-start: 4px;
+    margin-top: -1px;
+    width: 11px;
+    height: 11px;
+    vertical-align: middle;
+    fill: var(--vp-c-text-3);
   }
   .VPNavBarMenuLink:hover,
   .VPNavBarMenuLink.active {

@@ -1,18 +1,19 @@
 # Releasing
 
-`CI / Publish` (`.github/workflows/ci.yml`) runs on every push to `main` and publishes eight packages
+`CI / Publish` (`.github/workflows/ci.yml`) runs on every push to `main` and publishes nine packages
 with `scripts/publish-packages.mjs`:
 
-| Directory | Package                      |
-| --------- | ---------------------------- |
-| `ui`      | `@gravionlabs/helix-ui`      |
-| `shell`   | `@gravionlabs/helix-shell`   |
-| `zod`     | `@gravionlabs/helix-zod`     |
-| `ag-grid` | `@gravionlabs/helix-ag-grid` |
-| `app`     | `@gravionlabs/helix-app`     |
-| `code`    | `@gravionlabs/helix-code`    |
-| `lint`    | `@gravionlabs/helix-lint`    |
-| `tauri`   | `@gravionlabs/helix-tauri`   |
+| Directory   | Package                        |
+| ----------- | ------------------------------ |
+| `ui`        | `@gravionlabs/helix-ui`        |
+| `shell`     | `@gravionlabs/helix-shell`     |
+| `zod`       | `@gravionlabs/helix-zod`       |
+| `ag-grid`   | `@gravionlabs/helix-ag-grid`   |
+| `app`       | `@gravionlabs/helix-app`       |
+| `code`      | `@gravionlabs/helix-code`      |
+| `lint`      | `@gravionlabs/helix-lint`      |
+| `tauri`     | `@gravionlabs/helix-tauri`     |
+| `starlight` | `@gravionlabs/helix-starlight` |
 
 A manual run of the workflow with `force-publish` publishes too. A package whose version is already on npm
 is skipped, so a run that failed half-way is repaired by re-running the job: the rest is published and the

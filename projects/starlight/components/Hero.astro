@@ -65,7 +65,7 @@ const href = (link: string) => (link.startsWith('/') && !link.startsWith(`${base
 
 <style>
   .VPHero {
-    padding: 48px 0 32px;
+    padding: 48px 0;
     max-width: 1152px;
     margin: 0 auto;
   }
@@ -135,7 +135,7 @@ const href = (link: string) => (link.startsWith('/') && !link.startsWith(`${base
   }
   .VPFeatures {
     display: grid;
-    gap: 8px;
+    gap: 16px;
     max-width: 1152px;
     margin: 0 auto;
     padding-bottom: 32px;
@@ -186,6 +186,9 @@ const href = (link: string) => (link.startsWith('/') && !link.startsWith(`${base
       font-size: 20px;
       line-height: 32px;
       max-width: 576px;
+    }
+    .actions {
+      padding-top: 32px;
     }
     .VPFeatures {
       grid-template-columns: repeat(2, 1fr);
