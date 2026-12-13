@@ -164,6 +164,65 @@ describe('HxMobileShell', () => {
     expect(bottom?.nextElementSibling?.tagName).toBe('HX-BOTTOM-BAR');
   });
 
+  it('renders the menu button with ☰ and the heading as the title by default', () => {
+    const { root } = setup();
+    expect(root.querySelector('.hx-mobile-shell-menu')?.textContent?.trim()).toBe('☰');
+    expect(root.querySelector('.hx-mobile-shell-title')?.textContent?.trim()).toBe('Helix');
+  });
+
+  it('renders no menu button with menuButton false; drawerOpen still opens the drawer', async () => {
+    @Component({
+      imports: [HxMobileShell],
+      template: `
+        <hx-mobile-shell [menuButton]="false" [(drawerOpen)]="open">
+          <span slot="menu-icon" id="icon">m</span>
+          <p slot="drawer" id="nav">Nav</p>
+        </hx-mobile-shell>
+      `,
+    })
+    class NoMenuHost {
+      readonly open = signal(false);
+    }
+    const fixture = TestBed.createComponent(NoMenuHost);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.hx-mobile-shell-menu')).toBeNull();
+    expect(root.querySelector('#icon')).toBeNull();
+    fixture.componentInstance.open.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.querySelector('.hx-mobile-shell-drawer #nav')).not.toBeNull();
+  });
+
+  it('replaces the menu icon with the menu-icon slot', () => {
+    @Component({
+      imports: [HxMobileShell],
+      template: `<hx-mobile-shell><i slot="menu-icon" id="icon"></i></hx-mobile-shell>`,
+    })
+    class IconHost {}
+    const fixture = TestBed.createComponent(IconHost);
+    fixture.detectChanges();
+    const menu = (fixture.nativeElement as HTMLElement).querySelector('.hx-mobile-shell-menu');
+    expect(menu?.querySelector('[aria-hidden="true"] > #icon')).not.toBeNull();
+    expect(menu?.textContent?.trim()).toBe('');
+    expect(menu?.getAttribute('aria-label')).toBe('Menu');
+  });
+
+  it('replaces the heading with the title slot', () => {
+    @Component({
+      imports: [HxMobileShell],
+      template: `
+        <hx-mobile-shell heading="Helix"><span slot="title" id="title">Settings</span></hx-mobile-shell>
+      `,
+    })
+    class TitleHost {}
+    const fixture = TestBed.createComponent(TitleHost);
+    fixture.detectChanges();
+    const title = (fixture.nativeElement as HTMLElement).querySelector('.hx-mobile-shell-title');
+    expect(title?.querySelector('#title')).not.toBeNull();
+    expect(title?.textContent?.trim()).toBe('Settings');
+  });
+
   describe('without a bottom bar', () => {
     @Component({
       imports: [HxMobileShell],

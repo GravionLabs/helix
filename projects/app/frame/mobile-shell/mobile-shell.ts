@@ -30,9 +30,11 @@ const SWIPE_DISTANCE = 48;
  * the sidebar views. It has no status bar and no hover tooltips. The notch, the home indicator and the
  * keyboard are kept clear with `env(safe-area-inset-*)`.
  *
- * Slots: `start` and `end` in the top bar (after the menu button and after the title), `drawer` in the
- * drawer and `bottom` for a contextual bar below the content and above the safe area. An app without a
- * bottom bar sets `[bottomBar]="false"`.
+ * Slots: `start` and `end` in the top bar (after the menu button and after the title), `title` in place of
+ * the `heading` text, `menu-icon` in place of the `☰` of the menu button, `drawer` in the drawer and
+ * `bottom` for a contextual bar below the content and above the safe area. An app without a bottom bar
+ * sets `[bottomBar]="false"`, one that opens the drawer itself (through `drawerOpen`), for example to
+ * show a back button on a sub-page, sets `[menuButton]="false"`.
  *
  * ```html
  * <hx-mobile-shell #shell [items]="items" [(activeId)]="viewId" [(drawerOpen)]="drawer" heading="Helix">
@@ -71,6 +73,8 @@ export class HxMobileShell {
    * of the platform, the ones with `mobilePlacement: 'bar'` too.
    */
   readonly bottomBar = input(true, { transform: booleanAttribute });
+  /** Whether the menu button is rendered. Without it the drawer opens only through `drawerOpen`. */
+  readonly menuButton = input(true, { transform: booleanAttribute });
   /** The platform the views are filtered for. */
   readonly platform = input<HxPlatform>(getHxPlatform());
   /** The id of the active view (two-way). */

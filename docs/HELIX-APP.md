@@ -203,20 +203,24 @@ The phone layout: the same views, a different shell. A top bar with the menu but
 
 - `views` (a list of `HelixView`) and `platform` (default `getHxPlatform()`) are optional. With `views`, `showView(id)` and `selectView(id)` change nothing (no `activeId`, no `collapsed`, no `sidebarChange`) for an id that is not a view of the platform, the same rule as in `HxMobileShell`; without `views` any id is accepted. The activity bar stays a slotted component: bind `hxViewsFor(VIEWS)` to its `items`, and pass the same `VIEWS` to `HxMobileShell` as `[views]`, so one list serves both shells.
 - `HxBottomBar` (`items`, `activeId`, `label`, output `selected`) shows the first five items (`HX_BOTTOM_BAR_MAX_ITEMS`) of the list it is given (the shell hands it the bar views when `views` is used); an item has the shape of an activity bar item.
-- `HxMobileShell`: `views` (a list of `HelixView`) and `platform` (default `getHxPlatform()`), or `items`; models `activeId` and `drawerOpen`, inputs `bottomBar` (default `true`), `heading`, `menuLabel`, `closeLabel`, `barLabel`. See the slots below. With `views`, the bottom bar shows the views with `mobilePlacement: 'bar'` in `barOrder` (`hxMobileViews`, at most five) and the drawer lists the others (icon and label, the active one with `aria-current`) above the `drawer` slot; `views` wins over `items`, and a view that does not exist on the platform is in neither. `showView(id)` activates a view of the platform and closes the drawer, and does nothing for another id; without `views` it behaves like `chooseView(id)`, which delegates to it. The output `selected` emits the id of every tap on a bar or drawer entry; an entry with `kind: 'action'` never becomes the active view.
+- `HxMobileShell`: `views` (a list of `HelixView`) and `platform` (default `getHxPlatform()`), or `items`; models `activeId` and `drawerOpen`, inputs `bottomBar` (default `true`), `menuButton` (default `true`), `heading`, `menuLabel`, `closeLabel`, `barLabel`. See the slots below. With `views`, the bottom bar shows the views with `mobilePlacement: 'bar'` in `barOrder` (`hxMobileViews`, at most five) and the drawer lists the others (icon and label, the active one with `aria-current`) above the `drawer` slot; `views` wins over `items`, and a view that does not exist on the platform is in neither. `showView(id)` activates a view of the platform and closes the drawer, and does nothing for another id; without `views` it behaves like `chooseView(id)`, which delegates to it. The output `selected` emits the id of every tap on a bar or drawer entry; an entry with `kind: 'action'` never becomes the active view.
 - Slots, by the `slot` attribute:
 
-  | Slot     | Place                                                                                                          |
-  | -------- | -------------------------------------------------------------------------------------------------------------- |
-  | `start`  | the top bar, between the menu button and the title                                                             |
-  | `end`    | the top bar, after the title                                                                                   |
-  | `drawer` | the drawer, below the listed views: the sidebar views                                                          |
-  | `bottom` | below the content, above the bottom bar or, without one, above `env(safe-area-inset-bottom)`: a contextual bar |
+  | Slot        | Place                                                                                                          |
+  | ----------- | -------------------------------------------------------------------------------------------------------------- |
+  | `menu-icon` | the icon of the menu button, in place of the default `☰`                                                      |
+  | `start`     | the top bar, between the menu button and the title                                                             |
+  | `title`     | the title of the top bar, in place of the `heading` text                                                       |
+  | `end`       | the top bar, after the title                                                                                   |
+  | `drawer`    | the drawer, below the listed views: the sidebar views                                                          |
+  | `bottom`    | below the content, above the bottom bar or, without one, above `env(safe-area-inset-bottom)`: a contextual bar |
 
   An empty `bottom` slot takes no space; without a bottom bar the content then keeps the safe area itself.
 
 - `[bottomBar]="false"` renders no `hx-bottom-bar`, for an app that navigates with the drawer alone. `items` are not shown then, and with `views` the drawer lists all views of the platform, the ones with `mobilePlacement: 'bar'` too.
-- The drawer opens with the menu button; it closes with a tap outside, a swipe toward its edge, Escape and after a view was chosen.
+- `[menuButton]="false"` renders no menu button, for example on a sub-page that shows a back button in the `start` slot; the app still opens the drawer through `drawerOpen`.
+- A projected title gets the space between `start` and `end`; an app centres or truncates it in its own element. An `@if` around the `slot="title"` (or `slot="menu-icon"`) element replaces the default even while its condition is false: keep the element and put the `@if` inside it.
+- The drawer opens with the menu button or through `drawerOpen`; it closes with a tap outside, a swipe toward its edge, Escape and after a view was chosen.
 - Safe areas: the top bar, the bottom bar and the drawer pad with `env(safe-area-inset-*)`, the content with `env(keyboard-inset-height)`. Use `viewport-fit=cover` and `interactive-widget=resizes-content` in the viewport meta tag.
 - Pick the shell by platform, not by width: `getHxPlatform()` reads `data-platform` of the root element (`desktop`, `mobile` or `web`), `setHxPlatform()` sets it. A narrow desktop window keeps the desktop shell.
 
