@@ -1,0 +1,208 @@
+---
+// Override of Starlight's Hero: the VitePress home hero (name in the brand color, text, tagline, pill buttons) and
+// the feature cards below it. Reads `vpHero` and `features` of the schema extension (schema.mjs); without `vpHero`
+// it falls back to Starlight's `hero.title` and `hero.tagline`.
+
+// Starlight gives the page title this id but does not export the constant (PAGE_TITLE_ID in its source).
+const PAGE_TITLE_ID = '_top';
+
+interface Feature {
+  title: string;
+  details: string;
+  link?: string;
+}
+const { data } = Astro.locals.starlightRoute.entry;
+const extended = data as typeof data & {
+  vpHero?: { name?: string; text?: string; tagline?: string };
+  features?: Feature[];
+};
+const name = extended.vpHero?.name ?? data.hero?.title ?? data.title;
+const text = extended.vpHero?.text;
+const tagline = extended.vpHero?.tagline ?? data.hero?.tagline;
+const features = extended.features ?? [];
+const actions = data.hero?.actions ?? [];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const href = (link: string) => (link.startsWith('/') && !link.startsWith(`${base}/`) ? `${base}${link}` : link);
+---
+
+<div class="VPHero">
+  <h1 id={PAGE_TITLE_ID} class="heading">
+    {name && <span class="name">{name}</span>}
+    {text && <span class="text">{text}</span>}
+  </h1>
+  {tagline && <p class="tagline">{tagline}</p>}
+  {
+    actions.length > 0 && (
+      <div class="actions">
+        {actions.map((a) => (
+          <a
+            class:list={['VPButton', a.variant === 'primary' ? 'brand' : 'alt']}
+            href={href(a.link)}
+            {...a.attrs}
+          >
+            {a.text}
+          </a>
+        ))}
+      </div>
+    )
+  }
+</div>
+{
+  features.length > 0 && (
+    <div class="VPFeatures">
+      {features.map((f) => {
+        const Tag = f.link ? 'a' : 'article';
+        return (
+          <Tag class="VPFeature" href={f.link ? href(f.link) : undefined}>
+            <h2 class="title">{f.title}</h2>
+            <p class="details">{f.details}</p>
+          </Tag>
+        );
+      })}
+    </div>
+  )
+}
+
+<style>
+  .VPHero {
+    padding: 48px 0 32px;
+    max-width: 1152px;
+    margin: 0 auto;
+  }
+  .heading {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+  }
+  .name,
+  .text {
+    font-size: 32px;
+    line-height: 40px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    white-space: pre-wrap;
+    max-width: 392px;
+  }
+  .name {
+    color: var(--vp-c-brand-1);
+  }
+  .text {
+    color: var(--vp-c-text-1);
+  }
+  .tagline {
+    padding-top: 8px;
+    margin: 0;
+    max-width: 392px;
+    font-size: 18px;
+    line-height: 28px;
+    font-weight: 500;
+    color: var(--vp-c-text-2);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 24px;
+    margin: 0;
+  }
+  .VPButton {
+    display: inline-block;
+    border: 1px solid transparent;
+    border-radius: 20px;
+    padding: 0 20px;
+    line-height: 38px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      color 0.25s,
+      border-color 0.25s,
+      background-color 0.25s;
+  }
+  .VPButton.brand {
+    color: var(--vp-button-brand-text);
+    background-color: var(--vp-c-brand-3);
+  }
+  .VPButton.brand:hover {
+    background-color: var(--vp-c-brand-2);
+  }
+  .VPButton.alt {
+    color: var(--vp-c-text-1);
+    background-color: var(--vp-c-default-soft);
+  }
+  .VPButton.alt:hover {
+    background-color: var(--vp-c-default-2);
+  }
+  .VPFeatures {
+    display: grid;
+    gap: 8px;
+    max-width: 1152px;
+    margin: 0 auto;
+    padding-bottom: 32px;
+  }
+  .VPFeature {
+    display: block;
+    border: 1px solid var(--vp-c-bg-soft);
+    border-radius: 12px;
+    height: 100%;
+    background-color: var(--vp-c-bg-soft);
+    padding: 24px;
+    margin: 0 !important;
+    text-decoration: none;
+    transition: border-color 0.25s;
+  }
+  a.VPFeature:hover {
+    border-color: var(--vp-c-brand-1);
+  }
+  .VPFeature .title {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--vp-c-text-1);
+  }
+  .VPFeature .details {
+    padding-top: 8px;
+    margin: 0;
+    font-size: 14px;
+    line-height: 24px;
+    font-weight: 500;
+    color: var(--vp-c-text-2);
+  }
+  @media (min-width: 640px) {
+    .VPHero {
+      padding: 80px 0 64px;
+    }
+    .name,
+    .text {
+      font-size: 48px;
+      line-height: 56px;
+      max-width: 576px;
+    }
+    .tagline {
+      padding-top: 12px;
+      font-size: 20px;
+      line-height: 32px;
+      max-width: 576px;
+    }
+    .VPFeatures {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 960px) {
+    .name,
+    .text {
+      font-size: 56px;
+      line-height: 64px;
+    }
+    .tagline {
+      font-size: 24px;
+      line-height: 36px;
+    }
+    .VPFeatures {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

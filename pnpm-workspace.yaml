@@ -1,5 +1,7 @@
 packages:
   - apps/site
+  - projects/starlight
+  - projects/starlight/fixture
 
 allowBuilds:
   '@parcel/watcher': true

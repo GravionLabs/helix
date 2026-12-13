@@ -50,6 +50,9 @@ features:
   - title: '@gravionlabs/helix-lint'
     details: Stylelint and ESLint presets that check the UX rules, and a check for Tauri configs.
     link: /LINT
+  - title: '@gravionlabs/helix-starlight'
+    details: The look of the VitePress default theme for Astro Starlight sites, as a Starlight plugin.
+    link: /HELIX-STARLIGHT
 ---
 
 ## Install
