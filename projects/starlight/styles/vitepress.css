@@ -4,7 +4,7 @@
    sets --helix-brand-* (light) and --helix-brand-dark-* (dark); without it the VitePress indigo stays. */
 
 /* Inter, resolved from this package (a dependency of it, not of the site) */
-@import "@fontsource-variable/inter";
+@import "@fontsource-variable/inter/opsz.css";
 
 /* ---------- VitePress tokens (light) ---------- */
 :root[data-theme="light"] {
@@ -122,6 +122,16 @@
   --sl-color-hairline-shade: var(--vp-c-gutter);
   --sl-color-text: var(--vp-c-text-1);
   --sl-color-text-accent: var(--vp-c-brand-1);
+  --vp-code-lang-color: var(--vp-c-text-3);
+
+  /* VitePress' doc padding: 24px on phones, 32px from 768px */
+  --sl-content-pad-x: 24px;
+}
+
+@media (width >= 48rem) {
+  :root {
+    --sl-content-pad-x: 32px;
+  }
 }
 
 body {
@@ -151,7 +161,25 @@ site-search button[data-open-modal] {
   padding-inline: 10px;
   font-size: 13px;
   font-weight: 500;
-  max-width: 16rem;
+}
+
+/* VitePress puts a compact search box 32px right of the sidebar (or of the title on pages without one); Starlight's
+   grid starts it at the content column and stretches it */
+@media (width >= 50rem) {
+  header.header > .header {
+    column-gap: 32px;
+    grid-template-columns: minmax(var(--__sidebar-width), auto) 1fr auto;
+  }
+
+  site-search button[data-open-modal] {
+    width: auto;
+    max-width: none;
+    gap: 8px;
+  }
+
+  site-search button[data-open-modal] > :last-child {
+    margin-inline-start: 20px;
+  }
 }
 
 site-search button[data-open-modal]:hover {
@@ -234,14 +262,25 @@ site-search button[data-open-modal] kbd {
   font-weight: 500;
 }
 
+.sidebar-content summary {
+  padding-inline: 0;
+}
+
 .sidebar-content .caret {
   display: none;
 }
 
-.sidebar-content ul ul {
+/* VitePress lists the items of a group flush with its label: no guide line, no indent */
+.sidebar-content ul ul li {
   border-inline-start: 0;
   margin-inline-start: 0;
   padding-inline-start: 0;
+}
+
+@media (width >= 50rem) {
+  .sidebar-content {
+    padding-inline: 32px;
+  }
 }
 
 /* ---------- Content ---------- */
@@ -254,13 +293,50 @@ site-search button[data-open-modal] kbd {
   border-top: 0;
 }
 
-h1#_top {
+/* the page title; the home hero's h1 carries the same id */
+h1#_top:not(.heading) {
   font-size: 32px;
   line-height: 40px;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--vp-c-text-1);
-  margin-top: 2rem;
+  margin-top: 32px;
+}
+
+/* the title panel: 16px to the first paragraph, as the margin of a VitePress paragraph */
+.content-panel:has(> .sl-container > h1#_top:not(.heading)) {
+  padding-bottom: 16px;
+}
+
+/* The VitePress doc column at 1280px and wider: the outline is 256px wide and 32px from the edge, the 688px content
+   is centered in what is left, 64px from the sidebar. Starlight pushes the content against the outline. */
+@media (width >= 72rem) {
+  h1#_top:not(.heading) {
+    margin-top: 48px;
+  }
+
+  [data-has-sidebar][data-has-toc] .main-pane {
+    --sl-content-margin-inline: auto;
+
+    width: calc(100% - 288px);
+  }
+
+  [data-has-sidebar][data-has-toc] .main-pane .content-panel {
+    padding-inline: 64px 32px;
+  }
+
+  .right-sidebar-container {
+    width: 288px;
+  }
+
+  .right-sidebar-panel {
+    padding: 48px 32px 0;
+  }
+
+  .right-sidebar-panel .sl-container {
+    width: 224px;
+    max-width: none;
+  }
 }
 
 .sl-markdown-content {
@@ -272,10 +348,14 @@ h1#_top {
   line-height: 32px;
   font-weight: 600;
   letter-spacing: -0.02em;
+  color: var(--vp-c-text-1);
+}
+
+/* the divider above an h2 spans the column: on the anchor-link wrapper (its h2 is inline), else on the h2 */
+.sl-markdown-content :is(.sl-heading-wrapper.level-h2, h2:not(.sl-heading-wrapper > h2)) {
   border-top: 1px solid var(--vp-c-divider);
   padding-top: 24px;
   margin-top: 48px;
-  color: var(--vp-c-text-1);
 }
 
 .sl-markdown-content h3 {
@@ -380,6 +460,11 @@ mobile-starlight-toc h2 {
   color: var(--vp-c-text-1);
 }
 
+starlight-toc h2 {
+  line-height: 32px;
+  margin-bottom: 0;
+}
+
 starlight-toc a {
   font-size: 14px;
   font-weight: 400;
@@ -391,6 +476,22 @@ starlight-toc a {
 starlight-toc a:hover,
 starlight-toc a[aria-current="true"] {
   color: var(--vp-c-text-1);
+}
+
+/* the brand-colored marker of the active entry, on the outline's line */
+starlight-toc a {
+  position: relative;
+}
+
+starlight-toc a[aria-current="true"]::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  inset-inline-start: -18px;
+  width: 2px;
+  height: 18px;
+  border-radius: 2px;
+  background-color: var(--vp-c-brand-1);
 }
 
 starlight-toc nav {
@@ -406,6 +507,42 @@ starlight-toc nav {
 starlight-toc nav > ul > li:first-child:has(> a[href="#_top"]),
 mobile-starlight-toc nav > ul > li:first-child:has(> a[href="#_top"]) {
   display: none;
+}
+
+/* ---------- Code blocks ---------- */
+
+/* The language at the top right, hidden while the copy button shows (Expressive Code sets data-language; the frame
+   is the positioned box, so the label does not scroll with the code) */
+.expressive-code pre[data-language]::before {
+  content: attr(data-language);
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 8px;
+  z-index: 2;
+  font-family: var(--vp-font-family-base);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--vp-code-lang-color);
+  transition:
+    color 0.4s,
+    opacity 0.4s;
+}
+
+.expressive-code .frame:hover pre[data-language]::before {
+  opacity: 0;
+}
+
+/* Below 640px VitePress runs code blocks edge to edge, without a radius */
+@media (width <= 39.99rem) {
+  .sl-markdown-content .expressive-code {
+    margin-inline: calc(-1 * var(--sl-content-pad-x));
+  }
+
+  .expressive-code .frame,
+  .expressive-code pre {
+    border-radius: 0;
+  }
 }
 
 /* ---------- Footer: edit link and prev/next ---------- */
