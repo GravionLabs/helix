@@ -3,8 +3,9 @@
 A [Starlight](https://starlight.astro.build) plugin that gives a documentation site the look of the VitePress default
 theme: the VitePress colors (`--vp-c-*`) mapped onto Starlight's (`--sl-color-*`), Inter, the header order (title,
 search, nav links, theme switch, social icons), the sidebar, the outline, callouts, code blocks (Expressive Code with
-`github-light` and `github-dark`), the home hero with feature cards and the light/dark switch. The mobile menu and the
-search dialog stay Starlight's.
+`github-light` and `github-dark`, with the language at the top right), the home hero with feature cards, the light/dark
+switch, the footer texts ("Edit this page on GitHub", "Previous page", "Next page") and the "PAGE NOT FOUND" page. The
+mobile menu, the search dialog and the full page loads (no single-page navigation) stay Starlight's.
 
 It is a plain-file package like the [lint preset](LINT.md) (no Angular build): the components ship as `.astro`
 source, as Starlight plugins do. Its source is `projects/starlight`; `projects/starlight/fixture` is a site its tests
@@ -74,11 +75,20 @@ the site copies no file. A site's own `components` and `customCss` still win: th
 | -------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `brand`  | `string` or `{ light: string; dark?: string }` | The brand color (any CSS color). The steps VitePress derives from its indigo (`--vp-c-brand-1` to `-3`, `-soft`) are mixed from it; without `dark` the dark color is a lighter mix. Without the option the site keeps the VitePress indigo. |
 | `logo`   | `string` or Starlight's `logo` object          | The logo next to the title: a path from the project root, or `{ light, dark }` as Starlight takes it.                                                                                                                                       |
-| `nav`    | `{ text: string; link: string }[]`             | The nav links of the header. A link starting with `/` gets the site `base` and is marked as current on the pages below it.                                                                                                                  |
+| `nav`    | `{ text: string; link: string }[]`             | The nav links of the header. A link starting with `/` gets the site `base` and is marked as current on the pages below it; any other link is external: it opens in a new tab and carries the arrow (↗).                                     |
 | `footer` | `string`                                       | The footer message of the home page (`template: splash`). Content pages keep Starlight's footer (edit link, previous/next).                                                                                                                 |
 
 The plugin also sets, when the site sets none: `expressiveCode` (the GitHub themes, no frame, the VitePress code
 colors and font) and `tableOfContents` (`h2` only, as the VitePress outline).
+
+It replaces Starlight's 404 page with the VitePress one ("404", "PAGE NOT FOUND", the quote and "Take me home", the
+footer message below): it sets `disable404Route` and injects `routes/404.astro` at `/404`. A site that sets
+`disable404Route` itself keeps its own page and gets none injected.
+
+It injects the English UI strings of the VitePress footer through Starlight's `i18n:setup` hook: `page.editLink`
+("Edit this page on GitHub"), `page.previousLink` ("Previous page") and `page.nextLink` ("Next page"). The edit link
+shows when the site sets Starlight's `editLink.baseUrl`. A site's own strings (`src/content/i18n/en.json`) win; other
+languages keep Starlight's.
 
 ## Home page
 
@@ -112,13 +122,14 @@ other variant the grey one.
 
 ## Exports
 
-| Name                                        | What it is                                                                      |
-| ------------------------------------------- | ------------------------------------------------------------------------------- |
-| `@gravionlabs/helix-starlight`              | The plugin (default export); `COMPONENTS`, `CSS`, `EXPRESSIVE_CODE`, `brandCss` |
-| `@gravionlabs/helix-starlight/schema`       | `helixSchema` (for `docsSchema({ extend })`), `vpHeroSchema`, `featureSchema`   |
-| `@gravionlabs/helix-starlight/remark`       | `remarkGithubAlerts`: GitHub alerts as Starlight asides                         |
-| `@gravionlabs/helix-starlight/components/*` | The overrides: `Hero`, `SocialIcons`, `ThemeSelect`, `Footer` (`.astro`)        |
-| `@gravionlabs/helix-starlight/styles/*`     | `vitepress.css`                                                                 |
+| Name                                        | What it is                                                                                                         |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `@gravionlabs/helix-starlight`              | The plugin (default export); `COMPONENTS`, `CSS`, `EXPRESSIVE_CODE`, `NOT_FOUND_ROUTE`, `TRANSLATIONS`, `brandCss` |
+| `@gravionlabs/helix-starlight/schema`       | `helixSchema` (for `docsSchema({ extend })`), `vpHeroSchema`, `featureSchema`                                      |
+| `@gravionlabs/helix-starlight/remark`       | `remarkGithubAlerts`: GitHub alerts as Starlight asides                                                            |
+| `@gravionlabs/helix-starlight/components/*` | The overrides: `Hero`, `SocialIcons`, `ThemeSelect`, `Footer` (`.astro`)                                           |
+| `@gravionlabs/helix-starlight/routes/*`     | `404.astro`: the page the plugin injects                                                                           |
+| `@gravionlabs/helix-starlight/styles/*`     | `vitepress.css`                                                                                                    |
 
 The overrides read the options from the virtual module `virtual:helix-starlight/config`; its types are in
 `virtual.d.ts` of the package.
@@ -135,16 +146,18 @@ HTML around the content, with Starlight's classes.
 The stylesheet and the overrides depend on markup that Starlight does not declare as API. A Starlight update that
 changes one of these breaks the look, not the build: check them before widening the peer range.
 
-| Where     | What the package relies on                                                                                                                                                                                       |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Variables | `--sl-color-*` (gray scale, accent, hairlines, text, `bg-nav`, `bg-sidebar`), `--sl-font`, `--sl-font-mono`, `--sl-nav-height`, `--sl-sidebar-width`, `--sl-content-width`, `--sl-text-body`, `--sl-line-height` |
-| Theme     | `data-theme="light"` / `"dark"` on `<html>` and the localStorage key `starlight-theme` (the switch writes both)                                                                                                  |
-| Header    | `header.header`, its second `.sl-flex` child, `.right-group`, `.social-icons` (and its `::after` divider), `.site-title`, `site-search button[data-open-modal]`                                                  |
-| Sidebar   | `.sidebar-pane`, `.sidebar-content` with `.group-label .large`, `.caret` and `a[aria-current="page"]`                                                                                                            |
-| Content   | `.content-panel`, `.main-pane`, `[data-has-hero]`, `.sl-markdown-content`, `.not-content`, `.heading-wrapper .anchor-link`, the title id `_top`                                                                  |
-| Callouts  | `.starlight-aside`, `--note`, `--tip`, `--caution`, `--danger`, `__title`, `__icon`, `__content`                                                                                                                 |
-| Outline   | `starlight-toc`, `mobile-starlight-toc`, `.right-sidebar`, the first entry linking `#_top`                                                                                                                       |
-| Footer    | `.pagination-links` (`.link-title`), `.meta`                                                                                                                                                                     |
-| Overrides | the component names `Hero`, `SocialIcons`, `ThemeSelect`, `Footer`; `Astro.locals.starlightRoute.entry.data`; the default `SocialIcons.astro` and `Footer.astro` under `@astrojs/starlight/components/`          |
+| Where     | What the package relies on                                                                                                                                                                                                                                                                                               |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Variables | `--sl-color-*` (gray scale, accent, hairlines, text, `bg-nav`, `bg-sidebar`), `--sl-font`, `--sl-font-mono`, `--sl-nav-height`, `--sl-sidebar-width`, `--sl-content-width`, `--sl-content-pad-x`, `--sl-text-body`, `--sl-line-height`                                                                                   |
+| Theme     | `data-theme="light"` / `"dark"` on `<html>` and the localStorage key `starlight-theme` (the switch writes both)                                                                                                                                                                                                          |
+| Header    | `header.header` and the `.header` grid inside it (`grid-template-columns`, Starlight's private `--__sidebar-width`), its second `.sl-flex` child, `.right-group`, `.social-icons` (and its `::after` divider), `.site-title`, `site-search button[data-open-modal]` and its last child (the key hint)                    |
+| Sidebar   | `.sidebar-pane`, `.sidebar-content` with `summary`, `.group-label .large`, `.caret`, `ul ul li` (the indent and the guide line) and `a[aria-current="page"]`                                                                                                                                                             |
+| Content   | `.content-panel` (the first holds the page title), `.main-pane`, `.sl-container`, `[data-has-hero]`, `[data-has-sidebar][data-has-toc]`, `--sl-content-margin-inline`, `.sl-markdown-content`, `.not-content`, `.sl-heading-wrapper.level-h2` (its `h2` is inline), `.heading-wrapper .anchor-link`, the title id `_top` |
+| Code      | Expressive Code's `.expressive-code`, `.frame` (the positioned box) and `pre[data-language]`                                                                                                                                                                                                                             |
+| Callouts  | `.starlight-aside`, `--note`, `--tip`, `--caution`, `--danger`, `__title`, `__icon`, `__content`                                                                                                                                                                                                                         |
+| Outline   | `starlight-toc` (`nav`, `h2`, `a[aria-current="true"]`), `mobile-starlight-toc`, `.right-sidebar`, `.right-sidebar-container`, `.right-sidebar-panel` with its `.sl-container`, the first entry linking `#_top`                                                                                                          |
+| Footer    | `.pagination-links` (`.link-title`), `.meta`; the UI string keys `page.editLink`, `page.previousLink`, `page.nextLink`                                                                                                                                                                                                   |
+| 404       | the config option `disable404Route`, `@astrojs/starlight/components/StarlightPage.astro`, the first `.content-panel` holding `h1#_top`                                                                                                                                                                                   |
+| Overrides | the component names `Hero`, `SocialIcons`, `ThemeSelect`, `Footer`; `Astro.locals.starlightRoute.entry.data`; the default `SocialIcons.astro` and `Footer.astro` under `@astrojs/starlight/components/`                                                                                                                  |
 
 `PAGE_TITLE_ID` (`_top`), the id of the page title, is not exported by Starlight: the Hero override keeps a copy.

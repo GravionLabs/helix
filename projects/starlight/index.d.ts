@@ -34,3 +34,9 @@ export declare const EXPRESSIVE_CODE: NonNullable<
 >;
 /** The custom properties of a brand color, or `null` without one. */
 export declare function brandCss(brand: HelixStarlightOptions['brand']): string | null;
+/** The VitePress 404 page the plugin injects in place of Starlight's (unless the site sets `disable404Route`). */
+export declare const NOT_FOUND_ROUTE: string;
+/** The English footer strings the plugin injects (edit link, previous and next page); a site's own strings win. */
+export declare const TRANSLATIONS: {
+  en: Record<'page.editLink' | 'page.previousLink' | 'page.nextLink', string>;
+};

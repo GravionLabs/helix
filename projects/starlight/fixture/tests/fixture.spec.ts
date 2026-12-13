@@ -1,6 +1,6 @@
 // Builds the fixture site against the package source (workspace link to projects/starlight) and checks the HTML
 // the plugin produces: the hero, the feature cards, the VitePress switch, the nav links and the footer of the
-// options, the callouts and the stylesheet.
+// options, the callouts, the footer strings, the 404 page and the stylesheet.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { build } from 'astro';
@@ -8,6 +8,9 @@ import { build } from 'astro';
 const root = resolve(__dirname, '..');
 const dist = join(root, 'dist');
 const page = (path: string) => readFileSync(join(dist, path, 'index.html'), 'utf8');
+/** The `<a>` element of a nav link, by its text. */
+const navLink = (html: string, text: string) =>
+  html.match(new RegExp(`<a class="VPNavBarMenuLink[^>]*>\\s*${text}[\\s\\S]*?</a>`))?.[0];
 
 /** The CSS files of the build, joined. */
 function css(): string {
@@ -66,13 +69,25 @@ describe('every page', () => {
         /<a class="VPNavBarMenuLink[^"]*" href="\/guide\/callouts\/"[^>]*>Guide<\/a>/,
       );
       expect(html).toMatch(
-        /<a class="VPNavBarMenuLink[^"]*" href="https:\/\/github.com\/GravionLabs\/helix\/releases"[^>]*>Changelog<\/a>/,
+        /<a class="VPNavBarMenuLink[^"]*" href="https:\/\/github.com\/GravionLabs\/helix\/releases"[^>]*>Changelog<svg/,
       );
       expect(html).toMatch(
         /<a [^>]*class="site-title[^"]*"[^>]*>\s*<img [^>]*src="\/_astro\/logo\.[^"]*\.svg"/,
       );
     },
   );
+
+  it('marks an external nav link with the arrow and opens it in a new tab, not an internal one', () => {
+    const html = page('guide/code');
+    const external = navLink(html, 'Changelog');
+    expect(external).toMatch(/target="_blank"/);
+    expect(external).toMatch(/rel="noreferrer"/);
+    expect(external).toMatch(/<svg class="external"[^>]*aria-hidden="true"/);
+    const internal = navLink(html, 'Guide');
+    expect(internal).toBeDefined();
+    expect(internal).not.toContain('class="external"');
+    expect(internal).not.toContain('target=');
+  });
 
   it('marks the nav link of the current section', () => {
     expect(page('guide/callouts')).toMatch(
@@ -108,6 +123,46 @@ describe('content pages', () => {
 
   it("keeps Starlight's footer on content pages instead of the message", () => {
     expect(page('guide/code')).not.toContain('class="VPFooter');
+  });
+
+  it('labels the code block with its language (data-language, shown by the stylesheet)', () => {
+    expect(page('guide/code')).toMatch(/<pre data-language="ts">/);
+    expect(css()).toMatch(
+      /\.expressive-code pre\[data-language\]:{1,2}before\{content:attr\(data-language\)/,
+    );
+  });
+
+  it('has the VitePress footer strings: edit link, previous page and next page', () => {
+    const code = page('guide/code');
+    expect(code).toMatch(
+      /<a href="https:\/\/github.com\/GravionLabs\/helix\/edit\/main\/[^"]*code.md"[^>]*>[\s\S]*?Edit this page on GitHub/,
+    );
+    expect(code).toMatch(/>Previous page<br/);
+    expect(code).not.toMatch(/>Edit page</);
+    expect(page('guide/callouts')).toMatch(/>Next page<br/);
+  });
+});
+
+describe('404 page', () => {
+  const notFound = () => readFileSync(join(dist, '404.html'), 'utf8');
+
+  it("is the VitePress page, not Starlight's", () => {
+    const html = notFound();
+    expect(html).toMatch(/<h1 id="_top"[^>]*>404<\/h1>/);
+    expect(html).toMatch(/<p class="title"[^>]*>PAGE NOT FOUND<\/p>/);
+    expect(html).toMatch(
+      /<blockquote class="quote"[^>]*>\s*But if you don't change your direction/,
+    );
+    expect(html).toMatch(/<a class="link" href="\/"[^>]*>Take me home<\/a>/);
+    expect(html).not.toContain('Check the URL or try using the search bar');
+  });
+
+  it('keeps the site frame (nav links, switch) and the footer message, and stays out of the search index', () => {
+    const html = notFound();
+    expect(html).toMatch(/<nav class="VPNavBarMenu" aria-label="Main"/);
+    expect(html).toMatch(/<button class="VPSwitch"/);
+    expect(html).toMatch(/<p class="message"[^>]*>Released under the MIT license.<\/p>/);
+    expect(html).not.toContain('data-pagefind-body');
   });
 });
 

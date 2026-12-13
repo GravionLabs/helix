@@ -14,6 +14,18 @@ export const COMPONENTS = {
   Footer: `${NAME}/components/Footer.astro`,
 };
 
+/** The VitePress 404 page; the plugin injects it in place of Starlight's. */
+export const NOT_FOUND_ROUTE = `${NAME}/routes/404.astro`;
+
+/** The English UI strings of the VitePress footer (edit link, previous and next page). A site's own wins. */
+export const TRANSLATIONS = {
+  en: {
+    'page.editLink': 'Edit this page on GitHub',
+    'page.previousLink': 'Previous page',
+    'page.nextLink': 'Next page',
+  },
+};
+
 /** The stylesheet: the VitePress tokens mapped to Starlight's, and the rules on Starlight's markup. */
 export const CSS = `${NAME}/styles/vitepress.css`;
 
@@ -128,15 +140,24 @@ export default function helixStarlight(options = {}) {
         if (config.expressiveCode === undefined || config.expressiveCode === true) {
           update.expressiveCode = EXPRESSIVE_CODE;
         }
+        // the VitePress 404 page; a site that turned off Starlight's own route keeps its page
+        const notFound = !config.disable404Route;
+        if (notFound) update.disable404Route = true;
         updateConfig(update);
         addIntegration({
           name: `${NAME}/config`,
           hooks: {
-            'astro:config:setup'({ updateConfig: updateAstroConfig }) {
+            'astro:config:setup'({ updateConfig: updateAstroConfig, injectRoute }) {
               updateAstroConfig({ vite: { plugins: [virtualConfig({ nav, footer })] } });
+              if (notFound) {
+                injectRoute({ pattern: '404', entrypoint: NOT_FOUND_ROUTE, prerender: true });
+              }
             },
           },
         });
+      },
+      'i18n:setup'({ injectTranslations }) {
+        injectTranslations(TRANSLATIONS);
       },
     },
   };

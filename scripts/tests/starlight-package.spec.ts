@@ -51,6 +51,7 @@ describe('@gravionlabs/helix-starlight package', () => {
       expect(existsSync(join(out, 'components', `${name}.astro`))).toBe(true);
     }
     expect(existsSync(join(out, 'styles', 'vitepress.css'))).toBe(true);
+    expect(existsSync(join(out, 'routes', '404.astro'))).toBe(true);
     const remark = await import(pathToFileURL(join(out, 'remark.mjs')).href);
     expect(typeof remark.remarkGithubAlerts).toBe('function');
   });
@@ -130,10 +131,56 @@ describe('the plugin', () => {
       | undefined;
     integrations[0].hooks['astro:config:setup']({
       updateConfig: (c: { vite: typeof vite }) => (vite = c.vite),
+      injectRoute: () => {},
     });
     const [plugin] = vite!.plugins;
     const id = plugin.resolveId('virtual:helix-starlight/config');
     expect(plugin.load(id)).toBe(`export default ${JSON.stringify({ nav, footer: 'MIT' })};`);
+  });
+
+  /** Runs the Astro hook of the plugin's integration and returns the routes it injects. */
+  function injectedRoutes(integrations: { hooks: Record<string, (arg: unknown) => void> }[]) {
+    const routes: { pattern: string; entrypoint: string; prerender?: boolean }[] = [];
+    integrations[0].hooks['astro:config:setup']({
+      updateConfig: () => {},
+      injectRoute: (r: (typeof routes)[0]) => routes.push(r),
+    });
+    return routes;
+  }
+
+  it("replaces Starlight's 404 route with the VitePress page", async () => {
+    const { update, integrations } = await setup({});
+    expect(update.disable404Route).toBe(true);
+    expect(injectedRoutes(integrations)).toEqual([
+      {
+        pattern: '404',
+        entrypoint: '@gravionlabs/helix-starlight/routes/404.astro',
+        prerender: true,
+      },
+    ]);
+  });
+
+  it('injects no 404 page when the site turned off Starlight’s own', async () => {
+    const { update, integrations } = await setup({}, { disable404Route: true });
+    expect(update).not.toHaveProperty('disable404Route');
+    expect(injectedRoutes(integrations)).toEqual([]);
+  });
+
+  it('injects the English footer strings of VitePress', async () => {
+    const plugin = (await load()).default({});
+    const injected: Record<string, Record<string, string>>[] = [];
+    plugin.hooks['i18n:setup']({
+      injectTranslations: (t: (typeof injected)[0]) => injected.push(t),
+    });
+    expect(injected).toEqual([
+      {
+        en: {
+          'page.editLink': 'Edit this page on GitHub',
+          'page.previousLink': 'Previous page',
+          'page.nextLink': 'Next page',
+        },
+      },
+    ]);
   });
 
   it('refuses a nav link without text or link', async () => {

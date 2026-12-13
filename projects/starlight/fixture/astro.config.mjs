@@ -12,6 +12,7 @@ export default defineConfig({
     starlight({
       title: 'Helix Starlight',
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/GravionLabs/helix' }],
+      editLink: { baseUrl: 'https://github.com/GravionLabs/helix/edit/main/projects/starlight/fixture/' },
       sidebar: [{ label: 'Guide', items: ['guide/callouts', 'guide/code'] }],
       plugins: [
         helixStarlight({

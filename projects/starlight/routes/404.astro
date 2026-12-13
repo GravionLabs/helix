@@ -1,0 +1,104 @@
+---
+// The VitePress 404 page ("PAGE NOT FOUND", the quote, "Take me home") in Starlight's frame, injected by the plugin
+// in place of Starlight's own (#1619). The page title "404" is Starlight's h1, styled as the VitePress code; the
+// footer is the message of the plugin options, as on the home page (splash template).
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+
+export const prerender = true;
+
+const home = import.meta.env.BASE_URL;
+---
+
+<StarlightPage
+  frontmatter={{ title: '404', template: 'splash', pagefind: false, editUrl: false }}
+  hasSidebar={false}
+>
+  <div class="VPNotFound not-content">
+    <p class="title">PAGE NOT FOUND</p>
+    <div class="divider"></div>
+    <blockquote class="quote">
+      But if you don't change your direction, and if you keep looking, you may end up where you are heading.
+    </blockquote>
+    <div class="action">
+      <a class="link" href={home} aria-label="go to home">Take me home</a>
+    </div>
+  </div>
+</StarlightPage>
+
+<style>
+  /* the page title of Starlight, as the 404 code of VitePress */
+  :global(main:has(.VPNotFound) .content-panel:has(> .sl-container > h1#_top)) {
+    padding-top: 64px;
+    padding-bottom: 0;
+    text-align: center;
+  }
+  :global(main:has(.VPNotFound) h1#_top) {
+    margin: 0;
+    font-size: 64px;
+    line-height: 64px;
+    font-weight: 600;
+    letter-spacing: normal;
+    color: var(--vp-c-text-1);
+  }
+  :global(main:has(.VPNotFound) .content-panel + .content-panel) {
+    padding-bottom: 96px;
+  }
+  .VPNotFound {
+    text-align: center;
+  }
+  .title {
+    margin: 0;
+    padding-top: 12px;
+    letter-spacing: 2px;
+    line-height: 20px;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--vp-c-text-1);
+  }
+  .divider {
+    margin: 24px auto 18px;
+    width: 64px;
+    height: 1px;
+    background-color: var(--vp-c-divider);
+  }
+  .quote {
+    margin: 0 auto;
+    padding: 0;
+    border: 0;
+    max-width: 256px;
+    font-size: 14px;
+    line-height: 24px;
+    font-weight: 500;
+    font-style: normal;
+    color: var(--vp-c-text-2);
+  }
+  .action {
+    padding-top: 20px;
+  }
+  .link {
+    display: inline-block;
+    border: 1px solid var(--vp-c-brand-1);
+    border-radius: 16px;
+    padding: 3px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--vp-c-brand-1);
+    text-decoration: none;
+    transition:
+      border-color 0.25s,
+      color 0.25s;
+  }
+  .link:hover {
+    border-color: var(--vp-c-brand-2);
+    color: var(--vp-c-brand-2);
+  }
+  @media (min-width: 768px) {
+    :global(main:has(.VPNotFound) .content-panel:has(> .sl-container > h1#_top)) {
+      padding-top: 96px;
+    }
+    :global(main:has(.VPNotFound) .content-panel + .content-panel) {
+      padding-bottom: 168px;
+    }
+  }
+</style>
