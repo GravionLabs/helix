@@ -47,6 +47,7 @@ export function sidebarOf(componentIndex: string): SidebarGroup[] {
         { text: 'Helix Code', link: '/HELIX-CODE' },
         { text: 'Helix Zod', link: '/HELIX-ZOD' },
         { text: 'Helix AG Grid', link: '/HELIX-AG-GRID' },
+        { text: 'Helix Starlight', link: '/HELIX-STARLIGHT' },
         { text: 'Theming', link: '/THEMING' },
         { text: 'Design System', link: '/DESIGN-SYSTEM' },
         { text: 'UX style guide', link: '/styleguide/STYLEGUIDE' },

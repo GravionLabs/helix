@@ -77,6 +77,7 @@ Browse it as a website at [gravionlabs.github.io/helix](https://gravionlabs.gith
 - [Helix Zod](docs/HELIX-ZOD.md) — `@gravionlabs/helix-zod`: dynamic forms and the validator bridge
 - [Helix AG Grid](docs/HELIX-AG-GRID.md) — `@gravionlabs/helix-ag-grid`: theme, formatters and parsers
 - [Lint preset](docs/LINT.md) — `@gravionlabs/helix-lint`: the Stylelint and ESLint configs
+- [Helix Starlight](docs/HELIX-STARLIGHT.md) — `@gravionlabs/helix-starlight`: the VitePress look for Starlight sites
 - [Theming](docs/THEMING.md) — the Helix tokens, dark mode, overriding tokens, static token export
 - [UX style guide](docs/styleguide/STYLEGUIDE.md) — the base guide for apps: tokens, color, type and spacing, components, UX rules, platform, lint
 - [Design System](docs/DESIGN-SYSTEM.md) — the generated brand book, tokens and component previews, and how to get access

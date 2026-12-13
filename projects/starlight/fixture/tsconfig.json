@@ -1,0 +1,6 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": { "types": ["vitest/globals", "node"] },
+  "include": [".astro/types.d.ts", "**/*", "../virtual.d.ts"],
+  "exclude": ["dist"]
+}

@@ -1,16 +1,20 @@
 <header class="hx-mobile-shell-bar">
-  <button
-    type="button"
-    class="hx-mobile-shell-menu"
-    [attr.aria-label]="menuLabel()"
-    aria-haspopup="dialog"
-    [attr.aria-expanded]="drawerOpen()"
-    (click)="drawerOpen.set(true)"
-  >
-    <span aria-hidden="true">&#9776;</span>
-  </button>
+  @if (menuButton()) {
+    <button
+      type="button"
+      class="hx-mobile-shell-menu"
+      [attr.aria-label]="menuLabel()"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="drawerOpen()"
+      (click)="drawerOpen.set(true)"
+    >
+      <span aria-hidden="true"><ng-content select="[slot=menu-icon]">&#9776;</ng-content></span>
+    </button>
+  }
   <ng-content select="[slot=start]" />
-  <span class="hx-mobile-shell-title">{{ heading() }}</span>
+  <span class="hx-mobile-shell-title">
+    <ng-content select="[slot=title]">{{ heading() }}</ng-content>
+  </span>
   <ng-content select="[slot=end]" />
 </header>
 <main class="hx-mobile-shell-content"><ng-content /></main>
