@@ -4,6 +4,9 @@ Deep dive of the [UX style guide](STYLEGUIDE.md): read it when you add or change
 control, or before you build a component. It says which Helix part does which job. Inputs and accessibility of each
 part are on its [component page](../components/README.md).
 
+Before you add or choose a control or build a component, read components-index.md, next to this file in the package:
+every component with its selector.
+
 ## Reuse before building
 
 Take the first step that solves the job:

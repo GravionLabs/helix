@@ -51,6 +51,8 @@ A deviation needs a reason in the PR. Names are those of `@gravionlabs/helix-ui`
 - Read [forms.md](forms.md) when you add or change a form.
 - Read [components.md](components.md) when you add or change a button, a list or any other control, or before you
   build a component.
+- Read components-index.md, next to this file in the package, before you add or choose a control or build a
+  component: every component with its selector.
 - A modal decision is an [`hx-dialog`](../components/dialog.md) with its actions in `hxDialogFooter`.
 - Read [dialogs.md](dialogs.md) when you add or change a dialog or a confirmation.
 - Read [form-patterns.md](form-patterns.md) when you build a dialog with a form: a complete example.
