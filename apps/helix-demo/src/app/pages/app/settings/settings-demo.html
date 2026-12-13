@@ -7,8 +7,41 @@
     <strong>Appearance &amp; Behavior</strong> has the shared page "Appearance".
   </p>
 
-  <div style="height: 520px; border: 1px solid var(--h-content-border-color)">
-    <hx-settings-view [(page)]="page" [(collapsed)]="collapsed" />
+  <p>
+    With <code>narrow</code> the view shows the list of pages or one page, as on a phone. The app
+    decides when it is narrow, and its back button sets <code>page</code> to <code>''</code>.
+  </p>
+  <p>
+    <label>
+      <input
+        #phone
+        hx-switch
+        type="checkbox"
+        class="narrow-switch"
+        [checked]="narrow()"
+        (change)="setNarrow(phone.checked)"
+      />
+      Narrow (390 px)
+    </label>
+    @if (narrow()) {
+      <button
+        hx-button
+        type="button"
+        variant="text"
+        [disabled]="page() === ''"
+        (click)="page.set('')"
+      >
+        Back to the list
+      </button>
+    }
+  </p>
+
+  <div
+    class="settings-frame"
+    style="height: 520px; border: 1px solid var(--h-content-border-color)"
+    [style.max-width.px]="narrow() ? 390 : null"
+  >
+    <hx-settings-view [narrow]="narrow()" [(page)]="page" [(collapsed)]="collapsed" />
   </div>
 
   <p>

@@ -7,6 +7,7 @@ import {
   Directive,
   type ElementRef,
   inject,
+  input,
   model,
   signal,
   TemplateRef,
@@ -63,6 +64,13 @@ let nextViewId = 0;
  * <hx-settings-view [(page)]="pageId" [(collapsed)]="closedGroups" />
  * ```
  *
+ * With `narrow`, for a phone, one column is shown at a time: the list (search and tree) while `page` is `''`,
+ * else the page over the full width. The app sets `narrow`, and its back button sets `page` to `''`.
+ *
+ * ```html
+ * <hx-settings-view [narrow]="mobile()" [(page)]="pageId" />
+ * ```
+ *
  * The tree is an `hx-tree`, so it has its keyboard support; Enter, Space or a click on a group opens or closes
  * it. Ctrl+F (Command+F on Apple) focuses the search, Escape clears it. A search lists the matching pages with
  * every group open, highlights the matching rows of the current page and leaves `collapsed` as it is.
@@ -78,6 +86,7 @@ let nextViewId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'hx-settings-view',
+    '[class.hx-settings-view-narrow]': 'narrow()',
     '(keydown)': 'onKeydown($event)',
   },
   templateUrl: './settings-view.html',
@@ -87,8 +96,10 @@ export class HxSettingsView {
   private readonly registry = inject(HxSettingsRegistry);
   private readonly searchShortcut = hxShortcut('Mod+F');
 
-  /** The id of the current page. */
+  /** The id of the current page; with `narrow`, `''` shows the list of pages. */
   readonly page = model('');
+  /** Shows the list of pages or one page, never both. */
+  readonly narrow = input(false);
   /** The ids of the collapsed groups. */
   readonly collapsed = model<readonly string[]>([]);
 
@@ -123,9 +134,14 @@ export class HxSettingsView {
     })),
   );
 
-  /** The tree key of the current page. */
+  /** Narrow, with a page chosen: the page replaces the list. */
+  protected readonly pageOnly = computed(
+    () => this.narrow() && this.page() !== '' && this.current() !== undefined,
+  );
+
+  /** The tree key of the current page; none in the narrow list, so a tap on any page chooses it. */
   protected readonly selection = computed(() => {
-    const current = this.current();
+    const current = this.narrow() && this.page() === '' ? undefined : this.current();
     return current ? `p:${current.page.id}` : null;
   });
 
@@ -201,7 +217,8 @@ export class HxSettingsView {
 
   /** Ctrl+F (Command+F on Apple) anywhere in the view moves to the search field. */
   protected onKeydown(event: KeyboardEvent): void {
-    if (!this.searchShortcut.matches(event)) return;
+    // without the list there is no search field to move to
+    if (this.pageOnly() || !this.searchShortcut.matches(event)) return;
     event.preventDefault();
     const search = this.search().nativeElement;
     search.focus();

@@ -461,6 +461,7 @@ const unregister = settings.registerPage({
 });
 ```
 
+- `narrow` (input, default `false`) shows one column at a time: the list while `page` is `''`, else the page. The app sets it; its back button sets `page` to `''`.
 - Hierarchy: `HxSettingsGroup` → `HxSettingsPage` (`group`, `title`, `order`, `wide`, `sections()`) → `HxSettingsSection` (`title`, `description`, `items`, optional `form` with `dirty()` and `save()`) → `HxSettingItem`.
 - Item kinds: `toggle`, `select` and `segmented` (`options`), `text` (`placeholder`), `number` (`min`, `max`, `step`), `action` (`buttonLabel`, `run`, `severity`), `readonly` (`value()`, optional `source()` as a secondary line), `shortcut` (`commandId`) and `custom` (`template`, `keywords` required). Every item has `id`, `label` and optionally `description`, `keywords` and `disabled()`. The value kinds read and write through `get()` and `set(value)`; the app owns the storage.
 - Shared groups: `HX_SETTINGS_GROUP_APPEARANCE` ("Appearance & Behavior", order 0) and `HX_SETTINGS_GROUP_GENERAL` ("General", order 1000) are registered from the start; apps add pages to them and register own groups in between. Without `order` an entry has order 100; equal orders sort by title.

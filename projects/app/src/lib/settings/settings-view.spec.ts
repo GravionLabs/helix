@@ -343,6 +343,12 @@ describe('HxSettingsView', () => {
   });
 
   describe('page', () => {
+    it('stands beside the list by default', () => {
+      expect(root.querySelector<HTMLElement>('.hx-settings-nav')!.hidden).toBe(false);
+      expect(root.querySelector('.hx-settings-main')).not.toBeNull();
+      expect(root.querySelector('.hx-settings-view-narrow')).toBeNull();
+    });
+
     it('opens the page the host sets', async () => {
       host.page.set('network');
       await settle();
@@ -413,6 +419,151 @@ describe('HxSettingsView', () => {
     expect(root.querySelector('[role="tree"]')).toBeNull();
     expect(root.querySelector('h1')).toBeNull();
     expect(status()).toBe('');
+  });
+});
+
+describe('HxSettingsView narrow', () => {
+  @Component({
+    imports: [HxSettingsView],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: '<hx-settings-view [narrow]="narrow()" [(page)]="page" />',
+  })
+  class NarrowHost {
+    readonly narrow = signal(true);
+    readonly page = signal('');
+  }
+
+  let fixture: ComponentFixture<NarrowHost>;
+  let host: NarrowHost;
+  let root: HTMLElement;
+
+  const settle = () => fixture.whenStable();
+  const nav = () => root.querySelector<HTMLElement>('.hx-settings-nav')!;
+  const main = () => root.querySelector('.hx-settings-main');
+  const node = (key: string) => root.querySelector<HTMLElement>(`[data-key="${key}"]`)!;
+  const tap = async (key: string) => {
+    node(key).querySelector<HTMLElement>('.hx-tree-node-content')!.click();
+    await settle();
+  };
+  const crumb = () => root.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim();
+  const view = () => root.querySelector('hx-settings-view')!;
+
+  /** `list`, `page` or `both`: what the user sees. */
+  const shown = () => {
+    if (nav().hidden) return main() ? 'page' : 'nothing';
+    return main() ? 'both' : 'list';
+  };
+
+  async function back() {
+    host.page.set('');
+    await settle();
+  }
+
+  beforeEach(async () => {
+    register();
+    fixture = TestBed.createComponent(NarrowHost);
+    host = fixture.componentInstance;
+    root = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(root);
+    await settle();
+  });
+
+  afterEach(() => root.remove());
+
+  it('shows the list without a selected page while page is empty', () => {
+    expect(shown()).toBe('list');
+    expect(view().classList).toContain('hx-settings-view-narrow');
+    expect(root.querySelector('section')).toBeNull();
+    expect(root.querySelectorAll('[aria-selected="true"]')).toHaveLength(0);
+  });
+
+  it.each([
+    ['git', 'Tools › Git'],
+    ['shell', 'Tools › Shell'],
+  ])(
+    'shows the page "%s" alone after a tap, and the list after the way back',
+    async (id, title) => {
+      await tap(`p:${id}`);
+
+      expect(host.page()).toBe(id);
+      expect(shown()).toBe('page');
+      expect(crumb()).toBe(title);
+
+      await back();
+      expect(shown()).toBe('list');
+
+      // the same page again: it is not the selection of the list any more
+      await tap(`p:${id}`);
+      expect(shown()).toBe('page');
+    },
+  );
+
+  it('keeps the list after a tap on a group', async () => {
+    await tap('g:tools');
+
+    expect(host.page()).toBe('');
+    expect(shown()).toBe('list');
+    expect(node('p:git')).toBeNull();
+    expect(root.querySelectorAll('[aria-selected="true"]')).toHaveLength(0);
+  });
+
+  it('opens a match of the search with its rows highlighted, and keeps the search', async () => {
+    const search = () => root.querySelector<HTMLInputElement>('input[type="search"]')!;
+    search().value = 'git version';
+    search().dispatchEvent(new Event('input'));
+    await settle();
+    expect(shown()).toBe('list');
+    expect(node('p:network')).toBeNull();
+
+    await tap('p:git');
+
+    expect(shown()).toBe('page');
+    expect(root.querySelector('.hx-settings-hit label')!.textContent?.trim()).toBe('Git version');
+
+    await back();
+    expect(search().value).toBe('git version');
+    expect(node('p:network')).toBeNull();
+  });
+
+  it('leaves Ctrl+F to the browser while the page is shown', async () => {
+    const press = () => {
+      const event = new KeyboardEvent('keydown', {
+        key: 'f',
+        ctrlKey: true,
+        metaKey: false,
+        bubbles: true,
+        cancelable: true,
+      });
+      view().dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    document.documentElement.setAttribute('data-platform', 'linux');
+    root.remove();
+    fixture = TestBed.createComponent(NarrowHost);
+    host = fixture.componentInstance;
+    root = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(root);
+    await settle();
+
+    expect(press()).toBe(true);
+    await tap('p:git');
+    expect(press()).toBe(false);
+    document.documentElement.removeAttribute('data-platform');
+  });
+
+  it('shows both columns when narrow is turned off', async () => {
+    host.narrow.set(false);
+    await settle();
+
+    expect(shown()).toBe('both');
+    expect(node('p:git').getAttribute('aria-selected')).toBe('true');
+
+    host.page.set('shell');
+    await settle();
+    expect(shown()).toBe('both');
+    host.narrow.set(true);
+    await settle();
+    expect(shown()).toBe('page');
   });
 });
 
