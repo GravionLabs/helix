@@ -71,6 +71,8 @@ are drawn.
   Both are optional.
 - Row `hxGroupedIcon` (an inline SVG or an icon name resolved by the app's icon registry), `hxGroupedValue` (the value
   at the end, before the chevron) and the default slot (the label).
+- Each of these attributes is a directive (`HxGroupedHeader`, `HxGroupedFooter`, `HxGroupedIcon`, `HxGroupedValue`),
+  so the app imports it and the group or row can point to its id.
 
 ### Roles and keyboard
 

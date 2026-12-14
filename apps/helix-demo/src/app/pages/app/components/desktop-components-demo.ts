@@ -1,5 +1,18 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { HELIX_DESKTOP_VERSION, HxViewOutlet, HxZoom, hxViewsFor } from '@gravionlabs/helix-app';
+import {
+  HELIX_DESKTOP_VERSION,
+  HxGroupedFooter,
+  HxGroupedGroup,
+  HxGroupedHeader,
+  HxGroupedIcon,
+  HxGroupedList,
+  HxGroupedRow,
+  HxGroupedValue,
+  HxViewOutlet,
+  HxZoom,
+  hxViewsFor,
+} from '@gravionlabs/helix-app';
+import { HxListRow } from '@gravionlabs/helix-ui';
 import {
   HxActivityBar,
   type HxActivityBarItem,
@@ -22,6 +35,14 @@ import { DEMO_VIEWS, DESKTOP_ONLY_VIEW_ID } from './demo-views';
     HxActivityBar,
     HxAppShell,
     HxAppToolbar,
+    HxGroupedFooter,
+    HxGroupedGroup,
+    HxGroupedHeader,
+    HxGroupedIcon,
+    HxGroupedList,
+    HxGroupedRow,
+    HxGroupedValue,
+    HxListRow,
     HxMobileShell,
     HxStatusBar,
     HxStatusItem,
@@ -50,6 +71,7 @@ export class DesktopComponentsDemo {
   protected readonly mobileView = signal<string | null>('files');
   protected readonly drawerOpen = signal(false);
   protected readonly backs = signal(0);
+  protected readonly tapped = signal('');
   protected readonly rows = Array.from({ length: 20 }, (_, i) => i + 1);
   protected readonly views = DEMO_VIEWS;
 

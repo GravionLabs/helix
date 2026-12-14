@@ -19,6 +19,17 @@ describe('DesktopComponentsDemo', () => {
     expect(root.querySelectorAll('hx-mobile-shell .hx-bottom-bar-item').length).toBe(3);
   });
 
+  it('shows the grouped list and reports the tapped row', () => {
+    const fixture = TestBed.createComponent(DesktopComponentsDemo);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const rows = root.querySelectorAll<HTMLButtonElement>('hx-grouped-list .hx-grouped-row');
+    expect(rows.length).toBe(4);
+    rows[0].click();
+    fixture.detectChanges();
+    expect(root.textContent).toContain('Last tapped: Profile');
+  });
+
   it('shows the large title and counts an edge swipe back on the phone', () => {
     const fixture = TestBed.createComponent(DesktopComponentsDemo);
     fixture.detectChanges();

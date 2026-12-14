@@ -151,6 +151,45 @@
   (does nothing here: the view does not exist on mobile)
 </p>
 
+<h3>HxGroupedList</h3>
+<p>
+  The grouped list of the phone at 375 px: inset groups with header and footer, rows with an icon, a
+  value and a chevron. Last tapped: {{ tapped() || 'nothing' }}.
+</p>
+<div
+  style="width: 375px; border: 1px solid var(--h-content-border-color)"
+  class="grouped-list-demo"
+>
+  <hx-grouped-list aria-label="Menu">
+    <section hxGroupedGroup>
+      <h4 hxGroupedHeader>Account</h4>
+      <button hx-list-row hxGroupedRow type="button" (click)="tapped.set('Profile')">
+        <span hxGroupedIcon>&#9786;</span>
+        Profile
+        <span hxGroupedValue>Jane</span>
+      </button>
+      <button hx-list-row hxGroupedRow type="button" selected (click)="tapped.set('Language')">
+        <span hxGroupedIcon>&#9873;</span>
+        Language
+        <span hxGroupedValue>English</span>
+      </button>
+      <p hxGroupedFooter>Shown on every device.</p>
+    </section>
+    <section hxGroupedGroup aria-label="Actions">
+      <button hx-list-row hxGroupedRow type="button" disabled>Sync now</button>
+      <button
+        hx-list-row
+        hxGroupedRow
+        type="button"
+        [chevron]="false"
+        (click)="tapped.set('Sign out')"
+      >
+        Sign out
+      </button>
+    </section>
+  </hx-grouped-list>
+</div>
+
 <h3>HxStatusBar</h3>
 <div style="border: 1px solid var(--h-content-border-color)">
   <hx-status-bar>
