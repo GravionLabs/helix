@@ -16,8 +16,8 @@ export default {
     '**/.angular/**',
     '**/coverage/**',
     'scripts/tests/fixtures/**',
-    'apps/site/.vitepress/cache/**',
-    'apps/site/.vitepress/dist/**',
+    'apps/site/.astro/**',
+    'apps/site/src/generated/**',
   ],
   rules: {
     // rules of the preset: no hex colors, no raw color functions, font sizes from the type scale, no control selectors

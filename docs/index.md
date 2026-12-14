@@ -1,34 +1,37 @@
 ---
-layout: home
+title: Helix
+template: splash
+head:
+  - tag: title
+    content: Helix
 
 hero:
+  actions:
+    - text: Components
+      link: /components
+      variant: primary
+    - text: Shell API
+      link: /HELIX-SHELL
+      variant: secondary
+    - text: Theming
+      link: /THEMING
+      variant: secondary
+    - text: Live demo
+      link: /demo/
+      variant: secondary
+    - text: GitHub
+      link: https://github.com/GravionLabs/helix
+      variant: secondary
+
+vpHero:
   name: Helix
   text: Angular 22 UI components
   tagline: Standalone, signal-based Angular components on design tokens with plain CSS, plus an application shell, dynamic forms and AG Grid helpers.
-  actions:
-    - theme: brand
-      text: Components
-      link: /components/
-    - theme: alt
-      text: Shell API
-      link: /HELIX-SHELL
-    - theme: alt
-      text: Theming
-      link: /THEMING
-    - theme: alt
-      text: Live demo
-      link: /demo/
-      # The demo is a separate app next to the site: without a target VitePress's router would look
-      # for a page of its own and show its 404 until a reload.
-      target: _self
-    - theme: alt
-      text: GitHub
-      link: https://github.com/GravionLabs/helix
 
 features:
   - title: '@gravionlabs/helix-ui'
     details: Components with hx- selectors (63 component pages), tokens, a theme service and the validators.
-    link: /components/
+    link: /components
   - title: '@gravionlabs/helix-shell'
     details: Topbar, nav rail, status bar, auth pages, landing widgets and the layout store.
     link: /HELIX-SHELL

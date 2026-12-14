@@ -51,10 +51,10 @@ apps/helix-demo/public/source/
 apps/helix-demo/src/app/shell/build-info.ts
 
 
-# Documentation site (VitePress)
-/apps/site/.vitepress/dist
-/apps/site/.vitepress/cache
-/apps/site/.vitepress/theme/generated
+# Documentation site (Astro Starlight)
+/apps/site/dist
+/apps/site/.astro
+/apps/site/src/generated
 
 # Agent files: keep the installed skills and the project config (`npx skills`)
 .agents/*

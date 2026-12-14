@@ -35,7 +35,7 @@ describe('assemble', () => {
   });
 
   it('adds .nojekyll and the deep-link 404.html', () => {
-    build('site', { 'index.html': 'site', '404.html': 'vitepress 404' });
+    build('site', { 'index.html': 'site', '404.html': 'starlight 404' });
     build('demo', { 'index.html': 'demo' });
 
     assemble(repo, out);

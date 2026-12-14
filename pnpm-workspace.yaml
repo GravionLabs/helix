@@ -15,9 +15,6 @@ shamefullyHoist: true
 overrides:
   cross-spawn@<7.1.1: ^7.1.1
   minimatch@>=7.0.0 <11.0.10: ^11.0.10
-  # vitepress 1.x (latest) asks for vite 5, which gets no fix.
-  vitepress>vite: ^8.4.1
-  '@vitejs/plugin-vue>vite': ^8.4.1
 minimumReleaseAgeExclude:
   # Renovate security update: vite@8.4.1
   - vite@8.4.1

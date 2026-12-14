@@ -1,13 +1,14 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
+  addDemoLinks,
   DEMO_ROUTES,
   demoLinkOf,
-  demoLinksPlugin,
   demoRouteOf,
   GUIDE_DEMO_ROUTES,
   GUIDE_SECTION_DEMO_ROUTES,
-} from '../.vitepress/demo-links';
+} from '../src/lib/demo-links.ts';
+import type { MarkdownNode } from '../src/lib/markdown.ts';
 
 const repo = resolve(__dirname, '../../..');
 
@@ -100,68 +101,47 @@ describe('demoLinkOf', () => {
   });
 });
 
-describe('demoLinksPlugin', () => {
-  const run = (relativePath: string) => {
-    let rule: (state: never) => void = () => {};
-    demoLinksPlugin({ core: { ruler: { push: (_n, fn) => (rule = fn as never) } } }, '/helix/');
-    class Token {
-      content = '';
-      constructor(
-        public type: string,
-        public tag: string,
-      ) {}
-    }
-    const tokens = [
-      { type: 'heading_open', tag: 'h1', content: '' },
-      { type: 'inline', tag: '', content: 'Button' },
-      { type: 'heading_close', tag: 'h1', content: '' },
-      { type: 'paragraph_open', tag: 'p', content: '' },
-    ];
-    rule({ tokens, env: { relativePath }, Token } as never);
-    return tokens;
+describe('addDemoLinks', () => {
+  const heading = (depth: number, value: string): MarkdownNode => ({
+    type: 'heading',
+    depth,
+    children: [{ type: 'text', value }],
+  });
+  /** The page without its `# ` heading, as the remark plugin passes it. */
+  const run = (page: string, children: MarkdownNode[] = [{ type: 'paragraph' }]) => {
+    const tree = { type: 'root', children };
+    addDemoLinks(tree, page, '/helix/');
+    return tree.children;
   };
 
-  it('adds the link right under the title of a component page', () => {
-    const tokens = run('components/button.md');
-    expect(tokens[3].type).toBe('html_block');
-    expect(tokens[3].content).toContain('href="/helix/demo/uikit/button"');
-    expect(tokens[3].content).toContain('Open in the demo');
-    expect(tokens).toHaveLength(5);
+  it('adds the link at the top of a component page, right under the title', () => {
+    const nodes = run('components/button.md');
+    expect(nodes).toHaveLength(2);
+    expect(nodes[0].type).toBe('html');
+    expect(nodes[0].value).toContain('href="/helix/demo/uikit/button"');
+    expect(nodes[0].value).toContain('Open in the demo');
   });
 
   it('adds the link to the Form patterns guide', () => {
-    const tokens = run('styleguide/form-patterns.md');
-    expect(tokens[3].content).toContain('href="/helix/demo/uikit/form-patterns"');
+    expect(run('styleguide/form-patterns.md')[0].value).toContain(
+      'href="/helix/demo/uikit/form-patterns"',
+    );
   });
 
   it('adds the link under the heading of the Editor area section', () => {
-    const tokens = [
-      { type: 'heading_open', tag: 'h1', content: '' },
-      { type: 'inline', tag: '', content: 'Helix App' },
-      { type: 'heading_close', tag: 'h1', content: '' },
-      { type: 'heading_open', tag: 'h2', content: '' },
-      { type: 'inline', tag: '', content: 'Editor area' },
-      { type: 'heading_close', tag: 'h2', content: '' },
-      { type: 'paragraph_open', tag: 'p', content: '' },
-    ];
-    let rule: (state: never) => void = () => {};
-    demoLinksPlugin({ core: { ruler: { push: (_n, fn) => (rule = fn as never) } } }, '/helix/');
-    class Token {
-      content = '';
-      constructor(
-        public type: string,
-        public tag: string,
-      ) {}
-    }
-    rule({ tokens, env: { relativePath: 'HELIX-APP.md' }, Token } as never);
-    expect(tokens[7].content).toContain('href="/helix/demo/app/editor-area"');
-    expect(tokens[3].content).toContain('href="/helix/demo/app/components"');
-    expect(tokens).toHaveLength(9);
+    const nodes = run('HELIX-APP.md', [
+      { type: 'paragraph' },
+      heading(2, 'Editor area'),
+      { type: 'paragraph' },
+    ]);
+    expect(nodes).toHaveLength(5);
+    expect(nodes[0].value).toContain('href="/helix/demo/app/components"');
+    expect(nodes[3].value).toContain('href="/helix/demo/app/editor-area"');
   });
 
   it('leaves other pages and components without a demo alone', () => {
-    expect(run('HELIX-SHELL.md')).toHaveLength(4);
-    expect(run('components/themes.md')).toHaveLength(4);
-    expect(run('components/README.md')).toHaveLength(4);
+    expect(run('HELIX-SHELL.md')).toHaveLength(1);
+    expect(run('components/themes.md')).toHaveLength(1);
+    expect(run('components/README.md')).toHaveLength(1);
   });
 });

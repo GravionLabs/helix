@@ -1,0 +1,59 @@
+/*
+ * The site's brand on the Helix tokens. Every colour here is a `--h-*` variable from
+ * `generated/helix.base.css` (the Helix tokens: the neutrals of the stock VitePress theme, muted indigo
+ * primary); the neutrals come from the theme, which holds the same values. Dark values follow
+ * Starlight's `data-theme`, which the export uses as the dark-scheme selector.
+ */
+
+:root[data-theme="light"],
+:root[data-theme="dark"] {
+  --helix-font-display: var(--vp-font-family-base);
+
+  --vp-c-brand-1: var(--h-primary-color);
+  --vp-c-brand-2: var(--h-primary-hover-color);
+  --vp-c-brand-3: var(--h-primary-active-color);
+  --vp-c-brand-soft: color-mix(in srgb, var(--h-primary-500) 14%, transparent);
+
+  --vp-button-brand-bg: var(--h-primary-color);
+  --vp-button-brand-hover-bg: var(--h-primary-hover-color);
+  --vp-button-brand-text: var(--h-primary-contrast-color);
+}
+
+:root[data-theme="dark"] {
+  --vp-c-brand-soft: color-mix(in srgb, var(--h-primary-400) 18%, transparent);
+
+  /* indigo-400 is the dark text/link primary; white on it fails 4.5:1, so filled
+     buttons step down to 500/600 and keep white text. */
+  --vp-button-brand-bg: var(--h-primary-500);
+  --vp-button-brand-hover-bg: var(--h-primary-600);
+  --vp-button-brand-text: var(--h-surface-0);
+}
+
+/* The hero button of the theme takes the brand steps; the filled button keeps the contrast above. */
+:root[data-theme] .VPHero .VPButton.brand {
+  color: var(--vp-button-brand-text);
+  background-color: var(--vp-button-brand-bg);
+}
+
+:root[data-theme] .VPHero .VPButton.brand:hover {
+  background-color: var(--vp-button-brand-hover-bg);
+}
+
+/* Component pages: the "Open in the demo" link reads as a Helix primary button. */
+.sl-markdown-content .demo-link a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: var(--h-content-border-radius, 6px);
+  background: var(--vp-button-brand-bg);
+  color: var(--vp-button-brand-text);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.sl-markdown-content .demo-link a:hover {
+  background: var(--vp-button-brand-hover-bg);
+}

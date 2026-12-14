@@ -475,9 +475,9 @@ To make the change for everyone, edit the token itself in `projects/tokens` inst
 and `helix.json` (the same by colour scheme). With `--base` only the primitive, semantic and global layers are written
 (~16 kB), enough for a page that is not built from Helix components, and `--dark=<selector>` picks the dark-scheme
 selector. Helix is the only token data; the presets of `HxTheme` are bundles of options, not token sets. The documentation site is themed this way: `pnpm tokens:site`
-writes `apps/site/.vitepress/theme/generated/helix.base.css` with `.dark` as selector, and
-[`apps/site/.vitepress/theme/helix.css`](../apps/site/.vitepress/theme/helix.css) binds VitePress's `--vp-c-*`
-variables to the `--h-*` ones, so site and components share one palette.
+writes `apps/site/src/generated/helix.base.css` with `[data-theme=dark]` as selector, and
+[`apps/site/src/styles/helix.css`](../apps/site/src/styles/helix.css) binds the brand variables (`--vp-c-brand-*`)
+of the [site theme](HELIX-STARLIGHT.md) to the `--h-*` ones, so site and components share one palette.
 
 ## The Design System
 

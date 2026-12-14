@@ -1,12 +1,13 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, globSync, readdirSync, readFileSync } from 'node:fs';
 import { posix, resolve } from 'node:path';
-import { resolveConfig } from 'vitepress';
+import { PAGE_PATTERN, pageId, routeOf, titleOf } from '../src/lib/pages.ts';
 import {
   componentGroups,
   componentPagesOf,
   type SidebarGroup,
   sidebarOf,
-} from '../.vitepress/sidebar';
+  starlightSidebarOf,
+} from '../src/lib/sidebar.ts';
 
 const docs = resolve(__dirname, '../../../docs');
 const index = readFileSync(resolve(docs, 'components/README.md'), 'utf8');
@@ -40,9 +41,6 @@ describe('componentGroups', () => {
   });
 });
 
-/** The address of a page of the site (`components/index.md` is `/components/`). */
-const linkOf = (page: string) => `/${page.replace(/\.md$/, '').replace(/(^|\/)index$/, '$1')}`;
-
 /** Where a page that only redirects sends its reader, relative to itself; null for any other page. */
 function redirectOf(markdown: string): string | null {
   const frontmatter = /^---\n([\s\S]*?)\n---\n/.exec(markdown)?.[1] ?? '';
@@ -53,7 +51,7 @@ function redirectOf(markdown: string): string | null {
 /** The pages no sidebar entry links. */
 function unlinkedPages(pages: string[], sidebar: SidebarGroup[]): string[] {
   const links = new Set(sidebar.flatMap((group) => group.items.map((item) => item.link)));
-  return pages.filter((page) => !links.has(linkOf(page)));
+  return pages.filter((page) => !links.has(routeOf(page)));
 }
 
 describe('unlinkedPages', () => {
@@ -69,7 +67,7 @@ describe('unlinkedPages', () => {
   ];
 
   it('accepts linked pages, the home pages of the site and of a folder included', () => {
-    expect(unlinkedPages(['index.md', 'components/index.md', 'THEMING.md'], sidebar)).toEqual([]);
+    expect(unlinkedPages(['index.md', 'components/README.md', 'THEMING.md'], sidebar)).toEqual([]);
   });
 
   it('names a page that no entry links', () => {
@@ -86,8 +84,9 @@ describe('redirectOf', () => {
   it('reads the target of a meta refresh in the frontmatter', () => {
     const frontmatter = [
       'head:',
-      '  - - meta',
-      '    - http-equiv: refresh',
+      '  - tag: meta',
+      '    attrs:',
+      '      http-equiv: refresh',
       "      content: '0; url=./styleguide/ux-rules'",
     ].join('\n');
     expect(redirectOf(page(frontmatter))).toBe('./styleguide/ux-rules');
@@ -95,31 +94,49 @@ describe('redirectOf', () => {
 
   it('is null for a page that does not redirect', () => {
     expect(redirectOf('# Title\n')).toBeNull();
-    expect(redirectOf(page('layout: home'))).toBeNull();
+    expect(redirectOf(page('template: splash'))).toBeNull();
     expect(redirectOf("# Title\n\nhttp-equiv: refresh content: '0; url=./a'\n")).toBeNull();
   });
 });
 
-describe('the published pages', () => {
-  let pages: string[] = [];
-  let sidebar: SidebarGroup[] = [];
-  const redirects = new Map<string, string>();
-
-  beforeAll(async () => {
-    // VitePress's own answer to "which pages does the build publish", with the sidebar it shows.
-    const config = await resolveConfig(resolve(__dirname, '..'), 'build', 'production');
-    pages = config.pages.map((page) => config.rewrites.map[page] ?? page);
-    sidebar = config.site.themeConfig.sidebar;
-    for (const page of config.pages) {
-      const target = redirectOf(readFileSync(resolve(docs, page), 'utf8'));
-      if (target) redirects.set(page, target);
-    }
+describe('the pages of the site', () => {
+  it('keep the case of their file names, with README as the home of the components', () => {
+    expect(pageId('GETTING-STARTED.md')).toBe('GETTING-STARTED');
+    expect(pageId('components/README.md')).toBe('components/index');
+    expect(routeOf('components/README.md')).toBe('/components/');
+    expect(routeOf('index.md')).toBe('/');
   });
 
-  it('are the files of docs, without the ones the config leaves out', () => {
+  it('take the title from the first heading', () => {
+    expect(titleOf('<!-- generated -->\n\n# The `scan` command\n\n## Not this')).toBe(
+      'The scan command',
+    );
+    expect(titleOf('## Only a section')).toBeUndefined();
+  });
+});
+
+describe('the published pages', () => {
+  const exclude = PAGE_PATTERN.filter((p) => p.startsWith('!')).map((p) => p.slice(1));
+  const pages = globSync(PAGE_PATTERN[0], { cwd: docs, exclude });
+  const sidebar = sidebarOf(index);
+  const redirects = new Map<string, string>();
+  for (const page of pages) {
+    const target = redirectOf(readFileSync(resolve(docs, page), 'utf8'));
+    if (target) redirects.set(page, target);
+  }
+
+  it('are the files of docs, without the ones the site leaves out', () => {
     expect(pages).toContain('index.md');
-    expect(pages).toContain('components/index.md');
+    expect(pages).toContain('components/README.md');
     expect(pages.filter((p) => /^(adr|migrations)\/|^CONTRIBUTING-/.test(p))).toEqual([]);
+  });
+
+  it('have a title', () => {
+    const untitled = pages.filter((page) => {
+      const markdown = readFileSync(resolve(docs, page), 'utf8');
+      return !/^---\n[\s\S]*?^title: /m.test(markdown) && !titleOf(markdown);
+    });
+    expect(untitled).toEqual([]);
   });
 
   it('are all in the sidebar, unless they only redirect', () => {
@@ -151,6 +168,15 @@ describe('the published pages', () => {
       text: 'Inset shell migration',
       link: '/MIGRATION-inset-shell',
     });
+  });
+
+  it('give Starlight the same sidebar, the component groups collapsed', () => {
+    const starlight = starlightSidebarOf(index);
+    expect(starlight[0]).toMatchObject({ label: 'Guides', collapsed: false });
+    expect(starlight[1].collapsed).toBe(true);
+    expect(starlight.map((group) => group.items.length)).toEqual(
+      sidebar.map((group) => group.items.length),
+    );
   });
 });
 

@@ -17,7 +17,7 @@
     "build:lib:lint": "node scripts/build-lint.mjs",
     "build:lib:starlight": "node scripts/build-starlight.mjs",
     "tokens:export": "node scripts/export-tokens.mjs",
-    "tokens:site": "node scripts/export-tokens.mjs helix --base --dark=.dark --out=apps/site/.vitepress/theme/generated",
+    "tokens:site": "node scripts/export-tokens.mjs helix --base '--dark=[data-theme=dark]' --out=apps/site/src/generated",
     "palettes:generate": "node scripts/helix-palettes.mjs",
     "design-system:build": "node scripts/design-system/build.mjs",
     "build:demo": "pnpm demo:generate-sources && ng build helix-demo",
