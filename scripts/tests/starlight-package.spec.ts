@@ -56,6 +56,14 @@ describe('@gravionlabs/helix-starlight package', () => {
     expect(typeof remark.remarkGithubAlerts).toBe('function');
   });
 
+  it('hides the header nav group below 50rem, where Starlight keeps its links in the mobile menu (#1642)', () => {
+    const css = readFileSync(join(src, 'styles', 'vitepress.css'), 'utf8');
+    // the theme's own `display: flex` must not win below the Starlight md breakpoint
+    expect(css).toMatch(
+      /@media \(width < 50rem\)\s*\{\s*\.header \.right-group\s*\{\s*display:\s*none;?\s*\}\s*\}/,
+    );
+  });
+
   it('build:lib builds it into dist/starlight', () => {
     const root = JSON.parse(readFileSync('package.json', 'utf8'));
     expect(root.scripts['build:lib:starlight']).toBe('node scripts/build-starlight.mjs');
