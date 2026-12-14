@@ -5,9 +5,9 @@ All notable changes to this project are documented here. Generated with
 
 The 22.0.0 section holds all earlier history. Migration notes: [inset shell](https://github.com/GravionLabs/helix/blob/main/docs/MIGRATION-inset-shell.md), [helix-app](https://github.com/GravionLabs/helix/blob/main/docs/MIGRATION-helix-app.md).
 
-## [23.7.1] - 2026-12-14
+## [23.8.0] - 2026-12-14
 
-### Documentation
+### Added
 
-- ADR grouped list for the phone in helix-app (#1648) (#1650) ([#1650](https://github.com/GravionLabs/helix/pull/1650))
+- Large title and edge swipe back in hx-mobile-shell (#1649) (#1652) ([#1652](https://github.com/GravionLabs/helix/pull/1652))
 
