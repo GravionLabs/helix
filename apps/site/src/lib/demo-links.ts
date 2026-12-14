@@ -1,3 +1,5 @@
+import type { MarkdownNode } from './markdown.ts';
+
 /**
  * The demo page (a route under `/uikit/`, `/ag-grid/`, `/charts/` or `/code/`, see the `*_MENU_ITEMS` of the demo) that shows each component
  * page of `docs/components`: `{ demo route: component pages }`. A component without an entry has no demo.
@@ -90,45 +92,32 @@ function pageDemoLinkOf(path: string, base: string): string | null {
 }
 
 /** The "Open in the demo" paragraph. */
-function linkBlock(state: State, href: string): Token {
-  const block = new state.Token('html_block', '', 0);
-  // A full page load (target _self): the demo is not a page of this single-page site.
-  block.content = `<p class="demo-link"><a href="${href}" target="_self">Open in the demo →</a></p>\n`;
-  return block;
+function linkBlock(href: string): MarkdownNode {
+  return {
+    type: 'html',
+    value: `<p class="demo-link"><a href="${href}">Open in the demo →</a></p>`,
+  };
 }
 
-interface Token {
-  type: string;
-  tag: string;
-  content: string;
-}
-interface State {
-  tokens: Token[];
-  env: { relativePath?: string };
-  Token: new (type: string, tag: string, nesting: number) => Token;
-}
-interface Markdown {
-  core: { ruler: { push(name: string, rule: (state: State) => void): void } };
+/** The plain text of a node: the text of a heading. */
+function textOf(node: MarkdownNode): string {
+  return node.value ?? node.children?.map(textOf).join('') ?? '';
 }
 
 /**
- * Site only: under the title of a component page or of a guide with an example, "Open in the demo" links to the demo page that shows it.
- * The Markdown stays plain for GitHub, which has no demo.
+ * Site only: at the top of a component page or of a guide with an example (right under the title, which
+ * Starlight renders), and under the headings of single sections, "Open in the demo" links to the demo
+ * page that shows it. The Markdown stays plain for GitHub, which has no demo. `page` is the file,
+ * relative to `docs`; `tree` no longer holds its `# ` heading.
  */
-export function demoLinksPlugin(md: Markdown, base: string): void {
-  md.core.ruler.push('helix_demo_links', (state) => {
-    const path = state.env.relativePath ?? '';
-    const sections = GUIDE_SECTION_DEMO_ROUTES[path] ?? {};
-    // Backwards, so that an insert does not move the positions still to visit.
-    for (let i = state.tokens.length - 1; i >= 0; i--) {
-      const route =
-        state.tokens[i].type === 'heading_close' && sections[state.tokens[i - 1]?.content];
-      if (route) state.tokens.splice(i + 1, 0, linkBlock(state, `${base}demo/${route}`));
-    }
-    const href = pageDemoLinkOf(path, base);
-    if (!href) return;
-    const at = state.tokens.findIndex((t) => t.type === 'heading_close');
-    if (at < 0) return;
-    state.tokens.splice(at + 1, 0, linkBlock(state, href));
-  });
+export function addDemoLinks(tree: MarkdownNode, page: string, base: string): void {
+  const nodes = tree.children ?? [];
+  const sections = GUIDE_SECTION_DEMO_ROUTES[page] ?? {};
+  // Backwards, so that an insert does not move the positions still to visit.
+  for (let i = nodes.length - 1; i >= 0; i--) {
+    const route = nodes[i].type === 'heading' && sections[textOf(nodes[i])];
+    if (route) nodes.splice(i + 1, 0, linkBlock(`${base}demo/${route}`));
+  }
+  const href = pageDemoLinkOf(page, base);
+  if (href) nodes.unshift(linkBlock(href));
 }

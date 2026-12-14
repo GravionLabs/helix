@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DEMO_ROUTES } from '../../apps/site/.vitepress/demo-links';
+import { DEMO_ROUTES } from '../../apps/site/src/lib/demo-links';
 
 const ROOT = resolve(__dirname, '../..');
 const PAGES = join(ROOT, 'apps/helix-demo/src/app/pages');

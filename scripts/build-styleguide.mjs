@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isSitePage, REPO_BRANCH, REPO_URL } from '../apps/site/.vitepress/repo-links.ts';
+import { isSitePage, REPO_BRANCH, REPO_URL } from '../apps/site/src/lib/repo-links.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE = 'docs/styleguide';

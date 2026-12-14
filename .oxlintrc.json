@@ -19,9 +19,9 @@
     "**/*.js",
     "**/*.mjs",
     "**/*.cjs",
-    "apps/site/.vitepress/cache",
-    "apps/site/.vitepress/dist",
-    "apps/site/.vitepress/theme/generated",
+    "apps/site/.astro",
+    "apps/site/dist",
+    "apps/site/src/generated",
     "scripts/tests/fixtures",
     "**/public",
     // installed agent skills (`npx skills`), owned by GravionLabs/skills

@@ -2,19 +2,23 @@
   "name": "@helix/site",
   "version": "0.0.0",
   "private": true,
-  "description": "The documentation site: docs/ as a website (VitePress), published with the demo on GitHub Pages.",
+  "description": "The documentation site: docs/ as a website (Astro Starlight), published with the demo on GitHub Pages.",
   "type": "module",
   "scripts": {
-    "dev": "vitepress dev",
-    "build": "vitepress build",
-    "preview": "vitepress preview",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
     "test": "vitest run",
     "test:ci": "vitest run --reporter=default --reporter=junit --outputFile.junit=../../test-results/junit-site.xml",
     "typecheck": "tsc --noEmit -p ."
   },
   "devDependencies": {
+    "@astrojs/markdown-remark": "~7.3.10",
+    "@astrojs/starlight": "~0.43.2",
+    "@gravionlabs/helix-starlight": "workspace:*",
     "@types/node": "^26.6.11",
-    "vitepress": "^1.6.4",
+    "astro": "~7.4.14",
+    "starlight-links-validator": "^0.27.1",
     "vitest": "^5.1.2"
   }
 }

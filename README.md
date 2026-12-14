@@ -20,7 +20,7 @@ schemas, AG Grid helpers and a lint preset. Helix began as a PrimeNG fork and is
 
 The documentation is published at
 [gravionlabs.github.io/helix](https://gravionlabs.github.io/helix/) (built from [`docs/`](docs) by
-[`apps/site`](apps/site)). The workspace also contains [`apps/helix-demo`](apps/helix-demo), the
+[`apps/site`](apps/site), Astro Starlight). The workspace also contains [`apps/helix-demo`](apps/helix-demo), the
 showcase application used for development — live at
 [gravionlabs.github.io/helix/demo/](https://gravionlabs.github.io/helix/demo/).
 

@@ -28,7 +28,7 @@ Not published, part of the workspace:
 | `@helix/tokens` | `projects/tokens`       | Token data (private), resolved to `tokens.css` of helix-ui                                           | #583   |
 | UX style guide  | `docs/styleguide`       | The base guide that app guides extend, shipped in helix-ui as `styleguide/`                          | #1205  |
 | Demo app        | `apps/helix-demo`       | Showcase of the component packages, grouped by sub-module                                            | #951   |
-| Docs site       | `apps/site`             | This site (VitePress on the Helix tokens), deployed to GitHub Pages                                  | #451   |
+| Docs site       | `apps/site`             | This site (Starlight on the Helix tokens), deployed to GitHub Pages                                  | #451   |
 | Design System   | `scripts/design-system` | Tokens, brand book and component previews for Claude Design ([guide](CONTRIBUTING-design-system.md)) | #522   |
 
 Publishing runs in [`.github/workflows/ci.yml`](https://github.com/GravionLabs/helix/blob/main/.github/workflows/ci.yml)
@@ -94,7 +94,7 @@ helix/
 │   └── lint/                  # @gravionlabs/helix-lint — ESLint and Stylelint preset
 ├── apps/
 │   ├── helix-demo/            # Showcase app
-│   └── site/                  # Docs site (VitePress)
+│   └── site/                  # Docs site (Astro Starlight)
 ├── scripts/                   # Build, token export, Design System and publish scripts
 └── docs/
     ├── adr/                   # Architecture decision records
