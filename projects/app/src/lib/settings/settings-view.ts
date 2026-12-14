@@ -22,7 +22,9 @@ import {
   HxTreeNodeTemplate,
   type HxTreeSelection,
   hxShortcut,
+  HxListRow,
 } from '@gravionlabs/helix-ui';
+import { HxGroupedGroup, HxGroupedHeader, HxGroupedList, HxGroupedRow } from '../list/grouped-list';
 import { searchText, searchWords } from './settings-match';
 import type { HxSettingItem, HxSettingsSection } from './settings-model';
 import { hxFilterSettings, HxSettingsRegistry } from './settings-registry';
@@ -64,14 +66,16 @@ let nextViewId = 0;
  * <hx-settings-view [(page)]="pageId" [(collapsed)]="closedGroups" />
  * ```
  *
- * With `narrow`, for a phone, one column is shown at a time: the list (search and tree) while `page` is `''`,
- * else the page over the full width. The app sets `narrow`, and its back button sets `page` to `''`.
+ * With `narrow`, for a phone, one column is shown at a time: the list (search and pages) while `page` is `''`,
+ * else the page over the full width. The app sets `narrow`, and its back button sets `page` to `''`. The list is
+ * an `hx-grouped-list` (ADR 0038) with one group per settings group, or one group with the matches of a search;
+ * `collapsed` does not apply to it.
  *
  * ```html
  * <hx-settings-view [narrow]="mobile()" [(page)]="pageId" />
  * ```
  *
- * The tree is an `hx-tree`, so it has its keyboard support; Enter, Space or a click on a group opens or closes
+ * The tree of the wide view is an `hx-tree`, so it has its keyboard support; Enter, Space or a click on a group opens or closes
  * it. Ctrl+F (Command+F on Apple) focuses the search, Escape clears it. A search lists the matching pages with
  * every group open, highlights the matching rows of the current page and leaves `collapsed` as it is.
  *
@@ -82,7 +86,18 @@ let nextViewId = 0;
  */
 @Component({
   selector: 'hx-settings-view',
-  imports: [HxField, HxInput, HxSettingsSectionView, HxTree, HxTreeNodeTemplate],
+  imports: [
+    HxField,
+    HxGroupedGroup,
+    HxGroupedHeader,
+    HxGroupedList,
+    HxGroupedRow,
+    HxInput,
+    HxListRow,
+    HxSettingsSectionView,
+    HxTree,
+    HxTreeNodeTemplate,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'hx-settings-view',
@@ -109,7 +124,6 @@ export class HxSettingsView {
 
   protected readonly idPrefix = `hx-settings-view-${nextViewId++}`;
   protected readonly query = signal('');
-  private readonly searching = computed(() => this.query().trim() !== '');
 
   protected readonly visibleGroups = computed(() =>
     hxFilterSettings(this.registry.groups(), this.query()).filter((g) => g.pages.length > 0),
@@ -134,14 +148,19 @@ export class HxSettingsView {
     })),
   );
 
+  /** The pages a search found, for the one group of the narrow list. */
+  protected readonly matches = computed(() => this.visibleGroups().flatMap((group) => group.pages));
+
+  protected readonly searching = computed(() => this.query().trim() !== '');
+
   /** Narrow, with a page chosen: the page replaces the list. */
   protected readonly pageOnly = computed(
     () => this.narrow() && this.page() !== '' && this.current() !== undefined,
   );
 
-  /** The tree key of the current page; none in the narrow list, so a tap on any page chooses it. */
+  /** The tree key of the current page. */
   protected readonly selection = computed(() => {
-    const current = this.narrow() && this.page() === '' ? undefined : this.current();
+    const current = this.current();
     return current ? `p:${current.page.id}` : null;
   });
 

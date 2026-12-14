@@ -1,0 +1,100 @@
+/*
+ * The grouped list of the phone (ADR 0038). It styles the rows through the `--h-list-row-*` tokens, so the
+ * hover, current, selected and disabled look of `hx-list` stays. The ground is the frame surface and the
+ * groups are cards on it, which tells them apart in light and dark.
+ */
+.hx-grouped-list.hx-list {
+  --h-list-row-background: var(--h-surface-card);
+  --h-list-row-border-radius: 0;
+  --h-list-row-padding-x: var(--h-space-4);
+  --h-list-row-gap: var(--h-space-3);
+  /* inside the row, so the ring is not cut off at the edge of a card or of the screen */
+  --h-list-row-focus-ring-offset: calc(-1 * var(--h-list-row-focus-ring-width));
+
+  gap: var(--h-space-5);
+  box-sizing: border-box;
+  padding-block: var(--h-space-4);
+  background: var(--h-surface-frame);
+}
+
+.hx-grouped-list-inset.hx-list {
+  padding-inline: var(--h-space-4);
+}
+
+.hx-grouped-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.hx-grouped-header,
+.hx-grouped-footer {
+  margin: 0;
+  padding: 0 var(--h-space-4);
+  color: var(--h-text-muted-color);
+  font-size: var(--h-font-size-xs);
+  font-weight: 400;
+}
+
+.hx-grouped-header {
+  padding-block-end: var(--h-space-2);
+}
+
+.hx-grouped-footer {
+  padding-block-start: var(--h-space-2);
+}
+
+.hx-grouped-list .hx-grouped-row {
+  /* the touch target of Apple's guidelines, also where the shell does not raise the target token */
+  min-block-size: max(44px, var(--h-target-size-min));
+}
+
+.hx-grouped-list .hx-grouped-row + .hx-grouped-row {
+  border-block-start: 1px solid var(--h-border-divider);
+}
+
+.hx-grouped-list-inset .hx-grouped-row:not(.hx-grouped-row ~ .hx-grouped-row) {
+  border-start-start-radius: var(--h-border-radius-lg);
+  border-start-end-radius: var(--h-border-radius-lg);
+}
+
+.hx-grouped-list-inset .hx-grouped-row:not(:has(~ .hx-grouped-row)) {
+  border-end-start-radius: var(--h-border-radius-lg);
+  border-end-end-radius: var(--h-border-radius-lg);
+}
+
+.hx-grouped-icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--h-list-row-icon-color);
+}
+
+.hx-grouped-value {
+  min-width: 0;
+  margin-inline-start: auto;
+  overflow: hidden;
+  color: var(--h-text-muted-color);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* drawn with borders and empty content, so a screen reader reads nothing */
+.hx-grouped-row-chevron::after {
+  content: "";
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  margin-inline: auto var(--h-space-1);
+  border-block-start: 2px solid var(--h-text-muted-color);
+  border-inline-end: 2px solid var(--h-text-muted-color);
+  transform: rotate(45deg);
+}
+
+.hx-grouped-row-chevron:dir(rtl)::after {
+  transform: rotate(-45deg);
+}
+
+/* the value already takes the free space */
+.hx-grouped-row-chevron:has(.hx-grouped-value)::after {
+  margin-inline-start: 0;
+}

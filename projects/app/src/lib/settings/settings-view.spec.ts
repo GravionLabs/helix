@@ -440,11 +440,18 @@ describe('HxSettingsView narrow', () => {
   const settle = () => fixture.whenStable();
   const nav = () => root.querySelector<HTMLElement>('.hx-settings-nav')!;
   const main = () => root.querySelector('.hx-settings-main');
-  const node = (key: string) => root.querySelector<HTMLElement>(`[data-key="${key}"]`)!;
-  const tap = async (key: string) => {
-    node(key).querySelector<HTMLElement>('.hx-tree-node-content')!.click();
+  const rows = () => [...root.querySelectorAll<HTMLButtonElement>('.hx-grouped-row')];
+  const titles = () => rows().map((r) => r.textContent!.trim());
+  const row = (title: string) => rows().find((r) => r.textContent!.trim() === title)!;
+  const tap = async (title: string) => {
+    row(title).click();
     await settle();
   };
+  const groups = () =>
+    [...root.querySelectorAll('.hx-grouped-group')].map((group) => {
+      const header = group.getAttribute('aria-labelledby');
+      return header ? document.getElementById(header)!.textContent!.trim() : group.ariaLabel;
+    });
   const crumb = () => root.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim();
   const view = () => root.querySelector('hx-settings-view')!;
 
@@ -470,20 +477,37 @@ describe('HxSettingsView narrow', () => {
 
   afterEach(() => root.remove());
 
-  it('shows the list without a selected page while page is empty', () => {
+  it('shows the groups as a grouped list, without a tree, while page is empty', () => {
     expect(shown()).toBe('list');
     expect(view().classList).toContain('hx-settings-view-narrow');
-    expect(root.querySelector('section')).toBeNull();
-    expect(root.querySelectorAll('[aria-selected="true"]')).toHaveLength(0);
+    expect(root.querySelector('hx-settings-section')).toBeNull();
+    expect(root.querySelector('[role="tree"]')).toBeNull();
+    expect(root.querySelector('hx-grouped-list')!.getAttribute('aria-label')).toBe('Settings');
+    expect(groups()).toEqual(['Tools', 'General']);
+    expect(titles()).toEqual(['Git', 'Shell', 'Network']);
+    expect(rows().every((r) => r.classList.contains('hx-grouped-row-chevron'))).toBe(true);
+    expect(rows().filter((r) => r.hasAttribute('aria-current'))).toHaveLength(0);
+  });
+
+  it('is one tab stop whose rows are reached with the arrow keys', async () => {
+    expect(rows().map((r) => r.tabIndex)).toEqual([0, -1, -1]);
+    row('Git').focus();
+    const event = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true });
+    // the CDK key manager reads `keyCode`, which jsdom does not derive from `key`
+    Object.defineProperty(event, 'keyCode', { get: () => 40 });
+    row('Git').dispatchEvent(event);
+    await settle();
+
+    expect(document.activeElement).toBe(row('Shell'));
   });
 
   it.each([
-    ['git', 'Tools › Git'],
-    ['shell', 'Tools › Shell'],
+    ['git', 'Git', 'Tools › Git'],
+    ['shell', 'Shell', 'Tools › Shell'],
   ])(
     'shows the page "%s" alone after a tap, and the list after the way back',
-    async (id, title) => {
-      await tap(`p:${id}`);
+    async (id, name, title) => {
+      await tap(name);
 
       expect(host.page()).toBe(id);
       expect(shown()).toBe('page');
@@ -492,20 +516,11 @@ describe('HxSettingsView narrow', () => {
       await back();
       expect(shown()).toBe('list');
 
-      // the same page again: it is not the selection of the list any more
-      await tap(`p:${id}`);
+      // the same page again
+      await tap(name);
       expect(shown()).toBe('page');
     },
   );
-
-  it('keeps the list after a tap on a group', async () => {
-    await tap('g:tools');
-
-    expect(host.page()).toBe('');
-    expect(shown()).toBe('list');
-    expect(node('p:git')).toBeNull();
-    expect(root.querySelectorAll('[aria-selected="true"]')).toHaveLength(0);
-  });
 
   it('opens a match of the search with its rows highlighted, and keeps the search', async () => {
     const search = () => root.querySelector<HTMLInputElement>('input[type="search"]')!;
@@ -513,16 +528,17 @@ describe('HxSettingsView narrow', () => {
     search().dispatchEvent(new Event('input'));
     await settle();
     expect(shown()).toBe('list');
-    expect(node('p:network')).toBeNull();
+    expect(titles()).toEqual(['Git']);
+    expect(groups()).toEqual(['Search results']);
 
-    await tap('p:git');
+    await tap('Git');
 
     expect(shown()).toBe('page');
     expect(root.querySelector('.hx-settings-hit label')!.textContent?.trim()).toBe('Git version');
 
     await back();
     expect(search().value).toBe('git version');
-    expect(node('p:network')).toBeNull();
+    expect(titles()).toEqual(['Git']);
   });
 
   it('leaves Ctrl+F to the browser while the page is shown', async () => {
@@ -546,7 +562,7 @@ describe('HxSettingsView narrow', () => {
     await settle();
 
     expect(press()).toBe(true);
-    await tap('p:git');
+    await tap('Git');
     expect(press()).toBe(false);
     document.documentElement.removeAttribute('data-platform');
   });
@@ -556,7 +572,8 @@ describe('HxSettingsView narrow', () => {
     await settle();
 
     expect(shown()).toBe('both');
-    expect(node('p:git').getAttribute('aria-selected')).toBe('true');
+    expect(root.querySelector('hx-grouped-list')).toBeNull();
+    expect(root.querySelector('[data-key="p:git"]')!.getAttribute('aria-selected')).toBe('true');
 
     host.page.set('shell');
     await settle();

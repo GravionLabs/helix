@@ -238,6 +238,38 @@ The phone layout: the same views, a different shell. A top bar with the menu but
 @if (platform === 'mobile') { <hx-mobile-shell ...> } @else { <hx-app-shell ...> }</hx-app-shell></hx-mobile-shell>
 ```
 
+## HxGroupedList
+
+The grouped list of the phone ([ADR 0038](https://github.com/GravionLabs/helix/blob/main/docs/adr/0038-grouped-list-for-the-phone-in-helix-app.md)), in the main entry: rows in labelled groups, like the iOS Settings app. It is an `hx-list`, so the rows are native buttons or links, the list is one tab stop and Arrow Up and Down, Home and End move across all groups. `hx-settings-view` in narrow mode renders with it.
+
+```html
+<hx-grouped-list aria-label="Menu">
+  <section hxGroupedGroup>
+    <h2 hxGroupedHeader>Account</h2>
+    <button hx-list-row type="button" hxGroupedRow (click)="openProfile()">
+      <span hxGroupedIcon>…svg…</span>
+      Profile
+      <span hxGroupedValue>Jane</span>
+    </button>
+    <a hx-list-row routerLink="/billing" hxGroupedRow [chevron]="false">Billing</a>
+    <p hxGroupedFooter>Shown on every device.</p>
+  </section>
+</hx-grouped-list>
+```
+
+Import `HxGroupedList`, `HxListRow` (helix-ui) and the directive of every part you use.
+
+| Part                                      | Class                                | What it does                                                                                                                                      |
+| ----------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hx-grouped-list`                         | `HxGroupedList`                      | `inset` (default `true`): the groups are rounded cards away from the edges, `false` makes them full width. Give it an `aria-label`.               |
+| `[hxGroupedGroup]`                        | `HxGroupedGroup`                     | `role="group"`, labelled by the header, described by the footer. Without a header give it an `aria-label`.                                        |
+| `[hxGroupedHeader]`, `[hxGroupedFooter]`  | `HxGroupedHeader`, `HxGroupedFooter` | the heading above and the note below the group                                                                                                    |
+| `button[hxGroupedRow]`, `a[hxGroupedRow]` | `HxGroupedRow`                       | a row of at least 44 px; `chevron` (default `true`). The content is the label; `selected`, `current` and `disabled` are those of `[hx-list-row]`. |
+| `[hxGroupedIcon]`                         | `HxGroupedIcon`                      | decorative icon before the label                                                                                                                  |
+| `[hxGroupedValue]`                        | `HxGroupedValue`                     | value at the end; it is the description of the row                                                                                                |
+
+The list has no outputs: handle `(click)` or `routerLink` on the row. The look reads Helix tokens, and the rows need the list styles of `@gravionlabs/helix-ui`, which are in `styles.css` (not in `core.css`).
+
 ## The view contract
 
 `HelixView` declares a view once for every platform. Besides `id`, `label`, `icon`, `placement` (desktop and web) and `position`, it has optional members:
@@ -471,7 +503,7 @@ const unregister = settings.registerPage({
 });
 ```
 
-- `narrow` (input, default `false`) shows one column at a time: the list while `page` is `''`, else the page. The app sets it; its back button sets `page` to `''`.
+- `narrow` (input, default `false`) shows one column at a time: the list while `page` is `''`, else the page. The app sets it; its back button sets `page` to `''`. The narrow list is an [`hx-grouped-list`](#hxgroupedlist): one group per settings group with pages (all open, `collapsed` does not apply), or one group with the matches of a search.
 - Hierarchy: `HxSettingsGroup` → `HxSettingsPage` (`group`, `title`, `order`, `wide`, `sections()`) → `HxSettingsSection` (`title`, `description`, `items`, optional `form` with `dirty()` and `save()`) → `HxSettingItem`.
 - Item kinds: `toggle`, `select` and `segmented` (`options`), `text` (`placeholder`), `number` (`min`, `max`, `step`), `action` (`buttonLabel`, `run`, `severity`), `readonly` (`value()`, optional `source()` as a secondary line), `shortcut` (`commandId`) and `custom` (`template`, `keywords` required). Every item has `id`, `label` and optionally `description`, `keywords` and `disabled()`. The value kinds read and write through `get()` and `set(value)`; the app owns the storage.
 - Shared groups: `HX_SETTINGS_GROUP_APPEARANCE` ("Appearance & Behavior", order 0) and `HX_SETTINGS_GROUP_GENERAL` ("General", order 1000) are registered from the start; apps add pages to them and register own groups in between. Without `order` an entry has order 100; equal orders sort by title.

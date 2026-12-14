@@ -100,6 +100,14 @@
     width: auto;
     min-width: 0;
     border-inline-end: 0;
+    /* the ground of the grouped list, under the search too */
+    background: var(--h-surface-frame);
+  }
+
+  /* the list brings its own inset: it reaches the edges of the column */
+  .hx-settings-list {
+    flex: none;
+    margin-inline: calc(-1 * var(--h-space-2));
   }
 
   .hx-settings-nav[hidden] {
