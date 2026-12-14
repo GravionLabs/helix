@@ -12,12 +12,21 @@
     </button>
   }
   <ng-content select="[slot=start]" />
-  <span class="hx-mobile-shell-title">
+  <span
+    class="hx-mobile-shell-title"
+    [class.hx-mobile-shell-title-collapsible]="showLargeTitle()"
+    [class.hx-mobile-shell-title-hidden]="titleHidden()"
+  >
     <ng-content select="[slot=title]">{{ heading() }}</ng-content>
   </span>
   <ng-content select="[slot=end]" />
 </header>
-<main class="hx-mobile-shell-content"><ng-content /></main>
+<main #content class="hx-mobile-shell-content">
+  @if (showLargeTitle()) {
+    <h1 #largeTitleElement class="hx-mobile-shell-large-title">{{ heading() }}</h1>
+  }
+  <ng-content />
+</main>
 <div class="hx-mobile-shell-bottom" [class.hx-mobile-shell-bottom-safe]="!bottomBar()">
   <ng-content select="[slot=bottom]" />
 </div>
