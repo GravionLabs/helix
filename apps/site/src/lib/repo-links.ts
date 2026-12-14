@@ -43,7 +43,7 @@ const EXTERNAL = /^([a-z][a-z0-9+.-]*:|\/|#)/i;
  * The address a link of a page should have. A link to another page of the site stays as it is. A link
  * to anything else in the repository (a source file, the README of a package, a folder) becomes a link
  * to GitHub, because the site does not contain it. A link to something that is not in the repository is
- * left alone: VitePress then reports it as dead. `relativePath` is the page, relative to `docs`
+ * left alone: the link check then reports it as dead. `relativePath` is the page, relative to `docs`
  * (`components/button.md`).
  */
 export function repoLink(href: string, relativePath: string, files: RepoFiles): string {
@@ -58,37 +58,4 @@ export function repoLink(href: string, relativePath: string, files: RepoFiles): 
   const kind = files.kind(path);
   if (!kind) return href;
   return `${REPO_URL}/${kind === 'directory' ? 'tree' : 'blob'}/${REPO_BRANCH}/${path}${suffix}`;
-}
-
-/** The shape of the markdown-it renderer that the plugin needs (what VitePress gives to `config`). */
-interface Token {
-  type: string;
-  children: Token[] | null;
-  attrGet(name: string): string | null;
-  attrSet(name: string, value: string): void;
-}
-interface Markdown {
-  core: {
-    ruler: {
-      push(
-        name: string,
-        rule: (state: { tokens: Token[]; env: { relativePath?: string } }) => void,
-      ): void;
-    };
-  };
-}
-
-/** A markdown-it plugin: the links of every page go through {@link repoLink}. */
-export function repoLinksPlugin(md: Markdown, files: RepoFiles): void {
-  md.core.ruler.push('helix_repo_links', (state) => {
-    const page = state.env.relativePath;
-    if (!page) return;
-    for (const block of state.tokens) {
-      for (const token of block.children ?? []) {
-        if (token.type !== 'link_open') continue;
-        const href = token.attrGet('href');
-        if (href) token.attrSet('href', repoLink(href, page, files));
-      }
-    }
-  });
 }

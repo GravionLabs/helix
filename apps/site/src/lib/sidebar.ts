@@ -1,4 +1,4 @@
-import { REPO_BRANCH, REPO_URL } from './repo-links';
+import { REPO_BRANCH, REPO_URL } from './repo-links.ts';
 
 export interface SidebarItem {
   text: string;
@@ -80,4 +80,13 @@ export function componentPagesOf(groups: SidebarGroup[]): string[] {
       .filter((item) => item.link.startsWith('/components/') && item.link !== '/components/')
       .map((item) => item.link.slice('/components/'.length)),
   );
+}
+
+/** The sidebar in the shape Starlight takes. */
+export function starlightSidebarOf(componentIndex: string) {
+  return sidebarOf(componentIndex).map(({ text, collapsed, items }) => ({
+    label: text,
+    collapsed: collapsed ?? false,
+    items: items.map((item) => ({ label: item.text, link: item.link })),
+  }));
 }

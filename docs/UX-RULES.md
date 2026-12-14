@@ -1,8 +1,10 @@
 ---
-search: false
+title: UX rules
+pagefind: false
 head:
-  - - meta
-    - http-equiv: refresh
+  - tag: meta
+    attrs:
+      http-equiv: refresh
       content: '0; url=./styleguide/ux-rules'
 ---
 

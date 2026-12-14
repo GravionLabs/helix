@@ -1,6 +1,6 @@
 // Puts the pieces of the public site into one folder, the artifact that GitHub Pages serves:
 //
-//   /        the documentation site (VitePress, apps/site)
+//   /        the documentation site (Astro Starlight, apps/site)
 //   /demo/   the Angular demo (helix-demo, built with --base-href <base>demo/)
 //
 // Usage: node scripts/assemble.mjs <out>   (from apps/site, after both builds; see pages.yml)
@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 /** Where each piece is built, relative to the top folder of the repository. */
 export const PIECES = {
-  site: 'apps/site/.vitepress/dist',
+  site: 'apps/site/dist',
   demo: 'dist/helix-demo/browser',
 };
 

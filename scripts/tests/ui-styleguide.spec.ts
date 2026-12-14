@@ -13,7 +13,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { componentGroups } from '../../apps/site/.vitepress/sidebar';
+import { componentGroups } from '../../apps/site/src/lib/sidebar';
 import { componentsIndex, packagedLink, rewriteLinks } from '../build-styleguide.mjs';
 
 const ROOT = resolve(__dirname, '../..');

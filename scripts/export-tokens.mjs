@@ -5,7 +5,7 @@
 // Options: `--base` writes only the primitive, semantic and global layers (no
 // component tokens: what a page outside Angular needs, ~1/10 of the size);
 // `--dark=<selector>` sets the dark-scheme selector (default `.app-dark`, the
-// docs site passes VitePress's `.dark`); `--out=<dir>` the output folder
+// docs site passes Starlight's `data-theme`); `--out=<dir>` the output folder
 // (default `dist/tokens`).
 //
 // Needs nothing built: the data is read from projects/tokens, the resolver is scripts/tokens/resolve.mjs.
