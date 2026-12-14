@@ -214,6 +214,13 @@ site-search button[data-open-modal] kbd {
   display: flex;
 }
 
+/* Below 50rem Starlight hides the group and keeps its links in the mobile menu */
+@media (width < 50rem) {
+  .header .right-group {
+    display: none;
+  }
+}
+
 .header .VPNavBarMenu {
   order: 0;
 }
