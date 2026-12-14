@@ -40,6 +40,7 @@ that status line and links to later records.
 | [0031](0031-hx-field-group-mode.md)                                          | Group mode of `hx-field`                                                                 | proposed |
 | [0032](0032-hx-field-input-group.md)                                         | `hx-field` wires the input of an input group                                             | proposed |
 | [0033](0033-hx-form-errors-after-the-first-submit.md)                        | Errors after the first submit with `form[hxForm]`                                        | proposed |
+| [0038](0038-grouped-list-for-the-phone-in-helix-app.md)                      | Grouped list for the phone in helix-app                                                  | proposed |
 
 Template:
 
