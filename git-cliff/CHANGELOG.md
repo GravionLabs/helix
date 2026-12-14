@@ -5,9 +5,9 @@ All notable changes to this project are documented here. Generated with
 
 The 22.0.0 section holds all earlier history. Migration notes: [inset shell](https://github.com/GravionLabs/helix/blob/main/docs/MIGRATION-inset-shell.md), [helix-app](https://github.com/GravionLabs/helix/blob/main/docs/MIGRATION-helix-app.md).
 
-## [23.6.1] - 2026-12-14
+## [23.6.2] - 2026-12-14
 
-### Dependencies
+### Fixed
 
-- Update all non-major dependencies to v8 [security] (#1640) ([#1640](https://github.com/GravionLabs/helix/pull/1640))
+- The header nav group covers the title and search on a phone (#1642) (#1643) ([#1643](https://github.com/GravionLabs/helix/pull/1643))
 
