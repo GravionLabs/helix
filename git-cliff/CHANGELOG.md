@@ -5,9 +5,9 @@ All notable changes to this project are documented here. Generated with
 
 The 22.0.0 section holds all earlier history. Migration notes: [inset shell](https://github.com/GravionLabs/helix/blob/main/docs/MIGRATION-inset-shell.md), [helix-app](https://github.com/GravionLabs/helix/blob/main/docs/MIGRATION-helix-app.md).
 
-## [23.6.0] - 2026-12-13
+## [23.6.1] - 2026-12-14
 
-### Added
+### Dependencies
 
-- Hx-settings-view shows the list of pages, then one page, in a narrow mode (#1637) (#1638) ([#1638](https://github.com/GravionLabs/helix/pull/1638))
+- Update all non-major dependencies to v8 [security] (#1640) ([#1640](https://github.com/GravionLabs/helix/pull/1640))
 
