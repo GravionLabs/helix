@@ -27,6 +27,16 @@ pnpm add @gravionlabs/helix-app
 
 See [Helix App](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-APP.md) for the full reference.
 
+## Phone navigation
+
+`hx-mobile-shell` has two opt-in habits of a phone app: `largeTitle` shows the `heading` in large type at the start of
+the content and fades the title of the top bar in once it scrolled out, and `edgeSwipe` emits `back` for a swipe from the
+left edge.
+
+```html
+<hx-mobile-shell heading="Files" largeTitle [edgeSwipe]="canGoBack()" (back)="goBack()">...</hx-mobile-shell>
+```
+
 ## Entry points
 
 | Entry                          | Content                                                                       |

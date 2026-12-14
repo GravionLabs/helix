@@ -395,4 +395,226 @@ describe('HxMobileShell', () => {
       expect(host.picked).toEqual(['g']);
     });
   });
+
+  describe('large title', () => {
+    class ObserverStub {
+      static instances: ObserverStub[] = [];
+      readonly observed: Element[] = [];
+      disconnected = false;
+      constructor(
+        private readonly callback: IntersectionObserverCallback,
+        readonly options?: IntersectionObserverInit,
+      ) {
+        ObserverStub.instances.push(this);
+      }
+      observe(el: Element): void {
+        this.observed.push(el);
+      }
+      disconnect(): void {
+        this.disconnected = true;
+      }
+      emit(isIntersecting: boolean): void {
+        this.callback(
+          [{ isIntersecting } as IntersectionObserverEntry],
+          this as unknown as IntersectionObserver,
+        );
+      }
+    }
+
+    @Component({
+      imports: [HxMobileShell],
+      template: `
+        <hx-mobile-shell [largeTitle]="large()" [heading]="heading()">
+          <p id="content">Content</p>
+        </hx-mobile-shell>
+      `,
+    })
+    class LargeHost {
+      readonly large = signal(true);
+      readonly heading = signal('Files');
+    }
+
+    const setupLarge = async () => {
+      const fixture = TestBed.createComponent(LargeHost);
+      const settle = async () => {
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+      };
+      await settle();
+      const root = fixture.nativeElement as HTMLElement;
+      const title = () => root.querySelector('.hx-mobile-shell-title') as HTMLElement;
+      const large = () => root.querySelector('.hx-mobile-shell-large-title');
+      return { host: fixture.componentInstance, root, title, large, settle };
+    };
+
+    beforeEach(() => {
+      ObserverStub.instances = [];
+      vi.stubGlobal('IntersectionObserver', ObserverStub);
+    });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('starts the content with the large title and hides the small one', async () => {
+      const { root, title, large } = await setupLarge();
+      const content = root.querySelector('.hx-mobile-shell-content') as HTMLElement;
+      expect(content.firstElementChild).toBe(large());
+      expect(large()?.textContent).toBe('Files');
+      expect(title().classList).toContain('hx-mobile-shell-title-hidden');
+      const observer = ObserverStub.instances.at(-1);
+      expect(observer?.observed).toEqual([large()]);
+      expect(observer?.options?.root).toBe(content);
+    });
+
+    it('shows the small title while the large one is scrolled out', async () => {
+      const { title, settle } = await setupLarge();
+      const observer = ObserverStub.instances.at(-1);
+      observer?.emit(false);
+      await settle();
+      expect(title().classList).not.toContain('hx-mobile-shell-title-hidden');
+      observer?.emit(true);
+      await settle();
+      expect(title().classList).toContain('hx-mobile-shell-title-hidden');
+    });
+
+    it('stops observing and keeps the small title without largeTitle or heading', async () => {
+      const { host, title, large, settle } = await setupLarge();
+      const observer = ObserverStub.instances.at(-1);
+      host.large.set(false);
+      await settle();
+      expect(large()).toBeNull();
+      expect(observer?.disconnected).toBe(true);
+      expect(title().className).toBe('hx-mobile-shell-title');
+      host.large.set(true);
+      host.heading.set('');
+      await settle();
+      expect(large()).toBeNull();
+      expect(title().className).toBe('hx-mobile-shell-title');
+    });
+
+    it('keeps the small title visible without an IntersectionObserver', async () => {
+      vi.stubGlobal('IntersectionObserver', undefined);
+      const { title, large } = await setupLarge();
+      expect(large()).not.toBeNull();
+      expect(title().classList).not.toContain('hx-mobile-shell-title-hidden');
+    });
+
+    it('is off by default', () => {
+      const { root } = setup();
+      expect(root.querySelector('.hx-mobile-shell-large-title')).toBeNull();
+      expect(root.querySelector('.hx-mobile-shell-title')?.className).toBe('hx-mobile-shell-title');
+      expect(ObserverStub.instances).toEqual([]);
+    });
+  });
+
+  describe('edge swipe', () => {
+    @Component({
+      imports: [HxMobileShell],
+      template: `
+        <hx-mobile-shell [edgeSwipe]="enabled()" [(drawerOpen)]="open" (back)="backs = backs + 1">
+          <p id="content">Content</p>
+        </hx-mobile-shell>
+      `,
+    })
+    class SwipeHost {
+      readonly enabled = signal(true);
+      readonly open = signal(false);
+      backs = 0;
+    }
+
+    type Point = [x: number, y: number];
+
+    const setupSwipe = () => {
+      const fixture = TestBed.createComponent(SwipeHost);
+      fixture.detectChanges();
+      const root = fixture.nativeElement as HTMLElement;
+      const shell = root.querySelector('hx-mobile-shell') as HTMLElement;
+      // A shell of 390 px, 100 px from the left of the window.
+      shell.getBoundingClientRect = () => ({ left: 100, width: 390 }) as DOMRect;
+      const content = root.querySelector('#content') as HTMLElement;
+      const pointer = (type: string, [x, y]: Point, extra: object = {}) =>
+        content.dispatchEvent(
+          Object.assign(new Event(type, { bubbles: true }), {
+            clientX: x,
+            clientY: y,
+            pointerId: 1,
+            pointerType: 'touch',
+            isPrimary: true,
+            ...extra,
+          }),
+        );
+      const swipe = (from: Point, ...path: Point[]) => {
+        pointer('pointerdown', from);
+        for (const point of path) pointer('pointermove', point);
+        pointer('pointerup', path.at(-1) ?? from);
+      };
+      const touchMove = ([x, y]: Point) => {
+        const event = Object.assign(new Event('touchmove', { bubbles: true, cancelable: true }), {
+          changedTouches: [{ clientX: x, clientY: y }],
+        });
+        content.dispatchEvent(event);
+        return event.defaultPrevented;
+      };
+      return { fixture, host: fixture.componentInstance, pointer, swipe, touchMove };
+    };
+
+    it('emits back once for a swipe from the left edge past a third of the width', () => {
+      const { host, swipe, pointer } = setupSwipe();
+      swipe([120, 300], [160, 305], [251, 310]);
+      pointer('pointerup', [251, 310]);
+      expect(host.backs).toBe(1);
+      expect(host.open()).toBe(false);
+    });
+
+    it('does not emit for a swipe that is too short or starts too far right', () => {
+      const { host, swipe } = setupSwipe();
+      swipe([110, 300], [240, 300]);
+      swipe([121, 300], [400, 300]);
+      expect(host.backs).toBe(0);
+    });
+
+    it('does not emit for a vertical scroll, also one that turns sideways', () => {
+      const { host, swipe } = setupSwipe();
+      swipe([110, 300], [115, 600]);
+      swipe([110, 300], [112, 340], [400, 340]);
+      expect(host.backs).toBe(0);
+    });
+
+    it('does not emit after a cancel, a second finger, with a mouse or with the drawer open', () => {
+      const { fixture, host, pointer, swipe } = setupSwipe();
+      pointer('pointerdown', [110, 300]);
+      pointer('pointercancel', [110, 300]);
+      pointer('pointerup', [400, 300]);
+      pointer('pointerdown', [110, 300]);
+      pointer('pointerdown', [200, 300], { pointerId: 2, isPrimary: false });
+      pointer('pointerup', [400, 300]);
+      pointer('pointerdown', [110, 300], { pointerType: 'mouse' });
+      pointer('pointerup', [400, 300]);
+      host.open.set(true);
+      fixture.detectChanges();
+      swipe([110, 300], [400, 300]);
+      expect(host.backs).toBe(0);
+    });
+
+    it('is off without edgeSwipe', () => {
+      const { fixture, host, pointer, swipe, touchMove } = setupSwipe();
+      host.enabled.set(false);
+      fixture.detectChanges();
+      swipe([110, 300], [400, 300]);
+      pointer('pointerdown', [110, 300]);
+      expect(touchMove([200, 300])).toBe(false);
+      expect(host.backs).toBe(0);
+    });
+
+    it('keeps the browser from panning sideways, not from scrolling', () => {
+      const { pointer, touchMove } = setupSwipe();
+      pointer('pointerdown', [110, 300]);
+      expect(touchMove([130, 302])).toBe(true);
+      pointer('pointerdown', [110, 300]);
+      expect(touchMove([112, 330])).toBe(false);
+      pointer('pointerdown', [200, 300]);
+      expect(touchMove([260, 300])).toBe(false);
+    });
+  });
 });

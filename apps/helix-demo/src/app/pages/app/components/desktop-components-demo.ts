@@ -49,6 +49,8 @@ export class DesktopComponentsDemo {
   protected readonly updateOpen = signal(false);
   protected readonly mobileView = signal<string | null>('files');
   protected readonly drawerOpen = signal(false);
+  protected readonly backs = signal(0);
+  protected readonly rows = Array.from({ length: 20 }, (_, i) => i + 1);
   protected readonly views = DEMO_VIEWS;
 
   constructor() {

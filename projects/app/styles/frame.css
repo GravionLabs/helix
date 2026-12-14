@@ -388,6 +388,29 @@
     white-space: nowrap;
     font-weight: 600;
   }
+  /* With a large title the small one fades in once the large one scrolled out; hidden, it is not read. */
+  .hx-mobile-shell-title-collapsible {
+    transition:
+      opacity 0.2s ease,
+      visibility 0.2s ease;
+  }
+  .hx-mobile-shell-title-hidden {
+    opacity: 0;
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hx-mobile-shell-title-collapsible {
+      transition: none;
+    }
+  }
+  .hx-mobile-shell-large-title {
+    margin: 0;
+    padding: var(--h-space-2, 0.5rem) var(--h-space-4, 1rem);
+    overflow-wrap: anywhere;
+    font-size: 2.125rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
   .hx-mobile-shell-content {
     flex: 1;
     min-height: 0;

@@ -19,6 +19,25 @@ describe('DesktopComponentsDemo', () => {
     expect(root.querySelectorAll('hx-mobile-shell .hx-bottom-bar-item').length).toBe(3);
   });
 
+  it('shows the large title and counts an edge swipe back on the phone', () => {
+    const fixture = TestBed.createComponent(DesktopComponentsDemo);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const phone = root.querySelector('hx-mobile-shell') as HTMLElement;
+    expect(phone.querySelector('.hx-mobile-shell-large-title')?.textContent).toBe('Helix');
+    phone.getBoundingClientRect = () => ({ left: 0, width: 375 }) as DOMRect;
+    for (const [type, clientX] of [
+      ['pointerdown', 5],
+      ['pointerup', 300],
+    ] as const) {
+      phone.dispatchEvent(
+        Object.assign(new Event(type), { clientX, clientY: 0, pointerId: 1, pointerType: 'touch' }),
+      );
+    }
+    fixture.detectChanges();
+    expect(root.textContent).toContain('Edge swipes back: 1');
+  });
+
   function setup() {
     const fixture = TestBed.createComponent(DesktopComponentsDemo);
     fixture.detectChanges();
