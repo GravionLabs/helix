@@ -15,7 +15,7 @@
       (keydown)="onSearchKeydown($event)"
     />
   </hx-field>
-  @if (nodes().length) {
+  @if (!narrow() && nodes().length) {
     <hx-tree
       #tree
       class="hx-settings-tree"
@@ -34,6 +34,30 @@
         </span>
       </ng-template>
     </hx-tree>
+  }
+  @if (narrow() && nodes().length) {
+    <hx-grouped-list class="hx-settings-list" aria-label="Settings">
+      @if (searching()) {
+        <section hxGroupedGroup aria-label="Search results">
+          @for (entry of matches(); track entry.id) {
+            <button hx-list-row hxGroupedRow type="button" (click)="page.set(entry.id)">
+              <span class="hx-list-row-label">{{ entry.title }}</span>
+            </button>
+          }
+        </section>
+      } @else {
+        @for (group of visibleGroups(); track group.id) {
+          <section hxGroupedGroup>
+            <h2 hxGroupedHeader>{{ group.title }}</h2>
+            @for (entry of group.pages; track entry.id) {
+              <button hx-list-row hxGroupedRow type="button" (click)="page.set(entry.id)">
+                <span class="hx-list-row-label">{{ entry.title }}</span>
+              </button>
+            }
+          </section>
+        }
+      }
+    </hx-grouped-list>
   }
   <!-- always in the DOM: a live region announces only what changes inside it -->
   <div class="hx-settings-empty" role="status">

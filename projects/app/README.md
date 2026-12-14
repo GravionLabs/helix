@@ -21,6 +21,7 @@ pnpm add @gravionlabs/helix-app
 | `hx-mobile-shell`       | `HxMobileShell`      | /frame | phone layout: top bar, content, bottom bar and a drawer         |
 | `hx-bottom-bar`         | `HxBottomBar`        | /frame | bottom navigation of the phone layout                           |
 | `hx-view-outlet`        | `HxViewOutlet`       | main   | renders the content of the active view for the platform         |
+| `hx-grouped-list`       | `HxGroupedList`      | main   | grouped list of the phone: groups of rows                       |
 | `hx-settings-view`      | `HxSettingsView`     | main   | tree of settings pages with a search                            |
 | `hx-status-update`      | `HxStatusUpdate`     | /frame | update state as a status item                                   |
 | `hx-status-app-version` | `HxStatusAppVersion` | /frame | version and channel of the running app                          |
@@ -36,6 +37,22 @@ left edge.
 ```html
 <hx-mobile-shell heading="Files" largeTitle [edgeSwipe]="canGoBack()" (back)="goBack()">...</hx-mobile-shell>
 ```
+
+## Grouped list
+
+`hx-grouped-list` shows rows in labelled groups, like the iOS Settings app. It is an `hx-list` with native buttons or
+links as rows.
+
+```html
+<hx-grouped-list aria-label="Menu">
+  <section hxGroupedGroup>
+    <h2 hxGroupedHeader>Account</h2>
+    <button hx-list-row type="button" hxGroupedRow>Profile <span hxGroupedValue>Jane</span></button>
+  </section>
+</hx-grouped-list>
+```
+
+See [HxGroupedList](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-APP.md#hxgroupedlist).
 
 ## Entry points
 
@@ -102,7 +119,7 @@ Persistence and deep links are the app's: keep `page` and `collapsed` in the app
 ```
 
 - `narrow` (default `false`), for a phone: one column at a time. While `page` is `''` the list of pages (search and
-  tree) shows; a tap on a page sets `page` and shows it over the full width. The app decides when the view is narrow
+  pages as an `hx-grouped-list`) shows; a tap on a page sets `page` and shows it over the full width. The app decides when the view is narrow
   (there is no media query in it), and its back button returns to the list by setting `page` to `''`. A search shows the
   list with its matches, and the opened page highlights the matching rows.
 
