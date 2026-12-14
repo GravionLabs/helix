@@ -13,8 +13,11 @@ minimumReleaseAge: 10080
 shamefullyHoist: true
 # Security floors for transitive dependencies whose parents still allow or require a vulnerable release.
 overrides:
-  cross-spawn@<7.1.1: ^7.1.1
+  cross-spawn@<7.1.1: ^7.1.2
   minimatch@>=7.0.0 <11.0.10: ^11.0.10
   # vitepress 1.x (latest) asks for vite 5, which gets no fix.
-  vitepress>vite: ^6.4.4
-  '@vitejs/plugin-vue>vite': ^6.4.4
+  vitepress>vite: ^6.4.6
+  '@vitejs/plugin-vue>vite': ^6.4.6
+minimumReleaseAgeExclude:
+  # Renovate security update: vite@6.4.6
+  - vite@6.4.6
