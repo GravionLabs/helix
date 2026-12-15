@@ -1,6 +1,6 @@
 # ADR 0038: Grouped list for the phone in helix-app
 
-- Status: Proposed
+- Status: Accepted (2026-12-15)
 - Date: 2026-12-14
 - Issues: #1648, #1647, #1649
 - Builds on: [ADR 0009](0009-type-scale-spacing-form-field-list-row-and-lint-preset.md), [ADR 0012](0012-list-row-roles-tab-stop-and-selected-state.md), [ADR 0014](0014-settings-view-in-helix-desktop.md), [ADR 0036](0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md)
@@ -100,7 +100,7 @@ mode renders its matching pages as rows of one group.
 
 ## Consequences
 
-- #1647 implements the component and its tests from this ADR; #1649 uses it in the shell.
+- #1647 implements the component and its tests from this ADR and uses it in the narrow settings; #1649 adds the large title and the edge swipe of the shell, without the list. GravionLabs/nixe#1460 uses the list in its drawer.
 - helix-ui is not changed. The web apps on helix-shell get the list through helix-app, which they may import without the
   frame.
 - Apps that build their drawer menus today can move to `hx-grouped-list`; they are not required to.
