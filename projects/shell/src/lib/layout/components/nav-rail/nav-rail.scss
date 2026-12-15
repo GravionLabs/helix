@@ -216,7 +216,7 @@
   flex: 0 0 auto;
   display: flex;
   align-items: flex-end;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 0.25rem;
   min-height: calc(var(--helix-control-height, 32px) + 1rem);
   box-sizing: border-box;
