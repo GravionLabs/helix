@@ -1,7 +1,10 @@
 ---
 // Override of Starlight's Hero: the VitePress home hero (name in the brand color, text, tagline, pill buttons) and
 // the feature cards below it. Reads `vpHero` and `features` of the schema extension (schema.mjs); without `vpHero`
-// it falls back to Starlight's `hero.title` and `hero.tagline`.
+// it falls back to Starlight's `hero.title` and `hero.tagline`. Starlight's `hero.image` (`file`, or `dark` and
+// `light`, plus `alt`) stands beside the text, from 50rem down above it.
+
+import { Image } from 'astro:assets';
 
 // Starlight gives the page title this id but does not export the constant (PAGE_TITLE_ID in its source).
 const PAGE_TITLE_ID = '_top';
@@ -21,31 +24,46 @@ const text = extended.vpHero?.text;
 const tagline = extended.vpHero?.tagline ?? data.hero?.tagline;
 const features = extended.features ?? [];
 const actions = data.hero?.actions ?? [];
+// The `html` shape of Starlight's `hero.image` is not rendered.
+const image = data.hero?.image && !('html' in data.hero.image) ? data.hero.image : undefined;
+const darkImage = image && ('file' in image ? image.file : image.dark);
+const lightImage = image && 'light' in image ? image.light : undefined;
+const imageAttrs = { loading: 'eager', decoding: 'async', width: 400, alt: image?.alt ?? '' } as const;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const href = (link: string) => (link.startsWith('/') && !link.startsWith(`${base}/`) ? `${base}${link}` : link);
 ---
 
-<div class="VPHero">
-  <h1 id={PAGE_TITLE_ID} class="heading">
-    {name && <span class="name">{name}</span>}
-    {text && <span class="text">{text}</span>}
-  </h1>
-  {tagline && <p class="tagline">{tagline}</p>}
+<div class:list={['VPHero', { 'has-image': darkImage }]}>
   {
-    actions.length > 0 && (
-      <div class="actions">
-        {actions.map((a) => (
-          <a
-            class:list={['VPButton', a.variant === 'primary' ? 'brand' : 'alt']}
-            href={href(a.link)}
-            {...a.attrs}
-          >
-            {a.text}
-          </a>
-        ))}
+    darkImage && (
+      <div class="image">
+        <Image src={darkImage} {...imageAttrs} class:list={{ 'light:sl-hidden': lightImage }} />
+        {lightImage && <Image src={lightImage} {...imageAttrs} class="dark:sl-hidden" />}
       </div>
     )
   }
+  <div class="main">
+    <h1 id={PAGE_TITLE_ID} class="heading">
+      {name && <span class="name">{name}</span>}
+      {text && <span class="text">{text}</span>}
+    </h1>
+    {tagline && <p class="tagline">{tagline}</p>}
+    {
+      actions.length > 0 && (
+        <div class="actions">
+          {actions.map((a) => (
+            <a
+              class:list={['VPButton', a.variant === 'primary' ? 'brand' : 'alt']}
+              href={href(a.link)}
+              {...a.attrs}
+            >
+              {a.text}
+            </a>
+          ))}
+        </div>
+      )
+    }
+  </div>
 </div>
 {
   features.length > 0 && (
@@ -68,6 +86,17 @@ const href = (link: string) => (link.startsWith('/') && !link.startsWith(`${base
     padding: 48px 0;
     max-width: 1152px;
     margin: 0 auto;
+  }
+  .image {
+    display: flex;
+    justify-content: center;
+    padding-bottom: 32px;
+  }
+  /* no `display` here: it would override Starlight's `light:sl-hidden` and `dark:sl-hidden` */
+  .image img {
+    width: 192px;
+    height: auto;
+    margin: 0;
   }
   .heading {
     display: flex;
@@ -194,7 +223,25 @@ const href = (link: string) => (link.startsWith('/') && !link.startsWith(`${base
       grid-template-columns: repeat(2, 1fr);
     }
   }
+  @media (min-width: 50rem) {
+    .VPHero.has-image {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 32px;
+    }
+    .image {
+      grid-area: 1 / 2;
+      padding: 0;
+    }
+    .main {
+      grid-area: 1 / 1;
+    }
+  }
   @media (min-width: 960px) {
+    .image img {
+      width: 256px;
+    }
     .name,
     .text {
       font-size: 56px;
@@ -206,6 +253,12 @@ const href = (link: string) => (link.startsWith('/') && !link.startsWith(`${base
     }
     .VPFeatures {
       grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (min-width: 75rem) {
+    /* the splash page has the room to move the image in from the edge */
+    :global(:root:not([data-has-sidebar])) .image {
+      margin-inline-end: 184px;
     }
   }
 </style>
