@@ -249,6 +249,12 @@ describe('HelixNavRail', () => {
       expect(footer.querySelector('.helix-nav-rail-collapse-button')).not.toBeNull();
     });
 
+    it('aligns the collapse toggle to the inline end when expanded', () => {
+      fixture.detectChanges();
+      const footer = fixture.nativeElement.querySelector('.helix-nav-rail-footer') as HTMLElement;
+      expect(getComputedStyle(footer).justifyContent).toBe('flex-end');
+    });
+
     it('holds only navigation chrome: no global actions or ellipsis menu', () => {
       fixture.detectChanges();
       const el = fixture.nativeElement as HTMLElement;
