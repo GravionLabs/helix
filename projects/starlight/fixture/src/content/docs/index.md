@@ -2,6 +2,10 @@
 title: Helix Starlight
 template: splash
 hero:
+  image:
+    dark: ../../assets/hero-dark.svg
+    light: ../../assets/logo.svg
+    alt: Helix logo
   actions:
     - text: Get started
       link: /guide/callouts/
