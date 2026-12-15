@@ -28,7 +28,7 @@ beforeAll(async () => {
 describe('home page (splash)', () => {
   it('renders the VitePress hero from vpHero and the actions', () => {
     const html = page('');
-    expect(html).toMatch(/<div class="VPHero"[^>]*>/);
+    expect(html).toMatch(/<div class="VPHero has-image"[^>]*>/);
     expect(html).toMatch(/<h1 id="_top" class="heading"[^>]*>/);
     expect(html).toMatch(/<span class="name"[^>]*>Helix Starlight<\/span>/);
     expect(html).toMatch(/<span class="text"[^>]*>The VitePress look for Starlight<\/span>/);
@@ -54,6 +54,38 @@ describe('home page (splash)', () => {
     expect(page('')).toMatch(
       /<footer class="VPFooter"[^>]*><p class="message"[^>]*>Released under the MIT license.<\/p>/,
     );
+  });
+});
+
+describe('hero image', () => {
+  /** The `<img>` tags of the hero image box. */
+  const images = (html: string) =>
+    html.match(/<div class="image"[^>]*>([\s\S]*?)<\/div>/)?.[1].match(/<img [^>]*>/g) ?? [];
+
+  it('renders the dark and the light image, one hidden per theme', () => {
+    const html = page('');
+    expect(html).toMatch(/<div class="VPHero has-image"[^>]*>/);
+    const [dark, light, ...rest] = images(html);
+    expect(rest).toHaveLength(0);
+    expect(dark).toMatch(/src="\/_astro\/hero-dark\.[^"]*\.svg"/);
+    expect(dark).toContain('light:sl-hidden');
+    expect(light).toMatch(/src="\/_astro\/logo\.[^"]*\.svg"/);
+    expect(light).toContain('dark:sl-hidden');
+    for (const img of [dark, light]) expect(img).toContain('alt="Helix logo"');
+  });
+
+  it('renders the image of `file` in both themes', () => {
+    const [img, ...rest] = images(page('hero/file'));
+    expect(rest).toHaveLength(0);
+    expect(img).toMatch(/src="\/_astro\/logo\.[^"]*\.svg"/);
+    expect(img).toContain('alt="One logo"');
+    expect(img).not.toContain('sl-hidden');
+  });
+
+  it('adds nothing to a hero without an image', () => {
+    const html = page('hero/plain');
+    expect(html).toMatch(/<div class="VPHero"[^>]*>/);
+    expect(html).not.toMatch(/has-image|<div class="image"/);
   });
 });
 

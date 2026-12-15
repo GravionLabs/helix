@@ -97,6 +97,10 @@ languages keep Starlight's.
 title: My docs
 template: splash
 hero:
+  image:
+    dark: ../../assets/logo-dark.png
+    light: ../../assets/logo-light.png
+    alt: My logo
   actions:
     - text: Get started
       link: /guide/
@@ -119,6 +123,10 @@ features:
 it the hero shows Starlight's `hero.title` (or the page `title`) and `hero.tagline`. `features` are the cards below the
 hero; a card with a `link` is a link. The buttons are Starlight's `hero.actions`: `primary` is the brand button, any
 other variant the grey one.
+
+`hero.image` is Starlight's: a path relative to the page, as `file`, or as `dark` and `light` (one per theme), plus
+`alt`. It stands beside the hero text, and above the title on a screen narrower than 50rem. Starlight's third shape,
+`html`, is not rendered.
 
 ## Exports
 
@@ -150,6 +158,7 @@ changes one of these breaks the look, not the build: check them before widening 
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Variables | `--sl-color-*` (gray scale, accent, hairlines, text, `bg-nav`, `bg-sidebar`), `--sl-font`, `--sl-font-mono`, `--sl-nav-height`, `--sl-sidebar-width`, `--sl-content-width`, `--sl-content-pad-x`, `--sl-text-body`, `--sl-line-height`                                                                                   |
 | Theme     | `data-theme="light"` / `"dark"` on `<html>` and the localStorage key `starlight-theme` (the switch writes both)                                                                                                                                                                                                          |
+| Classes   | `light:sl-hidden` and `dark:sl-hidden` (the hero image of each theme)                                                                                                                                                                                                                                                    |
 | Header    | `header.header` and the `.header` grid inside it (`grid-template-columns`, Starlight's private `--__sidebar-width`), its second `.sl-flex` child, `.right-group`, `.social-icons` (and its `::after` divider), `.site-title`, `site-search button[data-open-modal]` and its last child (the key hint)                    |
 | Sidebar   | `.sidebar-pane`, `.sidebar-content` with `summary`, `.group-label .large`, `.caret`, `ul ul li` (the indent and the guide line) and `a[aria-current="page"]`                                                                                                                                                             |
 | Content   | `.content-panel` (the first holds the page title), `.main-pane`, `.sl-container`, `[data-has-hero]`, `[data-has-sidebar][data-has-toc]`, `--sl-content-margin-inline`, `.sl-markdown-content`, `.not-content`, `.sl-heading-wrapper.level-h2` (its `h2` is inline), `.heading-wrapper .anchor-link`, the title id `_top` |
