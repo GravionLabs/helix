@@ -117,6 +117,39 @@ describe('HxMultiSelect', () => {
     expect(event.defaultPrevented).toBe(false);
   });
 
+  it('shows a presentational checkbox per option, ticked when chosen', async () => {
+    host.picked.set(['RM']);
+    trigger('plain').click();
+    await settle();
+    const boxes = () =>
+      options().map((o) => o.querySelector('input.hx-checkbox') as HTMLInputElement);
+    expect(boxes().map((b) => b.checked)).toEqual([false, true, false, false, false]);
+    for (const box of boxes()) {
+      expect(box.type).toBe('checkbox');
+      expect(box.getAttribute('aria-hidden')).toBe('true');
+      expect(box.hasAttribute('inert')).toBe(true);
+      expect(box.tabIndex).toBe(-1);
+    }
+    options()[0].click();
+    await settle();
+    expect(boxes().map((b) => b.checked)).toEqual([true, true, false, false, false]);
+    expect(options()[0].getAttribute('aria-selected')).toBe('true');
+    options()[1].click();
+    await settle();
+    expect(boxes().map((b) => b.checked)).toEqual([true, false, false, false, false]);
+  });
+
+  it('draws the option boxes like the toggle-all box and disables the box of a disabled option', async () => {
+    trigger('plain').click();
+    await settle();
+    const all = panel()?.querySelector('input.hx-multi-select-toggle-all') as HTMLInputElement;
+    const box = options()[0].querySelector('input') as HTMLInputElement;
+    expect(box.classList).toContain('hx-checkbox');
+    expect(all.classList).toContain('hx-checkbox');
+    expect(box.disabled).toBe(false);
+    expect((options()[2].querySelector('input') as HTMLInputElement).disabled).toBe(true);
+  });
+
   it('does not select a disabled option', async () => {
     trigger('plain').click();
     await settle();
@@ -138,6 +171,16 @@ describe('HxMultiSelect', () => {
     await settle();
     expect(panel()).toBeNull();
     expect(document.activeElement).toBe(trigger('plain'));
+  });
+
+  it('closes on Tab from the list: the option boxes are no tab stops', async () => {
+    trigger('plain').click();
+    await settle();
+    panel()
+      ?.querySelector('[role=listbox]')
+      ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+    await settle();
+    expect(panel()).toBeNull();
   });
 
   it('summarizes beyond maxSelectedLabels', async () => {

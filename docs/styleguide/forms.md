@@ -170,7 +170,7 @@ Reactive forms take the validators of
 | On or off, in effect at once               | `input[type=checkbox][hx-switch]`                                                        |
 | One of 2 to 5 choices, all visible         | `input[type=radio][hx-radio]` in an `hx-field` with `group`                              |
 | One of 6 or more, or of a loaded list      | [`hx-select`](../components/select.md), with `filter` from 10 options                    |
-| Several of a list                          | [`hx-multi-select`](../components/multi-select.md)                                       |
+| Several of a list                          | [`hx-multi-select`](../components/multi-select.md), with a checkbox per option           |
 | Free text with suggestions                 | [`hx-auto-complete`](../components/auto-complete.md)                                     |
 | A day or a range of days                   | [`hx-date-picker`](../components/date-picker.md)                                         |
 | A file or folder path                      | [Path picker](#path-pickers)                                                             |

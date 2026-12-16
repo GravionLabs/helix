@@ -117,7 +117,17 @@
           [cdkOptionDisabled]="item.disabled"
           [cdkOptionTypeaheadLabel]="item.label"
         >
-          <span class="hx-multi-select-check" aria-hidden="true"></span>
+          <!-- only the look: the row toggles, and `aria-selected` of the option is the state -->
+          <input
+            type="checkbox"
+            hx-checkbox
+            class="hx-multi-select-check"
+            aria-hidden="true"
+            tabindex="-1"
+            inert
+            [checked]="isSelected(item)"
+            [disabled]="item.disabled"
+          />
           <span>{{ item.label }}</span>
         </div>
       } @empty {
