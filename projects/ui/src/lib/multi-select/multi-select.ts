@@ -263,7 +263,7 @@ export class HxMultiSelect<V = unknown> implements ControlValueAccessor, FormVal
       // the list is the last stop of the panel, the first control the first: leaving either closes the panel
       const panel = (event.target as HTMLElement).closest('.hx-multi-select-panel');
       const stops = panel
-        ? [...panel.querySelectorAll<HTMLElement>('input, [role="listbox"]')]
+        ? [...panel.querySelectorAll<HTMLElement>('input:not([inert]), [role="listbox"]')]
         : [];
       const at = stops.indexOf(event.target as HTMLElement);
       if (event.shiftKey ? at <= 0 : at === stops.length - 1) this.close(event.shiftKey);
@@ -284,6 +284,11 @@ export class HxMultiSelect<V = unknown> implements ControlValueAccessor, FormVal
     this.#commit(
       chosen ? current.filter((v) => !same(v, option.value)) : [...current, option.value],
     );
+  }
+
+  protected isSelected(item: HxOption<V>): boolean {
+    const same = this.compareWith();
+    return this.selectedValues().some((v) => same(v, item.value));
   }
 
   protected toggleAll(): void {

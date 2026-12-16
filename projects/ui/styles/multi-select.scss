@@ -198,15 +198,9 @@
   pointer-events: none;
 }
 
-/* the checkmark: a mask in the checkmark colour, shown for the selected option, a gap otherwise */
+/* the box of an option is an `hx-checkbox` that only shows the state: the row takes the click */
 .hx-multi-select-check {
-  flex: none;
-  width: 0.875rem;
-  height: 0.875rem;
-}
-
-.hx-multi-select-option[aria-selected='true'] .hx-multi-select-check {
-  @include hx-icon(check, 0.875rem, var(--h-multiselect-option-selected-color), 3.4);
+  pointer-events: none;
 }
 
 .hx-multi-select-empty {
