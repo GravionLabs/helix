@@ -1,7 +1,8 @@
 # Multi select
 
 `hx-multi-select` is a select for several values: a `combobox` that opens a multi-select listbox in an overlay. The
-value is an array of option values. Options, `optionLabel`, `optionValue`, `optionDisabled`, `compareWith`, `size`,
+value is an array of option values. Every option shows a checkbox, ticked when it is chosen; it is only the look, the
+row toggles the option and `aria-selected` is the state for assistive technology. Options, `optionLabel`, `optionValue`, `optionDisabled`, `compareWith`, `size`,
 `variant`, `fluid`, `placeholder`, `emptyMessage`, `inputId` and `showClear` work as in the Select. The panel stays
 open while choosing; Escape and a click outside close it. It works with `ngModel`, reactive forms (including
 `disable()`) and signal forms.
