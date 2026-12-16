@@ -73,7 +73,8 @@
 .hx-select-clear {
   position: absolute;
   inset-block: 0;
-  inset-inline-end: var(--h-select-dropdown-width);
+  /* directly before the chevron (1rem, at the trigger's end padding), in the room its margin reserves */
+  inset-inline-end: calc(var(--h-select-padding-x) + 1rem);
   display: flex;
   align-items: center;
   padding: 0 0.25rem;
@@ -87,8 +88,17 @@
   @include hx-icon(close, 1rem, currentcolor, 2.4);
 }
 
-.hx-select-has-clear .hx-select-trigger {
-  padding-inline-end: calc(var(--h-select-dropdown-width) - 0.25rem);
+.hx-select-has-clear .hx-select-chevron {
+  /* the clear button: a 1rem icon and 0.25rem padding on each side */
+  margin-inline-start: 1.5rem;
+}
+
+.hx-select-sm .hx-select-clear {
+  inset-inline-end: calc(var(--h-select-sm-padding-x) + 1rem);
+}
+
+.hx-select-lg .hx-select-clear {
+  inset-inline-end: calc(var(--h-select-lg-padding-x) + 1rem);
 }
 
 /* variants, states, sizes */
