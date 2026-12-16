@@ -21,17 +21,17 @@ const CITIES: City[] = [
 @Component({
   imports: [HxSelect, FormsModule, ReactiveFormsModule, FormField],
   template: `
-    <hx-select id="plain" inputId="plain-trigger" placeholder="Pick" [options]="cities" optionLabel="name" optionValue="code" [(value)]="picked" [showClear]="clearable()" [disabled]="disabled()" [invalid]="invalid()" [size]="size()" [ariaDescribedby]="describedBy()" />
+    <hx-select id="plain" inputId="plain-trigger" placeholder="Pick" [options]="cities()" optionLabel="name" optionValue="code" [(value)]="picked" [showClear]="clearable()" [disabled]="disabled()" [invalid]="invalid()" [size]="size()" [ariaDescribedby]="describedBy()" />
     <hx-select id="strings" [options]="['Small', 'Medium', 'Large']" emptyMessage="Nothing" [(ngModel)]="sized" />
     <hx-select id="reactive" [options]="['a', 'b']" [formControl]="control" />
     <hx-select id="signal" [options]="['x', 'y']" [formField]="model.choice" />
-    <hx-select id="filtered" filter filterPlaceholder="Find" [options]="cities" optionLabel="name" optionValue="code" [(value)]="chosen" />
-    <hx-select id="by" filter [options]="cities" optionLabel="name" optionValue="code" [filterBy]="'code'" />
+    <hx-select id="filtered" filter filterPlaceholder="Find" [options]="cities()" optionLabel="name" optionValue="code" [(value)]="chosen" />
+    <hx-select id="by" filter [options]="cities()" optionLabel="name" optionValue="code" [filterBy]="'code'" />
     <hx-select id="empty" [options]="[]" emptyMessage="No cities" />
   `,
 })
 class Host {
-  cities = CITIES;
+  cities = signal(CITIES);
   picked = signal<string | null>(null);
   chosen = signal<string | null>('RM');
   clearable = signal(false);
@@ -136,6 +136,32 @@ describe('HxSelect', () => {
     trigger('plain').click();
     await settle();
     expect(options()[1].getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('keeps the option elements when a new options array has equal values', async () => {
+    trigger('plain').click();
+    await settle();
+    const before = options();
+    host.cities.set(CITIES.map((c) => ({ ...c })));
+    await settle();
+    expect(options()).toHaveLength(4);
+    options().forEach((option, i) => expect(option).toBe(before[i]));
+  });
+
+  it('cancels the mousedown on an option, so the CDK does not move focus and scroll before the click', async () => {
+    trigger('plain').click();
+    await settle();
+    const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    options()[1].dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('leaves the mousedown in the filter field alone', async () => {
+    trigger('filtered').click();
+    await settle();
+    const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    panel()?.querySelector('input.hx-select-filter')?.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
   });
 
   it('does not select a disabled option', async () => {

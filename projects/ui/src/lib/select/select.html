@@ -72,9 +72,11 @@
       [cdkListboxCompareWith]="compareWith()"
       [attr.aria-label]="ariaLabel() ?? placeholder() ?? null"
       [attr.aria-labelledby]="ariaLabelledby() ?? null"
+      (mousedown)="$event.preventDefault()"
       (cdkListboxValueChange)="onSelect($event)"
     >
-      @for (item of visibleItems(); track item) {
+      <!-- mousedown is cancelled: it would focus the option, and the CDK would scroll it into view before the click -->
+      @for (item of visibleItems(); track item.value) {
         <div
           class="hx-select-option"
           [cdkOption]="item.value"
