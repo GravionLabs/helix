@@ -16,14 +16,14 @@ const CITIES = [
 @Component({
   imports: [HxMultiSelect, FormsModule, ReactiveFormsModule, FormField],
   template: `
-    <hx-multi-select id="plain" inputId="plain-trigger" placeholder="Pick" [options]="cities" optionLabel="name" optionValue="code" [(value)]="picked" [showClear]="true" filter showToggleAll [maxSelectedLabels]="3" />
-    <hx-multi-select id="chips" ariaLabel="Chips" [options]="cities" optionLabel="name" optionValue="code" display="chip" [(ngModel)]="chips" />
+    <hx-multi-select id="plain" inputId="plain-trigger" placeholder="Pick" [options]="cities()" optionLabel="name" optionValue="code" [(value)]="picked" [showClear]="true" filter showToggleAll [maxSelectedLabels]="3" />
+    <hx-multi-select id="chips" ariaLabel="Chips" [options]="cities()" optionLabel="name" optionValue="code" display="chip" [(ngModel)]="chips" />
     <hx-multi-select id="reactive" ariaLabel="Reactive" [options]="['a', 'b']" [formControl]="control" />
     <hx-multi-select id="signal" ariaLabel="Signal" [options]="['x', 'y']" [formField]="f.pick" />
   `,
 })
 class Host {
-  cities = CITIES;
+  cities = signal(CITIES);
   picked = signal<string[]>([]);
   chips: string[] = ['NY', 'RM'];
   control = new FormControl<string[]>(['b']);
@@ -89,6 +89,32 @@ describe('HxMultiSelect', () => {
     options()[0].click();
     await settle();
     expect(host.picked()).toEqual(['RM']);
+  });
+
+  it('keeps the option elements when a new options array has equal values', async () => {
+    trigger('plain').click();
+    await settle();
+    const before = options();
+    host.cities.set(CITIES.map((c) => ({ ...c })));
+    await settle();
+    expect(options()).toHaveLength(5);
+    options().forEach((option, i) => expect(option).toBe(before[i]));
+  });
+
+  it('cancels the mousedown on an option, so the CDK does not move focus and scroll before the click', async () => {
+    trigger('plain').click();
+    await settle();
+    const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    options()[1].dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('leaves the mousedown in the filter field alone', async () => {
+    trigger('plain').click();
+    await settle();
+    const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    panel()?.querySelector('input.hx-multi-select-filter')?.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
   });
 
   it('does not select a disabled option', async () => {

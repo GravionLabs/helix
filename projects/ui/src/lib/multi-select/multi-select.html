@@ -20,9 +20,9 @@
 >
   <span class="hx-multi-select-label" [class.hx-multi-select-placeholder]="!selected().length">
     @if (!selected().length) {
-      {{ placeholder() }}
+      <span class="hx-multi-select-text">{{ placeholder() }}</span>
     } @else if (summary(); as text) {
-      {{ text }}
+      <span class="hx-multi-select-text">{{ text }}</span>
     } @else if (display() === 'chip') {
       @for (item of selected(); track $index) {
         <span class="hx-multi-select-chip">
@@ -40,7 +40,7 @@
         </span>
       }
     } @else {
-      {{ commaLabel() }}
+      <span class="hx-multi-select-text">{{ commaLabel() }}</span>
     }
   </span>
   <span class="hx-multi-select-chevron" aria-hidden="true"></span>
@@ -106,9 +106,11 @@
       [cdkListboxCompareWith]="compareWith()"
       [attr.aria-label]="ariaLabel() ?? placeholder() ?? null"
       [attr.aria-labelledby]="ariaLabelledby() ?? null"
+      (mousedown)="$event.preventDefault()"
       (cdkListboxValueChange)="onSelect($event)"
     >
-      @for (item of visibleItems(); track item) {
+      <!-- mousedown is cancelled: it would focus the option, and the CDK would scroll it into view before the click -->
+      @for (item of visibleItems(); track item.value) {
         <div
           class="hx-multi-select-option"
           [cdkOption]="item.value"

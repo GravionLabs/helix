@@ -73,7 +73,8 @@
 .hx-multi-select-clear {
   position: absolute;
   inset-block: 0;
-  inset-inline-end: var(--h-multiselect-dropdown-width);
+  /* directly before the chevron (1rem, at the trigger's end padding), in the room its margin reserves */
+  inset-inline-end: calc(var(--h-multiselect-padding-x) + 1rem);
   display: flex;
   align-items: center;
   padding: 0 0.25rem;
@@ -87,8 +88,17 @@
   @include hx-icon(close, 1rem, currentcolor, 2.4);
 }
 
-.hx-multi-select-has-clear .hx-multi-select-trigger {
-  padding-inline-end: calc(var(--h-multiselect-dropdown-width) - 0.25rem);
+.hx-multi-select-has-clear .hx-multi-select-chevron {
+  /* the clear button: a 1rem icon and 0.25rem padding on each side */
+  margin-inline-start: 1.5rem;
+}
+
+.hx-multi-select-sm .hx-multi-select-clear {
+  inset-inline-end: calc(var(--h-multiselect-sm-padding-x) + 1rem);
+}
+
+.hx-multi-select-lg .hx-multi-select-clear {
+  inset-inline-end: calc(var(--h-multiselect-lg-padding-x) + 1rem);
 }
 
 /* variants, states, sizes */
@@ -229,6 +239,14 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
+}
+
+/* the label is a flex box (chips wrap), so the ellipsis sits on the text inside it */
+.hx-multi-select-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .hx-multi-select-chip {
