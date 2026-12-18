@@ -1,8 +1,9 @@
 name: Renovate
 
-# Runs Renovate from here with a token of the GravionLabs CI app (secrets CI_APP_ID and CI_APP_PRIVATE_KEY): pull
-# requests opened with the default GITHUB_TOKEN do not start CI. Weekly, ahead of the "before 6am on monday" schedule
-# of .github/renovate.json5 (Zurich time); hourly on Monday morning so a held-back pull request is not missed by much.
+# Runs Renovate from here with a token of the GravionLabs CI app (secrets CI_APP_ID and CI_APP_PRIVATE_KEY), like the
+# reference in GravionLabs/ci (.github/workflows/renovate.yml): pull requests opened with the default GITHUB_TOKEN do
+# not start CI. Weekly, ahead of the "before 6am on monday" schedule of .github/renovate.json5 (Zurich time); hourly on
+# Monday morning so a held-back pull request is not missed by much.
 on:
   schedule:
     - cron: '0 3-4 * * 1'
@@ -12,6 +13,11 @@ on:
         description: 'Only log what Renovate would do'
         type: boolean
         default: false
+      log-level:
+        description: 'Log level of Renovate (debug shows why a run aborts, GravionLabs/ci#358)'
+        type: choice
+        options: [info, debug]
+        default: info
 
 permissions:
   contents: read
@@ -27,19 +33,48 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
-        id: app
+      # The app token, scoped to this repository and to what Renovate needs: Contents, Pull requests and Workflows write
+      # (it updates workflow files), Issues write for the Dependency Dashboard, Commit statuses write for the
+      # renovate/stability-days and renovate/artifacts statuses it sets on its branch. Without that last one Renovate
+      # pushes the branch, fails on the status and aborts the run with "repository-changed" (#1680, GravionLabs/ci#358).
+      # Dependabot alerts read lets vulnerabilityAlerts see the alerts of this repository ("Cannot access vulnerability
+      # alerts" otherwise).
+      - name: Create CI app token
+        id: app-token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
         with:
           app-id: ${{ secrets.CI_APP_ID }}
           private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
+          permission-statuses: write
+          permission-workflows: write
+          permission-vulnerability-alerts: read
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - uses: renovatebot/github-action@1c0cf989c02653fba0efe7ca5772338860ca71dc # v46.3.12
         with:
-          token: ${{ steps.app.outputs.token }}
+          token: ${{ steps.app-token.outputs.token }}
           configurationFile: .github/renovate.json5
+          # LOG_FILE is not matched by the default env-regex of the action; /tmp is mounted into the container.
+          additional-env-list: |
+            LOG_FILE
+            LOG_FILE_LEVEL
         env:
           RENOVATE_REPOSITORIES: ${{ github.repository }}
           RENOVATE_ONBOARDING: 'false'
           RENOVATE_REQUIRE_CONFIG: 'required'
           RENOVATE_DRY_RUN: ${{ inputs.dry-run && 'full' || '' }}
-          LOG_LEVEL: info
+          LOG_LEVEL: ${{ inputs.log-level || 'info' }}
+          LOG_FILE: /tmp/renovate-log.ndjson
+          LOG_FILE_LEVEL: info
+      # Renovate exits 0 when it aborts a repository: fail the run unless the result is "done" (GravionLabs/ci#358).
+      - name: Check Renovate result
+        if: ${{ !cancelled() }}
+        uses: GravionLabs/ci/renovate/check-result@v1
+        with:
+          log-file: /tmp/renovate-log.ndjson
