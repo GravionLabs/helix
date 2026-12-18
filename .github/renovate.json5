@@ -1,6 +1,6 @@
 // Renovate keeps the npm packages (root, apps/site, the library manifests under projects/) and the GitHub Actions
-// current: one grouped pull request a week against release/next (majors apart), gated by CI, merged by a person (no
-// automerge).
+// current: at most two grouped pull requests a week against release/next (all non-major, all major), gated by CI,
+// merged by a person (no automerge).
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
   // github>GravionLabs/ci: 7 days minimum release age (security fixes and GravionLabs/ci exempt), external actions
@@ -42,7 +42,7 @@
       rangeStrategy: 'widen',
     },
     {
-      // Majors get their own pull requests, labelled, and a person decides.
+      // Majors come in their own grouped pull request, `all major dependencies`, labelled, and a person decides.
       matchUpdateTypes: ['major'],
       addLabels: ['major'],
     },
