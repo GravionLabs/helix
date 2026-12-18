@@ -1,9 +1,11 @@
 // Builds the fixture site against the package source (workspace link to projects/starlight) and checks the HTML
 // the plugin produces: the hero, the feature cards, the VitePress switch, the nav links and the footer of the
-// options, the callouts, the footer strings, the 404 page and the stylesheet.
+// options, the callouts, the footer strings, the 404 page and the stylesheet. The layout of the wide hero media is
+// measured in Chromium (Playwright) against `astro preview`.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { build } from 'astro';
+import { chromium, type Browser } from '@playwright/test';
+import { build, preview } from 'astro';
 
 const root = resolve(__dirname, '..');
 const dist = join(root, 'dist');
@@ -86,6 +88,65 @@ describe('hero image', () => {
     const html = page('hero/plain');
     expect(html).toMatch(/<div class="VPHero"[^>]*>/);
     expect(html).not.toMatch(/has-image|<div class="image"/);
+  });
+});
+
+describe('wide hero media (hero.image.html)', () => {
+  let server: Awaited<ReturnType<typeof preview>>;
+  let browser: Browser;
+
+  beforeAll(async () => {
+    server = await preview({ root, logLevel: 'error', server: { port: 0 } });
+    browser = await chromium.launch();
+  });
+
+  afterAll(async () => {
+    await browser?.close();
+    await server?.stop();
+  });
+
+  /** The boxes of the hero, its actions and its media at a viewport width. */
+  async function boxes(width: number) {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    try {
+      await page.goto(`http://localhost:${server.port}/hero/media/`);
+      await page.locator('.VPHero .media img').evaluate((img: HTMLImageElement) => img.decode());
+      const box = async (selector: string) => {
+        const b = await page.locator(selector).boundingBox();
+        if (!b) throw new Error(`${selector} has no box`);
+        return b;
+      };
+      return {
+        hero: await box('.VPHero'),
+        main: await box('.VPHero .main'),
+        actions: await box('.VPHero .actions'),
+        media: await box('.VPHero .media img'),
+      };
+    } finally {
+      await page.close();
+    }
+  }
+
+  it('puts the html into the hero, with the wide-media class and not as an image', () => {
+    const html = page('hero/media');
+    expect(html).toMatch(/<div class="VPHero has-media"[^>]*>/);
+    expect(html).toMatch(
+      /<div class="media"[^>]*><img src="\/hero-media\.svg" alt="App tour" width="1600" height="900"><\/div>/,
+    );
+    expect(html).not.toMatch(/has-image|<div class="image"/);
+  });
+
+  it('stands right of the text and at least 500 px wide at 1440 px', async () => {
+    const { main, media } = await boxes(1440);
+    expect(media.x).toBeGreaterThanOrEqual(main.x + main.width);
+    expect(media.width).toBeGreaterThanOrEqual(500);
+  });
+
+  it('stands below the actions and as wide as the content at 390 px', async () => {
+    const { hero, actions, media } = await boxes(390);
+    expect(media.y).toBeGreaterThanOrEqual(actions.y + actions.height);
+    expect(media.x).toBeCloseTo(hero.x, 0);
+    expect(media.width).toBeCloseTo(hero.width, 0);
   });
 });
 
