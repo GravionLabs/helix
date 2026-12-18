@@ -126,7 +126,10 @@ other variant the grey one.
 
 `hero.image` is Starlight's: a path relative to the page, as `file`, or as `dark` and `light` (one per theme), plus
 `alt`. It stands beside the hero text, and above the title on a screen narrower than 50rem. Starlight's third shape,
-`html`, is not rendered.
+`html` (for example `html: '<video src="/tour.mp4" muted loop playsinline controls></video>'`), is wide media: from
+50rem a second column about as wide as the text, which a direct `img`, `video` or `picture` child fills (the hero text
+is one size smaller beside it); below 50rem it stands under the buttons in full width. A route middleware
+(`defineRouteMiddleware`) may set it instead of the front matter.
 
 ## Exports
 

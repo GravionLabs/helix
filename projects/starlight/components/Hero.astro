@@ -2,7 +2,9 @@
 // Override of Starlight's Hero: the VitePress home hero (name in the brand color, text, tagline, pill buttons) and
 // the feature cards below it. Reads `vpHero` and `features` of the schema extension (schema.mjs); without `vpHero`
 // it falls back to Starlight's `hero.title` and `hero.tagline`. Starlight's `hero.image` (`file`, or `dark` and
-// `light`, plus `alt`) stands beside the text, from 50rem down above it.
+// `light`, plus `alt`) stands beside the text, from 50rem down above it. Its `html` shape is wide media (a video, a
+// picture): from 50rem a second column about as wide as the text, which the media fills; below 50rem it stands under
+// the actions in full width. Where the html comes from (front matter, a route middleware) does not matter here.
 
 import { Image } from 'astro:assets';
 
@@ -24,7 +26,7 @@ const text = extended.vpHero?.text;
 const tagline = extended.vpHero?.tagline ?? data.hero?.tagline;
 const features = extended.features ?? [];
 const actions = data.hero?.actions ?? [];
-// The `html` shape of Starlight's `hero.image` is not rendered.
+const media = data.hero?.image && 'html' in data.hero.image ? data.hero.image.html : undefined;
 const image = data.hero?.image && !('html' in data.hero.image) ? data.hero.image : undefined;
 const darkImage = image && ('file' in image ? image.file : image.dark);
 const lightImage = image && 'light' in image ? image.light : undefined;
@@ -33,7 +35,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const href = (link: string) => (link.startsWith('/') && !link.startsWith(`${base}/`) ? `${base}${link}` : link);
 ---
 
-<div class:list={['VPHero', { 'has-image': darkImage }]}>
+<div class:list={['VPHero', { 'has-image': darkImage, 'has-media': media }]}>
   {
     darkImage && (
       <div class="image">
@@ -64,6 +66,7 @@ const href = (link: string) => (link.startsWith('/') && !link.startsWith(`${base
       )
     }
   </div>
+  {media && <div class="media" set:html={media} />}
 </div>
 {
   features.length > 0 && (
@@ -97,6 +100,17 @@ const href = (link: string) => (link.startsWith('/') && !link.startsWith(`${base
     width: 192px;
     height: auto;
     margin: 0;
+  }
+  .media {
+    padding-top: 32px;
+  }
+  /* the html is not scoped by Astro, so its children need :global */
+  .media > :global(:is(img, video, picture)),
+  .media > :global(picture) > :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
   }
   .heading {
     display: flex;
@@ -237,6 +251,25 @@ const href = (link: string) => (link.startsWith('/') && !link.startsWith(`${base
     .main {
       grid-area: 1 / 1;
     }
+    .VPHero.has-media {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      align-items: center;
+      gap: 32px;
+    }
+    .media {
+      padding: 0;
+    }
+    /* one size down beside wide media, so the title does not wrap into many lines in its narrower column */
+    .has-media .name,
+    .has-media .text {
+      font-size: 32px;
+      line-height: 40px;
+    }
+    .has-media .tagline {
+      font-size: 18px;
+      line-height: 28px;
+    }
   }
   @media (min-width: 960px) {
     .image img {
@@ -250,6 +283,15 @@ const href = (link: string) => (link.startsWith('/') && !link.startsWith(`${base
     .tagline {
       font-size: 24px;
       line-height: 36px;
+    }
+    .has-media .name,
+    .has-media .text {
+      font-size: 48px;
+      line-height: 56px;
+    }
+    .has-media .tagline {
+      font-size: 20px;
+      line-height: 32px;
     }
     .VPFeatures {
       grid-template-columns: repeat(3, 1fr);
