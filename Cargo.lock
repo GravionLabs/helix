@@ -3500,7 +3500,7 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-helix"
-version = "23.12.1"
+version = "23.13.0"
 dependencies = [
  "serde",
  "serde_json",
