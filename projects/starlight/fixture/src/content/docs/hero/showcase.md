@@ -3,7 +3,9 @@ title: Showcase hero
 template: splash
 hero:
   image:
-    html: '<img src="/hero-media.svg" alt="App tour" width="1600" height="900">'
+    html: >-
+      <img class="dark:sl-hidden" src="/hero-media.svg" alt="App tour" width="1600" height="900">
+      <img class="light:sl-hidden" src="/hero-media-dark.svg" alt="App tour" width="1600" height="900">
   actions:
     - text: Get started
       link: /guide/callouts/

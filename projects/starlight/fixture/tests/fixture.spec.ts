@@ -169,11 +169,16 @@ describe('showcase hero (vpHero.backdrop, vpHero.frame)', () => {
     const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme });
     try {
       await page.goto(`http://localhost:${server.port}/hero/showcase/`);
-      await page.locator('.VPHero .media img').evaluate((img: HTMLImageElement) => img.decode());
+      await page
+        .locator('.VPHero .media img:visible')
+        .evaluate((img: HTMLImageElement) => img.decode());
       return await page.evaluate(() => {
         const backdrop = document.querySelector('.VPHero .backdrop')!;
         const media = document.querySelector('.VPHero .media')!;
-        const img = media.querySelector('img')!;
+        const shown = [...media.querySelectorAll('img')].filter(
+          (i) => getComputedStyle(i).display !== 'none',
+        );
+        const img = shown[0];
         return {
           scrollWidth: document.documentElement.scrollWidth,
           clientWidth: document.documentElement.clientWidth,
@@ -183,6 +188,7 @@ describe('showcase hero (vpHero.backdrop, vpHero.frame)', () => {
           mediaRadius: getComputedStyle(media).borderTopLeftRadius,
           titleBar: parseFloat(getComputedStyle(media, '::before').height),
           imgTop: img.getBoundingClientRect().top - media.getBoundingClientRect().top,
+          shown: shown.map((i) => i.getAttribute('src')),
         };
       });
     } finally {
@@ -223,6 +229,11 @@ describe('showcase hero (vpHero.backdrop, vpHero.frame)', () => {
       expect(titleBar).toBe(28);
       expect(imgTop).toBeGreaterThanOrEqual(28);
     }
+  });
+
+  it('shows the picture of the current theme only', async () => {
+    expect((await look(1440, 'light')).shown).toEqual(['/hero-media.svg']);
+    expect((await look(1440, 'dark')).shown).toEqual(['/hero-media-dark.svg']);
   });
 });
 

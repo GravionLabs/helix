@@ -55,14 +55,17 @@ example) is the page's own.
 
 Two opt-in keys of `vpHero` give the home hero the look of a product page: `backdrop: true` lays a full-width backdrop
 mixed from the `brand` color behind it (a gradient, a grid that fades to the left, a glow behind the media), and
-`frame: true` draws the wide media in a window frame (a title bar with three dots, a hairline, a shadow).
+`frame: true` draws the wide media in a window frame (a title bar with three dots, a hairline, a shadow). One picture
+per theme: give them Starlight's `dark:sl-hidden` and `light:sl-hidden` classes, as below.
 
 ```md
 ---
 template: splash
 hero:
   image:
-    html: '<picture><source srcset="/hero-dark.png" media="(prefers-color-scheme: dark)"><img src="/hero-light.png" alt="The app"></picture>'
+    html: >-
+      <img class="dark:sl-hidden" src="/hero-light.png" alt="The app">
+      <img class="light:sl-hidden" src="/hero-dark.png" alt="The app">
 vpHero:
   name: My app
   text: What it is, in one line

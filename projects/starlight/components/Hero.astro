@@ -184,6 +184,11 @@ const href = (link: string) => (link.startsWith('/') && !link.startsWith(`${base
       radial-gradient(circle at 52px 50%, #28c840 5px, transparent 5.5px),
       var(--vp-c-bg-soft);
   }
+  /* one picture per theme: Starlight's light:sl-hidden and dark:sl-hidden win over the display of the media rule */
+  :global(:root[data-theme='light']) .media > :global(.light\:sl-hidden),
+  :global(:root[data-theme='dark']) .media > :global(.dark\:sl-hidden) {
+    display: none;
+  }
   .has-frame .media > :global(:is(img, video, picture)),
   .has-frame .media > :global(picture) > :global(img) {
     border-radius: 0;
