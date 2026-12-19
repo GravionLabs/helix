@@ -150,6 +150,82 @@ describe('wide hero media (hero.image.html)', () => {
   });
 });
 
+describe('showcase hero (vpHero.backdrop, vpHero.frame)', () => {
+  let server: Awaited<ReturnType<typeof preview>>;
+  let browser: Browser;
+
+  beforeAll(async () => {
+    server = await preview({ root, logLevel: 'error', server: { port: 0 } });
+    browser = await chromium.launch();
+  });
+
+  afterAll(async () => {
+    await browser?.close();
+    await server?.stop();
+  });
+
+  /** What the showcase page shows at a viewport width and color scheme. */
+  async function look(width: number, colorScheme: 'light' | 'dark' = 'dark') {
+    const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme });
+    try {
+      await page.goto(`http://localhost:${server.port}/hero/showcase/`);
+      await page.locator('.VPHero .media img').evaluate((img: HTMLImageElement) => img.decode());
+      return await page.evaluate(() => {
+        const backdrop = document.querySelector('.VPHero .backdrop')!;
+        const media = document.querySelector('.VPHero .media')!;
+        const img = media.querySelector('img')!;
+        return {
+          scrollWidth: document.documentElement.scrollWidth,
+          clientWidth: document.documentElement.clientWidth,
+          backdrop: backdrop.getBoundingClientRect().toJSON() as DOMRect,
+          backdropImage: getComputedStyle(backdrop).backgroundImage,
+          mediaShadow: getComputedStyle(media).boxShadow,
+          mediaRadius: getComputedStyle(media).borderTopLeftRadius,
+          titleBar: parseFloat(getComputedStyle(media, '::before').height),
+          imgTop: img.getBoundingClientRect().top - media.getBoundingClientRect().top,
+        };
+      });
+    } finally {
+      await page.close();
+    }
+  }
+
+  it('marks the hero and renders the backdrop as a decoration', () => {
+    const html = page('hero/showcase');
+    expect(html).toMatch(/<div class="VPHero has-media has-backdrop has-frame"[^>]*>/);
+    expect(html).toMatch(/<div class="backdrop"[^>]*aria-hidden="true"[^>]*>/);
+  });
+
+  it('adds neither to a hero without the keys', () => {
+    for (const path of ['', 'hero/media', 'hero/plain']) {
+      const html = page(path);
+      expect(html).not.toContain('has-backdrop');
+      expect(html).not.toContain('has-frame');
+      expect(html).not.toContain('class="backdrop"');
+    }
+  });
+
+  for (const width of [390, 1440]) {
+    it(`spans the viewport without a horizontal scrollbar at ${width} px`, async () => {
+      const { scrollWidth, clientWidth, backdrop, backdropImage } = await look(width);
+      expect(scrollWidth).toBe(clientWidth);
+      expect(backdrop.x).toBeLessThanOrEqual(0);
+      expect(backdrop.x + backdrop.width).toBeGreaterThanOrEqual(clientWidth);
+      expect(backdropImage).toContain('radial-gradient');
+    });
+  }
+
+  it('draws the media in a window frame, the picture below the title bar', async () => {
+    for (const scheme of ['light', 'dark'] as const) {
+      const { mediaShadow, mediaRadius, titleBar, imgTop } = await look(1440, scheme);
+      expect(mediaShadow).not.toBe('none');
+      expect(mediaRadius).toBe('12px');
+      expect(titleBar).toBe(28);
+      expect(imgTop).toBeGreaterThanOrEqual(28);
+    }
+  });
+});
+
 describe('every page', () => {
   it.each(['', 'guide/callouts', 'guide/code'])(
     '%s has the switch, the nav links and the logo',

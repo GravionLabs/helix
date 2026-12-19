@@ -131,6 +131,12 @@ other variant the grey one.
 is one size smaller beside it); below 50rem it stands under the buttons in full width. A route middleware
 (`defineRouteMiddleware`) may set it instead of the front matter.
 
+Two optional keys of `vpHero` are the showcase look, off by default: `backdrop: true` lays a full-width backdrop behind
+the hero, mixed from the brand color (a radial gradient, a 40 px grid that fades out to the left, a glow behind the
+media; weaker on the light theme), from above the hero down into the feature cards, without a horizontal scrollbar.
+`frame: true` draws wide media (the `html` shape only) in a window frame: a title bar with three dots, a hairline
+border, rounded corners and a shadow. Set `brand` in the options, or the backdrop is mixed from the VitePress indigo.
+
 ## Exports
 
 | Name                                        | What it is                                                                                                         |
