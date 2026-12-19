@@ -2,7 +2,7 @@
   "name": "@gravionlabs/helix-shell",
   "version": "0.2.0",
   "description": "Helix application shell for Angular — layout (topbar, nav rail, footer), auth pages, landing widgets, and a signal-store-backed layout state.",
-  "license": "MIT",
+  "license": "MIT OR Apache-2.0",
   "keywords": [
     "helix",
     "angular",

@@ -32,7 +32,7 @@ describe('@gravionlabs/helix-starlight package', () => {
     // npm always packs package.json
     for (const target of targets.filter((t) => t !== './package.json'))
       expect(shipped(target.replace(/^\.\//, '').replace(/\/\*$/, ''))).toBe(true);
-    for (const file of ['index.d.ts', 'virtual.d.ts', 'README.md', 'LICENSE.md'])
+    for (const file of ['index.d.ts', 'virtual.d.ts', 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE'])
       expect(shipped(file)).toBe(true);
     expect(pkg.files).not.toContain('fixture');
   });
