@@ -34,7 +34,7 @@ describe('@gravionlabs/helix-lint package', () => {
     mkdirSync('dist', { recursive: true });
     out = join(mkdtempSync(resolve('dist/helix-lint-')), 'lint');
     buildLint(src, out);
-    for (const file of ['package.json', 'README.md', 'LICENSE.md']) {
+    for (const file of ['package.json', 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE']) {
       expect(existsSync(join(out, file))).toBe(true);
     }
     const stylelint = (await import(pathToFileURL(join(out, pkg.exports['./stylelint'])).href))
