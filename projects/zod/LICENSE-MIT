@@ -19,8 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
-
----
-
-The design token values of `projects/tokens` derive from the Aura preset of PrimeNG / PrimeUIX
-(MIT, PrimeTek) and from Tailwind CSS (MIT); see `projects/tokens/NOTICE` for the notices.

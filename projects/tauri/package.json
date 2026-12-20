@@ -2,7 +2,7 @@
   "name": "@gravionlabs/helix-tauri",
   "version": "0.1.0",
   "description": "Tauri bindings for Angular apps on Helix: the platform, the app version and the updater.",
-  "license": "MIT",
+  "license": "MIT OR Apache-2.0",
   "keywords": [
     "helix",
     "angular",

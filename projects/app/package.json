@@ -2,7 +2,7 @@
   "name": "@gravionlabs/helix-app",
   "version": "0.1.0",
   "description": "Helix desktop frame for Angular: activity bar, views, status bar and the platform switch.",
-  "license": "MIT",
+  "license": "MIT OR Apache-2.0",
   "keywords": [
     "helix",
     "angular",

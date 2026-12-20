@@ -2,7 +2,7 @@
   "name": "@gravionlabs/helix-lint",
   "version": "0.1.0",
   "description": "Helix lint preset: Stylelint config and ESLint flat config with the helix template rules.",
-  "license": "MIT",
+  "license": "MIT OR Apache-2.0",
   "type": "module",
   "keywords": [
     "helix",
@@ -41,6 +41,7 @@
     "bin",
     "rules",
     "README.md",
-    "LICENSE.md"
+    "LICENSE-MIT",
+    "LICENSE-APACHE"
   ]
 }
