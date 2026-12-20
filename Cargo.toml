@@ -3,7 +3,7 @@ members = ["projects/tauri/crate"]
 resolver = "2"
 
 [workspace.package]
-version = "23.13.1"
+version = "23.14.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/GravionLabs/helix"
