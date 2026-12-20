@@ -5,6 +5,14 @@ plain CSS (`@gravionlabs/helix-ui`), an application shell, a desktop frame, code
 schemas, AG Grid helpers and a lint preset. Helix began as a PrimeNG fork and is rebuilt without it (see
 [ADR 0002](docs/adr/0002-retire-helix-core.md)).
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/inset-shell-dark.png">
+  <img
+    src="docs/public/screenshots/inset-shell-light.png"
+    alt="The demo app on the Helix shell: nav rail, page header, dashboard and status bar"
+  >
+</picture>
+
 ## Packages
 
 | Package                                          | Description                                                                                                                                           |
@@ -101,6 +109,7 @@ pnpm test:lib       # Run library unit tests
 pnpm test:ci        # The CI test run: shell, ui, desktop, code, demo, site and script tests
 pnpm lint           # Stylelint (CSS/SCSS) + oxlint (TypeScript, type-aware) + ESLint (templates) + import guards
 pnpm format         # format with oxfmt (pnpm format:check only checks)
+pnpm screenshots    # Re-create docs/public/screenshots from the demo app: [name...] [--out <dir>]
 pnpm docs:dev       # Serve the documentation site for development
 pnpm build:site     # Build the documentation site
 pnpm design-system:build  # Write the Design System folder to dist/design-system/ (after pnpm tokens:export)
