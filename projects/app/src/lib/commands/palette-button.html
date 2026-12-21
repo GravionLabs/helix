@@ -1,0 +1,25 @@
+<button
+  type="button"
+  class="hx-palette-button"
+  [attr.aria-label]="label()"
+  [attr.aria-keyshortcuts]="ariaShortcuts() || null"
+  [hx-tooltip]="label()"
+  hxTooltipPosition="right"
+  [hxTooltipShortcut]="shortcut()"
+  (click)="activated.emit()"
+  (keydown.enter)="onEnter($event)"
+>
+  @if (src(); as source) {
+    <img class="hx-palette-button-image" [src]="source" alt="" />
+  } @else if (iconPath(); as path) {
+    <svg
+      class="hx-palette-button-svg"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path [attr.d]="path" />
+    </svg>
+  }
+</button>

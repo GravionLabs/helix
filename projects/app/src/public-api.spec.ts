@@ -43,6 +43,7 @@ describe('@gravionlabs/helix-app', () => {
       'HxGroupedRow',
       'HxGroupedValue',
       'HxLayoutState',
+      'HxPaletteButton',
       'HxPaletteRegistry',
       'HxSettingItemTemplate',
       'HxSettingsRegistry',

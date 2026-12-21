@@ -51,6 +51,29 @@
   />
 </div>
 
+<h3>HxPaletteButton</h3>
+<p>
+  A button with the icon of the app for the bottom left of the shell. It emits
+  <code>activated</code>; the app opens its palette from it, here through
+  <code>HxPaletteRegistry</code>.
+</p>
+<div
+  class="palette-button-shell"
+  style="
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    height: 200px;
+    width: 120px;
+    border: 1px solid var(--h-content-border-color);
+  "
+>
+  <p style="padding: 0.5rem; margin: 0">Shell</p>
+  <hx-palette-button src="favicon.svg" [shortcut]="paletteKeys" (activated)="palette.open()" />
+</div>
+<hx-command-palette />
+
 <h3>HxAppShell and HxAppToolbar</h3>
 <div style="height: 320px; border: 1px solid var(--h-content-border-color)">
   <hx-app-shell

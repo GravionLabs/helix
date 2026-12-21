@@ -2,7 +2,7 @@
 
 `@gravionlabs/helix-app` is what an app has exactly once: the view contract, the platform switch, the settings view, the update service and the app info and, in the `/frame` entry, the desktop frame (an activity bar with views, a sidebar or tab area and a status bar). The decision is [ADR 0036](https://github.com/GravionLabs/helix/blob/main/docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md). The package was named differently before; see the [migration note](MIGRATION-helix-app.md).
 
-The package builds, is tested and is published with the other packages. Components in `/frame`: `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`, `HxStatusBar` and the status items `HxStatusItem`, `HxStatusVersion`, `HxStatusAppVersion`, `HxStatusUpdate` and `HxStatusZoom`. Components in the main entry: `HxViewOutlet`, `HxCommandPalette`, `HxEditorArea` and `HxSettingsView` (with the settings model and `HxSettingsRegistry`). The Tauri bindings are in [`@gravionlabs/helix-tauri`](HELIX-TAURI.md).
+The package builds, is tested and is published with the other packages. Components in `/frame`: `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`, `HxStatusBar` and the status items `HxStatusItem`, `HxStatusVersion`, `HxStatusAppVersion`, `HxStatusUpdate` and `HxStatusZoom`. Components in the main entry: `HxViewOutlet`, `HxCommandPalette`, `HxPaletteButton`, `HxEditorArea` and `HxSettingsView` (with the settings model and `HxSettingsRegistry`). The Tauri bindings are in [`@gravionlabs/helix-tauri`](HELIX-TAURI.md).
 
 ## Entry points
 
@@ -366,6 +366,26 @@ palette.close();
 ```
 
 Enter or a click closes the palette and then runs the command; commands whose `enabled` returns `false` are not listed. `ariaLabel`, `placeholder` and `recentLabel` are inputs of the component.
+
+#### Palette button
+
+`<hx-palette-button>` is a button with the icon of the app for the bottom left of the shell. It emits `activated` on a click, Enter or Space. It knows no registry, so an app with a palette of its own opens that one from the output. An app with `HxCommandPalette` opens it through `HxPaletteRegistry`:
+
+```html
+<hx-palette-button
+  src="assets/app-icon.svg"
+  [shortcut]="['Ctrl', 'Shift', 'P']"
+  ariaShortcuts="Control+Shift+P"
+  (activated)="palette.open()"
+/>
+<hx-command-palette />
+```
+
+```ts
+protected readonly palette = inject(HxPaletteRegistry);
+```
+
+The component ships no icon: `src` is an image address, `iconPath` the path data of an SVG in a 24 × 24 box (`src` wins). `label` (default "Command palette") is the accessible name and the tooltip text; `shortcut` adds key caps to the tooltip. See [ADR 0039](adr/0039-palette-button-in-helix-app.md).
 
 #### Modes by prefix
 

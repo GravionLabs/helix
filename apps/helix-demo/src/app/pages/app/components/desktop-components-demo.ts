@@ -8,6 +8,9 @@ import {
   HxGroupedList,
   HxGroupedRow,
   HxGroupedValue,
+  HxCommandPalette,
+  HxPaletteButton,
+  HxPaletteRegistry,
   HxViewOutlet,
   HxZoom,
   hxViewsFor,
@@ -41,8 +44,10 @@ import { DEMO_VIEWS, DESKTOP_ONLY_VIEW_ID } from './demo-views';
     HxGroupedIcon,
     HxGroupedList,
     HxGroupedRow,
+    HxCommandPalette,
     HxGroupedValue,
     HxListRow,
+    HxPaletteButton,
     HxMobileShell,
     HxStatusBar,
     HxStatusItem,
@@ -60,6 +65,8 @@ export class DesktopComponentsDemo {
   protected readonly expanded = signal(true);
   protected readonly last = signal('none');
   protected readonly zoom = inject(HxZoom);
+  protected readonly palette = inject(HxPaletteRegistry);
+  protected readonly paletteKeys = ['Ctrl', 'Shift', 'P'];
   protected readonly sidebarWidth = signal(220);
   protected readonly collapsed = signal(false);
   protected readonly viewId = signal<string | null>('files');
