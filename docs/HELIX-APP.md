@@ -369,15 +369,21 @@ Enter or a click closes the palette and then runs the command; commands whose `e
 
 #### Palette button
 
-`<hx-palette-button>` is a button with the icon of the app for the bottom left of the shell. It emits `activated` on a click, Enter or Space. It knows no registry, so an app with a palette of its own opens that one from the output. An app with `HxCommandPalette` opens it through `HxPaletteRegistry`:
+`<hx-palette-button>` is a button with the icon of the app for the bottom left of the shell. It emits `activated` on a click, Enter or Space. It knows no registry, so an app with a palette of its own opens that one from the output. An app with `HxCommandPalette` opens it through `HxPaletteRegistry`. `HxAppShell` has no slot of its own for the button: put it at the bottom left, in a flex column of the `activity` slot under the activity bar:
 
 ```html
-<hx-palette-button
-  src="assets/app-icon.svg"
-  [shortcut]="['Ctrl', 'Shift', 'P']"
-  ariaShortcuts="Control+Shift+P"
-  (activated)="palette.open()"
-/>
+<hx-app-shell [views]="views" platform="desktop">
+  <div slot="activity" style="display: flex; flex-direction: column; height: 100%">
+    <hx-activity-bar style="flex: 1" [items]="views" [activeId]="shell.activeId()" />
+    <hx-palette-button
+      src="assets/app-icon.svg"
+      [shortcut]="['Ctrl', 'Shift', 'P']"
+      ariaShortcuts="Control+Shift+P"
+      (activated)="palette.open()"
+    />
+  </div>
+  <!-- sidebar, views and status bar -->
+</hx-app-shell>
 <hx-command-palette />
 ```
 
