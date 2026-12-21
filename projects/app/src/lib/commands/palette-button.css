@@ -1,0 +1,33 @@
+:host {
+  display: inline-flex;
+}
+
+.hx-palette-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-inline-size: max(44px, var(--h-target-size-min));
+  min-block-size: max(44px, var(--h-target-size-min));
+  padding: var(--h-space-2);
+  border: 0;
+  border-radius: var(--h-border-radius-lg);
+  background: transparent;
+  color: var(--h-text-color);
+  cursor: pointer;
+}
+
+.hx-palette-button:hover {
+  background: var(--h-content-hover-background);
+}
+
+.hx-palette-button:focus-visible {
+  outline: 2px solid var(--h-primary-color);
+  outline-offset: -2px;
+}
+
+.hx-palette-button-image,
+.hx-palette-button-svg {
+  inline-size: 24px;
+  block-size: 24px;
+}
