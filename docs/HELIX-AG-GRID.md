@@ -104,10 +104,12 @@ See `AgGridFormatterParams` for the accepted parameter shape.
 
 Number parsing for cell editing:
 
-- `parseNumber(value, locale, options?)` — parses a number string with the separators of `locale`.
-- `parseNumberValue(value, options?)` — a string with a comma is read as `de-DE`, any other with `parseFloat`.
+- `parseNumber(value, locale, options?)` — parses a number string with the separators of `locale`. Where the locale groups with a space, a normal, no-break and narrow no-break space are accepted.
+- `parseNumberValue(value, options?)` — a string with a comma is read as `de-DE`, any other as digits with an optional decimal dot.
 - `numberValueParser` — drop-in `valueParser` for numeric columns.
 - `coerceValue(value, options?)` — returns the number, or `null` when it is missing, `NaN` or out of bounds.
+
+Text that is not a number as a whole (`12abc`, `12 €`, `12%`) gives `null`.
 
 `ParseNumberOptions` holds the bounds `min` and `max`.
 
