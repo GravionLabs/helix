@@ -91,7 +91,7 @@ export function currencyFormatter(
   };
 }
 
-// ── CET date formatters ────────────────────────────────────────────────────
+// ── Date and time formatters ───────────────────────────────────────────────
 
 type DateInput = Date | string | null | undefined;
 
@@ -100,6 +100,127 @@ function toDate(value: DateInput): Date | null {
   const d = value instanceof Date ? value : new Date(value);
   return Number.isNaN(d.getTime()) ? null : d;
 }
+
+const DATE_FIELDS: Intl.DateTimeFormatOptions = {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+};
+
+const TIME_FIELDS: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
+
+/**
+ * Creates the `Intl.DateTimeFormat` of a factory. `options` are merged over the default fields;
+ * `dateStyle` and `timeStyle` replace them, because `Intl` does not allow both.
+ */
+function createDateFormat(
+  fields: Intl.DateTimeFormatOptions,
+  locale: string | undefined,
+  timeZone: string | undefined,
+  options: Intl.DateTimeFormatOptions = {},
+): Intl.DateTimeFormat {
+  const base = options.dateStyle || options.timeStyle ? {} : fields;
+  return new Intl.DateTimeFormat(locale, {
+    ...base,
+    ...options,
+    timeZone: timeZone ?? options.timeZone,
+  });
+}
+
+const TIME_PARTS = new Set<string>([
+  'dayPeriod',
+  'hour',
+  'minute',
+  'second',
+  'fractionalSecond',
+  'timeZoneName',
+]);
+
+/** Joins the parts of a date-time, without the comma a locale puts between the date and the time. */
+function joinDateTime(parts: Intl.DateTimeFormatPart[]): string {
+  return parts
+    .map((part, i) => {
+      const before = parts[i - 1];
+      const after = parts[i + 1];
+      const betweenDateAndTime =
+        part.type === 'literal' &&
+        before &&
+        after &&
+        TIME_PARTS.has(before.type) !== TIME_PARTS.has(after.type);
+      // Latin and Arabic commas; other text, such as the dot that ends a Korean date, stays.
+      return betweenDateAndTime ? part.value.replace(/\s*[,\u060c]\s*/, ' ') : part.value;
+    })
+    .join('');
+}
+
+/**
+ * Factory that returns a date formatter for a locale and time zone. Omitted, both are those of
+ * the browser. By default the day and month have two digits: `'15.06.2024'` for `de-DE`,
+ * `'06/15/2024'` for `en-US`.
+ * The formatter accepts a `Date` or ISO string and returns `''` for `null`, `undefined`, or
+ * invalid dates. A malformed locale or unknown time zone throws a `RangeError` in the factory.
+ *
+ * @example
+ * ```ts
+ * { field: 'date', valueFormatter: dateFormatter('en-US', 'America/New_York') }
+ * { field: 'date', valueFormatter: dateFormatter('en-US', 'UTC', { month: 'short' }) }
+ * ```
+ */
+export function dateFormatter(
+  locale?: string,
+  timeZone?: string,
+  options?: Intl.DateTimeFormatOptions,
+): (params: AgGridFormatterParams<AnyRow, DateInput>) => string {
+  const fmt = createDateFormat(DATE_FIELDS, locale, timeZone, options);
+  return (params) => {
+    const d = toDate(params.value);
+    return d ? fmt.format(d) : '';
+  };
+}
+
+/**
+ * Like {@link dateFormatter}, for date and time with seconds, separated by a space:
+ * `'15.06.2024 12:30:00'` for `de-DE`.
+ *
+ * @example
+ * ```ts
+ * { field: 'updatedAt', valueFormatter: dateTimeFormatter('de-DE', 'Europe/Berlin') }
+ * ```
+ */
+export function dateTimeFormatter(
+  locale?: string,
+  timeZone?: string,
+  options?: Intl.DateTimeFormatOptions,
+): (params: AgGridFormatterParams<AnyRow, DateInput>) => string {
+  const fields: Intl.DateTimeFormatOptions = { ...DATE_FIELDS, ...TIME_FIELDS, second: '2-digit' };
+  const fmt = createDateFormat(fields, locale, timeZone, options);
+  return (params) => {
+    const d = toDate(params.value);
+    return d ? joinDateTime(fmt.formatToParts(d)) : '';
+  };
+}
+
+/**
+ * Like {@link dateFormatter}, for the time with hour and minute: `'12:30'` for `de-DE`.
+ *
+ * @example
+ * ```ts
+ * { field: 'startTime', valueFormatter: timeFormatter('en-US', 'Asia/Tokyo') }
+ * ```
+ */
+export function timeFormatter(
+  locale?: string,
+  timeZone?: string,
+  options?: Intl.DateTimeFormatOptions,
+): (params: AgGridFormatterParams<AnyRow, DateInput>) => string {
+  const fmt = createDateFormat(TIME_FIELDS, locale, timeZone, options);
+  return (params) => {
+    const d = toDate(params.value);
+    return d ? fmt.format(d) : '';
+  };
+}
+
+// ── CET date formatters ────────────────────────────────────────────────────
 
 const cetDateFormat = new Intl.DateTimeFormat('de-DE', {
   timeZone: 'Europe/Berlin',
