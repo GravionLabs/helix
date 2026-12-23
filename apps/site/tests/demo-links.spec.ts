@@ -86,9 +86,21 @@ describe('demoLinkOf', () => {
     expect(demoLinkOf('data-table', '/helix/')).toBe('/helix/demo/uikit/data-table');
   });
 
-  it('gives table its own Components page and the AG Grid page no docs link', () => {
+  it('gives table its own Components page and the AG Grid page no component page', () => {
     expect(demoRouteOf('table')).toBe('uikit/table');
     expect(DEMO_ROUTES['ag-grid/overview']).toBeUndefined();
+  });
+
+  it.each([
+    ['changed-files', 'code/changed-files'],
+    ['code-editor', 'code/editor'],
+    ['code-theme', 'code/theme'],
+    ['commit-graph', 'code/commit-graph'],
+    ['conflict-markers', 'code/conflict-markers'],
+    ['conflict-merge', 'code/conflict-merge'],
+    ['diff-view', 'code/diff'],
+  ])('links the code page %s to the demo page %s', (component, route) => {
+    expect(demoRouteOf(component)).toBe(route);
   });
 
   it('has the overview route of the Code area, and no docs link for it yet', () => {
@@ -126,6 +138,10 @@ describe('addDemoLinks', () => {
     expect(run('styleguide/form-patterns.md')[0].value).toContain(
       'href="/helix/demo/uikit/form-patterns"',
     );
+  });
+
+  it('adds the link to the AG Grid guide', () => {
+    expect(run('HELIX-AG-GRID.md')[0].value).toContain('href="/helix/demo/ag-grid/overview"');
   });
 
   it('adds the link under the heading of the Editor area section', () => {
