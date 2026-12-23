@@ -39,8 +39,20 @@ describe('EditingDemo', () => {
       };
     };
 
-    return { type };
+    /** The text a cell of the first row shows. */
+    const shown = (colKey: string) =>
+      host.querySelector(`[row-index="0"] [col-id="${colKey}"]`)!.textContent!.trim();
+
+    return { type, shown };
   };
+
+  it('keeps the quantity when the shown text is typed back', async () => {
+    const { type, shown } = await setup();
+
+    const result = await type('quantity', shown('quantity'));
+
+    expect(result.value).toBe(1250);
+  });
 
   it.each([
     ['quantity', '1.234,56', 1234.56],

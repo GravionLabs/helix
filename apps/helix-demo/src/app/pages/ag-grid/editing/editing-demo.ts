@@ -21,8 +21,12 @@ import { SourceTabsComponent } from '../../../shared/source-tabs/source-tabs';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
-/** German like the price column, so a shown number can be typed back as it is. */
-const GERMAN_NUMBER = new Intl.NumberFormat('de-DE');
+/**
+ * For quantity and discount: decimal comma, and no grouping dots, so the shown text can be typed back.
+ * `numberValueParser` reads `1.250` without a comma as 1.25. A shown price such as `65,00 €` cannot be typed back:
+ * the parser rejects the currency sign.
+ */
+const GERMAN_NUMBER = new Intl.NumberFormat('de-DE', { useGrouping: false });
 
 interface OrderLine {
   product: string;
