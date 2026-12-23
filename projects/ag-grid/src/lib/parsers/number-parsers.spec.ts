@@ -70,6 +70,53 @@ describe('parseNumber', () => {
     expect(parseNumber('15', 'de-DE', { max: 10 })).toBeNull();
     expect(parseNumber('5', 'de-DE', { min: 0, max: 10 })).toBe(5);
   });
+
+  it('parses a Spanish number with a group separator', () => {
+    expect(parseNumber('12.345,60', 'es-ES')).toBe(12345.6);
+  });
+
+  it('parses a French number grouped with a typed space', () => {
+    expect(parseNumber('12 345,60', 'fr-FR')).toBe(12345.6);
+  });
+
+  it('returns null for text that is only partly a number', () => {
+    expect(parseNumber('12abc', 'de-DE')).toBeNull();
+  });
+
+  it.each([
+    ['normal', ' '],
+    ['no-break', '\u00a0'],
+    ['narrow no-break', '\u202f'],
+  ])('accepts a %s space as group separator', (_name, space) => {
+    expect(parseNumber(`1${space}234${space}567,5`, 'fr-FR')).toBe(1234567.5);
+  });
+
+  it.each([
+    ['12 €', 'de-DE'],
+    ['12%', 'en-US'],
+    ['1,2,3', 'de-DE'],
+    ['1.234,56', 'en-US'],
+    ['12.', 'de-DE'],
+    ['.5.', 'en-US'],
+    ['1  234', 'fr-FR'],
+    ['1 234', 'de-DE'],
+    ['-', 'de-DE'],
+    ['0x1A', 'en-US'],
+  ])('returns null for %j in %s', (text, locale) => {
+    expect(parseNumber(text, locale)).toBeNull();
+  });
+
+  it.each([
+    ['-1.234,5', 'de-DE', -1234.5],
+    ['+7', 'de-DE', 7],
+    [',5', 'de-DE', 0.5],
+    ['5,', 'de-DE', 5],
+    ['1e3', 'en-US', 1000],
+    ['  1,234  ', 'en-US', 1234],
+    ['−1 234,5', 'sv-SE', -1234.5],
+  ])('parses %j in %s', (text, locale, expected) => {
+    expect(parseNumber(text, locale)).toBe(expected);
+  });
 });
 
 // ── parseNumberValue ─────────────────────────────────────────────────────────
@@ -107,6 +154,10 @@ describe('parseNumberValue', () => {
     expect(parseNumberValue('abc')).toBeNull();
   });
 
+  it.each(['12abc', '12 €', '1,5abc', '3.14.15'])('returns null for %j', (text) => {
+    expect(parseNumberValue(text)).toBeNull();
+  });
+
   it('applies options bounds', () => {
     expect(parseNumberValue('5', { min: 10 })).toBeNull();
     expect(parseNumberValue('5', { min: 0, max: 10 })).toBe(5);
@@ -126,6 +177,10 @@ describe('numberValueParser', () => {
 
   it('parses the newValue from params', () => {
     expect(numberValueParser(vp('3.14'))).toBe(3.14);
+  });
+
+  it('returns null for text that is only partly a number', () => {
+    expect(numberValueParser(vp('12abc'))).toBeNull();
   });
 
   it('returns null for null newValue', () => {
