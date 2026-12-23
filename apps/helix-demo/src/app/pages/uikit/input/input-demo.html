@@ -6,6 +6,18 @@
   [docs]="['auto-complete', 'date-picker', 'date-range-quick-select', 'date-time-picker', 'date-time-range-picker', 'float-label', 'form-controls', 'icon-field', 'input-group', 'input-number', 'listbox', 'multi-select', 'password', 'rating', 'select', 'select-button', 'shortcut-recorder', 'slider', 'time-picker', 'toggle-button']"
 >
   <div class="flex flex-col gap-layout">
+    <nav class="card flex flex-col gap-3" aria-labelledby="input-sections-title">
+      <h2 class="demo-title" id="input-sections-title">On this page</h2>
+      <ul class="section-links">
+        @for (section of sections; track section.id) {
+          <li>
+            <a [routerLink]="[]" [fragment]="section.id" (click)="jump($event, section.id)">{{
+              section.label
+            }}</a>
+          </li>
+        }
+      </ul>
+    </nav>
     <div class="flex flex-col md:flex-row gap-layout">
       <div class="md:w-1/2 flex flex-col">
         <div class="card flex flex-col gap-3 h-full">
@@ -152,9 +164,11 @@
           <h2 class="demo-title">Rating</h2>
           <hx-rating ariaLabel="Rating" [(value)]="rating" />
 
-          <h2 class="demo-title">Shortcut recorder</h2>
-          <hx-shortcut-recorder ariaLabel="Command palette" [(value)]="shortcut" />
-          <span>Value: {{ shortcut() ?? 'null' }}</span>
+          <section id="shortcut-recorder" tabindex="-1" class="demo-section flex flex-col gap-3">
+            <h2 class="demo-title">Shortcut recorder</h2>
+            <hx-shortcut-recorder ariaLabel="Command palette" [(value)]="shortcut" />
+            <span>Value: {{ shortcut() ?? 'null' }}</span>
+          </section>
         </div>
       </div>
       <div class="md:w-1/2 flex flex-col">
@@ -189,32 +203,34 @@
             }
           </hx-toggle-button>
 
-          <h2 class="demo-title">SelectButton</h2>
-          <hx-select-button
-            ariaLabel="Option"
-            [options]="selectButtonValues"
-            [(ngModel)]="selectButtonValue"
-          />
-          <hx-select-button
-            ariaLabel="Text alignment"
-            optionTooltip
-            [allowEmpty]="false"
-            [options]="alignments"
-            [(ngModel)]="alignment"
-          >
-            <ng-template hxSelectButtonOption let-option>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                aria-hidden="true"
-              >
-                <path [attr.d]="option.icon" />
-              </svg>
-            </ng-template>
-          </hx-select-button>
+          <section id="select-button" tabindex="-1" class="demo-section flex flex-col gap-3">
+            <h2 class="demo-title">SelectButton</h2>
+            <hx-select-button
+              ariaLabel="Option"
+              [options]="selectButtonValues"
+              [(ngModel)]="selectButtonValue"
+            />
+            <hx-select-button
+              ariaLabel="Text alignment"
+              optionTooltip
+              [allowEmpty]="false"
+              [options]="alignments"
+              [(ngModel)]="alignment"
+            >
+              <ng-template hxSelectButtonOption let-option>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path [attr.d]="option.icon" />
+                </svg>
+              </ng-template>
+            </hx-select-button>
+          </section>
         </div>
       </div>
     </div>

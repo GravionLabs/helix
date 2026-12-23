@@ -13,6 +13,11 @@
   font-weight: 600; // font-semibold
 }
 
+/* A section that a link of the address points to (`#rating`): it lands a gap below the top bar. */
+.demo-section {
+  scroll-margin-top: var(--helix-layout-gap);
+}
+
 /* The one visible page title (documentation): text-2xl. */
 .demo-title-page {
   font-size: 1.5rem;

@@ -7,7 +7,7 @@
     </p>
   </div>
 
-  <div class="card flex flex-col gap-4">
+  <section id="float-label" tabindex="-1" class="demo-section card flex flex-col gap-4">
     <h2 class="demo-title">Float label</h2>
     <div class="row mt-3">
       <span class="label">over</span>
@@ -65,7 +65,27 @@
         <label for="fl-bad">Email</label>
       </hx-float-label>
     </div>
-  </div>
+  </section>
+
+  <section id="password" tabindex="-1" class="demo-section card flex flex-col gap-3">
+    <h2 class="demo-title">Password</h2>
+    <div class="row">
+      <label class="label" for="pw-mask">Toggle mask</label>
+      <hx-password inputId="pw-mask" toggleMask [(value)]="secret" />
+    </div>
+    <div class="row">
+      <label class="label" for="pw-filled">Filled</label>
+      <hx-password inputId="pw-filled" variant="filled" />
+    </div>
+    <div class="row">
+      <span class="label">disabled</span>
+      <hx-password ariaLabel="Disabled" [disabled]="true" />
+    </div>
+    <div class="row">
+      <span class="label">invalid</span>
+      <hx-password ariaLabel="Invalid" [invalid]="true" />
+    </div>
+  </section>
 
   <div class="card flex flex-col gap-3">
     <h2 class="demo-title">Textarea auto resize</h2>
@@ -92,7 +112,7 @@
     <hx-file-upload mode="basic" chooseLabel="Import CSV" accept=".csv" />
   </div>
 
-  <div class="card flex flex-col gap-3">
+  <section id="date-picker" tabindex="-1" class="demo-section card flex flex-col gap-3">
     <h2 class="demo-title">Date picker</h2>
     <div class="row">
       <label class="label" for="dp-field">Arrival</label>
@@ -142,6 +162,43 @@
       />
     </div>
     <div class="row">
+      <span class="label">disabled</span>
+      <hx-date-picker ariaLabel="Disabled" [disabled]="true" />
+    </div>
+    <h3 class="demo-title">Inline</h3>
+    <div class="flex flex-wrap gap-6">
+      <div class="flex flex-col gap-2">
+        <span class="label">single</span>
+        <hx-date-picker inline ariaLabel="Arrival" [(value)]="arrival" />
+        <span>{{ arrival() }}</span>
+      </div>
+      <div class="flex flex-col gap-2">
+        <span class="label">range, week from Monday</span>
+        <hx-date-picker
+          inline
+          ariaLabel="Stay"
+          selectionMode="range"
+          [firstDayOfWeek]="1"
+          [(value)]="stay"
+        />
+      </div>
+      <div class="flex flex-col gap-2">
+        <span class="label">multiple, German</span>
+        <hx-date-picker
+          inline
+          ariaLabel="Days"
+          selectionMode="multiple"
+          locale="de-DE"
+          [firstDayOfWeek]="1"
+          [(value)]="days"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section id="date-time-picker" tabindex="-1" class="demo-section card flex flex-col gap-3">
+    <h2 class="demo-title">Date time picker</h2>
+    <div class="row">
       <label class="label" for="dp-datetime">Date and time</label>
       <hx-date-time-picker
         inputId="dp-datetime"
@@ -152,6 +209,15 @@
       />
       <span>{{ start() }}</span>
     </div>
+    <h3 class="demo-title">Inline</h3>
+    <div class="flex flex-col gap-2">
+      <span class="label">date and time</span>
+      <hx-date-time-picker inline ariaLabel="Start" [(value)]="start" />
+    </div>
+  </section>
+
+  <section id="time-picker" tabindex="-1" class="demo-section card flex flex-col gap-3">
+    <h2 class="demo-title">Time picker</h2>
     <div class="row">
       <label class="label" for="dp-time">Time</label>
       <hx-time-picker
@@ -167,6 +233,10 @@
       <label class="label" for="dp-hour">Hour only</label>
       <hx-time-picker inputId="dp-hour" [showMinutes]="false" [(value)]="opens" />
     </div>
+  </section>
+
+  <section id="date-time-range-picker" tabindex="-1" class="demo-section card flex flex-col gap-3">
+    <h2 class="demo-title">Date time range picker</h2>
     <div class="row">
       <label class="label" for="dtr-shift">Date time range</label>
       <hx-date-time-range-picker
@@ -206,6 +276,21 @@
       />
     </div>
     <div class="row">
+      <label class="label" for="dtr-hours">Time range</label>
+      <hx-date-time-range-picker
+        style="grid-column: span 2; max-width: 22rem"
+        inputId="dtr-hours"
+        ariaLabel="Opening hours"
+        timeOnly
+        [showMinutes]="false"
+        [(value)]="hours"
+      />
+    </div>
+  </section>
+
+  <section id="date-range-quick-select" tabindex="-1" class="demo-section card flex flex-col gap-3">
+    <h2 class="demo-title">Date range quick select</h2>
+    <div class="row">
       <label class="label" for="drq-range">Quick select</label>
       <hx-date-range-quick-select
         style="grid-column: span 2; max-width: 22rem"
@@ -221,57 +306,9 @@
       <code>{{ expressionText() }}</code>
       <span>{{ resolvedText() }}</span>
     </div>
-    <div class="row">
-      <label class="label" for="dtr-hours">Time range</label>
-      <hx-date-time-range-picker
-        style="grid-column: span 2; max-width: 22rem"
-        inputId="dtr-hours"
-        ariaLabel="Opening hours"
-        timeOnly
-        [showMinutes]="false"
-        [(value)]="hours"
-      />
-    </div>
-    <div class="row">
-      <span class="label">disabled</span>
-      <hx-date-picker ariaLabel="Disabled" [disabled]="true" />
-    </div>
-    <h3 class="demo-title">Inline</h3>
-    <div class="flex flex-wrap gap-6">
-      <div class="flex flex-col gap-2">
-        <span class="label">single</span>
-        <hx-date-picker inline ariaLabel="Arrival" [(value)]="arrival" />
-        <span>{{ arrival() }}</span>
-      </div>
-      <div class="flex flex-col gap-2">
-        <span class="label">range, week from Monday</span>
-        <hx-date-picker
-          inline
-          ariaLabel="Stay"
-          selectionMode="range"
-          [firstDayOfWeek]="1"
-          [(value)]="stay"
-        />
-      </div>
-      <div class="flex flex-col gap-2">
-        <span class="label">date and time</span>
-        <hx-date-time-picker inline ariaLabel="Start" [(value)]="start" />
-      </div>
-      <div class="flex flex-col gap-2">
-        <span class="label">multiple, German</span>
-        <hx-date-picker
-          inline
-          ariaLabel="Days"
-          selectionMode="multiple"
-          locale="de-DE"
-          [firstDayOfWeek]="1"
-          [(value)]="days"
-        />
-      </div>
-    </div>
-  </div>
+  </section>
 
-  <div class="card flex flex-col gap-3">
+  <section id="auto-complete" tabindex="-1" class="demo-section card flex flex-col gap-3">
     <h2 class="demo-title">Auto complete</h2>
     <div class="row">
       <label class="label" for="ac-one">Country</label>
@@ -297,9 +334,9 @@
         [(value)]="countries"
       />
     </div>
-  </div>
+  </section>
 
-  <div class="card flex flex-col gap-3">
+  <section id="multi-select" tabindex="-1" class="demo-section card flex flex-col gap-3">
     <h2 class="demo-title">Multi select</h2>
     <div class="row">
       <label class="label" for="ms-comma">Comma</label>
@@ -343,9 +380,9 @@
         [disabled]="true"
       />
     </div>
-  </div>
+  </section>
 
-  <div class="card flex flex-col gap-3">
+  <section id="listbox" tabindex="-1" class="demo-section card flex flex-col gap-3">
     <h2 class="demo-title">Listbox</h2>
     <div class="row">
       <span class="label">single</span>
@@ -364,9 +401,9 @@
       />
       <span>{{ visited() }}</span>
     </div>
-  </div>
+  </section>
 
-  <div class="card flex flex-col gap-3">
+  <section id="rating" tabindex="-1" class="demo-section card flex flex-col gap-3">
     <h2 class="demo-title">Rating</h2>
     <div class="row">
       <span class="label">editable</span>
@@ -385,9 +422,9 @@
       <span class="label">disabled</span>
       <hx-rating ariaLabel="Disabled" [disabled]="true" [value]="2" />
     </div>
-  </div>
+  </section>
 
-  <div class="card flex flex-col gap-3">
+  <section id="slider" tabindex="-1" class="demo-section card flex flex-col gap-3">
     <h2 class="demo-title">Slider</h2>
     <div class="row">
       <label class="label" for="vol">Volume</label>
@@ -414,9 +451,9 @@
       <span class="label">disabled</span>
       <hx-slider ariaLabel="Disabled" [disabled]="true" [value]="40" />
     </div>
-  </div>
+  </section>
 
-  <div class="card flex flex-col gap-3">
+  <section id="toggle-button" tabindex="-1" class="demo-section card flex flex-col gap-3">
     <h2 class="demo-title">Toggle button</h2>
     <div class="row">
       <span class="label">labels</span>
@@ -459,9 +496,9 @@
       <span class="label">invalid</span>
       <hx-toggle-button onLabel="On" offLabel="Off" [invalid]="true" />
     </div>
-  </div>
+  </section>
 
-  <div class="card flex flex-col gap-3">
+  <section id="icon-field" tabindex="-1" class="demo-section card flex flex-col gap-3">
     <h2 class="demo-title">Icon field</h2>
     <div class="row">
       <label class="label" for="search">Left</label>
@@ -491,9 +528,9 @@
         <input hx-input id="large" size="large" placeholder="Large" />
       </hx-icon-field>
     </div>
-  </div>
+  </section>
 
-  <div class="card flex flex-col gap-3">
+  <section id="input-group" tabindex="-1" class="demo-section card flex flex-col gap-3">
     <h2 class="demo-title">Input group</h2>
     <div class="group-row">
       <hx-input-group>
@@ -515,9 +552,9 @@
         <hx-input-group-addon>.00</hx-input-group-addon>
       </hx-input-group>
     </div>
-  </div>
+  </section>
 
-  <div class="card flex flex-col gap-3">
+  <section id="input-number" tabindex="-1" class="demo-section card flex flex-col gap-3">
     <h2 class="demo-title">Input number</h2>
     <div class="row">
       <label class="label" for="qty">Quantity</label>
@@ -581,7 +618,7 @@
       <span class="label">large</span>
       <hx-input-number size="large" ariaLabel="Large" placeholder="Large" showButtons />
     </div>
-  </div>
+  </section>
 
   <div class="card flex flex-col gap-3">
     <h2 class="demo-title">Input number in a signal form</h2>
