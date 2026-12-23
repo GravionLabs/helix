@@ -51,6 +51,13 @@ export const DEMO_ROUTES: Readonly<Record<string, readonly string[]>> = {
   'charts/line': ['chart'],
   'uikit/timeline': ['timeline'],
   'uikit/misc': ['avatar', 'badge', 'chip', 'progress', 'skeleton', 'tag'],
+  'code/changed-files': ['changed-files'],
+  'code/editor': ['code-editor'],
+  'code/theme': ['code-theme'],
+  'code/commit-graph': ['commit-graph'],
+  'code/conflict-markers': ['conflict-markers'],
+  'code/conflict-merge': ['conflict-merge'],
+  'code/diff': ['diff-view'],
 };
 
 /** The demo page that runs the example of a guide: `{ guide page, relative to `docs`: demo route }`. */
@@ -58,6 +65,7 @@ export const GUIDE_DEMO_ROUTES: Readonly<Record<string, string>> = {
   'styleguide/form-patterns.md': 'uikit/form-patterns',
   // The desktop frame components (`hx-app-shell`, `hx-activity-bar`, `hx-mobile-shell`, `hx-view-outlet`) have no page in `docs/components`.
   'HELIX-APP.md': 'app/components',
+  'HELIX-AG-GRID.md': 'ag-grid/overview',
 };
 
 /**
