@@ -108,6 +108,11 @@ describe('demoLinkOf', () => {
     expect(DEMO_ROUTES['code/overview']).toBeUndefined();
   });
 
+  it('links a component of the Input page to its section', () => {
+    expect(demoLinkOf('date-picker', '/helix/')).toBe('/helix/demo/uikit/input#date-picker');
+    expect(demoLinkOf('rating', '/helix/')).toBe('/helix/demo/uikit/input#rating');
+  });
+
   it('is null for a component without a demo page', () => {
     expect(demoLinkOf('themes', '/helix/')).toBeNull();
   });

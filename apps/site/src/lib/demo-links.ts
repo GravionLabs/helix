@@ -77,6 +77,12 @@ export const GUIDE_SECTION_DEMO_ROUTES: Readonly<Record<string, Readonly<Record<
     'HELIX-APP.md': { 'Editor area': 'app/editor-area' },
   };
 
+/**
+ * Demo pages with one section per component, its `id` the name of the component page: the link of a
+ * component goes to its section. The demo's tests fail when a section is missing.
+ */
+export const SECTION_ROUTES: readonly string[] = ['uikit/input'];
+
 /** The demo route that shows a component page (`button`), or null when there is none. */
 export function demoRouteOf(component: string): string | null {
   for (const [route, components] of Object.entries(DEMO_ROUTES)) {
@@ -88,7 +94,9 @@ export function demoRouteOf(component: string): string | null {
 /** The address of the demo page of a component under the site's `base` (`/helix/`), or null. */
 export function demoLinkOf(component: string, base: string): string | null {
   const route = demoRouteOf(component);
-  return route ? `${base}demo/${route}` : null;
+  if (!route) return null;
+  const section = SECTION_ROUTES.includes(route) ? `#${component}` : '';
+  return `${base}demo/${route}${section}`;
 }
 
 /** The address of the demo of a page of the site (`components/button.md`), or null. */

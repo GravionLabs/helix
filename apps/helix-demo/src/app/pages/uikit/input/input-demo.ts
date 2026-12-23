@@ -1,5 +1,15 @@
-import { ChangeDetectionStrategy, Component, inject, type OnInit, signal } from '@angular/core';
+import {
+  afterRenderEffect,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  type OnInit,
+  signal,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   HxAutoComplete,
   HxButton,
@@ -34,6 +44,33 @@ import { HxFormSection } from '../sections/form/form-section';
 import { HxInputsSection } from '../sections/inputs/inputs-section';
 import { HxSelectSection } from '../sections/select/select-section';
 
+/**
+ * The main sections of the page, in page order. The `id` is the name of the component's page in
+ * `docs/components`: "Open in the demo" of the docs site links to it (`apps/site/src/lib/demo-links.ts`).
+ */
+const SECTIONS = [
+  { id: 'shortcut-recorder', label: 'Shortcut recorder' },
+  { id: 'select-button', label: 'Select button' },
+  { id: 'float-label', label: 'Float label' },
+  { id: 'password', label: 'Password' },
+  { id: 'date-picker', label: 'Date picker' },
+  { id: 'date-time-picker', label: 'Date time picker' },
+  { id: 'time-picker', label: 'Time picker' },
+  { id: 'date-time-range-picker', label: 'Date time range picker' },
+  { id: 'date-range-quick-select', label: 'Date range quick select' },
+  { id: 'auto-complete', label: 'Auto complete' },
+  { id: 'multi-select', label: 'Multi select' },
+  { id: 'listbox', label: 'Listbox' },
+  { id: 'rating', label: 'Rating' },
+  { id: 'slider', label: 'Slider' },
+  { id: 'toggle-button', label: 'Toggle button' },
+  { id: 'icon-field', label: 'Icon field' },
+  { id: 'input-group', label: 'Input group' },
+  { id: 'input-number', label: 'Input number' },
+  { id: 'form-controls', label: 'Form controls' },
+  { id: 'select', label: 'Select' },
+];
+
 /** The input components of `@gravionlabs/helix-ui` (the colour picker, knob and tree select are not part of it). */
 @Component({
   selector: 'app-input-demo',
@@ -45,6 +82,7 @@ import { HxSelectSection } from '../sections/select/select-section';
     HxSelectSection,
 
     FormsModule,
+    RouterLink,
     HxInput,
     HxButton,
     HxCheckbox,
@@ -76,6 +114,29 @@ import { HxSelectSection } from '../sections/select/select-section';
 })
 export class InputDemo implements OnInit {
   readonly #countries = inject(CountryService);
+  readonly #host = inject<ElementRef<HTMLElement>>(ElementRef);
+  readonly #fragment = toSignal(inject(ActivatedRoute).fragment);
+
+  protected readonly sections = SECTIONS;
+
+  constructor() {
+    // The router's anchor scrolling moves the window, which never scrolls here (the content panel
+    // of the shell does), so the page scrolls to the section of the address itself.
+    afterRenderEffect(() => this.#show(this.#fragment()));
+  }
+
+  /** A click on the link of the current address does not navigate, so it scrolls here. */
+  protected jump(event: MouseEvent, id: string): void {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (id === this.#fragment()) this.#show(id);
+  }
+
+  #show(id: string | null | undefined): void {
+    if (!SECTIONS.some((section) => section.id === id)) return;
+    const section = this.#host.nativeElement.querySelector<HTMLElement>(`[id="${id}"]`);
+    section?.scrollIntoView({ block: 'start' });
+    section?.focus({ preventScroll: true });
+  }
 
   floatValue = '';
   allCountries: Country[] = [];
