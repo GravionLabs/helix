@@ -24,8 +24,10 @@ convention. This ADR decides it before #1703 adds date and time formatters with 
     `de-DE` `'12:30'`.
 - Both parameters are optional. Omitted or `undefined` means the browser's locale and the browser's time zone, read when
   the factory is called (the defaults of `Intl.DateTimeFormat`, not a value hard-coded in the package).
-- An unknown locale or time zone throws a `RangeError` at the factory call, as `Intl` does; a null, `undefined` or
-  invalid date value returns `''` at format time, as the `cet*` formatters do.
+- A malformed locale tag (`de_DE`) or an unknown time zone (`Foo/Bar`) throws a `RangeError` at the factory call, as
+  `Intl` does. A well-formed locale without locale data (`xx-XX`) does not throw: the formatter falls back to the
+  runtime's default locale, as `Intl` does. A null, `undefined` or invalid date value returns `''` at format time, as the
+  `cet*` formatters do.
 - The formatters accept a `Date` or an ISO string, like the `cet*` formatters.
 - The `cet*` formatters stay unchanged. They are the fixed shortcut for `de-DE` and `Europe/Berlin`: `cetDateFormatter`
   gives what `dateFormatter('de-DE', 'Europe/Berlin')` gives. A later ADR may deprecate them; this one does not.
