@@ -63,6 +63,47 @@ jobs:
           path: dist
           if-no-files-found: warn
 
+  # Beside "Build & Test", not after it: it builds the demo itself and serves that build to the browsers.
+  demo-e2e:
+    name: Demo E2E
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: GravionLabs/ci/node/setup@v1
+        with:
+          node-version: '26' # node/setup has no node-version-file input
+          package-manager: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # The demo needs the built libraries.
+      - name: Build the demo
+        run: pnpm build:lib && pnpm build:demo
+
+      - name: Install the browsers
+        run: pnpm exec playwright install --with-deps chromium webkit
+
+      - name: Test the built demo
+        run: pnpm test:e2e
+        env:
+          DEMO_DIST: dist/helix-demo/browser
+
+      # The HTML report, and the screenshots of the failed tests.
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: playwright-report
+          path: |
+            test-results/e2e-report
+            test-results/e2e
+          if-no-files-found: ignore
+
   publish:
     name: Publish
     needs: [determine-version, build-test]
