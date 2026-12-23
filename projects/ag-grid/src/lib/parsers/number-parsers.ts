@@ -27,15 +27,26 @@ export function coerceValue(
   return value;
 }
 
+/** Digits with an optional sign, decimal dot and exponent. */
+const PLAIN_NUMBER = /^[+-]?(?:Infinity|(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)$/;
+
+/** Converts `text` only when all of it is a number, `NaN` otherwise. */
+function toNumber(text: string): number {
+  return PLAIN_NUMBER.test(text) ? Number(text) : Number.NaN;
+}
+
 /**
  * Locale-aware string-to-number parser.
- * Handles thousand separators and decimal commas for the given locale.
- * Returns `null` for empty, `null`, or `undefined` input.
+ * Handles thousand separators and decimal commas for the given locale. Where the
+ * locale groups with a space, a normal, no-break and narrow no-break space work.
+ * Returns `null` for empty, `null`, or `undefined` input, and for text that is
+ * not a number as a whole (`'12abc'`, `'12 €'`).
  *
  * @example
  * ```ts
  * parseNumber('1.234,56', 'de-DE') // → 1234.56
  * parseNumber('1,234.56', 'en-US') // → 1234.56
+ * parseNumber('12abc', 'de-DE')    // → null
  * ```
  */
 export function parseNumber(
@@ -45,15 +56,29 @@ export function parseNumber(
 ): number | null {
   if (value == null || value.trim() === '') return null;
 
-  // Derive separators from the locale
-  const parts = new Intl.NumberFormat(locale).formatToParts(1234.5);
-  const group = parts.find((p) => p.type === 'group')?.value ?? '';
-  const decimal = parts.find((p) => p.type === 'decimal')?.value ?? '.';
+  // Derive the symbols from the locale. The number is large because some
+  // locales (es-ES) do not group four digits.
+  const parts = new Intl.NumberFormat(locale).formatToParts(-1234567.5);
+  const symbol = (type: Intl.NumberFormatPartTypes, fallback: string) =>
+    parts.find((p) => p.type === type)?.value ?? fallback;
+  let group = symbol('group', ',');
+  const decimal = symbol('decimal', '.');
 
-  const normalised = value.trim().replaceAll(group, '').replace(decimal, '.');
+  let text = value.trim().replace(symbol('minusSign', '-'), '-');
+  if (/^\s$/.test(group)) {
+    text = text.replace(/[\u00a0\u202f]/g, ' ');
+    group = ' ';
+  }
 
-  const n = Number.parseFloat(normalised);
-  return coerceValue(n, options);
+  const [integer, ...fraction] = text.split(decimal);
+  const [first, ...groups] = integer.split(group);
+  // A group separator stands only between digits of the integer part.
+  if (groups.length > 0 && !(/\d$/.test(first) && groups.every((g) => /^\d+$/.test(g)))) {
+    return null;
+  }
+
+  const normalised = [first + groups.join(''), ...fraction].join('.');
+  return coerceValue(toNumber(normalised), options);
 }
 
 /**
@@ -61,10 +86,11 @@ export function parseNumber(
  * automatically:
  * - Strings containing a comma (e.g. `'1.234,56'` from spreadsheet paste)
  *   are parsed as German locale (`de-DE`).
- * - All other strings (e.g. `'3.14'` from keyboard input) are parsed with
- *   `parseFloat`.
+ * - All other strings (e.g. `'3.14'` from keyboard input) are read as digits
+ *   with an optional decimal dot.
  *
- * Returns `null` for empty, `null`, or `undefined` input.
+ * Returns `null` for empty, `null`, or `undefined` input, and for text that is
+ * not a number as a whole (`'12abc'`, `'12 €'`).
  *
  * @example
  * ```ts
@@ -86,8 +112,7 @@ export function parseNumberValue(
     return parseNumber(value, 'de-DE', options);
   }
 
-  const n = Number.parseFloat(value.trim());
-  return coerceValue(n, options);
+  return coerceValue(toNumber(value.trim()), options);
 }
 
 /**
