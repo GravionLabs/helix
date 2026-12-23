@@ -29,7 +29,7 @@
     "test": "pnpm demo:generate-build-info && ng test",
     "test:lib": "ng test shell && ng test zod && ng test ag-grid && ng test ui && ng test app && ng test code && ng test tauri",
     "test:lib:stable": "NODE_OPTIONS=--max-old-space-size=6144 ng test shell --watch=false --include=\"**/*.spec.ts\"",
-    "test:ci": "pnpm demo:generate-build-info && ng test shell --configuration=ci && ng test ui --watch=false && ng test app --watch=false && ng test code --watch=false && ng test tauri --watch=false && ng test helix-demo --configuration=ci --watch=false && pnpm --filter @helix/site test:ci && pnpm --filter @helix/starlight-fixture test:ci && pnpm test:scripts",
+    "test:ci": "pnpm demo:generate-build-info && ng test shell --configuration=ci && ng test zod --watch=false && ng test ui --watch=false && ng test app --watch=false && ng test code --watch=false && ng test tauri --watch=false && ng test helix-demo --configuration=ci --watch=false && pnpm --filter @helix/site test:ci && pnpm --filter @helix/starlight-fixture test:ci && pnpm test:scripts",
     "test:e2e": "playwright test -c apps/helix-demo/e2e/playwright.config.ts",
     "test:site": "pnpm --filter @helix/site test",
     "test:scripts": "vitest run --config scripts/vitest.config.mts",
