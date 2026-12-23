@@ -88,7 +88,8 @@ side bar and tool panels, the set filter, the multi filter, the server-side row 
 | ---------------------------------------------------------------- | ------------------------------------------------------------- |
 | `numberFormatter` / `rawNumberFormatter` / `intlNumberFormatter` | Numbers (grouped, raw, or custom `Intl.NumberFormat` options) |
 | `currencyFormatter`                                              | Currency values                                               |
-| `cetDateFormatter` / `cetTimeFormatter` / `cetDateTimeFormatter` | Dates/times in CET                                            |
+| `dateFormatter` / `timeFormatter` / `dateTimeFormatter`          | Dates/times in a chosen locale and time zone                  |
+| `cetDateFormatter` / `cetTimeFormatter` / `cetDateTimeFormatter` | Dates/times in `de-DE` and `Europe/Berlin`                    |
 
 ```ts
 import { currencyFormatter } from '@gravionlabs/helix-ag-grid';
@@ -97,6 +98,27 @@ const columnDefs: ColDef[] = [
   { field: 'price', valueFormatter: currencyFormatter('EUR') },
 ];
 ```
+
+### Dates and times
+
+`dateFormatter`, `dateTimeFormatter` and `timeFormatter` are factories with the parameters
+`(locale?, timeZone?, options?)`. Without a locale or time zone they use those of the browser. They accept a `Date` or an
+ISO string and give `''` for `null`, `undefined` and invalid dates. A malformed locale or an unknown time zone throws a
+`RangeError` when the factory is called.
+
+```ts
+import { dateFormatter, dateTimeFormatter, timeFormatter } from '@gravionlabs/helix-ag-grid';
+
+const columnDefs: ColDef[] = [
+  { field: 'date', valueFormatter: dateFormatter('en-US', 'America/New_York') }, // '06/15/2024'
+  { field: 'updatedAt', valueFormatter: dateTimeFormatter('de-DE', 'Europe/Berlin') }, // '15.06.2024 12:30:00'
+  { field: 'start', valueFormatter: timeFormatter() }, // locale and time zone of the browser
+  { field: 'due', valueFormatter: dateFormatter('en-US', 'UTC', { dateStyle: 'long' }) }, // 'June 15, 2024'
+];
+```
+
+`options` are `Intl.DateTimeFormatOptions`, merged over the default fields. `dateStyle` and `timeStyle` replace the
+default fields, so `dateTimeFormatter` then needs both to show date and time.
 
 See `AgGridFormatterParams` for the accepted parameter shape.
 

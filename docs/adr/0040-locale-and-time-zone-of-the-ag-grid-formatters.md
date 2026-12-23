@@ -22,7 +22,10 @@ convention. This ADR decides it before #1703 adds date and time formatters with 
     the time separated by one space, for `de-DE` `'15.06.2024 12:30:00'`.
   - `timeFormatter(locale?: string, timeZone?: string)`: the time of the locale with two-digit hour and minute, for
     `de-DE` `'12:30'`.
-- Both parameters are optional. Omitted or `undefined` means the browser's locale and the browser's time zone, read when
+- Each factory takes `options?: Intl.DateTimeFormatOptions` as a third parameter, as #1703 requires. They are merged
+  over the fields above; `dateStyle` and `timeStyle` replace those fields, because `Intl` does not allow both. The
+  `timeZone` parameter wins over `options.timeZone`.
+- `locale` and `timeZone` are optional. Omitted or `undefined` means the browser's locale and the browser's time zone, read when
   the factory is called (the defaults of `Intl.DateTimeFormat`, not a value hard-coded in the package).
 - A malformed locale tag (`de_DE`) or an unknown time zone (`Foo/Bar`) throws a `RangeError` at the factory call, as
   `Intl` does. A well-formed locale without locale data (`xx-XX`) does not throw: the formatter falls back to the

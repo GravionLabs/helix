@@ -1,3 +1,5 @@
+import type { HelixRouteMenuItem } from '@gravionlabs/helix-shell';
+import { DEMO_ROUTES } from '../../../e2e/routes';
 import agGridRoutes from '../pages/ag-grid/ag-grid.routes';
 import { CellsDemo } from '../pages/ag-grid/cells/cells-demo';
 import { Crud } from '../pages/ag-grid/crud/crud';
@@ -10,6 +12,18 @@ import { DataTableDemo } from '../pages/uikit/data-table/data-table-demo';
 import { UikitTableDemo } from '../pages/uikit/table/table-demo';
 import uikitRoutes from '../pages/uikit/uikit.routes';
 import { DEMO_MENU_MODEL } from './menu.model';
+
+describe('routes of the e2e smoke test', () => {
+  const links = (items: HelixRouteMenuItem[]): string[] =>
+    items.flatMap((item) => [
+      ...(item.routerLink ? [[item.routerLink].flat().join('/')] : []),
+      ...links(item.items ?? []),
+    ]);
+
+  it('are the routes the demo menu links to', () => {
+    expect([...DEMO_ROUTES].sort()).toEqual(links(DEMO_MENU_MODEL).sort());
+  });
+});
 
 describe('DEMO_MENU_MODEL charts group', () => {
   const labels = DEMO_MENU_MODEL.map((item) => item.label);
