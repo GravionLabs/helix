@@ -156,8 +156,17 @@ export class Crud implements OnInit {
     this.selectedCount.set(this.#api?.getSelectedRows().length ?? 0);
   }
 
-  exportCSV() {
-    this.#api?.exportDataAsCsv({ columnKeys: ['code', 'name', 'price', 'category'] });
+  async exportCSV() {
+    try {
+      await this.#api?.exportDataAsCsv({ columnKeys: ['code', 'name', 'price', 'category'] });
+    } catch {
+      this.#messages.add({
+        severity: 'error',
+        summary: 'Export failed',
+        detail: 'The CSV file could not be created',
+        life: 3000,
+      });
+    }
   }
 
   openNew() {
