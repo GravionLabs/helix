@@ -106,7 +106,7 @@ pnpm install
 pnpm start          # Build libs + serve the demo app
 pnpm build:lib      # Build all libraries (ui, code, shell, zod, ag-grid, desktop, lint) and the tokens (dist/tokens/)
 pnpm test:lib       # Run library unit tests
-pnpm test:ci        # The CI test run: shell, zod, ui, app, code, tauri, demo, site, Starlight fixture and script tests
+pnpm test:ci        # The CI test run: shell, zod, ag-grid, ui, app, code, tauri, demo, site, Starlight fixture and script tests
 pnpm test:e2e       # Playwright tests of the demo in Chromium and WebKit (see below)
 pnpm lint           # Stylelint (CSS/SCSS) + oxlint (TypeScript, type-aware) + ESLint (templates) + import guards
 pnpm format         # format with oxfmt (pnpm format:check only checks)

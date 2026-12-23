@@ -48,6 +48,21 @@ global styles only then:
 "styles": ["node_modules/@gravionlabs/helix-ag-grid/styles.css", "src/styles.scss"]
 ```
 
+AG Grid 37 deprecates legacy themes, and with them the `.helix-ag-grid` class. Both still work in 37; move such grids
+to `helixGridTheme`.
+
+## AG Grid 37
+
+Helix is developed with AG Grid 37; the peer range stays `>=33`. A Helix app that upgrades notices these changes, see
+the [migration guide](https://www.ag-grid.com/angular-data-grid/upgrading-to-ag-grid-37/):
+
+- **Legacy themes** are deprecated, and with them the `.helix-ag-grid` class (see [Theme](#theme)).
+- **Row selection:** Space on a non-checkbox cell no longer selects the row unless `enableClickSelection` is on in
+  `rowSelection`.
+- **CSV export:** `exportDataAsCsv` returns a promise; await it or handle its rejection.
+- **Rows:** row borders are drawn on the row, rows fill the full grid width and cells have no transparent border any
+  more. Check your own CSS that targets `.ag-row` or `.ag-cell`.
+
 ## Data grids
 
 The demo page "Helix UI Data grid" shows everything below.
