@@ -139,7 +139,9 @@ See `AgGridFormatterParams` for the accepted parameter shape.
 
 ## Parsers
 
-Number parsing for cell editing:
+Number parsing for cell editing. The demo page "AG Grid → Editing" shows the accepted formats, bounds and what
+happens to rejected input. Give the column a text editor (`cellEditor: 'agTextCellEditor'`, `cellDataType: false`):
+AG Grid's number editor does not take `1.234,56`.
 
 - `parseNumber(value, locale, options?)` — parses a number string with the separators of `locale`. Where the locale groups with a space, a normal, no-break and narrow no-break space are accepted.
 - `parseNumberValue(value, options?)` — a string with a comma is read as `de-DE`, any other as digits with an optional decimal dot.

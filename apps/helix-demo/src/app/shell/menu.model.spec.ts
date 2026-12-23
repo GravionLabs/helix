@@ -147,7 +147,7 @@ describe('DEMO_MENU_MODEL AG Grid group', () => {
     ]);
   });
 
-  it('links Overview & theme, Cells and CRUD under /ag-grid', () => {
+  it('links Overview & theme, Cells, Editing and CRUD under /ag-grid', () => {
     const agGrid = group('AG Grid');
     expect(agGrid?.path).toBe('ag-grid');
     expect(agGrid?.icon).toBe('pi pi-fw pi-table');
@@ -155,6 +155,7 @@ describe('DEMO_MENU_MODEL AG Grid group', () => {
     expect(agGrid?.items?.map((i) => [i.label, i.routerLink])).toEqual([
       ['Overview & theme', ['/ag-grid/overview']],
       ['Cells', ['/ag-grid/cells']],
+      ['Editing', ['/ag-grid/editing']],
       ['CRUD', ['/ag-grid/crud']],
     ]);
   });
@@ -173,6 +174,7 @@ describe('ag-grid routes', () => {
     expect(pages).toEqual([
       ['overview', { breadcrumb: 'Overview & theme' }],
       ['cells', { breadcrumb: 'Cells' }],
+      ['editing', { breadcrumb: 'Editing' }],
       ['crud', { breadcrumb: 'CRUD' }],
     ]);
   });

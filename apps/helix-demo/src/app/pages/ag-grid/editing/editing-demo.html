@@ -1,0 +1,50 @@
+<h1 class="sr-only">AG Grid editing</h1>
+<app-source-tabs library="helix-ag-grid" directory="ag-grid/editing" componentName="editing-demo">
+  <div class="flex flex-col gap-layout">
+    <div class="card flex flex-col gap-3">
+      <h2 class="demo-title">Editing</h2>
+      <p class="m-0">
+        Quantity, discount and price are editable and read their input with
+        <code>numberValueParser</code> of <code>&#64;gravionlabs/helix-ag-grid</code>. Discount has
+        <code>min: 0</code> and <code>max: 100</code>.
+      </p>
+      <ul class="m-0 list-disc pl-5">
+        <li>
+          Accepted: <code>1.234,56</code> (with a comma, dots group thousands) and
+          <code>3.14</code> (without a comma, the dot is the decimal separator, so
+          <code>1.234</code> is a bit more than one).
+        </li>
+        <li>
+          Rejected: text that is not a number as a whole (<code>12abc</code>, <code>12 €</code>,
+          <code>1,234.56</code>) and, in the discount column, a value outside 0–100. The parser
+          returns <code>null</code>, so the cell is emptied. <kbd>Ctrl</kbd>/<kbd>⌘</kbd> +
+          <kbd>Z</kbd> brings the old value back.
+        </li>
+        <li>
+          Keyboard: arrow keys move between cells, <kbd>Enter</kbd> or <kbd>F2</kbd> starts editing,
+          <kbd>Enter</kbd> keeps the input, <kbd>Esc</kbd> drops it and <kbd>Tab</kbd> goes to the
+          next cell.
+        </li>
+        <li>
+          Order date, pickup time and updated at use <code>cetDateFormatter</code>,
+          <code>cetTimeFormatter</code> and <code>cetDateTimeFormatter</code>
+          (<code>Europe/Berlin</code>).
+        </li>
+      </ul>
+    </div>
+
+    <div class="card flex flex-col gap-3">
+      <h2 class="demo-title">Order lines</h2>
+      <ag-grid-angular
+        style="height: 16rem"
+        [theme]="theme"
+        [rowData]="rows"
+        [columnDefs]="columns"
+        [defaultColDef]="defaultColDef"
+        [undoRedoCellEditing]="true"
+        [stopEditingWhenCellsLoseFocus]="true"
+      />
+      <p class="m-0" role="status">Last input: {{ lastInput() }}</p>
+    </div>
+  </div>
+</app-source-tabs>
