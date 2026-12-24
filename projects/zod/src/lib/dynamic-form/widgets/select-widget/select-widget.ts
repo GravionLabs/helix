@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
-import { HelixFormField } from '@gravionlabs/helix-shell';
-import { HxSelect } from '@gravionlabs/helix-ui';
+import { HxField, HxSelect } from '@gravionlabs/helix-ui';
 import { HelixFieldWidgetBase } from '../widget-base';
 
 /**
@@ -10,7 +9,7 @@ import { HelixFieldWidgetBase } from '../widget-base';
 @Component({
   selector: 'helix-select-widget',
   standalone: true,
-  imports: [HelixFormField, HxSelect],
+  imports: [HxField, HxSelect],
   templateUrl: './select-widget.html',
   styleUrl: './select-widget.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

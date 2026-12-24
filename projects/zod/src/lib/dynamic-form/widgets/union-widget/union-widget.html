@@ -1,5 +1,10 @@
 <div class="helix-union-widget">
-  <helix-form-field [label]="label()" [hint]="hint()" [error]="firstError()">
+  <hx-field
+    [label]="label()"
+    [hint]="fieldHint()"
+    [error]="firstError()"
+    [required]="state().required()"
+  >
     <hx-select
       fluid
       [options]="tags()"
@@ -12,7 +17,7 @@
       (valueChange)="onTagChange($event)"
       (touch)="state().markAsTouched()"
     />
-  </helix-form-field>
+  </hx-field>
 
   @for (child of variantChildren(); track child.key) {
     <helix-dynamic-field [field]="childField(child.key)" [descriptor]="child" />

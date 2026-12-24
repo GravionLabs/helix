@@ -1,4 +1,11 @@
-<helix-form-field [label]="label()" [hint]="hint()" [error]="firstError()">
+<!-- `group`: the rating is several radios, so the label names them as one -->
+<hx-field
+  group
+  [label]="label()"
+  [hint]="fieldHint()"
+  [error]="firstError()"
+  [required]="state().required()"
+>
   <hx-rating
     [ariaLabel]="label()"
     [stars]="stars()"
@@ -6,4 +13,4 @@
     [value]="state().value()"
     (valueChange)="onChange($event)"
   />
-</helix-form-field>
+</hx-field>

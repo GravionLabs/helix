@@ -50,8 +50,7 @@ function defaultMessage(error: ValidationError): string | null {
 }
 
 /**
- * Returns the message of the first displayable error, mirroring
- * `HelixFormField`'s first-error convention.
+ * Returns the message of the first displayable error.
  *
  * Order of precedence per error: `resolver` result → Zod issue message /
  * signal-forms error message. Errors yielding no message are skipped.

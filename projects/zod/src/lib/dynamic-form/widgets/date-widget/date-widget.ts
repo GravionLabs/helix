@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { FormField } from '@angular/forms/signals';
-import { HelixFormField } from '@gravionlabs/helix-shell';
+import { HxField } from '@gravionlabs/helix-ui';
 import { HelixFieldWidgetBase } from '../widget-base';
 import { HelixDateInput } from './date-input';
 
@@ -8,7 +8,7 @@ import { HelixDateInput } from './date-input';
 @Component({
   selector: 'helix-date-widget',
   standalone: true,
-  imports: [FormField, HelixFormField, HelixDateInput],
+  imports: [FormField, HxField, HelixDateInput],
   templateUrl: './date-widget.html',
   styleUrl: './date-widget.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
