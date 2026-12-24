@@ -232,6 +232,10 @@ export class HxTabBar {
       const ids = this.tabs().map((tab) => tab.id);
       const known = this.#known;
       this.#known = new Set(ids);
+      // a removed element gets no `mouseleave` (nor, in every browser, a `blur`)
+      const present = (id: string | null) => (id !== null && ids.includes(id) ? id : null);
+      this.hovered.update(present);
+      this.focused.update(present);
       if (known) {
         for (const id of ids) if (!known.has(id) && id !== active) this.#waiting.push(id);
       }

@@ -289,6 +289,27 @@ describe('HxTabBar', () => {
       expect(tabs()[2].classList).not.toContain('hx-tab-bar-tab-hover');
     });
 
+    it('forgets the pointer and the keyboard focus of a tab that is closed', async () => {
+      const gamma: HxTabBarItem = { id: 'c', label: 'gamma' };
+      for (const enter of [
+        () => mouse(tabs()[0], 'mouseenter'),
+        () => mouse(closes()[0], 'mouseenter'),
+        () => key(tabs()[0], 'x'),
+      ]) {
+        host.left.set([gamma]);
+        await settle();
+        enter();
+        await settle();
+        expect(shown()).toEqual([true]);
+        host.left.set([]);
+        await settle();
+        host.left.set([gamma]);
+        await settle();
+        expect(tabs()[0].classList).not.toContain('hx-tab-bar-tab-hover');
+        expect(shown()).toEqual([false]);
+      }
+    });
+
     it('lays a button over a slot that is before the end of its tab', async () => {
       const at = (el: Element, right: () => number) =>
         (el.getBoundingClientRect = () => ({ right: right() }) as DOMRect);
