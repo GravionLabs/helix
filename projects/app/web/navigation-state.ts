@@ -70,7 +70,7 @@ export class HxNavigationState {
   }
 
   isDesktop(): boolean {
-    return !this.view || this.view.innerWidth >= DESKTOP_MIN_WIDTH;
+    return (this.view?.innerWidth ?? DESKTOP_MIN_WIDTH) >= DESKTOP_MIN_WIDTH;
   }
 
   setMenuMode(menuMode: HxMenuMode): void {
