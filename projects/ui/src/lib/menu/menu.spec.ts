@@ -201,6 +201,17 @@ describe('HxMenu', () => {
     expect(host.log).toEqual(['export']);
   });
 
+  it('stays open through the release of a right click on an opener outside the focus target', async () => {
+    const opener = document.body.appendChild(document.createElement('button'));
+    host.menu.showAt({ x: 40, y: 60 }, trigger(), opener);
+    await fixture.whenStable();
+    opener.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+    expect(host.menu.open()).toBe(true);
+    opener.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(host.menu.open()).toBe(false);
+    opener.remove();
+  });
+
   it('opens at a point with showAt, returns the focus to the given element and ignores a second call', async () => {
     host.menu.showAt({ x: 40, y: 60 }, trigger());
     host.menu.showAt({ x: 1, y: 2 }, trigger());
