@@ -632,7 +632,7 @@ export const PREVIEWS = [
     name: 'AppShell',
     group: 'Application',
     height: 400,
-    css: ['splitter', 'app/workbench'],
+    css: ['splitter', 'app/styles', 'app/workbench'],
     selector: 'hx-app-shell',
     exportName: 'HxAppShell, HxAppToolbar, HxActivityBar, HxStatusBar, HxStatusItem',
     entry: '@gravionlabs/helix-app/workbench',

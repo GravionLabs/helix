@@ -1,0 +1,6 @@
+<span class="hx-status-control hx-status-version-text">{{
+  label() ? label() + ': ' + version() : 'v' + version()
+}}</span>
+@if (channel()) {
+  <span class="hx-status-channel">{{ channel() }}</span>
+}

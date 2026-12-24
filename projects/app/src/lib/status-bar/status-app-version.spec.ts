@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideHxAppInfo } from '@gravionlabs/helix-app';
+import { provideHxAppInfo } from '../app-info';
 import { HxStatusAppVersion } from './status-app-version';
 
 @Component({ imports: [HxStatusAppVersion], template: '<hx-status-app-version />' })

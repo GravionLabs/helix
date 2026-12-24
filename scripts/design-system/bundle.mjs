@@ -43,12 +43,13 @@ function shellVariables() {
 }
 
 /**
- * The rules of `@layer components` of workbench.css, without the layer: the other sheets of the bundle are unlayered
- * and would win over it. The page globals of its base layer (font, scrollbars) would restyle every preview.
+ * The rules of `@layer components` of a stylesheet of helix-app, without the layer: the other sheets of the bundle are
+ * unlayered and would win over it. The page globals of the base layer of workbench.css (font, scrollbars) would restyle
+ * every preview.
  */
-function workbenchCss() {
-  const rules = /^@layer components \{\n([\s\S]*?)^\}/m.exec(read('projects/app/styles/workbench.css'));
-  if (!rules) throw new Error('projects/app/styles/workbench.css has no "@layer components" block');
+function appCss(file) {
+  const rules = /^@layer components \{\n([\s\S]*?)^\}/m.exec(read(`projects/app/styles/${file}`));
+  if (!rules) throw new Error(`projects/app/styles/${file} has no "@layer components" block`);
   return rules[1].trim();
 }
 
@@ -63,7 +64,8 @@ export const CHROME_SHEETS = {
   'shell/nav-rail-item': { css: () => componentCss('nav-rail-item', '[helix-nav-rail-item]') },
   'shell/status-bar': { css: () => componentCss('status-bar', 'helix-status-bar') },
   'shell/app-layout': { css: () => componentCss('app-layout', 'helix-app-layout') },
-  'app/workbench': { css: workbenchCss },
+  'app/styles': { css: () => appCss('styles.css') },
+  'app/workbench': { css: () => appCss('workbench.css') },
 };
 
 export async function buildBundleCss() {

@@ -14,9 +14,9 @@ const css = strip('workbench.css');
 const mainCss = strip('styles.css');
 
 /** The declarations of every rule whose selector list contains `selector`, joined. */
-function declarations(selector: string): string {
+function declarations(selector: string, sheet = css): string {
   const found: string[] = [];
-  for (const match of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  for (const match of sheet.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const selectors = match[1].split(',').map((s) => s.trim());
     if (selectors.includes(selector)) found.push(match[2]);
   }
@@ -79,10 +79,10 @@ describe('stylesheet split (ADR 0036)', () => {
       m[1].split(',').map((s) => s.trim()),
     );
     const frame =
-      /^(?:\[[^\]]*\]\s*|button)?\.?(hx-app-shell|hx-app-toolbar|hx-activity-bar|hx-status-|hx-mobile-shell|hx-bottom-bar|hx-desktop-frame)/;
+      /^(?:\[[^\]]*\]\s*|button)?\.?(hx-app-shell|hx-app-toolbar|hx-activity-bar|hx-mobile-shell|hx-bottom-bar|hx-desktop-frame)/;
     expect(selectors.filter((s) => frame.test(s))).toEqual([]);
     expect(mainCss).not.toMatch(
-      /\.hx-(app-shell|app-toolbar|activity-bar|status-|mobile-shell|bottom-bar|desktop-frame)/,
+      /\.hx-(app-shell|app-toolbar|activity-bar|mobile-shell|bottom-bar|desktop-frame)/,
     );
   });
 
@@ -256,5 +256,80 @@ describe('desktop stylesheet: active item of the activity bar (#1288)', () => {
 
   it('draws no inset shadow, which would bend around the corners of the item', () => {
     expect(declarations('.hx-activity-bar-active')).not.toContain('box-shadow');
+  });
+});
+
+describe('status bar in styles.css (#1736)', () => {
+  const rules = (selector: string) =>
+    declarations(selector, mainCss)
+      .split(';')
+      .map((d) => d.trim())
+      .filter(Boolean);
+
+  // The rules as workbench.css had them, so an app that loads both files sees the same bar.
+  it.each([
+    [
+      '.hx-status-bar',
+      'display: flex|align-items: center|justify-content: space-between|box-sizing: border-box|height: 22px|padding: 0 4px|background: var(--h-surface-frame)|border-block-start: 1px solid var(--h-content-border-color)|color: var(--h-text-muted-color)|font-size: 12px|line-height: 1',
+    ],
+    ['.hx-status-group', 'display: flex|align-items: center|gap: 2px|min-width: 0'],
+    ['.hx-status-item', 'position: relative|display: inline-flex|align-items: center'],
+    [
+      '.hx-status-control',
+      'display: inline-flex|align-items: center|height: 18px|padding: 0 6px|border: 0|border-radius: 3px|background: transparent|color: inherit|font: inherit|white-space: nowrap',
+    ],
+    [
+      'button.hx-status-control:hover:not(:disabled)',
+      'color: var(--h-text-color)|background: var(--h-content-hover-background)',
+    ],
+    ['button.hx-status-control:disabled', 'opacity: 0.5|cursor: default'],
+    ['.hx-status-accent', 'color: var(--h-primary-color)'],
+    [
+      '.hx-status-channel',
+      'padding: 1px 4px|border-radius: 3px|background: var(--h-primary-color)|color: var(--h-primary-contrast-color)|font-size: 10px',
+    ],
+  ])('keeps the rule of %s', (selector, expected) => {
+    expect(rules(selector)).toEqual(expected.split('|'));
+  });
+
+  it('holds one line and ends a long text item in an ellipsis, the note first', () => {
+    // Matched as text: `declarations` splits a selector list at every comma, also inside `:not()`.
+    expect(mainCss.replace(/\s+/g, ' ')).toMatch(
+      /span\.hx-status-control:not\(:has\(> :not\(a, strong, em, b, code\)\)\) \{ display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis;/,
+    );
+    expect(rules('.hx-status-start > .hx-status-item:last-child')).toEqual(['flex-shrink: 1000']);
+    expect(rules('.hx-status-version')).toContain('flex: none');
+  });
+
+  it('clips no box that holds the popover', () => {
+    for (const selector of ['.hx-status-bar', '.hx-status-group', '.hx-status-item']) {
+      expect(rules(selector).join()).not.toContain('overflow');
+    }
+  });
+
+  it('keeps the popover above the bar', () => {
+    expect(rules('.hx-status-popover')).toContain('inset-block-end: 100%');
+    expect(rules('.hx-status-popover')).toContain('color: var(--h-text-color)');
+  });
+
+  it('leaves in workbench.css only the rule of the bar inside the shell', () => {
+    const status = [...css.matchAll(/([^{}]+)\{/g)]
+      .map((m) => m[1].trim())
+      .filter((s) => s.includes('hx-status'));
+    expect(status).toEqual(['.hx-app-shell > .hx-status-bar']);
+  });
+
+  it('fills the bar in the classes the component sets', () => {
+    expect(rules('.hx-status-bar-tinted')).toContain('background: var(--hx-status-bar-fill)');
+    expect(rules('.hx-status-bar-tinted')).toContain('color: white');
+  });
+
+  it('gives a link the color of the bar, and a filled bar a focus ring that shows on it', () => {
+    expect(rules('.hx-status-bar a:not(.hx-status-popover *)')).toEqual(['color: inherit']);
+    expect(
+      rules(
+        '.hx-status-bar-tinted button.hx-status-control:focus-visible:not(.hx-status-popover *)',
+      ),
+    ).toEqual(['outline-color: white']);
   });
 });

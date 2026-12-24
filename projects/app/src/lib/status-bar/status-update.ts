@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { getHxPlatform, getHxPlatformKind, HxUpdateService } from '@gravionlabs/helix-app';
+import { getHxPlatform, getHxPlatformKind } from '../platform';
+import { HxUpdateService } from '../update/update.service';
 import { HxStatusItem, HxStatusPopover, type HxStatusTone } from './status-item';
 
 /**

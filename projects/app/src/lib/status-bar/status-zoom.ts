@@ -8,7 +8,7 @@ import {
   input,
   model,
 } from '@angular/core';
-import { HxZoom } from '@gravionlabs/helix-app';
+import { HxZoom } from '../zoom/zoom';
 
 /**
  * Zoom out, the level in percent (a click resets to `reset`), zoom in.

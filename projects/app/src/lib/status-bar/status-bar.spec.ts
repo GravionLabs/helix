@@ -1,12 +1,10 @@
 import { ApplicationInitStatus, Component, signal } from '@angular/core';
-import {
-  HX_ZOOM_BACKEND,
-  HxZoom,
-  hxMemoryStorageBackend,
-  provideHxZoom,
-} from '@gravionlabs/helix-app';
+import { HX_ZOOM_BACKEND } from '../zoom/zoom-backend';
+import { HxZoom, provideHxZoom } from '../zoom/zoom';
+import { hxMemoryStorageBackend } from '../storage/memory-storage-backend';
 import { TestBed } from '@angular/core/testing';
-import { HxStatusBar } from './status-bar';
+import { HxEnvironmentBadge } from '@gravionlabs/helix-ui';
+import { HxStatusBar, type HxStatusBarTone } from './status-bar';
 import { HxStatusItem, HxStatusPopover } from './status-item';
 import { HxStatusVersion } from './status-version';
 import { HxStatusZoom } from './status-zoom';
@@ -250,6 +248,61 @@ describe('status bar', () => {
       expect(disconnect).toHaveBeenCalled();
       vi.unstubAllGlobals();
     });
+  });
+
+  it('is neutral by default and fills the bar with the tone, also after a change', () => {
+    @Component({
+      imports: [HxStatusBar],
+      template: '<hx-status-bar class="own" [tone]="tone()" />',
+    })
+    class Toned {
+      readonly tone = signal<HxStatusBarTone>('neutral');
+    }
+    const fixture = TestBed.createComponent(Toned);
+    fixture.detectChanges();
+    const bar = fixture.nativeElement.querySelector('hx-status-bar') as HTMLElement;
+    const classes = () => [...bar.classList].sort();
+    expect(classes()).toEqual(['hx-status-bar', 'own']);
+    for (const tone of ['staging', 'production', 'success', 'danger'] as const) {
+      fixture.componentInstance.tone.set(tone);
+      fixture.detectChanges();
+      expect(classes()).toEqual([
+        'hx-status-bar',
+        `hx-status-bar-${tone}`,
+        'hx-status-bar-tinted',
+        'own',
+      ]);
+    }
+    fixture.componentInstance.tone.set('neutral');
+    fixture.detectChanges();
+    expect(classes()).toEqual(['hx-status-bar', 'own']);
+  });
+
+  it('shows a version with its label as written, and the environment badge, in the bar', () => {
+    @Component({
+      imports: [HxStatusBar, HxStatusItem, HxStatusVersion, HxEnvironmentBadge],
+      template: `
+        <hx-status-bar>
+          <hx-environment-badge slot="start" environment="staging" />
+          <hx-status-item slot="start">Reset at night</hx-status-item>
+          <hx-status-version slot="end" label="API" version="3.0.1" />
+          <hx-status-version slot="end" label="" version="1.0.0" />
+        </hx-status-bar>
+      `,
+    })
+    class WebBar {}
+    const fixture = TestBed.createComponent(WebBar);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.hx-status-start .hx-environment-badge')?.textContent).toContain(
+      'Staging',
+    );
+    expect(root.querySelector('.hx-status-start hx-status-item')?.textContent?.trim()).toBe(
+      'Reset at night',
+    );
+    expect(
+      [...root.querySelectorAll('.hx-status-version-text')].map((e) => e.textContent?.trim()),
+    ).toEqual(['API: 3.0.1', 'v1.0.0']);
   });
 
   it('projects the label of an item that is created later inside a block', () => {
