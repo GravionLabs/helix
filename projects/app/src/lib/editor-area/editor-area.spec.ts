@@ -187,7 +187,7 @@ describe('HxEditorArea', () => {
     tabEls(bars()[0])[2].dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
     await update();
     expect(tabs.tabs().find((t) => t.id === 'c')?.pinned).toBe(true);
-    tabEls(bars()[0])[1].querySelector<HTMLElement>('.hx-tab-bar-close')!.click();
+    bars()[0].querySelectorAll<HTMLElement>('.hx-tab-bar-close')[1].click();
     await update();
     expect(tabs.tabs().map((t) => t.id)).toEqual(['a', 'c']);
     const move = vi.spyOn(tabs, 'move');

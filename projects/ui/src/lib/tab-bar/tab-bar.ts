@@ -1,5 +1,6 @@
-import { NgTemplateOutlet } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
+  afterEveryRender,
   afterNextRender,
   afterRenderEffect,
   booleanAttribute,
@@ -175,6 +176,16 @@ export class HxTabBar {
     this.fitTabs() ? `${tabShare(this.scroller().width(), this.tabs().length)}px` : null,
   );
 
+  /** One column per tab, shared with its close button, and one that takes the free part of the strip. */
+  protected readonly columns = computed(() => {
+    const count = this.tabs().length;
+    return count ? `repeat(${count}, max-content) 1fr` : '1fr';
+  });
+
+  /** The tab under the pointer, also while the pointer is over its close button (no descendant of the tab). */
+  protected readonly hovered = signal<string | null>(null);
+  /** The tab with a visible keyboard focus. */
+  protected readonly focused = signal<string | null>(null);
   protected readonly dragging = signal<number | null>(null);
   protected readonly dropAt = signal<number | null>(null);
   /** Where a tab from another bar would land. */
@@ -221,6 +232,10 @@ export class HxTabBar {
       const ids = this.tabs().map((tab) => tab.id);
       const known = this.#known;
       this.#known = new Set(ids);
+      // a removed element gets no `mouseleave` (nor, in every browser, a `blur`)
+      const present = (id: string | null) => (id !== null && ids.includes(id) ? id : null);
+      this.hovered.update(present);
+      this.focused.update(present);
       if (known) {
         for (const id of ids) if (!known.has(id) && id !== active) this.#waiting.push(id);
       }
@@ -233,6 +248,35 @@ export class HxTabBar {
       }
       this.flushWaiting();
     });
+    // after every render, as a label, an app's `tabContent` or the fit width can move a slot
+    afterEveryRender({ mixedReadWrite: () => this.alignCloseButtons() });
+    // a web font that arrives late moves the slots without a render
+    void inject(DOCUMENT).fonts?.ready.then(() => this.alignCloseButtons());
+  }
+
+  /**
+   * Lays each close button over the slot of its tab. The columns of the grid line them up where the slot is at the
+   * end of the tab; a tab wider than its content (`fitTabs` at the minimum width) has the slot before the end. The
+   * correction is the margin at the inline end, the edge the button is aligned to, also in a right-to-left page.
+   */
+  private alignCloseButtons(): void {
+    const host = this.#host.nativeElement;
+    const slots = host.querySelectorAll<HTMLElement>('.hx-tab-bar-slot');
+    const buttons = host.querySelectorAll<HTMLElement>('.hx-tab-bar-close');
+    const rtl = getComputedStyle(host).direction === 'rtl';
+    // how far the button has to move from the inline end towards the start
+    const distance = (button: DOMRect, slot: DOMRect) =>
+      rtl ? slot.left - button.left : button.right - slot.right;
+    const moves = [...buttons].map((button, i) => {
+      const old = Number.parseFloat(button.style.marginInlineEnd) || 0;
+      const off = slots[i]
+        ? distance(button.getBoundingClientRect(), slots[i].getBoundingClientRect())
+        : 0;
+      return { button, old, next: Math.round((old + off) * 100) / 100 };
+    });
+    for (const { button, old, next } of moves) {
+      if (Math.abs(next - old) > 0.1) button.style.marginInlineEnd = next ? `${next}px` : '';
+    }
   }
 
   protected pointerEnter(): void {
@@ -302,6 +346,9 @@ export class HxTabBar {
     this.dragging.set(index);
     activeDrag = { group: this.groupId(), id: this.tabs()[index].id };
     event.dataTransfer?.setData('text/plain', String(index));
+    // dragged by its close button, the picture is still the whole tab
+    const tab = this.tabElements()[index];
+    if (tab && event.target !== tab) event.dataTransfer?.setDragImage?.(tab, 0, 0);
     if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
   }
 
@@ -351,18 +398,25 @@ export class HxTabBar {
     this.dragging.set(null);
     this.dropAt.set(null);
     this.foreignAt.set(null);
+    this.hovered.set(null);
     activeDrag = null;
   }
 
   // context menu
 
-  protected openMenu(event: MouseEvent, id: string): void {
-    const tab = event.currentTarget as HTMLElement;
-    if (!this.showMenu(id, { x: event.clientX, y: event.clientY }, tab)) return;
+  protected openMenu(event: MouseEvent, id: string, index: number): void {
+    const tab = this.tabElements()[index];
+    const opener = event.currentTarget as HTMLElement;
+    if (!this.showMenu(id, { x: event.clientX, y: event.clientY }, tab, opener)) return;
     event.preventDefault();
   }
 
-  private showMenu(id: string, at: { x: number; y: number }, tab: HTMLElement): boolean {
+  private showMenu(
+    id: string,
+    at: { x: number; y: number },
+    tab: HTMLElement,
+    opener = tab,
+  ): boolean {
     const entries = this.menu().filter((item) => !item.appliesTo || item.appliesTo(id));
     if (entries.length === 0) return false;
     this.tabMenuModel.set(
@@ -375,7 +429,7 @@ export class HxTabBar {
     );
     const menu = this.tabMenu();
     menu.hide(false);
-    menu.showAt(at, tab);
+    menu.showAt(at, tab, opener);
     return true;
   }
 
@@ -385,6 +439,20 @@ export class HxTabBar {
     if (event.button !== 1) return;
     event.preventDefault();
     this.closed.emit(id);
+  }
+
+  /**
+   * Notes whether the focus of the tab is visible, on focus and on keys: a key can make it visible, but not every
+   * key does (a lone modifier or a shortcut). The close button and the dot of unsaved changes both follow this.
+   */
+  protected focus(event: Event, id: string): void {
+    const visible = (event.target as HTMLElement).matches(':focus-visible');
+    this.focused.set(visible ? id : null);
+  }
+
+  /** A focused close button has the keys of its tab; Enter and Space stay those of a button. */
+  protected closeKey(event: KeyboardEvent, index: number): void {
+    if (event.key !== 'Enter' && event.key !== ' ') this.key(event, index);
   }
 
   protected key(event: KeyboardEvent, index: number): void {
@@ -407,7 +475,7 @@ export class HxTabBar {
       event.preventDefault();
       this.closeByKey(index);
     } else if (key === 'ContextMenu' || (key === 'F10' && event.shiftKey)) {
-      const tab = event.currentTarget as HTMLElement;
+      const tab = this.tabElements()[index];
       const box = tab.getBoundingClientRect();
       if (this.showMenu(tabs[index].id, { x: box.left, y: box.bottom }, tab))
         event.preventDefault();

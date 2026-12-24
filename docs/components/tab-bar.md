@@ -83,9 +83,31 @@ When the tabs are wider than the bar, the strip scrolls:
 
 Drag and drop works while the strip is scrolled and between two bars.
 
+## Markup and class names
+
+A tab contains no control, so the close button is not inside its tab:
+
+```text
+.hx-tab-bar-grid                 the columns of the tabs
+  .hx-tab-bar-tabs               role="tablist", only tabs
+    .hx-tab-bar-tab              role="tab"; its .hx-tab-bar-slot holds the dot of unsaved changes
+  .hx-tab-bar-close-cell         one per tab, in the column of its tab, over its slot
+    .hx-tab-bar-close            the close button
+```
+
+Styles of an app that rely on the earlier nesting need a change:
+
+- `.hx-tab-bar-tab .hx-tab-bar-close` and `.hx-tab-bar-slot .hx-tab-bar-close` match nothing. Use `.hx-tab-bar-close`, and for one state of its tab `.hx-tab-bar-close-cell-active`, `.hx-tab-bar-close-cell-hover` or `.hx-tab-bar-close-cell-shown` (the button is visible).
+- `.hx-tab-bar-close` does not inherit the `color` of its tab; set it on the cell too.
+- `.hx-tab-bar-tab:hover` does not match while the pointer is on the close button; the class `.hx-tab-bar-tab-hover` does (also set while it is on the tab).
+- `.hx-tab-bar-tabs` is a grid (`subgrid` of `.hx-tab-bar-grid`), no longer a flex row.
+
+A `tabContent` template must not render a control (a button, a link, a field) either: it is inside the tab.
+
 ## Keyboard and accessibility
 
-- `role="tablist"` (named by `ariaLabel`) with `role="tab"` and `aria-selected`; there are no panels, so no `aria-controls`.
+- `role="tablist"` (named by `ariaLabel`) with `role="tab"` and `aria-selected`; there are no panels, so no `aria-controls`. A bar without tabs has no `tablist`.
+- No tab contains a control: the close buttons follow the tablist in the DOM (see [Markup and class names](#markup-and-class-names)). They are no tab stops; the keyboard closes a tab with Delete or Ctrl+W.
 - Roving tabindex: Tab enters the strip at the active tab; Left and Right (wrapping), Home and End move to a tab and select it; Enter and Space select.
 - Delete or Ctrl+W close the focused tab and move the focus to its neighbour.
 - The Menu key or Shift+F10 open the context menu of the focused tab (the same `hx-menu` as the right click); Escape closes it and returns the focus to the tab.

@@ -24,11 +24,46 @@
   display: flex;
 }
 
-.hx-tab-bar-tabs {
-  display: flex;
-  box-sizing: border-box;
+/*
+ * One grid for the tabs and their close buttons: a tab must not contain a control, so the buttons are no children of
+ * the tabs or the tablist, but lie over the slot of their tab, in the same column.
+ */
+.hx-tab-bar-grid {
+  display: grid;
   width: max-content;
   min-width: 100%;
+}
+
+.hx-tab-bar-tabs {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  box-sizing: border-box;
+}
+
+.hx-tab-bar-close-cell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  grid-row: 1;
+  align-items: center;
+  justify-content: flex-end;
+  padding: var(--h-tabbar-tab-padding);
+  border-right: 1px solid transparent;
+  /* the tab alone sizes the column, not the button or the margin that lays it over its slot */
+  contain: inline-size;
+  color: var(--h-tabbar-tab-color);
+  pointer-events: none;
+  transition: color var(--h-tabbar-transition-duration);
+}
+
+.hx-tab-bar-close-cell-hover {
+  color: var(--h-tabbar-tab-hover-color);
+}
+
+.hx-tab-bar-close-cell-active {
+  color: var(--h-tabbar-tab-active-color);
 }
 
 .hx-tab-bar-tab {
@@ -58,7 +93,8 @@
   );
 }
 
-.hx-tab-bar-tab:hover {
+.hx-tab-bar-tab:hover,
+.hx-tab-bar-tab-hover {
   background: var(--h-tabbar-tab-hover-background);
   color: var(--h-tabbar-tab-hover-color);
 }
@@ -174,19 +210,10 @@
   background: currentcolor;
 }
 
-.hx-tab-bar-tab-modified:hover .hx-tab-bar-modified,
-.hx-tab-bar-tab-modified:focus-visible .hx-tab-bar-modified {
+/* the same state shows the close button: never both in the slot, nor neither */
+.hx-tab-bar-tab-modified.hx-tab-bar-tab-hover .hx-tab-bar-modified,
+.hx-tab-bar-tab-modified.hx-tab-bar-tab-focused .hx-tab-bar-modified {
   visibility: hidden;
-}
-
-/* a tab with unsaved changes shows the close button only on hover or focus, also when active */
-.hx-tab-bar-tab-modified.hx-tab-bar-tab-active .hx-tab-bar-close {
-  visibility: hidden;
-}
-
-.hx-tab-bar-tab-modified.hx-tab-bar-tab-active:hover .hx-tab-bar-close,
-.hx-tab-bar-tab-modified.hx-tab-bar-tab-active:focus-visible .hx-tab-bar-close {
-  visibility: visible;
 }
 
 .hx-tab-bar-tab-missing .hx-tab-bar-label {
@@ -211,11 +238,11 @@
   height: var(--h-tabbar-close-size);
   border-radius: var(--h-tabbar-close-border-radius);
   visibility: hidden;
+  pointer-events: auto;
 }
 
-.hx-tab-bar-tab-active .hx-tab-bar-close,
-.hx-tab-bar-tab:hover .hx-tab-bar-close,
-.hx-tab-bar-tab:focus-visible .hx-tab-bar-close {
+/* shown on the active tab (without unsaved changes) and on the tab with the pointer or the keyboard focus */
+.hx-tab-bar-close-cell-shown .hx-tab-bar-close {
   visibility: visible;
 }
 
@@ -257,7 +284,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hx-tab-bar-tab {
+  .hx-tab-bar-tab,
+  .hx-tab-bar-close-cell {
     transition: none;
   }
 }

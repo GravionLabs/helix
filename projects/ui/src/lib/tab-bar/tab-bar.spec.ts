@@ -62,6 +62,8 @@ describe('HxTabBar', () => {
   let host: Host;
   const bar = (id: string) => fixture.nativeElement.querySelector(`#${id}`) as HTMLElement;
   const tabs = (id = 'a') => [...bar(id).querySelectorAll<HTMLElement>('[role=tab]')];
+  const closes = (id = 'a') => [...bar(id).querySelectorAll<HTMLElement>('.hx-tab-bar-close')];
+  const cells = (id = 'a') => [...bar(id).querySelectorAll<HTMLElement>('.hx-tab-bar-close-cell')];
   const scroller = (id = 'a') => bar(id).querySelector('.hx-tab-scroller') as HTMLElement;
   const navButtons = (id = 'a') => [...bar(id).querySelectorAll<HTMLElement>('.hx-tab-nav')];
   const allButton = (id = 'a') => bar(id).querySelector('.hx-tab-bar-all') as HTMLElement | null;
@@ -225,6 +227,202 @@ describe('HxTabBar', () => {
     });
   });
 
+  describe('close buttons outside the tabs', () => {
+    const shown = () => cells().map((c) => c.classList.contains('hx-tab-bar-close-cell-shown'));
+    const mouse = (target: HTMLElement, type: string, button = 0) => {
+      const event = new MouseEvent(type, { bubbles: true, cancelable: true, button });
+      target.dispatchEvent(event);
+      return event;
+    };
+
+    /** jsdom has no heuristic for `:focus-visible`: says whether the focus of `el` is visible. */
+    const visibleFocus = (el: HTMLElement, visible = true) => {
+      const matches = Element.prototype.matches;
+      el.matches = ((selector: string) =>
+        selector === ':focus-visible' ? visible : matches.call(el, selector)) as Element['matches'];
+    };
+
+    it('has no control in a tab, and only tabs in the tablist', () => {
+      const list = bar('a').querySelector('[role=tablist]') as HTMLElement;
+      for (const tab of tabs()) {
+        expect(tab.querySelector('button, a, input, [tabindex]')).toBeNull();
+      }
+      expect([...list.children].map((c) => c.getAttribute('role'))).toEqual(Array(5).fill('tab'));
+      expect(list.querySelector('button')).toBeNull();
+      expect(closes().length).toBe(5);
+    });
+
+    it('puts each close button in the column of its tab', () => {
+      expect(cells().map((c) => c.style.gridColumn)).toEqual(['1', '2', '3', '4', '5']);
+    });
+
+    it('is no tablist while it has no tabs', async () => {
+      host.left.set([]);
+      await settle();
+      expect(bar('a').querySelector('[role=tablist]')).toBeNull();
+      expect(bar('a').querySelector('.hx-tab-bar-tabs')?.getAttribute('aria-label')).toBeNull();
+      expect(closes()).toEqual([]);
+    });
+
+    it('shows the button of the active tab and of the tab under the pointer or keyboard focus', async () => {
+      expect(shown()).toEqual([false, true, false, false, false]);
+      mouse(tabs()[2], 'mouseenter');
+      await settle();
+      expect(shown()).toEqual([false, true, true, false, false]);
+      mouse(tabs()[2], 'mouseleave');
+      visibleFocus(tabs()[3]);
+      key(tabs()[3], 'x');
+      await settle();
+      expect(shown()).toEqual([false, true, false, true, false]);
+      tabs()[3].dispatchEvent(new FocusEvent('blur'));
+      await settle();
+      expect(shown()).toEqual([false, true, false, false, false]);
+    });
+
+    it('hides the button of the active tab with unsaved changes until it is hovered', async () => {
+      host.left.set([{ id: 'b', label: 'beta', modified: true }]);
+      await settle();
+      expect(shown()).toEqual([false]);
+      mouse(closes()[0], 'mouseenter');
+      await settle();
+      expect(shown()).toEqual([true]);
+    });
+
+    it('takes a key for keyboard focus only if the focus becomes visible by it', async () => {
+      host.left.set([{ id: 'b', label: 'beta', modified: true }]);
+      await settle();
+      const tab = tabs()[0];
+      const focused = () => tab.classList.contains('hx-tab-bar-tab-focused');
+      visibleFocus(tab, false);
+      key(tab, 'Control');
+      key(tab, 's', { ctrlKey: true });
+      await settle();
+      expect([shown()[0], focused()]).toEqual([false, false]);
+      // a browser may make the focus visible only after the keydown
+      visibleFocus(tab);
+      tab.dispatchEvent(new KeyboardEvent('keyup', { key: 'x', bubbles: true }));
+      await settle();
+      expect([shown()[0], focused()]).toEqual([true, true]);
+    });
+
+    it('keeps the hover look of the tab while the pointer is on its button', async () => {
+      mouse(closes()[2], 'mouseenter');
+      await settle();
+      expect(tabs()[2].classList).toContain('hx-tab-bar-tab-hover');
+      mouse(closes()[2], 'mouseleave');
+      await settle();
+      expect(tabs()[2].classList).not.toContain('hx-tab-bar-tab-hover');
+    });
+
+    it('forgets the pointer and the keyboard focus of a tab that is closed', async () => {
+      const gamma: HxTabBarItem = { id: 'c', label: 'gamma' };
+      for (const enter of [
+        () => mouse(tabs()[0], 'mouseenter'),
+        () => mouse(closes()[0], 'mouseenter'),
+        () => {
+          visibleFocus(tabs()[0]);
+          key(tabs()[0], 'x');
+        },
+      ]) {
+        host.left.set([gamma]);
+        await settle();
+        enter();
+        await settle();
+        expect(shown()).toEqual([true]);
+        host.left.set([]);
+        await settle();
+        host.left.set([gamma]);
+        await settle();
+        expect(tabs()[0].classList).not.toContain('hx-tab-bar-tab-hover');
+        expect(shown()).toEqual([false]);
+      }
+    });
+
+    it('lays a button over a slot that is before the end of its tab', async () => {
+      const at = (el: Element, right: () => number) =>
+        (el.getBoundingClientRect = () => ({ right: right() }) as DOMRect);
+      const button = closes()[0];
+      at(tabs()[0].querySelector('.hx-tab-bar-slot') as HTMLElement, () => 80);
+      at(button, () => 120 - (Number.parseFloat(button.style.marginInlineEnd) || 0));
+      mouse(tabs()[0], 'mouseenter');
+      await settle();
+      expect(button.style.marginInlineEnd).toBe('40px');
+      at(tabs()[0].querySelector('.hx-tab-bar-slot') as HTMLElement, () => 120);
+      mouse(tabs()[0], 'mouseleave');
+      await settle();
+      expect(button.style.marginInlineEnd).toBe('');
+    });
+
+    it('lays a button over its slot in a right-to-left page without drifting', async () => {
+      (bar('a') as HTMLElement).style.direction = 'rtl';
+      const button = closes()[0];
+      const slot = tabs()[0].querySelector('.hx-tab-bar-slot') as HTMLElement;
+      slot.getBoundingClientRect = () => ({ left: 90, right: 110 }) as DOMRect;
+      // aligned to the left end of its cell, so only the margin there moves it
+      button.getBoundingClientRect = () => {
+        const left = 50 + (Number.parseFloat(button.style.marginInlineEnd) || 0);
+        return { left, right: left + 20 } as DOMRect;
+      };
+      for (const type of ['mouseenter', 'mouseleave', 'mouseenter']) {
+        mouse(tabs()[0], type);
+        await settle();
+        expect(button.style.marginInlineEnd).toBe('40px');
+      }
+    });
+
+    it('takes the tooltip of the tab', () => {
+      expect(closes()[1].title).toBe('Beta tab');
+    });
+
+    it('closes on a middle click on the button', () => {
+      expect(mouse(closes()[2], 'mousedown', 1).defaultPrevented).toBe(true);
+      mouse(closes()[2], 'auxclick', 1);
+      expect(host.log).toEqual(['closed:c']);
+    });
+
+    it('opens the menu of the tab from the button and stays open through the release', async () => {
+      expect(mouse(closes()[2], 'contextmenu', 2).defaultPrevented).toBe(true);
+      await settle();
+      mouse(closes()[2], 'auxclick', 2);
+      await settle();
+      expect(menuItems().length).toBe(3);
+      menuItems()[1].click();
+      await settle();
+      expect(host.log).toEqual(['menu:c:only-c']);
+    });
+
+    it('has the keys of the tab on a focused button, and leaves Enter and Space to the button', async () => {
+      expect(key(closes()[2], 'Enter').defaultPrevented).toBe(false);
+      expect(key(closes()[2], ' ').defaultPrevented).toBe(false);
+      key(closes()[2], 'Delete');
+      expect(host.log).toEqual(['closed:c']);
+      key(closes()[2], 'ArrowRight');
+      await settle();
+      expect(host.active()).toBe('d');
+    });
+
+    it('drags and drops by the button as by the tab', async () => {
+      drag(closes()[0], 'dragstart');
+      drag(closes()[3], 'dragover');
+      await settle();
+      expect(tabs()[3].classList).toContain('hx-tab-bar-drop-after');
+      drag(closes()[3], 'drop');
+      expect(host.log).toEqual(['moved:0>3']);
+    });
+
+    it('takes a tab of another bar on a button and drops the mark when it leaves', async () => {
+      drag(tabs('b')[0], 'dragstart');
+      drag(closes()[2], 'dragover');
+      await settle();
+      expect(tabs()[2].classList).toContain('hx-tab-bar-drop-before');
+      drag(closes()[2], 'dragleave');
+      await settle();
+      expect(tabs()[2].classList).not.toContain('hx-tab-bar-drop-before');
+      drag(closes()[2], 'drop');
+      expect(host.log).toEqual(['received:right:x@2']);
+    });
+  });
+
   describe('unsaved and missing marks', () => {
     beforeEach(async () => {
       host.left.set([
@@ -240,7 +438,7 @@ describe('HxTabBar', () => {
       const dot = modified.querySelector('.hx-tab-bar-slot .hx-tab-bar-modified') as HTMLElement;
       expect(dot.getAttribute('role')).toBe('img');
       expect(dot.getAttribute('aria-label')).toBe('Unsaved changes');
-      expect(modified.querySelector('.hx-tab-bar-slot .hx-tab-bar-close')).not.toBeNull();
+      expect(cells()[0].querySelector('.hx-tab-bar-close')).not.toBeNull();
       expect(modified.getAttribute('aria-label')).toBe('alpha, unsaved changes');
       expect(missing.querySelector('.hx-tab-bar-modified')).toBeNull();
     });
@@ -269,7 +467,7 @@ describe('HxTabBar', () => {
       expect(other.classList.contains('hx-tab-bar-tab-attention')).toBe(true);
       expect(other.querySelector('.hx-tab-bar-unread')).not.toBeNull();
       expect(other.getAttribute('aria-label')).toBe('gamma, needs attention, Unread');
-      (other.querySelector('.hx-tab-bar-close') as HTMLElement).click();
+      closes()[2].click();
       expect(host.log).toContain('closed:c');
     });
   });
@@ -288,7 +486,7 @@ describe('HxTabBar', () => {
     });
 
     it('closes with the close button without selecting the tab', () => {
-      (tabs()[0].querySelector('.hx-tab-bar-close') as HTMLElement).click();
+      closes()[0].click();
       expect(host.log).toEqual(['closed:a']);
       expect(host.active()).toBe('b');
     });
