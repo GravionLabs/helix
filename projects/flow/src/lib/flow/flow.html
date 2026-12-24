@@ -5,6 +5,8 @@
   tabindex="0"
   [attr.aria-label]="label()"
   (scroll)="unscroll($event)"
+  (pointerdown)="pressed($event)"
+  (pointermove)="moved($event)"
 >
   <f-flow fDraggable (fFullRendered)="rendered()" (scroll)="unscroll($event)">
     <f-canvas fZoom [fZoomMinimum]="0.25" [fZoomMaximum]="1.8">
@@ -48,7 +50,7 @@
           [fNodeDraggingDisabled]="true"
           [fNodeSelectionDisabled]="true"
           [fConnectOnNode]="false"
-          (click)="choose(item.node, $event)"
+          (click)="click(item.node, $event)"
           (keydown.enter)="chooseByKey(item.node, $event)"
           (keydown.space)="chooseByKey(item.node, $event)"
           (focus)="reveal(item.node.id, $event)"

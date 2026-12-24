@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { FCanvasComponent, FZoomDirective } from '@foblex/flow';
 import { By } from '@angular/platform-browser';
-import type { HxFlowConnection, HxFlowNode } from '../types';
+import { layoutFlow } from '../layout/flow-layout';
+import { HX_FLOW_NODE_SIZE, type HxFlowConnection, type HxFlowNode } from '../types';
 import { HxFlow } from './flow';
 import { HxFlowNodeTemplate } from './flow-node-template';
 
@@ -20,7 +21,12 @@ const CONNECTIONS: HxFlowConnection[] = [
 @Component({
   imports: [HxFlow, HxFlowNodeTemplate],
   template: `
-    <hx-flow [nodes]="nodes()" [connections]="connections" (nodeChosen)="chosen.push($event.id)">
+    <hx-flow
+      [nodes]="nodes()"
+      [connections]="connections"
+      [nodeSize]="size()"
+      (nodeChosen)="chosen.push($event.id)"
+    >
       @if (custom()) {
         <ng-template [hxFlowNode]="nodes()" let-node>
           <b class="own">own {{ node.label }}</b>
@@ -36,6 +42,7 @@ class Host {
   readonly connections = CONNECTIONS;
   readonly chosen: string[] = [];
   readonly custom = signal(false);
+  readonly size = signal(HX_FLOW_NODE_SIZE);
 }
 
 describe('HxFlow', () => {
@@ -151,6 +158,46 @@ describe('HxFlow', () => {
     nested.click();
     key(nested, 'Enter');
     expect(fixture.componentInstance.chosen).toEqual([]);
+  });
+
+  it("sizes and places the nodes by the app's node size", async () => {
+    await create();
+    const own = { width: 150, height: 60 };
+    fixture.componentInstance.size.set(own);
+    await settle();
+    for (const { node: step, position } of layoutFlow(NODES, CONNECTIONS, 'LR', own).nodes) {
+      const { width, height, transform } = node(step.id).style;
+      expect([width, height]).toEqual(['150px', '60px']);
+      expect(transform).toContain(`translate(${position.x}px, ${position.y}px)`);
+    }
+  });
+
+  it('raises no output when the pointer dragged between press and release', async () => {
+    await create();
+    const pointer = (type: string, x: number) =>
+      node('plan').dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: x, detail: 1 }));
+    const press = (...path: number[]) => {
+      pointer('pointerdown', 0);
+      for (const x of path) pointer('pointermove', x);
+      pointer('click', path.at(-1) ?? 0);
+    };
+    press(90);
+    press(90, 0);
+    expect(fixture.componentInstance.chosen).toEqual([]);
+    press(2);
+    press();
+    expect(fixture.componentInstance.chosen).toEqual(['plan', 'plan']);
+  });
+
+  it('waits with the first fit until its styles apply', async () => {
+    size = 400;
+    const styles = vi.spyOn(globalThis, 'getComputedStyle');
+    styles.mockReturnValue({ position: 'static' } as CSSStyleDeclaration);
+    await create();
+    expect(canvas().getScale()).toBe(1);
+    styles.mockRestore();
+    key(node('plan'), '0');
+    expect(canvas().getScale()).toBeLessThan(1);
   });
 
   it('zooms with the buttons and the keys', async () => {

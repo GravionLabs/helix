@@ -1,12 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
+import type { ElementRef } from '@angular/core';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   contentChild,
   DestroyRef,
   effect,
-  ElementRef,
   inject,
   input,
   output,
@@ -17,9 +18,11 @@ import {
   EFConnectableSide,
   F_CONNECTION_BUILDERS,
   FCanvasComponent,
+  FFlowComponent,
   FFlowModule,
   FZoomDirective,
   provideFFlow,
+  UpdateItemAndChildrenLayers,
 } from '@foblex/flow';
 import {
   BACK_IN_AT,
@@ -45,6 +48,8 @@ const FIT_PADDING = 24;
 /** So that a view smaller than the padding still gets a scale above zero. */
 const MIN_FIT_SCALE = 0.05;
 const PAN_STEP = 40;
+/** As @foblex/flow: a pointer that moved this far dragged, and did not click. */
+const DRAG_THRESHOLD = 3;
 const PAN_KEYS: Readonly<Record<string, FlowPoint>> = {
   // The arrow says where to look: the content moves the other way.
   ArrowLeft: { x: PAN_STEP, y: 0 },
@@ -91,6 +96,10 @@ export class HxFlow<T extends HxFlowNode = HxFlowNode> {
   private readonly canvas = viewChild.required(FCanvasComponent);
   private readonly zoom = viewChild.required(FZoomDirective);
   private readonly viewport = viewChild.required<ElementRef<HTMLElement>>('viewport');
+  /** What @foblex/flow raises a pressed node or line with. */
+  private readonly raising = viewChild(FFlowComponent, { read: UpdateItemAndChildrenLayers });
+  /** Where the pointer went down, and whether it dragged since. */
+  private press: (FlowPoint & { dragged: boolean }) | null = null;
 
   protected readonly uid = `hx-flow-${flows++}`;
   protected readonly route = HX_FLOW_ROUTE;
@@ -151,19 +160,26 @@ export class HxFlow<T extends HxFlowNode = HxFlowNode> {
   private fitted: string | null = null;
 
   constructor() {
+    // Raising moves elements in the DOM, and the order of the nodes there is the order of the
+    // flow for the keyboard. Nothing is dragged here, so nothing has to be raised.
+    effect(() => {
+      const raising = this.raising();
+      if (raising) raising.handle = () => {};
+    });
     effect((onCleanup) => {
       if (this.shape() === this.fitted || this.fitted === null) return;
       // The nodes have to be at their new places first.
       const timer = setTimeout(() => this.fit(false));
       onCleanup(() => clearTimeout(timer));
     });
-    // A flow that was drawn without a size (a hidden tab) is fitted once it has one.
-    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    // A flow that was drawn without a size (a hidden tab) or before its styles applied is fitted
+    // once its box has its size.
     let observer: ResizeObserver | undefined;
-    if (typeof ResizeObserver !== 'undefined') {
+    afterNextRender(() => {
+      if (typeof ResizeObserver === 'undefined') return;
       observer = new ResizeObserver(() => this.rendered());
-      observer.observe(host);
-    }
+      observer.observe(this.viewport().nativeElement);
+    });
     inject(DestroyRef).onDestroy(() => observer?.disconnect());
   }
 
@@ -174,8 +190,12 @@ export class HxFlow<T extends HxFlowNode = HxFlowNode> {
   /** Shows the whole flow, nodes and lines, never larger than 100 %. */
   fit(animated = true): void {
     const { nodes, bounds } = this.layout();
-    const { clientWidth, clientHeight } = this.viewport().nativeElement;
+    const view = this.viewport().nativeElement;
+    const { clientWidth, clientHeight } = view;
     if (!clientWidth || !clientHeight) return;
+    // WebKit holds back new styles while another stylesheet of the page loads. The box is then
+    // as large as its content, and a fit to it would put the flow out of sight.
+    if (getComputedStyle(view).position === 'static') return;
     this.fitted = this.shape();
     if (!nodes.length) return;
     const scale = Math.max(
@@ -235,6 +255,26 @@ export class HxFlow<T extends HxFlowNode = HxFlowNode> {
     event.preventDefault();
   }
 
+  protected pressed(event: PointerEvent): void {
+    this.press = { x: event.clientX, y: event.clientY, dragged: false };
+  }
+
+  protected moved(event: PointerEvent): void {
+    const press = this.press;
+    if (!press || press.dragged) return;
+    const distance = Math.abs(event.clientX - press.x) + Math.abs(event.clientY - press.y);
+    press.dragged = distance >= DRAG_THRESHOLD;
+  }
+
+  /** A click ends a press; one that dragged panned the flow and chose nothing. */
+  protected click(node: T, event: MouseEvent): void {
+    const dragged = this.press?.dragged;
+    this.press = null;
+    // A click of a keyboard, a screen reader or a script has no `detail` and no press.
+    if (dragged && event.detail > 0) return;
+    this.choose(node, event);
+  }
+
   protected choose(node: T, event: Event): void {
     const nested = (event.target as Element).closest(INTERACTIVE);
     if (nested && nested !== event.currentTarget) return;
@@ -248,6 +288,9 @@ export class HxFlow<T extends HxFlowNode = HxFlowNode> {
 
   /** Brings a node that got the focus into view. */
   protected reveal(id: string, event: FocusEvent): void {
+    // Before the first fit there is no view to bring the node into; centering it then would
+    // come later than a fit and undo it.
+    if (this.fitted === null) return;
     const view = this.viewport().nativeElement.getBoundingClientRect();
     const box = (event.currentTarget as Element).getBoundingClientRect();
     const inside =

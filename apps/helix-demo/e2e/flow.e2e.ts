@@ -1,9 +1,26 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Locator, test } from '@playwright/test';
 import { pointerClick } from './pointer';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/flow/overview');
 });
+
+/** The box of a node once it is inside its flow and stands still: the fit is done. */
+async function settled(flow: Locator, node: Locator) {
+  // WebKit applies the styles of the flow late while another stylesheet loads
+  await expect(flow.locator('.hx-flow-viewport')).toHaveCSS('position', 'absolute');
+  let last = -1;
+  await expect
+    .poll(async () => {
+      const [view, box] = [(await flow.boundingBox())!, (await node.boundingBox())!];
+      const inside = box.x >= view.x && box.x + box.width <= view.x + view.width;
+      const still = inside && box.x === last;
+      last = box.x;
+      return still;
+    })
+    .toBe(true);
+  return (await node.boundingBox())!;
+}
 
 test('hx-flow: draws the loops beside the nodes and tells the chosen step', async ({ page }) => {
   const flow = page.locator('hx-flow').first();
@@ -22,44 +39,77 @@ test('hx-flow: draws the loops beside the nodes and tells the chosen step', asyn
     await expect.poll(() => bottom(line)).toBeGreaterThan(build);
   }
 
-  await pointerClick(page, flow.locator('[data-node-id="test"]'));
+  const step = flow.locator('[data-node-id="test"]');
+  await settled(flow, step);
+  await pointerClick(page, step);
   await expect(page.getByText('Chosen: Test')).toBeVisible();
+});
+
+test('hx-flow: keeps the order for Tab after a click, and a drag on a node only pans', async ({
+  page,
+}) => {
+  const flow = page.locator('hx-flow').first();
+  const build = flow.locator('[data-node-id="build"]');
+  const order = ['plan', 'build', 'test', 'review', 'docs', 'merge'];
+  await flow.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+  await settled(flow, build);
+  await pointerClick(page, build);
+  await expect(page.getByText('Chosen: Build')).toBeVisible();
+
+  // Safari moves the focus with Tab to such elements only with Alt
+  const tab = test.info().project.name === 'webkit' ? 'Alt+Tab' : 'Tab';
+  await flow.locator('[data-node-id="plan"]').focus();
+  for (const id of order.slice(1)) {
+    await page.keyboard.press(tab);
+    await expect(flow.locator(`[data-node-id="${id}"]`)).toBeFocused();
+  }
+
+  await page.keyboard.press('0');
+  const review = flow.locator('[data-node-id="review"]');
+  const from = await settled(flow, review);
+  const [x, y] = [from.x + from.width / 2, from.y + from.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 90, y, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(async () => (await review.boundingBox())!.x).toBeLessThan(from.x - 60);
+  await expect(page.getByText('Chosen: Build')).toBeVisible();
 });
 
 test('hx-flow: zooms and pans with keyboard and pointer, and fits again', async ({ page }) => {
   const flow = page.locator('hx-flow').first();
   const node = flow.locator('[data-node-id="plan"]');
   const box = async () => (await node.boundingBox())!;
-  await expect(node).toBeVisible();
+  await settled(flow, node);
   await node.focus();
   await page.keyboard.press('0');
-  // the fit is animated: wait until the node stands still
-  const settled = async () => {
+  // the fit is animated: wait until the node stands still, inside the view or not
+  const still = async () => {
     let last = -1;
     await expect
       .poll(async () => {
         const x = (await box()).x;
-        const still = x === last;
+        const same = x === last;
         last = x;
-        return still;
+        return same;
       })
       .toBe(true);
     return box();
   };
-  const fitted = await settled();
+  const fitted = await still();
 
   await page.keyboard.press('+');
   await expect.poll(async () => (await box()).width).toBeGreaterThan(fitted.width);
   await page.keyboard.press('0');
   await expect.poll(async () => (await box()).width).toBeCloseTo(fitted.width, 0);
 
-  const before = await settled();
+  const before = await still();
   await page.keyboard.press('ArrowRight');
   await expect.poll(async () => (await box()).x).toBeCloseTo(before.x - 40, 0);
 
   // the pointer works on what is on the screen only
   await flow.evaluate((element) => element.scrollIntoView({ block: 'center' }));
-  const beforeWheel = await settled();
+  const beforeWheel = await still();
   await page.mouse.move(
     beforeWheel.x + beforeWheel.width / 2,
     beforeWheel.y + beforeWheel.height / 2,
@@ -69,7 +119,7 @@ test('hx-flow: zooms and pans with keyboard and pointer, and fits again', async 
 
   // drag the background below the lines
   const view = (await flow.boundingBox())!;
-  const panned = await settled();
+  const panned = await still();
   await page.mouse.move(view.x + 20, view.y + view.height - 10);
   await page.mouse.down();
   await page.mouse.move(view.x + 80, view.y + view.height - 10, { steps: 5 });
