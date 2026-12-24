@@ -32,6 +32,9 @@ features:
   - title: '@gravionlabs/helix-ui'
     details: Components with hx- selectors (67 component pages), tokens, a theme service and the validators.
     link: /components
+  - title: '@gravionlabs/helix-shell'
+    details: Obsolete. It forwards to helix-app/web and helix-ui under its old names.
+    link: /MIGRATION-helix-shell
   - title: '@gravionlabs/helix-zod'
     details: Dynamic forms from annotated Zod v4 schemas, on Angular signal forms.
     link: /HELIX-ZOD

@@ -41,6 +41,7 @@ export function sidebarOf(componentIndex: string): SidebarGroup[] {
         { text: 'Overview', link: '/' },
         { text: 'Components', link: '/components/' },
         { text: 'Migrating from helix-shell', link: '/MIGRATION-helix-shell' },
+        { text: 'helix-shell (obsolete)', link: '/HELIX-SHELL' },
         { text: 'Helix UI', link: '/HELIX-UI' },
         { text: 'Helix App', link: '/HELIX-APP' },
         { text: 'Helix Tauri', link: '/HELIX-TAURI' },

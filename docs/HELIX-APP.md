@@ -101,7 +101,7 @@ Declared on `:root` in `projects/app/styles/web.css`; override them in the app s
 #### HxWebLayout
 
 **Selector:** `<hx-web-layout>`  
-Top-level shell that composes the nav rail, the content panel (page header plus router outlet) and the status bar into a full application layout. Forwards `appTitle` to `HxTopbar` and `HxNavRail`. See the [inset layout](#inset-layout-frame-and-panels) for the frame/panel model.
+Top-level component that composes the nav rail, the content panel (page header plus router outlet) and the status bar into a full application layout. Forwards `appTitle` to `HxTopbar` and `HxNavRail`. See the [inset layout](#inset-layout-frame-and-panels) for the frame/panel model.
 
 ##### Inputs
 
@@ -111,7 +111,7 @@ Top-level shell that composes the nav rail, the content panel (page header plus 
 | `menu`              | `HxRouteMenuItem[]`      | `[]`            | Navigation menu model. Overrides route data when provided                                                                                                                                        |
 | `pageTitle`         | `string`                 | route title     | Title of the page header where there is no breadcrumb trail. Defaults to the title of the deepest route that has a title (`title` or `data['title']`), then the last breadcrumb, then `appTitle` |
 | `topbarActions`     | `HxTopbarActionConfig[]` | default toolbar | Actions of the page header with their zone. Without input the [default toolbar](#topbar-actions) renders; `[]` renders no actions                                                                |
-| `alerts`            | `AlertItem[]`            | `[]`            | Items of the `alerts` action; the default toolbar shows alerts when there are any                                                                                                                |
+| `alerts`            | `HxAlertItem[]`          | `[]`            | Items of the `alerts` action; the default toolbar shows alerts when there are any                                                                                                                |
 | `searchPlaceholder` | `string`                 | `'Search'`      | Placeholder of the `search` action                                                                                                                                                               |
 | `brandIcon`         | `string`                 | —               | Nav-rail brand icon: inline SVG (`<svg>…</svg>`) or URL to an SVG file. Falls back to the Helix mark                                                                                             |
 | `navStyle`          | `'sections' \| 'tree'`   | `'sections'`    | How `menu` maps onto the rail: top-level items with children as always-open section headings (`'sections'`), or as expandable folders (`'tree'`). See [`hxNavGroupsFromMenu`](#hxnavgroup)       |
@@ -128,8 +128,6 @@ Top-level shell that composes the nav rail, the content panel (page header plus 
 | Selector           | Description                                                                  |
 | ------------------ | ---------------------------------------------------------------------------- |
 | `[hxStatusBarEnd]` | Projected at the right end of the status bar. See [status bar](#hxstatusbar) |
-
-The `[hxTopbarEnd]` slot is removed. Put such controls into `topbarActions` as custom template actions ([migration](MIGRATION-inset-shell.md#topbar-actions-223)).
 
 ##### Example
 
@@ -157,7 +155,7 @@ Page header: the head of the content panel (`.layout-panel` of `HxWebLayout`), 4
 | `breadcrumbs`       | `HxMenuItem[]`           | Derived from route data | Breadcrumb trail. Falls back to route `data['breadcrumb']` resolution. A trail of two or more items replaces the page title                           |
 | `pageTitle`         | `string`                 | route title             | Page title shown without a trail. Default: `title` / `data['title']` of the deepest route that has a title, else the last breadcrumb, else `appTitle` |
 | `actions`           | `HxTopbarActionConfig[]` | default toolbar         | Action list, see [topbar actions](#topbar-actions)                                                                                                    |
-| `alerts`            | `AlertItem[]`            | `[]`                    | Items of the `alerts` action                                                                                                                          |
+| `alerts`            | `HxAlertItem[]`          | `[]`                    | Items of the `alerts` action                                                                                                                          |
 | `searchPlaceholder` | `string`                 | `'Search'`              | Placeholder of the `search` action                                                                                                                    |
 
 Output `search` emits the text of the `search` action.
@@ -190,8 +188,6 @@ protected actions = defineTopbarActions(HX_DEFAULT_TOPBAR_ACTIONS, [
 The menu toggle (mobile) and the breadcrumb trail or page title are fixed in `start`; they are not configurable actions.
 
 **Narrow screens.** Up to 991px the `center` zone is dropped and its actions render in the `end` zone, sorted together with the `end` actions by `order`. The header keeps its fixed height; zones never wrap.
-
-**Breaking (22.3; [migration notes](MIGRATION-inset-shell.md#topbar-actions-223)):** `topbarItems` and the ellipsis-menu shape of `topbarActions` (`HxTopbarAction`, `HxTopbarItem`) are gone, the nav rail no longer takes `items` / `menuActions` / `menuLabel`, and the `[hxTopbarEnd]` slot is removed.
 
 ##### Menu toggle
 
@@ -362,32 +358,32 @@ for the action ids `search`, `darkMode`, `configurator` and `alerts`; an app nor
 `topbarActions` and does not place them itself. They are exported so that a custom page header, or a custom
 template action, can reuse them.
 
-| Component              | Selector                   | Action id      | Inputs                                            | Outputs          |
-| ---------------------- | -------------------------- | -------------- | ------------------------------------------------- | ---------------- |
-| `HxSearchAction`       | `<hx-search-action>`       | `search`       | `placeholder` (`'Search'`), `label` (`'Search'`)  | `search: string` |
-| `HxDarkModeAction`     | `<hx-dark-mode-action>`    | `darkMode`     | —                                                 | —                |
-| `HxConfiguratorAction` | `<hx-configurator-action>` | `configurator` | `label` (`'Configure theme'`)                     | —                |
-| `HxAlertAction`        | `<hx-alert-action>`        | `alerts`       | `count: number` (required), `alerts: AlertItem[]` | —                |
-| `HxMobileMenuAction`   | `<hx-mobile-menu-action>`  | —              | `label` (`'More actions'`)                        | —                |
+| Component              | Selector                   | Action id      | Inputs                                              | Outputs          |
+| ---------------------- | -------------------------- | -------------- | --------------------------------------------------- | ---------------- |
+| `HxSearchAction`       | `<hx-search-action>`       | `search`       | `placeholder` (`'Search'`), `label` (`'Search'`)    | `search: string` |
+| `HxDarkModeAction`     | `<hx-dark-mode-action>`    | `darkMode`     | —                                                   | —                |
+| `HxConfiguratorAction` | `<hx-configurator-action>` | `configurator` | `label` (`'Configure theme'`)                       | —                |
+| `HxAlertAction`        | `<hx-alert-action>`        | `alerts`       | `count: number` (required), `alerts: HxAlertItem[]` | —                |
+| `HxMobileMenuAction`   | `<hx-mobile-menu-action>`  | —              | `label` (`'More actions'`)                          | —                |
 
 - **`HxSearchAction`**: a `type="search"` field (`hx-input` of helix-ui) that fills the free width of its zone.
   `label` is its `aria-label`; `search` emits the typed text on every input.
-- **`HxDarkModeAction`**: an icon button that calls `toggleDarkMode()` of the [layout store](#layout-store) and
-  shows `pi-sun` in the light theme and `pi-moon` in the dark theme.
-- **`HxConfiguratorAction`**: an icon button (`pi-palette`, `aria-label` from `label`) that opens and closes the
+- **`HxDarkModeAction`**: an icon button that calls `toggleDark()` of `HxTheme` and shows a sun in the
+  light theme and a moon in the dark theme.
+- **`HxConfiguratorAction`**: an icon button (a palette, `aria-label` from `label`) that opens and closes the
   `HxConfigurator` panel next to it; a click outside closes it, and so does Escape while the focus is on the
   button (not from inside the panel).
 - **`HxAlertAction`**: a bell button with the `count` as a badge (hidden at `0`). A click opens a list of the
   `alerts`, each a link to its `route`, coloured by `severity` (`'warn'`, `'error'`, `'success'`); leaving the
   button closes it.
-- **`HxMobileMenuAction`**: an ellipsis icon button (`pi-ellipsis-v`, `aria-label` from `label`). `HxTopbar`
+- **`HxMobileMenuAction`**: an ellipsis icon button (`aria-label` from `label`). `HxTopbar`
   does not render it; it draws the trigger only, has no panel of its own and no output, so a click opens nothing.
   An app that uses it listens to `(click)` on the element and opens its own menu.
 
-`AlertItem`:
+`HxAlertItem`:
 
 ```ts
-interface AlertItem {
+interface HxAlertItem {
   id: string;
   label: string;
   severity: string;
@@ -403,7 +399,7 @@ header toggles its own menu on `(click)`:
 ```ts
 import { Component, signal } from '@angular/core';
 import {
-  type AlertItem,
+  type HxAlertItem,
   HxAlertAction,
   HxConfiguratorAction,
   HxDarkModeAction,
@@ -436,7 +432,7 @@ import {
 export class AppHeader {
   protected readonly query = signal('');
   protected readonly menuOpen = signal(false);
-  protected readonly alerts: AlertItem[] = [
+  protected readonly alerts: HxAlertItem[] = [
     { id: 'disk', label: 'Disk almost full', severity: 'warn', route: '/admin/storage' },
   ];
 }
@@ -564,6 +560,22 @@ const ADMIN_TRAIL: HxBreadcrumb[] = [{ label: 'Admin', route: '/admin' }, { labe
 })
 export class AppUsers {
   protected readonly trail = inject(HX_BREADCRUMB);
+}
+```
+
+### Route and footer models
+
+`HxRouteMenuItem` is the menu and route model of the layout's `menu`, of `HxNavRail`, `hxRoutesFrom` and
+`hxMenuLinksFrom`. It extends `HxMenuItem` of helix-ui (`label`, `icon`, `routerLink`, `visible`, `disabled`, `badge`,
+`target`, `command`, `url`, …) with `path`, `breadcrumb`, `component`, `loadChildren`, `canActivate`, `data` and typed
+`items`.
+
+#### HxFooterColumn
+
+```ts
+interface HxFooterColumn {
+  title: string;
+  links: HxFooterLink[]; // { label: string; url?: string; route?: string }
 }
 ```
 
