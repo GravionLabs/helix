@@ -110,7 +110,12 @@ inject(DestroyRef).onDestroy(() => undo.forEach((remove) => remove()));
   and `custom`. A `custom` item renders its own `template` (a `TemplateRef`) and needs `keywords`, because the search
   cannot read its texts.
 - A section with `form` groups dependent fields under one Save button. There `set` only stages the value, so `get`
-  returns the staged value; `form.dirty()` enables Save and `form.save()` stores the values.
+  returns the staged value; `form.dirty()` enables Save and `form.save()` stores the values. What `set` throws is shown at the row,
+  what `save` throws at the section; after a refused save the first row with an error gets the focus.
+- `error: () => string | undefined` shows a text at the row, for example what a server refused;
+  `disabledReason: () => string | undefined` says why a disabled row is locked. For a web app (route, address,
+  loading, content security policy) see
+  [Settings in a web app](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-APP.md#settings-in-a-web-app).
 
 Persistence and deep links are the app's: keep `page` and `collapsed` in the app's state and bind them.
 
@@ -163,7 +168,8 @@ Persistence and deep links are the app's: keep `page` and `collapsed` in the app
 }
 ```
 
-The demo page `apps/helix-demo` (route `/desktop/settings`) shows every item kind, a form and a deep link. See
+The demo page `apps/helix-demo` (route `/app/settings`) shows every item kind, a form and a deep link;
+`/app/settings-server` shows values from a server. See
 [Settings](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-APP.md#settings) for the full reference.
 
 ## Peer dependencies

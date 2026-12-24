@@ -5,15 +5,26 @@
   @if (section().description) {
     <p class="hx-settings-description">{{ section().description }}</p>
   }
-  @for (item of section().items; track item.id) {
-    <div class="hx-settings-item" [class.hx-settings-hit]="hits().has(item.id)">
+  @for (item of section().items; track item.id; let row = $index) {
+    <div
+      class="hx-settings-item"
+      [class.hx-settings-hit]="hits().has(item.id)"
+      [class.hx-settings-item-invalid]="!itemTemplate() && errorOf(item)"
+    >
       @if (itemTemplate(); as template) {
         <ng-container
           [ngTemplateOutlet]="template"
           [ngTemplateOutletContext]="{ $implicit: item }"
         />
       } @else {
-        <hx-field [label]="item.label" [hint]="item.description">
+        @let reasonId = headingId() + '-reason-' + row;
+        @let reason = reasonOf(item);
+        <hx-field
+          #field="hx-field"
+          [label]="item.label"
+          [hint]="item.description"
+          [error]="errorOf(item)"
+        >
           @switch (item.kind) {
             @case ('toggle') {
               <input
@@ -22,6 +33,7 @@
                 type="checkbox"
                 [checked]="item.get()"
                 [disabled]="item.disabled?.() ?? false"
+                [attr.aria-describedby]="reason ? reasonId : null"
                 (change)="toggle(item, box)"
               />
             }
@@ -32,6 +44,7 @@
                 [options]="item.options"
                 [value]="item.get()"
                 [disabled]="item.disabled?.() ?? false"
+                [ariaDescribedby]="reason ? reasonId : undefined"
                 (valueChange)="pick(item, $event, select.value)"
               />
             }
@@ -44,6 +57,8 @@
                 [allowEmpty]="false"
                 [ariaLabel]="item.label"
                 [attr.aria-description]="item.description"
+                [ariaDescribedby]="describes(item, field, reasonId)"
+                [invalid]="!!errorOf(item)"
                 [value]="item.get()"
                 [disabled]="item.disabled?.() ?? false"
                 (valueChange)="pick(item, $event, segments.value)"
@@ -58,6 +73,7 @@
                 [value]="item.get()"
                 [placeholder]="item.placeholder ?? ''"
                 [disabled]="item.disabled?.() ?? false"
+                [attr.aria-describedby]="reason ? reasonId : null"
                 (change)="enter(item, field)"
               />
             }
@@ -70,6 +86,7 @@
                 [step]="item.step ?? 1"
                 [value]="item.get()"
                 [disabled]="item.disabled?.() ?? false"
+                [ariaDescribedby]="reason ? reasonId : undefined"
                 (valueChange)="pick(item, $event, number.value)"
               />
             }
@@ -80,6 +97,11 @@
                 type="button"
                 [severity]="item.severity ?? 'primary'"
                 [attr.aria-description]="item.label"
+                [attr.aria-describedby]="
+                  describes(item, field, reasonId)
+                    ? field.labelId() + ' ' + describes(item, field, reasonId)
+                    : null
+                "
                 [disabled]="item.disabled?.() ?? false"
                 (click)="run(item)"
               >
@@ -87,16 +109,26 @@
               </button>
             }
             @case ('readonly') {
-              <span class="hx-settings-value">{{ item.value() }}</span>
-              @if (item.source) {
-                <span class="hx-settings-source">{{ item.source() }}</span>
-              }
+              <!-- a group only with an error or a reason to tie to it -->
+              @let described = describes(item, field, reasonId);
+              <span
+                class="hx-settings-readonly"
+                [attr.role]="described ? 'group' : null"
+                [attr.aria-labelledby]="described ? field.labelId() : null"
+                [attr.aria-describedby]="described"
+              >
+                <span class="hx-settings-value">{{ item.value() }}</span>
+                @if (item.source) {
+                  <span class="hx-settings-source">{{ item.source() }}</span>
+                }
+              </span>
             }
             @case ('shortcut') {
               <hx-shortcut-recorder
                 size="small"
                 [ariaLabel]="item.label"
                 [value]="shortcuts.bindingOf(item.commandId) || null"
+                [ariaDescribedby]="reason ? reasonId : undefined"
                 [disabled]="(item.disabled?.() ?? false) || !known(item)"
                 (valueChange)="record(item, $event)"
               />
@@ -120,18 +152,45 @@
               }
             }
             @case ('custom') {
-              <ng-container
-                [ngTemplateOutlet]="item.template"
-                [ngTemplateOutletContext]="{ $implicit: item }"
-              />
+              <!-- the wrapper takes no room; it is there only for an item that can have an error or a reason -->
+              @if (item.error || item.disabledReason) {
+                @let described = describes(item, field, reasonId);
+                <div
+                  class="hx-settings-custom"
+                  [attr.role]="described ? 'group' : null"
+                  [attr.aria-labelledby]="described ? field.labelId() : null"
+                  [attr.aria-describedby]="described"
+                >
+                  <ng-container
+                    [ngTemplateOutlet]="item.template"
+                    [ngTemplateOutletContext]="{ $implicit: item }"
+                  />
+                </div>
+              } @else {
+                <ng-container
+                  [ngTemplateOutlet]="item.template"
+                  [ngTemplateOutletContext]="{ $implicit: item }"
+                />
+              }
             }
+          }
+          @if (reason) {
+            <span class="hx-settings-reason" [id]="reasonId">{{ reason }}</span>
           }
         </hx-field>
       }
     </div>
   }
-  @if (failure(); as failed) {
-    <hx-message class="hx-settings-error" severity="error">{{ failed.message }}</hx-message>
+  @if (itemTemplate()) {
+    <!-- the app renders the items: there is no row to show what `set` threw -->
+    @for (item of section().items; track item.id) {
+      @if (failureOf(item); as failed) {
+        <hx-message class="hx-settings-error" severity="error">{{ failed }}</hx-message>
+      }
+    }
+  }
+  @if (failure() !== null) {
+    <hx-message class="hx-settings-error" severity="error">{{ failure() }}</hx-message>
   }
   @if (section().form; as form) {
     <div class="hx-settings-actions">

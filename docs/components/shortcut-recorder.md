@@ -21,6 +21,7 @@ import { HxShortcutRecorder } from '@gravionlabs/helix-ui';
 | `disabled`, `invalid`          | `boolean`                        | `false`                            | No recording and clearing; invalid look.                   |
 | `inputId`                      | `string`                         | generated                          | The `id` of the button, for a `<label for>`.               |
 | `ariaLabel`, `ariaLabelledby`  | `string`                         | `'Shortcut'`                       | The name; the button reads it with the current shortcut.   |
+| `ariaDescribedby`              | `string`                         |                                    | The `id` of a text that describes the control.             |
 | `emptyLabel`, `recordingLabel` | `string`                         | `'Not set'`, `'Press a shortcut…'` | The texts of the idle and the recording state.             |
 | `clearLabel`                   | `string`                         | `'Clear shortcut'`                 | The name of the clear button.                              |
 | `size`                         | `'small' \| 'medium' \| 'large'` | `'medium'`                         | Field size.                                                |

@@ -81,8 +81,11 @@ let nextViewId = 0;
  *
  * Each item is an `hx-field` row with the label, the description and the control of its kind. A change calls
  * `set` (a text field on change or blur). A section with a `form` has a Save button, enabled while `dirty()`;
- * there `set` only stages the value, and what `set` or `save` throw is shown in the section. Outside a form,
- * what `set` throws goes to the `ErrorHandler`.
+ * there `set` only stages the value; what `set` throws is shown at the row of the item, what `save` throws at
+ * the section, and after a refused `save` the first row with an error gets the focus. Outside a form, what
+ * `set` throws goes to the `ErrorHandler`.
+ *
+ * An item's `error()` is shown at its row, its `disabledReason()` while it is disabled.
  */
 @Component({
   selector: 'hx-settings-view',

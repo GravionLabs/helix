@@ -1,9 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  ElementRef,
   ErrorHandler,
   inject,
+  Injector,
   input,
   signal,
   type TemplateRef,
@@ -65,11 +69,45 @@ export class HxSettingsSectionView {
   /** Renders every item in place of the rows. */
   readonly itemTemplate = input<TemplateRef<{ $implicit: HxSettingItem }>>();
 
-  /** The last error of the form, with the item that caused it (`null`: the save). */
-  protected readonly failure = signal<{ source: string | null; message: string } | null>(null);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+  private destroyed = false;
+
+  /** What the last `save` of the form threw. */
+  protected readonly failure = signal<string | null>(null);
+  /** What `set` threw, by item id; only with a form. */
+  private readonly itemFailures = signal<ReadonlyMap<string, string>>(new Map());
   protected readonly saving = signal(false);
   /** The number of `set` calls of an item that have not finished. */
   private readonly pending = new Map<string, number>();
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => (this.destroyed = true));
+  }
+
+  /** The error of a row: what `set` threw, else what the item names. */
+  protected errorOf(item: HxSettingItem): string | null {
+    return this.itemFailures().get(item.id) || item.error?.() || null;
+  }
+
+  protected failureOf(item: HxSettingItem): string | undefined {
+    return this.itemFailures().get(item.id);
+  }
+
+  /** The reason a row shows, only while its item is disabled. */
+  protected reasonOf(item: HxSettingItem): string | null {
+    return (item.disabled?.() && item.disabledReason?.()) || null;
+  }
+
+  /**
+   * The `aria-describedby` of a control the field does not wire; `null` without an error or a reason, so a row
+   * without them keeps its attributes.
+   */
+  protected describes(item: HxSettingItem, field: HxField, reasonId: string): string | null {
+    const reason = this.reasonOf(item) ? reasonId : null;
+    if (!reason && !this.errorOf(item)) return null;
+    return [field.describedBy(), reason].filter(Boolean).join(' ') || null;
+  }
 
   /** A switch shows what `get` returns, also when `set` failed or did not take the value. */
   protected async toggle(item: HxSettingValueItem<boolean>, box: HTMLInputElement): Promise<void> {
@@ -141,8 +179,10 @@ export class HxSettingsSectionView {
     this.failure.set(null);
     try {
       await form.save();
+      this.itemFailures.set(new Map());
     } catch (error) {
-      this.fail(null, error);
+      this.failure.set(messageOf(error));
+      this.focusFirstError();
     } finally {
       this.saving.set(false);
     }
@@ -153,10 +193,10 @@ export class HxSettingsSectionView {
     this.pending.set(item.id, (this.pending.get(item.id) ?? 0) + 1);
     try {
       await item.set(value);
-      if (this.failure()?.source === item.id) this.failure.set(null);
+      this.setItemFailure(item.id, null);
       return true;
     } catch (error) {
-      if (this.section().form) this.fail(item.id, error);
+      if (this.section().form) this.setItemFailure(item.id, messageOf(error));
       else this.errorHandler.handleError(error);
       return false;
     } finally {
@@ -166,7 +206,41 @@ export class HxSettingsSectionView {
     }
   }
 
-  private fail(source: string | null, error: unknown): void {
-    this.failure.set({ source, message: error instanceof Error ? error.message : String(error) });
+  private setItemFailure(id: string, message: string | null): void {
+    this.itemFailures.update((failures) => {
+      if (message === null && !failures.has(id)) return failures;
+      const next = new Map(failures);
+      if (message === null) next.delete(id);
+      else next.set(id, message);
+      return next;
+    });
   }
+
+  /** Focuses the control of the first row with an error, or the row itself when it has none to focus. */
+  private focusFirstError(): void {
+    // the view can be left while `save` runs
+    if (this.destroyed) return;
+    afterNextRender(
+      () => {
+        const row = this.host.nativeElement.querySelector<HTMLElement>('.hx-settings-item-invalid');
+        if (!row) return;
+        const control =
+          row.querySelector<HTMLElement>(
+            'input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [role="combobox"]:not([disabled])',
+          ) ??
+          row.querySelector<HTMLElement>('button:not([disabled]), [tabindex]:not([tabindex="-1"])');
+        if (control) {
+          control.focus();
+          return;
+        }
+        row.tabIndex = -1;
+        row.focus();
+      },
+      { injector: this.injector },
+    );
+  }
+}
+
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message || String(error) : String(error);
 }

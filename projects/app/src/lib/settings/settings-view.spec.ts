@@ -584,6 +584,14 @@ describe('HxSettingsView narrow', () => {
   });
 });
 
+/** The texts a screen reader reads as the description of `element`. */
+function describedText(element: Element): string {
+  return (element.getAttribute('aria-describedby') ?? '')
+    .split(' ')
+    .map((id) => document.getElementById(id)?.textContent?.trim() ?? '')
+    .join(' ');
+}
+
 describe('HxSettingsView rows', () => {
   let fixture: ComponentFixture<Host>;
   let root: HTMLElement;
@@ -926,16 +934,41 @@ describe('HxSettingsView rows', () => {
       expect(message()).toBeNull();
     });
 
-    it('shows the error of set and keeps the typed text, until set succeeds', async () => {
+    const rowError = () => $('.hx-settings-item .hx-field-error').textContent!.trim();
+
+    it('shows the error of set at the row and keeps the typed text, until set succeeds', async () => {
       set.mockImplementationOnce(() => {
         throw 'no spaces';
       });
 
       await fire(input(), 'a b', 'change');
-      expect(message()!.textContent?.trim()).toBe('no spaces');
+      expect(rowError()).toBe('no spaces');
+      expect(input().getAttribute('aria-invalid')).toBe('true');
+      expect(describedText(input())).toContain('no spaces');
+      expect(message()).toBeNull();
       expect(input().value).toBe('a b');
 
       await fire(input(), 'ab', 'change');
+      expect(rowError()).toBe('');
+      expect(input().hasAttribute('aria-invalid')).toBe(false);
+    });
+
+    it('keeps the error of set through a refused save, and drops it after a save', async () => {
+      set.mockImplementationOnce(() => {
+        throw new Error('no spaces');
+      });
+      dirty.set(true);
+      save.mockImplementationOnce(() => Promise.reject(new Error('offline')));
+      await fire(input(), 'a b', 'change');
+
+      saveButton().click();
+      await settle();
+      expect(rowError()).toBe('no spaces');
+      expect(message()!.textContent?.trim()).toBe('offline');
+
+      saveButton().click();
+      await settle();
+      expect(rowError()).toBe('');
       expect(message()).toBeNull();
     });
 
@@ -963,6 +996,212 @@ describe('HxSettingsView rows', () => {
     await showItem({ ...value('x').item, kind: 'text' });
 
     expect(root.querySelector('.hx-settings-save')).toBeNull();
+  });
+
+  describe('focus after a refused save', () => {
+    const errorOfPort = signal<string | undefined>(undefined);
+    const errorOfName = signal<string | undefined>(undefined);
+    const locked = signal(false);
+    const save = vi.fn<() => Promise<void>>();
+    const inputs = () => [...root.querySelectorAll<HTMLInputElement>('.hx-settings-item input')];
+    const saveButton = () => $<HTMLButtonElement>('.hx-settings-save');
+    const text = (id: string, error?: () => string | undefined): HxSettingItem => ({
+      id,
+      kind: 'text',
+      label: id,
+      get: () => id,
+      set() {},
+      disabled: () => id === 'port' && locked(),
+      error,
+    });
+
+    async function refuse(refused: () => void): Promise<void> {
+      save.mockImplementationOnce(async () => {
+        refused();
+        throw new Error('refused');
+      });
+      saveButton().focus();
+      saveButton().click();
+      await settle();
+    }
+
+    beforeEach(async () => {
+      errorOfPort.set(undefined);
+      errorOfName.set(undefined);
+      locked.set(false);
+      save.mockReset();
+      await show({
+        id: 'form',
+        form: { dirty: () => true, save },
+        items: [text('host'), text('port', errorOfPort), text('name', errorOfName)],
+      });
+    });
+
+    it('goes to the first row with an error', async () => {
+      await refuse(() => {
+        errorOfPort.set('taken');
+        errorOfName.set('too long');
+      });
+
+      expect(document.activeElement).toBe(inputs()[1]);
+    });
+
+    it('goes to the row itself when its control is disabled', async () => {
+      await refuse(() => {
+        locked.set(true);
+        errorOfPort.set('taken');
+      });
+
+      expect(document.activeElement).toBe(inputs()[1].closest('.hx-settings-item'));
+    });
+
+    it('stays when no row has an error', async () => {
+      await refuse(() => {});
+
+      expect(inputs()).not.toContain(document.activeElement);
+    });
+
+    it('stays when the error comes without a save', async () => {
+      saveButton().focus();
+      errorOfPort.set('taken');
+      await settle();
+
+      expect(document.activeElement).toBe(saveButton());
+    });
+  });
+
+  describe('errors and reasons', () => {
+    const problem = signal<string | undefined>(undefined);
+    const reason = () => 'Needs the role Owner';
+    const ref = () => $('.hx-settings-item .hx-settings-reason');
+
+    async function ownTemplate(): Promise<TemplateRef<unknown>> {
+      @Component({
+        changeDetection: ChangeDetectionStrategy.OnPush,
+        template: '<ng-template><button type="button">Own</button></ng-template>',
+      })
+      class Templates {
+        readonly template = viewChild.required<TemplateRef<unknown>>(TemplateRef);
+      }
+      const templates = TestBed.createComponent(Templates);
+      await templates.whenStable();
+      return templates.componentInstance.template();
+    }
+
+    /** One item of each kind with a control, and the element a screen reader is on. */
+    const kinds: [string, string, () => Promise<HxSettingItem>][] = [
+      ['toggle', '.hx-settings-item input', async () => ({ ...value(false).item, kind: 'toggle' })],
+      [
+        'select',
+        '.hx-settings-item .hx-select-trigger',
+        async () => ({ ...value('a').item, kind: 'select', options }),
+      ],
+      [
+        'segmented',
+        '.hx-settings-item hx-select-button button',
+        async () => ({ ...value('a').item, kind: 'segmented', options }),
+      ],
+      ['text', '.hx-settings-item input', async () => ({ ...value('a').item, kind: 'text' })],
+      ['number', '.hx-settings-item input', async () => ({ ...value(1).item, kind: 'number' })],
+      [
+        'action',
+        '.hx-settings-item button',
+        async () => ({ id: 'a', kind: 'action', label: 'Run', buttonLabel: 'Go', run() {} }),
+      ],
+      [
+        'readonly',
+        '.hx-settings-readonly',
+        async () => ({ id: 'r', kind: 'readonly', label: 'Port', value: () => '80' }),
+      ],
+      [
+        'shortcut',
+        '.hx-shortcut-recorder-button',
+        async () => ({ id: 's', kind: 'shortcut', label: 'Open', commandId: 'open' }),
+      ],
+      [
+        'custom',
+        '.hx-settings-custom',
+        async () => ({
+          id: 'c',
+          kind: 'custom',
+          label: 'Own',
+          keywords: [],
+          template: await ownTemplate(),
+        }),
+      ],
+    ];
+
+    beforeEach(() => problem.set(undefined));
+
+    it.each(kinds)('%s: shows the error and ties it to the control', async (_, control, make) => {
+      await showItem({ ...(await make()), error: problem });
+      expect($('.hx-settings-item .hx-field-error').textContent!.trim()).toBe('');
+
+      problem.set('Refused by the server');
+      await settle();
+      expect($('.hx-settings-item .hx-field-error').textContent!.trim()).toBe(
+        'Refused by the server',
+      );
+      expect(describedText($(control))).toContain('Refused by the server');
+
+      problem.set(undefined);
+      await settle();
+      expect($('.hx-settings-item .hx-field-error').textContent!.trim()).toBe('');
+      expect(describedText($(control))).not.toContain('Refused');
+    });
+
+    it.each(kinds)('%s: shows why it is disabled', async (_, control, make) => {
+      await showItem({ ...(await make()), disabled, disabledReason: reason });
+      expect(ref()).toBeNull();
+
+      off.set(true);
+      await settle();
+      expect(ref().textContent!.trim()).toBe('Needs the role Owner');
+      expect(describedText($(control))).toContain('Needs the role Owner');
+
+      off.set(false);
+      await settle();
+      expect(ref()).toBeNull();
+      expect(describedText($(control))).not.toContain('Owner');
+    });
+
+    it('keeps the description of a row that has an error and a reason', async () => {
+      off.set(true);
+      problem.set('Too long');
+      await showItem({
+        ...value('a').item,
+        kind: 'text',
+        description: 'Shown to others',
+        disabled,
+        disabledReason: reason,
+        error: problem,
+      });
+
+      for (const part of ['Shown to others', 'Too long', 'Needs the role Owner']) {
+        expect(describedText(input())).toContain(part);
+      }
+    });
+
+    it('leaves a row without the new fields as before', async () => {
+      off.set(true);
+      await show({
+        id: 'plain',
+        items: [
+          { ...value('a').item, kind: 'text', disabled },
+          { id: 'a', kind: 'action', label: 'Run', buttonLabel: 'Go', run() {}, disabled },
+          { id: 'r', kind: 'readonly', label: 'Port', value: () => '80' },
+        ],
+      });
+
+      const button = $('.hx-settings-item button');
+      expect(input().hasAttribute('aria-describedby')).toBe(false);
+      expect(input().hasAttribute('aria-invalid')).toBe(false);
+      expect(button.hasAttribute('aria-describedby')).toBe(false);
+      expect(button.getAttribute('aria-description')).toBe('Run');
+      expect($('.hx-settings-readonly').hasAttribute('role')).toBe(false);
+      expect(root.querySelector('.hx-settings-reason')).toBeNull();
+      expect(root.querySelector('.hx-settings-item-invalid')).toBeNull();
+    });
   });
 
   describe('search hits', () => {
