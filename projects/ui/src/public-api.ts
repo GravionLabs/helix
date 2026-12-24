@@ -297,3 +297,13 @@ export {
   type HxTreeSelection,
   type HxTreeSelectionMode,
 } from './lib/tree/tree';
+export { HxEmptyState, type HxEmptyStateSize } from './lib/empty-state/empty-state';
+export {
+  type HxCustomEnvironment,
+  type HxEnvironment,
+  HxEnvironmentBadge,
+  type HxEnvironmentSeverity,
+  type HxEnvironmentValue,
+} from './lib/environment-badge/environment-badge';
+export { HxPageHeader } from './lib/page-header/page-header';
+export { HxStatCard, type HxStatSeverity } from './lib/stat-card/stat-card';

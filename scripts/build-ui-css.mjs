@@ -50,6 +50,10 @@ export const TOKEN_COMPONENTS = {
   galleria: ['galleria'],
   drawer: ['drawer'],
   field: [],
+  'empty-state': [],
+  'environment-badge': ['tag'],
+  'page-header': ['breadcrumb'],
+  'stat-card': ['card', 'tag'],
   fieldset: ['fieldset'],
   'icon-field': ['iconfield', 'inputtext'],
   image: ['image'],
@@ -108,7 +112,7 @@ export const TOKEN_COMPONENTS = {
  * the CDK overlay CSS the overlays need). Left out, still in styles.css: the chart (needs chart.js), media (galleria, carousel, image), data
  * display (table, data-table, tree, timeline, paginator), the date and time pickers, navigation bars (menubar,
  * breadcrumb, stepper) and the specialised inputs (auto-complete, multi-select, file-upload, rating, slider,
- * select-button, toggle-button).
+ * select-button, toggle-button), and the page parts (page header, stat card, empty state, environment badge).
  */
 export const CORE_COMPONENTS = [
   'cdk-overlay',

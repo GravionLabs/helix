@@ -50,6 +50,7 @@ export const DEMO_ROUTES: Readonly<Record<string, readonly string[]>> = {
   'uikit/file': ['file-upload'],
   'charts/line': ['chart'],
   'uikit/timeline': ['timeline'],
+  'uikit/page-parts': ['page-header', 'stat-card', 'empty-state', 'environment-badge'],
   'uikit/misc': ['avatar', 'badge', 'chip', 'progress', 'skeleton', 'tag'],
   'code/changed-files': ['changed-files'],
   'code/editor': ['code-editor'],

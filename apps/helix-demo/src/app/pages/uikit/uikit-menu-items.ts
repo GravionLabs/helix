@@ -18,6 +18,7 @@ export const UIKIT_MENU_ITEMS: HelixRouteMenuItem[] = [
   { label: 'Data table', icon: 'pi pi-fw pi-table', path: 'data-table' },
   { label: 'Native table', icon: 'pi pi-fw pi-th-large', path: 'table' },
   { label: 'Media', icon: 'pi pi-fw pi-image', path: 'media' },
+  { label: 'Page parts', icon: 'pi pi-fw pi-objects-column', path: 'page-parts' },
   { label: 'Panel', icon: 'pi pi-fw pi-tablet', path: 'panel' },
   { label: 'Overlay', icon: 'pi pi-fw pi-clone', path: 'overlay' },
   { label: 'Menu', icon: 'pi pi-fw pi-bars', path: 'menu' },
