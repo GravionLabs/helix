@@ -5,24 +5,24 @@ All notable changes to this project are documented here. Generated with
 
 The 22.0.0 section holds all earlier history. Migration notes: [inset shell](https://github.com/GravionLabs/helix/blob/main/docs/MIGRATION-inset-shell.md), [helix-app](https://github.com/GravionLabs/helix/blob/main/docs/MIGRATION-helix-app.md).
 
-## [23.16.0] - 2026-12-24
+## [23.17.0] - 2026-12-24
 
 ### Added
 
-- Date and time formatters with a locale and time zone (#1703) (#1715) ([#1715](https://github.com/GravionLabs/helix/pull/1715))
-- Section links on the Input page (#1706) (#1719) ([#1719](https://github.com/GravionLabs/helix/pull/1719))
-- AG Grid page for editable cells and date formatters (#1705) (#1721) ([#1721](https://github.com/GravionLabs/helix/pull/1721))
+- Settings rows show an error and why they are locked, with a guide for web apps (#1743) ([#1743](https://github.com/GravionLabs/helix/pull/1743))
+- New package helix-flow draws a flow with the state of each step (#1744) ([#1744](https://github.com/GravionLabs/helix/pull/1744))
+- Entry /workbench, and /frame forwards to it (#1746) ([#1746](https://github.com/GravionLabs/helix/pull/1746))
+- Page header, stat card, empty state and environment badge (#1748) ([#1748](https://github.com/GravionLabs/helix/pull/1748))
+- Status bar in the main entry with a tone for the bar (#1753) ([#1753](https://github.com/GravionLabs/helix/pull/1753))
+- Entry /web with the layout of a web app (#1755) ([#1755](https://github.com/GravionLabs/helix/pull/1755))
+- Pages, landing page and configurator in /web, icons as SVG (#1756) ([#1756](https://github.com/GravionLabs/helix/pull/1756))
+- Helix-shell only forwards to helix-app and is obsolete (#1757) ([#1757](https://github.com/GravionLabs/helix/pull/1757))
 
-### Dependencies
+### Changed
 
-- Upgrade AG Grid to 37 (#1698) (#1718) ([#1718](https://github.com/GravionLabs/helix/pull/1718))
+- The dynamic form uses hx-field (#1747) ([#1747](https://github.com/GravionLabs/helix/pull/1747))
 
 ### Documentation
 
-- ADR locale and time zone of the helix-ag-grid formatters (#1707) (#1710) ([#1710](https://github.com/GravionLabs/helix/pull/1710))
-- Roadmap, demo links and demo texts match the published Helix (#1701) (#1713) ([#1713](https://github.com/GravionLabs/helix/pull/1713))
-
-### Fixed
-
-- ParseNumber returns wrong numbers for es-ES, fr-FR and partly numeric text (#1699) (#1712) ([#1712](https://github.com/GravionLabs/helix/pull/1712))
+- Helix-app takes over helix-shell (#1728) (#1729) ([#1729](https://github.com/GravionLabs/helix/pull/1729))
 
