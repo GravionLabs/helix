@@ -171,3 +171,15 @@ describe('the icons of /web', () => {
     expect(found).toEqual([]);
   });
 });
+
+describe('the peers of @gravionlabs/helix-app', () => {
+  it('name every Angular package /web imports', () => {
+    const { peerDependencies } = JSON.parse(readFileSync(join(APP, 'package.json'), 'utf8'));
+    const used = sources('web').flatMap(({ code }) =>
+      imports(code)
+        .filter((name) => name.startsWith('@angular/'))
+        .map((name) => name.split('/').slice(0, 2).join('/')),
+    );
+    expect(Object.keys(peerDependencies)).toEqual(expect.arrayContaining([...new Set(used)]));
+  });
+});

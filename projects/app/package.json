@@ -20,6 +20,7 @@
     "@angular/cdk": ">=22",
     "@angular/common": ">=22",
     "@angular/core": ">=22",
+    "@angular/forms": ">=22",
     "@angular/platform-browser": ">=22",
     "@angular/router": ">=22",
     "@gravionlabs/helix-ui": ">=0.1.0",

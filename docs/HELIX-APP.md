@@ -18,7 +18,7 @@ The package builds, is tested and is published with the other packages. Componen
 
 ## Peer dependencies
 
-`@angular/core`, `@angular/common`, `@angular/cdk` and `@gravionlabs/helix-ui`; for `/web` also `@angular/router`, `@angular/platform-browser` and `rxjs`, which an Angular app has.
+`@angular/core`, `@angular/common`, `@angular/cdk` and `@gravionlabs/helix-ui`; for `/web` also `@angular/forms`, `@angular/router`, `@angular/platform-browser` and `rxjs`, which an Angular app has.
 
 ## Styles
 

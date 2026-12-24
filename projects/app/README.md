@@ -175,7 +175,7 @@ The demo page `apps/helix-demo` (route `/app/settings`) shows every item kind, a
 
 ## Peer dependencies
 
-Required: `@angular/core`, `@angular/common` and `@angular/cdk` (`>=22`), and `@gravionlabs/helix-ui` (`>=0.1.0`); for `/web` also `@angular/router`, `@angular/platform-browser` and `rxjs`.
+Required: `@angular/core`, `@angular/common` and `@angular/cdk` (`>=22`), and `@gravionlabs/helix-ui` (`>=0.1.0`); for `/web` also `@angular/forms`, `@angular/router`, `@angular/platform-browser` and `rxjs`.
 
 ## Styles
 
