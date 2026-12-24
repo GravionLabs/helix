@@ -383,6 +383,12 @@ a site that does paint it, as the docs site did, fails for `helix` and `compact`
 to pass. The `*.500` severity steps as text on white (green 2.36, orange 2.71, sky 2.80, red 3.59) are not preset
 dependent and are pinned in the spec as found; they are not changed here.
 
+**Severity text** of `hx-message`, the inline message and the toast is at least 4.5:1 in every preset and both schemes
+(`presets.spec.ts`): the filled text and the toast detail on their own background, the `outlined` and `simple` message on
+the panel, card and overlay. So the tokens use the 700 step for `success`, `warn` and `error` in light mode and the 400
+step for `info` and `error` in dark mode. One case stays below: a light `outlined` or `simple` warning directly on the
+frame surface (`surface.50`) is 4.49:1.
+
 ## Density
 
 `HxTheme` has `density: 'comfortable' | 'compact'` ([ADR 0004](adr/0004-surface-roles-dark-elevation-density-and-named-theme-presets.md),

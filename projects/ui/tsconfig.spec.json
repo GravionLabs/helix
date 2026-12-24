@@ -2,7 +2,9 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "outDir": "../../out-tsc/helix-ui-spec",
-    "types": ["vitest/globals"]
+    "types": ["vitest/globals"],
+    // presets.spec.ts reads projects/tokens, whose imports name the `.ts` file
+    "rewriteRelativeImportExtensions": true
   },
   "include": [
     "src/**/*.d.ts",
