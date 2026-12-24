@@ -462,3 +462,32 @@ describe('HxWebLayout under a content security policy without inline styles', ()
     expect(root.hasAttribute('style')).toBe(false);
   });
 });
+
+describe('HxWebLayout without an icon font', () => {
+  it('draws its own icons as inline SVG, the home step and the configurator included', async () => {
+    localStorage.clear();
+    await TestBed.configureTestingModule({
+      imports: [HxWebLayout],
+      providers: [
+        provideRouter([
+          {
+            path: 'a',
+            data: { breadcrumb: 'A' },
+            children: [{ path: 'b', data: { breadcrumb: 'B' }, children: [] }],
+          },
+        ]),
+      ],
+    }).compileComponents();
+    await TestBed.inject(Router).navigateByUrl('/a/b');
+    const fixture = TestBed.createComponent(HxWebLayout);
+    fixture.componentRef.setInput('menu', [{ label: 'Home', path: 'home', routerLink: ['/home'] }]);
+    fixture.componentRef.setInput('alerts', [{ id: '1', label: 'Down', severity: 'error' }]);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    expect([...root.querySelectorAll('[class~="pi"], [class*="pi-"]')]).toEqual([]);
+    expect(root.querySelector('hx-configurator-action hx-configurator')).not.toBeNull();
+    const icons = [...root.querySelectorAll('hx-web-icon')];
+    expect(icons.length).toBeGreaterThan(5);
+    expect(icons.filter((icon) => !icon.querySelector('svg'))).toEqual([]);
+  });
+});

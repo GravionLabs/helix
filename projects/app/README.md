@@ -1,7 +1,7 @@
 # @gravionlabs/helix-app
 
 The Helix frame for Angular apps: app shell, activity bar, views, status bar, mobile shell, settings view, the
-platform switch and the layout of web apps (see [ADR 0036](../../docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md)).
+platform switch and the layout and pages of web apps (see [ADR 0036](../../docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md)).
 
 ```sh
 pnpm add @gravionlabs/helix-app
@@ -60,7 +60,7 @@ See [HxGroupedList](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-AP
 | ---------------------------------- | ----------------------------------------------------------------------------------------- |
 | `@gravionlabs/helix-app`           | View contract, platform switch, settings, update service, status bar. No `@tauri-apps/*`. |
 | `@gravionlabs/helix-app/workbench` | The frames: app shell, activity bar, mobile shell.                                        |
-| `@gravionlabs/helix-app/web`       | The layout of a web app: navigation by routes, top bar, footer.                           |
+| `@gravionlabs/helix-app/web`       | The layout of a web app, its login, error and landing pages and the theme configurator.   |
 
 Stylesheets: `styles.css` (main entry), `workbench.css` (the `/workbench` entry), and `web.css` with the opt-in `web-globals.css` (the `/web` entry, see [Web apps](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-APP.md#web-apps)). Moving from the former desktop package, or from the former names of these two: [migration note](https://github.com/GravionLabs/helix/blob/main/docs/MIGRATION-helix-app.md).
 
@@ -175,7 +175,7 @@ The demo page `apps/helix-demo` (route `/app/settings`) shows every item kind, a
 
 ## Peer dependencies
 
-Required: `@angular/core`, `@angular/common` and `@angular/cdk` (`>=22`), and `@gravionlabs/helix-ui` (`>=0.1.0`); for `/web` also `@angular/router`, `@angular/platform-browser` and `rxjs`.
+Required: `@angular/core`, `@angular/common` and `@angular/cdk` (`>=22`), and `@gravionlabs/helix-ui` (`>=0.1.0`); for `/web` also `@angular/forms`, `@angular/router`, `@angular/platform-browser` and `rxjs`.
 
 ## Styles
 

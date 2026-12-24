@@ -159,3 +159,27 @@ describe.skipIf(!built)('the built entry /web', () => {
     expect(out).toContain('hx-web-layout');
   });
 });
+
+// `/web` needs no icon font (#1738): own icons are inline SVG, only an icon an app passes in is a class.
+describe('the icons of /web', () => {
+  it('name no class of PrimeIcons in a template or a default', () => {
+    const found = sources('web')
+      .filter(({ code }) =>
+        /['"\s]pi[\s'"]|['"\s]pi-[a-z]/.test(code.replace(/\/\*[\s\S]*?\*\//g, '')),
+      )
+      .map(({ file }) => file);
+    expect(found).toEqual([]);
+  });
+});
+
+describe('the peers of @gravionlabs/helix-app', () => {
+  it('name every Angular package /web imports', () => {
+    const { peerDependencies } = JSON.parse(readFileSync(join(APP, 'package.json'), 'utf8'));
+    const used = sources('web').flatMap(({ code }) =>
+      imports(code)
+        .filter((name) => name.startsWith('@angular/'))
+        .map((name) => name.split('/').slice(0, 2).join('/')),
+    );
+    expect(Object.keys(peerDependencies)).toEqual(expect.arrayContaining([...new Set(used)]));
+  });
+});

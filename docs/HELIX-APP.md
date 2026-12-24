@@ -18,7 +18,7 @@ The package builds, is tested and is published with the other packages. Componen
 
 ## Peer dependencies
 
-`@angular/core`, `@angular/common`, `@angular/cdk` and `@gravionlabs/helix-ui`; for `/web` also `@angular/router`, `@angular/platform-browser` and `rxjs`, which an Angular app has.
+`@angular/core`, `@angular/common`, `@angular/cdk` and `@gravionlabs/helix-ui`; for `/web` also `@angular/forms`, `@angular/router`, `@angular/platform-browser` and `rxjs`, which an Angular app has.
 
 ## Styles
 
@@ -39,7 +39,7 @@ Only `--h-*` tokens are read, so light and dark follow `HxTheme`.
 
 ## Web apps
 
-`@gravionlabs/helix-app/web` is the layout of a web app: navigation by routes, a top bar, a status bar and a footer, with the route menu and the breadcrumb helpers ([ADR 0041](https://github.com/GravionLabs/helix/blob/main/docs/adr/0041-helix-app-takes-over-helix-shell.md)). It is what [`helix-shell`](HELIX-SHELL.md) has as layout; login, error and landing pages and the configurator are not in `/web` yet. An app takes `/web` or `/workbench`, not both: the two never import each other.
+`@gravionlabs/helix-app/web` is the layout of a web app: navigation by routes, a top bar, a status bar and a footer, with the route menu and the breadcrumb helpers ([ADR 0041](https://github.com/GravionLabs/helix/blob/main/docs/adr/0041-helix-app-takes-over-helix-shell.md)). It has all that [`helix-shell`](HELIX-SHELL.md) has: the layout, the [pages and the configurator](#pages-and-configurator). An app takes `/web` or `/workbench`, not both: the two never import each other.
 
 ```ts
 // app.config.ts
@@ -62,7 +62,31 @@ Load the stylesheets; `web-globals.css` (14px base size and the look of the page
 @import "@gravionlabs/helix-app/web-globals.css";
 ```
 
-The icons of the layout are [PrimeIcons](https://www.npmjs.com/package/primeicons) classes (`pi pi-bars`): load `primeicons/primeicons.css` to see them. The package is not a dependency, and the build does not need it.
+The icons of `/web` are inline SVG, so no icon font is needed. An icon an app passes in (a menu item, a custom topbar action, a suggestion, a feature or a highlight) stays a CSS class: with [PrimeIcons](https://www.npmjs.com/package/primeicons) classes (`pi pi-home`) the app loads `primeicons/primeicons.css` itself.
+
+### Pages and configurator
+
+| Component                   | What it is                                                                                     |
+| --------------------------- | ---------------------------------------------------------------------------------------------- |
+| `HxLogin` (`hx-login`)      | Login card with `hx-field`s; `login` emits `HxLoginCredentials`, `forgotPassword` on the link  |
+| `HxAccess`, `HxError`       | "Access denied" and error page with a button to `buttonRoute`                                  |
+| `hxAuthRoutes`              | The routes `access`, `error` and `login` of these three                                        |
+| `HxNotfound`                | 404 page with `suggestions` (`HxNotfoundSuggestion[]`)                                         |
+| `HxEmpty`                   | A card with title and description to start a page from                                         |
+| `HxLanding` and its widgets | Landing page: top bar, hero, features, highlights, pricing and footer widget, each with inputs |
+| `HxConfigurator`            | Theme panel: preset, primary colour, density, surface and menu mode                            |
+| `HxFloatingConfigurator`    | Dark mode button and the panel, fixed at the top right (`float`) or in place                   |
+| `HxConfiguratorAction`      | The panel behind a topbar button; the built-in action `configurator` of `HxTopbar`             |
+
+```ts
+export const routes: Routes = [
+  { path: "auth", children: hxAuthRoutes },
+  { path: "landing", component: HxLanding },
+  { path: "**", component: HxNotfound },
+];
+```
+
+The pages need `web.css`; `HxLanding` and the default texts are samples to replace through the inputs.
 
 ### Coming from helix-shell
 
@@ -73,12 +97,17 @@ The icons of the layout are [PrimeIcons](https://www.npmjs.com/package/primeicon
 | `helixRoutesFrom`, `helixMenuLinksFrom`, `helixNavGroupsFromMenu`   | `hxRoutesFrom`, `hxMenuLinksFrom`, `hxNavGroupsFromMenu`                                                             |
 | `helixBreadcrumbsFromRoutes`, `HelixBreadcrumb`, `HELIX_BREADCRUMB` | `hxBreadcrumbsFromRoutes`, `HxBreadcrumb` (an interface; helix-ui has a component of the same name), `HX_BREADCRUMB` |
 | `AlertItem`                                                         | `HxAlertItem`                                                                                                        |
+| `HelixLogin`, `HelixAccess`, `HelixError`, `authRoutes`             | `HxLogin`, `HxAccess`, `HxError`, `hxAuthRoutes`                                                                     |
+| `HelixEmpty`, `HelixNotfound`, `HelixLanding` and its widgets       | the same name with `Hx` / `hx-`, as are their types                                                                  |
+| `HelixConfigurator` and the two that hold it                        | the same name with `Hx` / `hx-`                                                                                      |
+| `HelixPageHeader`, `HelixStatCard`, `HelixEmptyState`, badge        | [helix-ui](HELIX-UI.md): `HxPageHeader`, `HxStatCard`, `HxEmptyState`, `HxEnvironmentBadge`, `HxTag`                 |
+| `HelixFormField`, `HelixSelect`                                     | `hx-field`, `hx-select` of helix-ui                                                                                  |
 | `LayoutStore`: open menus, active path, menu mode                   | `HxNavigationState`                                                                                                  |
 | `LayoutStore`: collapsed rail                                       | `HxLayoutState` ([Layout state](#layout-state)); `HxNavigationState.toggleSidebar()`                                 |
 | `LayoutStore`: dark mode, colors, density, preset                   | `HxTheme` of helix-ui                                                                                                |
 | `styles.css`, `globals.css`                                         | `web.css`, `web-globals.css`                                                                                         |
 
-The old selectors keep working. The built-in topbar action `configurator` is not there yet. The status bar is [`hx-status-bar`](#hxstatusbar): the inputs `statusBar*` of the layout are unchanged, and `[hxStatusBarEnd]` content goes to its end group.
+The old selectors keep working. The default topbar has the action `configurator`, as in helix-shell. The status bar is [`hx-status-bar`](#hxstatusbar): the inputs `statusBar*` of the layout are unchanged, and `[hxStatusBarEnd]` content goes to its end group.
 
 ### What is remembered
 
@@ -86,7 +115,7 @@ The old selectors keep working. The built-in topbar action `configurator` is not
 
 ### Content security policy
 
-The components of `/web` have no component styles and write no `style` attribute, so their rules all come from `web.css`. What still needs a nonce under a `style-src` without `'unsafe-inline'` is what Angular adds as `<style>` elements for other components, of the app or of helix-ui: see [Content security policy of a web app](#content-security-policy-of-a-web-app). An inline SVG passed as `brandIcon` must not use `style` attributes or `<style>`.
+The components of `/web` have no component styles and no `style` attribute in their templates, and the layout with its default topbar, the configurator included, writes none; the rules all come from `web.css`. The landing page sets the card gradient of a feature and the columns of the footer through the style object, which such a policy allows. What still needs a nonce under a `style-src` without `'unsafe-inline'` is what Angular adds as `<style>` elements for other components, of the app or of helix-ui: see [Content security policy of a web app](#content-security-policy-of-a-web-app). An inline SVG passed as `brandIcon` must not use `style` attributes or `<style>`.
 
 ## Tauri content security policy
 

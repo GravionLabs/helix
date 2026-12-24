@@ -518,8 +518,14 @@ p:last-child {
         outline-color var(--transition-duration);
     }
 
-    i {
+    /* On the host of an own icon, not on its svg (1em of the host), so the size of one action can override it. */
+    i,
+    .hx-web-icon {
       font-size: 1.25rem;
+    }
+
+    .hx-web-icon > i {
+      font-size: inherit;
     }
   }
 
@@ -581,7 +587,7 @@ p:last-child {
   position: relative;
 }
 
-.alert-badge-trigger i {
+.alert-badge-trigger .hx-web-icon {
   font-size: 1.4rem;
 }
 
@@ -1108,7 +1114,7 @@ p:last-child {
   cursor: pointer;
 }
 
-.layout-topbar .hx-dark-mode-action i {
+.layout-topbar .hx-dark-mode-action .hx-web-icon {
   font-size: 1.4rem;
   cursor: inherit;
 }
@@ -1174,3 +1180,262 @@ p:last-child {
   border-radius: var(--helix-panel-radius);
   background-color: var(--hx-status-bar-fill);
 }
+
+/* ===== ICONS ===== */
+/* The own icons of `/web`, inline SVG sized by the font size like the icon of a font. */
+.hx-web-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  justify-content: center;
+  line-height: 1;
+  vertical-align: -0.125em;
+}
+
+/* ===== TOPBAR: TRAIL AND CONFIGURATOR ===== */
+/* The home step before `hx-breadcrumb`: the trail has the spacing of a breadcrumb. */
+.layout-topbar-trail {
+  display: flex;
+  align-items: center;
+  gap: var(--h-breadcrumb-gap);
+  min-width: 0;
+  padding: var(--h-breadcrumb-padding);
+
+  .hx-breadcrumb {
+    padding: 0;
+  }
+}
+
+.hx-configurator-action,
+.hx-configurator-action-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--helix-control-height, 32px);
+  height: var(--helix-control-height, 32px);
+  border-radius: var(--h-border-radius-md);
+  cursor: pointer;
+}
+
+.hx-configurator-action {
+  transition: background-color var(--element-transition-duration);
+}
+
+.hx-configurator-action:hover {
+  background-color: var(--surface-hover);
+}
+
+.layout-topbar .hx-configurator-action .layout-topbar-action .hx-web-icon {
+  font-size: 1.4rem;
+}
+
+/* The pages and the swatches keep the colours they had as inline styles in helix-shell. */
+/* stylelint-disable color-no-hex, function-disallowed-list -- the sample colours of the pages and the surface scales of HX_SURFACES, unchanged from helix-shell */
+/* ===== LOGIN, ACCESS, ERROR AND NOT FOUND ===== */
+.hx-auth-ring {
+  border-radius: 56px;
+  padding: 0.3rem;
+}
+
+.hx-auth-ring-login {
+  background: linear-gradient(180deg, var(--primary-color) 10%, rgb(33 150 243 / 0%) 30%);
+}
+
+.hx-auth-ring-access {
+  background: linear-gradient(180deg, rgb(247 149 48 / 40%) 10%, rgb(247 149 48 / 0%) 30%);
+}
+
+.hx-auth-ring-error {
+  background: linear-gradient(180deg, rgb(233 30 99 / 40%) 10%, rgb(33 150 243 / 0%) 30%);
+}
+
+.hx-auth-ring-notfound {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--primary-color), transparent 60%) 10%,
+    var(--surface-ground) 30%
+  );
+}
+
+.hx-auth-card {
+  border-radius: 53px;
+}
+
+.hx-auth-badge {
+  width: 3.2rem;
+  height: 3.2rem;
+}
+
+.hx-notfound-badge {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+.hx-login-form {
+  .hx-field-label {
+    margin-bottom: 0.25rem;
+    font-size: 1.25rem;
+    color: var(--text-color);
+  }
+
+  .hx-login-remember .hx-field-label {
+    margin-bottom: 0;
+    font-size: 1rem;
+    font-weight: 400;
+  }
+}
+
+/* ===== LANDING PAGE ===== */
+.hx-hero {
+  background:
+    linear-gradient(0deg, rgb(255 255 255 / 20%), rgb(255 255 255 / 20%)),
+    radial-gradient(77.36% 256.97% at 77.36% 57.52%, rgb(238 239 175) 0%, rgb(195 227 250) 100%);
+  clip-path: ellipse(150% 87% at 93% 13%);
+}
+
+.hx-feature-ring {
+  height: 160px;
+  padding: 2px;
+  border-radius: 10px;
+}
+
+.hx-feature-card {
+  border-radius: 8px;
+}
+
+.hx-feature-badge {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 10px;
+}
+
+.hx-testimonial {
+  border-radius: 20px;
+  background:
+    linear-gradient(0deg, rgb(255 255 255 / 60%), rgb(255 255 255 / 60%)),
+    radial-gradient(77.36% 256.97% at 77.36% 57.52%, #efe1af 0%, #c3dcfa 100%);
+}
+
+.hx-testimonial-text {
+  max-width: 800px;
+}
+
+.hx-highlight-image {
+  border-radius: 8px;
+}
+
+.hx-highlight-badge {
+  width: 4.2rem;
+  height: 4.2rem;
+  border-radius: 10px;
+}
+
+.hx-highlight-text {
+  max-width: 650px;
+}
+
+.hx-pricing-card {
+  border-radius: 10px;
+}
+
+/* ===== CONFIGURATOR SWATCHES ===== */
+/* By attribute, so the panel writes no `style` attribute; the surfaces show step 500 of `HX_SURFACES`. */
+.hx-swatch[data-primary="noir"] {
+  background-color: var(--text-color);
+}
+
+.hx-swatch[data-primary="emerald"] {
+  background-color: var(--h-emerald-500);
+}
+
+.hx-swatch[data-primary="green"] {
+  background-color: var(--h-green-500);
+}
+
+.hx-swatch[data-primary="lime"] {
+  background-color: var(--h-lime-500);
+}
+
+.hx-swatch[data-primary="orange"] {
+  background-color: var(--h-orange-500);
+}
+
+.hx-swatch[data-primary="amber"] {
+  background-color: var(--h-amber-500);
+}
+
+.hx-swatch[data-primary="yellow"] {
+  background-color: var(--h-yellow-500);
+}
+
+.hx-swatch[data-primary="teal"] {
+  background-color: var(--h-teal-500);
+}
+
+.hx-swatch[data-primary="cyan"] {
+  background-color: var(--h-cyan-500);
+}
+
+.hx-swatch[data-primary="sky"] {
+  background-color: var(--h-sky-500);
+}
+
+.hx-swatch[data-primary="blue"] {
+  background-color: var(--h-blue-500);
+}
+
+.hx-swatch[data-primary="indigo"] {
+  background-color: var(--h-indigo-500);
+}
+
+.hx-swatch[data-primary="violet"] {
+  background-color: var(--h-violet-500);
+}
+
+.hx-swatch[data-primary="purple"] {
+  background-color: var(--h-purple-500);
+}
+
+.hx-swatch[data-primary="fuchsia"] {
+  background-color: var(--h-fuchsia-500);
+}
+
+.hx-swatch[data-primary="pink"] {
+  background-color: var(--h-pink-500);
+}
+
+.hx-swatch[data-primary="rose"] {
+  background-color: var(--h-rose-500);
+}
+
+.hx-swatch[data-surface="slate"] {
+  background-color: #64748b;
+}
+
+.hx-swatch[data-surface="gray"] {
+  background-color: #6b7280;
+}
+
+.hx-swatch[data-surface="zinc"] {
+  background-color: #71717a;
+}
+
+.hx-swatch[data-surface="neutral"] {
+  background-color: #737373;
+}
+
+.hx-swatch[data-surface="stone"] {
+  background-color: #78716c;
+}
+
+.hx-swatch[data-surface="soho"] {
+  background-color: #7f8084;
+}
+
+.hx-swatch[data-surface="viva"] {
+  background-color: #87898a;
+}
+
+.hx-swatch[data-surface="ocean"] {
+  background-color: #828787;
+}
+/* stylelint-enable color-no-hex, function-disallowed-list */

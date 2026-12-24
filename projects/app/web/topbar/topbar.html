@@ -9,6 +9,9 @@
       @case ('darkMode') {
         <hx-dark-mode-action />
       }
+      @case ('configurator') {
+        <hx-configurator-action />
+      }
       @case ('alerts') {
         <hx-alert-action [count]="alerts().length" [alerts]="alerts()" />
       }
@@ -25,13 +28,17 @@
       aria-label="Toggle navigation"
       (click)="store.onMenuToggle()"
     >
-      <i class="pi pi-bars"></i>
+      <hx-web-icon name="bars" />
     </button>
     @if (showBreadcrumbs()) {
-      <hx-breadcrumb
-        [model]="effectiveBreadcrumbs()"
-        [home]="{ icon: 'pi pi-home', routerLink: '/' }"
-      />
+      <!-- the home step is drawn here: `hx-breadcrumb` takes an icon only as a CSS class -->
+      <div class="layout-topbar-trail">
+        <a class="hx-breadcrumb-link layout-topbar-home" routerLink="/" aria-label="Home">
+          <hx-web-icon name="home" class="hx-breadcrumb-icon" />
+        </a>
+        <span class="hx-breadcrumb-separator" aria-hidden="true"></span>
+        <hx-breadcrumb [model]="effectiveBreadcrumbs()" />
+      </div>
     } @else {
       <hx-page-header class="layout-topbar-title" [title]="effectiveTitle()" [headingLevel]="2" />
     }

@@ -1,7 +1,7 @@
 import type { TemplateRef } from '@angular/core';
 
 /** Built-in actions of the topbar. */
-export type HxTopbarBuiltInAction = 'search' | 'darkMode' | 'alerts';
+export type HxTopbarBuiltInAction = 'search' | 'darkMode' | 'configurator' | 'alerts';
 
 /** An app-defined action: the template is rendered as is in the chosen zone. */
 export interface HxTopbarCustomAction {
@@ -22,10 +22,11 @@ export interface HxTopbarActionConfig {
   hidden?: boolean;
 }
 
-/** The default toolbar: search in the center, dark mode and alerts at the end. */
+/** The default toolbar: search in the center, dark mode, configurator and alerts at the end. */
 export const HX_DEFAULT_TOPBAR_ACTIONS: readonly HxTopbarActionConfig[] = [
   { action: 'search', position: 'center', order: 0 },
   { action: 'darkMode', position: 'end', order: 10 },
+  { action: 'configurator', position: 'end', order: 20 },
   { action: 'alerts', position: 'end', order: 30 },
 ];
 

@@ -1,9 +1,3 @@
 <button type="button" class="layout-topbar-action" (click)="theme.toggleDark()">
-  <i
-    [ngClass]="{
-      pi: true,
-      'pi-moon': theme.dark(),
-      'pi-sun': !theme.dark(),
-    }"
-  ></i>
+  <hx-web-icon [name]="theme.dark() ? 'moon' : 'sun'" />
 </button>

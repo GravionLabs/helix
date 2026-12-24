@@ -52,6 +52,19 @@ const MARKUP = `
       <hx-topbar class="hx-topbar">
         <div class="layout-topbar">
           <hx-alert-action class="hx-alert-action"></hx-alert-action>
+          <hx-dark-mode-action class="hx-dark-mode-action">
+            <button class="layout-topbar-action">
+              <hx-web-icon id="dark-mode-icon" class="hx-web-icon"><svg></svg></hx-web-icon>
+            </button>
+          </hx-dark-mode-action>
+          <hx-configurator-action class="hx-configurator-action">
+            <button class="layout-topbar-action">
+              <hx-web-icon id="palette-icon" class="hx-web-icon"><svg></svg></hx-web-icon>
+            </button>
+          </hx-configurator-action>
+          <button class="layout-topbar-action layout-menu-button">
+            <hx-web-icon id="menu-icon" class="hx-web-icon"><i id="app-icon"></i></hx-web-icon>
+          </button>
         </div>
       </hx-topbar>
       <div class="layout-main"></div>
@@ -164,6 +177,16 @@ describe('web.css: frame', () => {
     expect(style['height']).toBe('var(--helix-control-height, 32px)');
   });
 
+  it('sizes an own icon of a top bar action on its host, so one action can size it larger', () => {
+    expect(cascade('#menu-icon', 1024)['font-size']).toBe('1.25rem');
+    expect(cascade('#dark-mode-icon', 1024)['font-size']).toBe('1.4rem');
+    expect(cascade('#palette-icon', 1024)['font-size']).toBe('1.4rem');
+    // The svg is 1em and an icon class of the app inherits: neither may get a size of its own.
+    expect(cascade('#dark-mode-icon svg', 1024)['font-size']).toBeUndefined();
+    expect(cascade('#palette-icon svg', 1024)['font-size']).toBeUndefined();
+    expect(cascade('#app-icon', 1024)['font-size']).toBe('inherit');
+  });
+
   it('sizes the default mark, but leaves an inline SVG of the app at its own size', () => {
     expect(cascade('hx-mark svg', 1024)).toMatchObject({ width: '1.75rem', height: '1.75rem' });
     const icon = cascade('#brand-icon', 1024);
@@ -206,5 +229,36 @@ describe('the stylesheet split (ADR 0041)', () => {
       expect(scripts['build:lib']).toMatch(new RegExp(`add-css-export\\.mjs dist/app .*${file}`));
     }
     expect(scripts['build:lib']).toContain('pnpm build:lib:css:web');
+  });
+});
+
+// The swatches of the configurator get their colour by attribute, so their values are written into web.css.
+describe('web.css: the swatches of the configurator', () => {
+  const sheet = () => readFileSync(join(STYLES, 'web.css'), 'utf8');
+
+  it('show step 500 of every surface scale of helix-ui', () => {
+    const source = readFileSync(join(ROOT, 'projects/ui/src/lib/theme/surfaces.ts'), 'utf8');
+    const scales = [...source.matchAll(/(\w+): \{[^}]*?\b500: '(#[0-9a-fA-F]+)'/g)];
+    expect(scales).toHaveLength(8);
+    for (const [, name, colour] of scales) {
+      expect(sheet()).toContain(
+        `.hx-swatch[data-surface="${name}"] {\n  background-color: ${colour};`,
+      );
+    }
+  });
+
+  it('show step 500 of every primary colour, noir in the colour of the text', () => {
+    const source = readFileSync(join(ROOT, 'projects/ui/src/lib/theme/theme.ts'), 'utf8');
+    const list = source.match(/HX_PRIMARY_COLORS = \[([^\]]*)\]/)?.[1] ?? '';
+    const names = [...list.matchAll(/'(\w+)'/g)].map((m) => m[1]).filter((name) => name !== 'noir');
+    expect(names).toHaveLength(16);
+    for (const name of names) {
+      expect(sheet()).toContain(
+        `.hx-swatch[data-primary="${name}"] {\n  background-color: var(--h-${name}-500);`,
+      );
+    }
+    expect(sheet()).toContain(
+      '.hx-swatch[data-primary="noir"] {\n  background-color: var(--text-color);',
+    );
   });
 });

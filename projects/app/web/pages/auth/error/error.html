@@ -1,0 +1,33 @@
+<hx-floating-configurator />
+<div
+  class="bg-surface-50 dark:bg-surface-950 flex items-center justify-center min-h-screen min-w-screen overflow-hidden"
+>
+  <div class="flex flex-col items-center justify-center">
+    <div class="hx-auth-ring hx-auth-ring-error">
+      <div
+        class="w-full bg-surface-0 dark:bg-surface-900 py-20 px-8 sm:px-20 flex flex-col items-center hx-auth-card"
+      >
+        <div class="gap-4 flex flex-col items-center">
+          <div
+            class="flex justify-center items-center border-2 border-pink-500 rounded-full hx-auth-badge"
+          >
+            <hx-web-icon name="exclamation-circle" class="text-2xl! text-pink-500" />
+          </div>
+          <h1 class="text-surface-900 dark:text-surface-0 font-bold text-5xl mb-2">
+            {{ title() }}
+          </h1>
+          <span class="text-muted-color mb-8">{{ message() }}</span>
+          <img
+            src="https://primefaces.org/cdn/templates/sakai/auth/asset-error.svg"
+            alt="Error"
+            class="mb-8"
+            width="80%"
+          />
+          <div class="col-span-12 mt-8 text-center">
+            <a hx-button [routerLink]="buttonRoute()" severity="danger">{{ buttonLabel() }}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

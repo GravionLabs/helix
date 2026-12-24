@@ -1,3 +1,4 @@
+import { HxWebIcon } from '../icon/icon';
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -37,7 +38,7 @@ function filterItems(items: HxRouteMenuItem[], query: string): HxRouteMenuItem[]
 
 @Component({
   selector: 'hx-nav-rail, helix-nav-rail',
-  imports: [CommonModule, HxMark, HxNavRailItem, HxTooltip, RouterModule],
+  imports: [HxWebIcon, CommonModule, HxMark, HxNavRailItem, HxTooltip, RouterModule],
   templateUrl: './nav-rail.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
