@@ -196,6 +196,50 @@ describe('list rows', () => {
       expect(selector).toMatch(/^:where\([\s\S]*\)(\s*>\s*:where\([^)]*\))?$/);
     }
   });
+
+  describe('marker of the current row (#1667)', () => {
+    const css = () =>
+      (componentStyles().find((s) => s.name === 'list')?.css ?? '').replace(
+        /\/\*[\s\S]*?\*\//g,
+        '',
+      );
+    /** The declarations of the rules with exactly this selector. */
+    const rules = (selector: string) =>
+      [...css().matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+        .filter(([, found]) => found.trim() === selector)
+        .flatMap(([, , body]) => body.split(';'))
+        .map((declaration) => declaration.trim())
+        .filter(Boolean);
+
+    it('draws a straight bar of its own at the start edge', () => {
+      expect(rules('.hx-list-row-current::before')).toEqual([
+        'content: ""',
+        'position: absolute',
+        'inset-block: 0',
+        'inset-inline-start: 0',
+        'width: var(--h-list-row-current-indicator-width)',
+        'border-radius: 2px',
+        'background: var(--h-list-row-current-indicator-color)',
+      ]);
+    });
+
+    it('places the bar in the row, without overriding a row the app positions itself', () => {
+      expect(rules(':where(.hx-list-row-current)')).toEqual(['position: relative']);
+    });
+
+    it('draws no inset shadow, which would bend around the corners of the row', () => {
+      expect(rules('.hx-list-row-current')).toEqual([
+        'background: var(--h-list-row-current-background)',
+        'color: var(--h-list-row-current-color)',
+        'font-weight: var(--h-list-row-current-font-weight)',
+      ]);
+      expect(css()).not.toContain('box-shadow');
+    });
+
+    it('mirrors by logical properties, with no rule of its own for right-to-left', () => {
+      expect(css()).not.toContain(':dir(rtl)');
+    });
+  });
 });
 
 describe('helix-ui tokens', () => {
