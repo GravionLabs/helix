@@ -310,5 +310,19 @@ describe('HxLayoutState', () => {
       expect(values(layout)).toEqual({ ...DEFAULTS, sidebarWidth: 300, collapsed: true });
       expect(handleError.mock.calls).toEqual([[error]]);
     });
+
+    it('says whether the last write was saved', async () => {
+      let fail = true;
+      const layout = await createLoaded({
+        read: async () => ({ state: 'missing' }),
+        write: () => (fail ? Promise.reject(new Error('full')) : Promise.resolve()),
+      });
+      await expect(layout.saved()).resolves.toBe(true);
+      layout.setCollapsed(true);
+      await expect(layout.saved()).resolves.toBe(false);
+      fail = false;
+      layout.setCollapsed(false);
+      await expect(layout.saved()).resolves.toBe(true);
+    });
   });
 });

@@ -1,0 +1,46 @@
+<div class="layout-wrapper" [ngClass]="containerClass()">
+  <hx-nav-rail
+    [model]="effectiveNavGroups()"
+    [appTitle]="appTitle()"
+    [brandIcon]="brandIcon()"
+  ></hx-nav-rail>
+  <div class="layout-main-container">
+    <div class="layout-panel">
+      <hx-topbar
+        [pageTitle]="pageTitle()"
+        [appTitle]="appTitle()"
+        [actions]="topbarActions()"
+        [alerts]="alerts()"
+        [searchPlaceholder]="searchPlaceholder()"
+        (search)="search.emit($event)"
+      />
+      <div #mainPanel class="layout-main" [attr.inert]="store.mobileMenuActive() ? '' : null">
+        <router-outlet></router-outlet>
+      </div>
+    </div>
+  </div>
+  <hx-status-bar [tone]="statusBarTone()">
+    @if (statusBarBrand()) {
+      <hx-status-item slot="start">
+        <strong>{{ statusBarBrand() }}</strong>
+      </hx-status-item>
+    }
+    @if (statusBarEnvironment(); as environment) {
+      <hx-environment-badge slot="start" [environment]="environment" />
+    }
+    @if (statusBarNote(); as note) {
+      <hx-status-item slot="start">
+        @if (noteTemplate(); as template) {
+          <ng-container [ngTemplateOutlet]="template" />
+        } @else {
+          {{ note }}
+        }
+      </hx-status-item>
+    }
+    @for (version of statusBarVersions(); track version.label) {
+      <hx-status-version slot="end" [label]="version.label" [version]="version.value" />
+    }
+    <ng-content select="[hxStatusBarEnd]" ngProjectAs="[slot=end]" />
+  </hx-status-bar>
+  <div class="layout-mask"></div>
+</div>

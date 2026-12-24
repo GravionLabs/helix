@@ -1,7 +1,7 @@
 {
   "name": "@gravionlabs/helix-app",
   "version": "0.1.0",
-  "description": "Helix desktop frame for Angular: activity bar, views, status bar and the platform switch.",
+  "description": "Helix frame for Angular apps: settings, commands and status bar, the workbench for desktop and phone, and the layout of web apps.",
   "license": "MIT",
   "keywords": [
     "helix",
@@ -20,7 +20,10 @@
     "@angular/cdk": ">=22",
     "@angular/common": ">=22",
     "@angular/core": ">=22",
-    "@gravionlabs/helix-ui": ">=0.1.0"
+    "@angular/platform-browser": ">=22",
+    "@angular/router": ">=22",
+    "@gravionlabs/helix-ui": ">=0.1.0",
+    "rxjs": ">=7"
   },
   "dependencies": {
     "tslib": "^2.3.0"
@@ -31,6 +34,7 @@
   "exports": {
     ".": "./src/public-api.ts",
     "./workbench": "./workbench/public_api.ts",
-    "./frame": "./frame/public_api.ts"
+    "./frame": "./frame/public_api.ts",
+    "./web": "./web/public_api.ts"
   }
 }

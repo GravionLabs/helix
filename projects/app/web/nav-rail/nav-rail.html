@@ -1,0 +1,103 @@
+<aside class="helix-nav-rail" [class.helix-nav-rail-collapsed]="store.isCollapsed()">
+  <div class="helix-nav-rail-brand">
+    <a routerLink="/">
+      @if (brandIcon(); as icon) {
+        @if (isInlineSvg()) {
+          <span [innerHTML]="safeBrandIcon()"></span>
+        } @else {
+          <img [src]="icon" alt="" width="24" height="24" />
+        }
+      } @else {
+        <hx-mark />
+      }
+      @if (!store.isCollapsed()) {
+        <span class="helix-nav-rail-brand-text">
+          <span>{{ appTitle() }}</span>
+        </span>
+      }
+    </a>
+  </div>
+
+  @if (!store.isCollapsed()) {
+    <div class="helix-nav-rail-search">
+      <i class="pi pi-search" aria-hidden="true"></i>
+      <input
+        #search
+        type="search"
+        autocomplete="off"
+        placeholder="Search"
+        aria-label="Filter navigation"
+        [attr.aria-keyshortcuts]="searchShortcut.aria"
+        [value]="query()"
+        (input)="onSearchInput($event)"
+        (keydown)="onSearchKeydown($event)"
+      />
+      <kbd aria-hidden="true">{{ searchShortcut.keys.join(' ') }}</kbd>
+    </div>
+  }
+
+  <nav class="helix-nav-rail-nav" aria-label="Main">
+    @for (group of visibleModel(); track group.section ?? $index) {
+      <div class="helix-nav-rail-group">
+        @if (group.section && !store.isCollapsed()) {
+          <button
+            type="button"
+            class="helix-nav-rail-section"
+            [attr.aria-expanded]="!isGroupCollapsed(group)"
+            (click)="toggleGroup(group)"
+          >
+            <span>{{ group.section }}</span>
+            <i
+              class="pi pi-chevron-down helix-nav-rail-section-chevron"
+              [class.helix-nav-rail-section-chevron-closed]="isGroupCollapsed(group)"
+              aria-hidden="true"
+            ></i>
+          </button>
+        }
+        @if (group.section && store.isCollapsed() && $index > 0) {
+          <div class="helix-nav-rail-divider"></div>
+        }
+        <ul class="helix-nav-rail-list" [hidden]="isGroupCollapsed(group)">
+          @if (store.isCollapsed() && group.section && group.icon) {
+            <li
+              hx-nav-rail-item
+              [item]="{ label: group.section, icon: group.icon, items: group.items }"
+              [parentPath]="null"
+              [depth]="0"
+            ></li>
+          } @else {
+            @for (item of group.items; track item.label) {
+              <li
+                hx-nav-rail-item
+                [item]="item"
+                [parentPath]="null"
+                [depth]="0"
+                [expandAll]="isFiltering()"
+              ></li>
+            }
+          }
+        </ul>
+      </div>
+    }
+  </nav>
+
+  <div class="helix-nav-rail-footer">
+    <button
+      type="button"
+      class="helix-nav-rail-collapse-button"
+      (click)="store.toggleSidebar()"
+      [hx-tooltip]="store.isCollapsed() ? 'Expand navigation' : 'Collapse navigation'"
+      hxTooltipPosition="top"
+      [attr.aria-label]="store.isCollapsed() ? 'Expand navigation' : 'Collapse navigation'"
+      [attr.aria-expanded]="!store.isCollapsed()"
+    >
+      <i
+        class="pi"
+        [ngClass]="{
+          'pi-angle-double-left': !store.isCollapsed(),
+          'pi-angle-double-right': store.isCollapsed(),
+        }"
+      ></i>
+    </button>
+  </div>
+</aside>

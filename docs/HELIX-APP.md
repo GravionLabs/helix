@@ -1,6 +1,6 @@
 # Helix App
 
-`@gravionlabs/helix-app` is what an app has exactly once: the view contract, the platform switch, the settings view, the update service, the app info and the status bar and, in the `/workbench` entry, the desktop frame (an activity bar with views, a sidebar or tab area and a status bar). The decision is [ADR 0036](https://github.com/GravionLabs/helix/blob/main/docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md). The package was named differently before; see the [migration note](MIGRATION-helix-app.md).
+`@gravionlabs/helix-app` is what an app has exactly once: the view contract, the platform switch, the settings view, the update service, the app info and the status bar in the `/workbench` entry, the desktop frame (an activity bar with views, a sidebar or tab area and a status bar) and, in the `/web` entry, the layout of a web app (see [Web apps](#web-apps)). The decision is [ADR 0036](https://github.com/GravionLabs/helix/blob/main/docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md). The package was named differently before; see the [migration note](MIGRATION-helix-app.md).
 
 The package builds, is tested and is published with the other packages. Components in `/workbench`: `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`. Components in the main entry: `HxStatusBar` with the status items `HxStatusItem`, `HxStatusVersion`, `HxStatusAppVersion`, `HxStatusUpdate` and `HxStatusZoom`, `HxViewOutlet`, `HxCommandPalette`, `HxPaletteButton`, `HxEditorArea` and `HxSettingsView` (with the settings model and `HxSettingsRegistry`). The Tauri bindings are in [`@gravionlabs/helix-tauri`](HELIX-TAURI.md).
 
@@ -11,17 +11,18 @@ The package builds, is tested and is published with the other packages. Componen
 | `@gravionlabs/helix-app`           | `HelixView`, `HelixViewPlacement`, `HelixViewPosition`; `getHxPlatform`, `setHxPlatform`, `getHxPlatformKind`, `HxPlatform`, `HxOs`; `HX_WINDOW_MIN_WIDTH`, `HX_WINDOW_MIN_HEIGHT`; the update service (`HxUpdateService`, `HxUpdateBackend`, `HX_UPDATE_AUTO_CHECK`, `HX_UPDATE_BACKEND`, `HX_UPDATE_BEFORE_INSTALL`, `noopUpdateBackend`) and the app info (`provideHxAppInfo`, `HX_APP_INFO`); the settings: `provideHxSettings`, `HxSettingsRegistry`, `HxSettingsView`, `hxFilterSettings`, `HX_SETTINGS_GROUP_*`, `HX_SETTINGS_PAGE_APPEARANCE`, `provideHxUpdateSettings`, `HX_SETTINGS_PAGE_UPDATES` and the settings model types; `HxStatusBar`, `HxStatusItem`, `HxStatusPopover`, `HxStatusVersion`, `HxStatusZoom`, `HxStatusUpdate`, `HxStatusAppVersion`, `HxStatusBarTone`, `HxStatusTone` |
 | `@gravionlabs/helix-app/workbench` | `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar` and their types and constants; the status bar of the main entry as well                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
+- `@gravionlabs/helix-app/web` exports the layout of a web app; see [Web apps](#web-apps).
 - The main entry imports nothing from `@tauri-apps/*` and nothing of the frame components, so an app that uses only the view contract, the platform switch and the settings does not load the frames.
 - `/workbench` imports the main entry by its package name.
 - The Tauri bindings (`providePlatform()`, the updater backend, the app version) are not in this package: see [Helix Tauri](HELIX-TAURI.md). Outside Tauri the update backend is `noopUpdateBackend`.
 
 ## Peer dependencies
 
-`@angular/core`, `@angular/common`, `@angular/cdk` and `@gravionlabs/helix-ui`.
+`@angular/core`, `@angular/common`, `@angular/cdk` and `@gravionlabs/helix-ui`; for `/web` also `@angular/router`, `@angular/platform-browser` and `rxjs`, which an Angular app has.
 
 ## Styles
 
-The package has two stylesheets. `styles.css` is the one of the main entry; `workbench.css` holds the CSS of the frame and goes with the `/workbench` entry. The `/workbench` entry and its stylesheet had another name before: see [the new names](MIGRATION-helix-app.md#the-workbench-names).
+The package has these stylesheets besides those of [web apps](#web-apps). `styles.css` is the one of the main entry; `workbench.css` holds the CSS of the frame and goes with the `/workbench` entry. The `/workbench` entry and its stylesheet had another name before: see [the new names](MIGRATION-helix-app.md#the-workbench-names).
 
 ```css
 @import "@gravionlabs/helix-ui/tokens.css";
@@ -35,6 +36,57 @@ The package has two stylesheets. `styles.css` is the one of the main entry; `wor
 The shell's resizers are `hx-splitter` of helix-ui, styled by the helix-ui component CSS. Load `@gravionlabs/helix-ui/core.css` (or `styles.css`) as well, or the resizers collapse and cannot be dragged.
 
 Only `--h-*` tokens are read, so light and dark follow `HxTheme`.
+
+## Web apps
+
+`@gravionlabs/helix-app/web` is the layout of a web app: navigation by routes, a top bar, a status bar and a footer, with the route menu and the breadcrumb helpers ([ADR 0041](https://github.com/GravionLabs/helix/blob/main/docs/adr/0041-helix-app-takes-over-helix-shell.md)). It is what [`helix-shell`](HELIX-SHELL.md) has as layout; login, error and landing pages and the configurator are not in `/web` yet. An app takes `/web` or `/workbench`, not both: the two never import each other.
+
+```ts
+// app.config.ts
+providers: [
+  provideRouter(routes),
+  provideHxTheme(),
+  provideHxLayoutState(), // reads the collapsed rail before the first render
+];
+// app.routes.ts
+export const routes: Routes = [{ path: "", component: HxWebLayout, data: { menu }, children: hxRoutesFrom(menu) }];
+```
+
+Load the stylesheets; `web-globals.css` (14px base size and the look of the page) is opt-in:
+
+```css
+@import "@gravionlabs/helix-ui/tokens.css";
+@import "@gravionlabs/helix-ui/styles.css";
+@import "@gravionlabs/helix-app/styles.css"; /* the status bar */
+@import "@gravionlabs/helix-app/web.css";
+@import "@gravionlabs/helix-app/web-globals.css";
+```
+
+The icons of the layout are [PrimeIcons](https://www.npmjs.com/package/primeicons) classes (`pi pi-bars`): load `primeicons/primeicons.css` to see them. The package is not a dependency, and the build does not need it.
+
+### Coming from helix-shell
+
+| helix-shell                                                         | `/web`                                                                                                               |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `HelixAppLayout`, `helix-app-layout`                                | `HxWebLayout`, `hx-web-layout`                                                                                       |
+| `HelixTopbar`, `HelixNavRail`, `HelixFooter`, the topbar actions    | the same name with `Hx` / `hx-`                                                                                      |
+| `helixRoutesFrom`, `helixMenuLinksFrom`, `helixNavGroupsFromMenu`   | `hxRoutesFrom`, `hxMenuLinksFrom`, `hxNavGroupsFromMenu`                                                             |
+| `helixBreadcrumbsFromRoutes`, `HelixBreadcrumb`, `HELIX_BREADCRUMB` | `hxBreadcrumbsFromRoutes`, `HxBreadcrumb` (an interface; helix-ui has a component of the same name), `HX_BREADCRUMB` |
+| `AlertItem`                                                         | `HxAlertItem`                                                                                                        |
+| `LayoutStore`: open menus, active path, menu mode                   | `HxNavigationState`                                                                                                  |
+| `LayoutStore`: collapsed rail                                       | `HxLayoutState` ([Layout state](#layout-state)); `HxNavigationState.toggleSidebar()`                                 |
+| `LayoutStore`: dark mode, colors, density, preset                   | `HxTheme` of helix-ui                                                                                                |
+| `styles.css`, `globals.css`                                         | `web.css`, `web-globals.css`                                                                                         |
+
+The old selectors keep working. The built-in topbar action `configurator` is not there yet. The status bar is [`hx-status-bar`](#hxstatusbar): the inputs `statusBar*` of the layout are unchanged, and `[hxStatusBarEnd]` content goes to its end group.
+
+### What is remembered
+
+`HxNavigationState` keeps the collapsed rail in `HxLayoutState` and the closed sections under the key `nav-groups`, both on `HX_STORAGE_BACKEND` ([Storage backends](#storage-backends)). The values helix-shell wrote to `localStorage` (`helix.nav-rail.collapsed`, `helix.nav-rail.collapsed-groups`) are taken over once and then removed.
+
+### Content security policy
+
+The components of `/web` have no component styles and write no `style` attribute, so their rules all come from `web.css`. What still needs a nonce under a `style-src` without `'unsafe-inline'` is what Angular adds as `<style>` elements for other components, of the app or of helix-ui: see [Content security policy of a web app](#content-security-policy-of-a-web-app). An inline SVG passed as `brandIcon` must not use `style` attributes or `<style>`.
 
 ## Tauri content security policy
 
