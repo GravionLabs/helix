@@ -609,6 +609,23 @@ describe('HxCommandPalette', () => {
       expect(active()).toBe(expected);
     });
 
+    it.each([
+      ['End', 'beta two'],
+      ['Home', 'beta one'],
+    ])('applies the typed text before Ctrl+%s, not before the key alone', async (key, expected) => {
+      await type('beta');
+      press(key);
+      await settle();
+      expect(labels()).toHaveLength(3);
+
+      field()?.dispatchEvent(
+        new KeyboardEvent('keydown', { key, ctrlKey: true, bubbles: true, cancelable: true }),
+      );
+      await settle();
+      expect(labels()).toEqual(['beta one', 'beta two']);
+      expect(active()).toBe(expected);
+    });
+
     it('keeps the old list for another key', async () => {
       await type('beta');
       press('a');
