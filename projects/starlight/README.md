@@ -51,6 +51,29 @@ The html can also come from a route middleware (Starlight's `defineRouteMiddlewa
 `starlightRoute.entry.data.hero.image`; the theme renders it the same way. A script the media needs (autoplay, for
 example) is the page's own.
 
+## Showcase hero
+
+Two opt-in keys of `vpHero` give the home hero the look of a product page: `backdrop: true` lays a full-width backdrop
+mixed from the `brand` color behind it (a gradient, a grid that fades to the left, a glow behind the media), and
+`frame: true` draws the wide media in a window frame (a title bar with three dots, a hairline, a shadow). One picture
+per theme: give them Starlight's `dark:sl-hidden` and `light:sl-hidden` classes, as below.
+
+```md
+---
+template: splash
+hero:
+  image:
+    html: >-
+      <img class="dark:sl-hidden" src="/hero-light.png" alt="The app">
+      <img class="light:sl-hidden" src="/hero-dark.png" alt="The app">
+vpHero:
+  name: My app
+  text: What it is, in one line
+  backdrop: true
+  frame: true
+---
+```
+
 `astro` (7) and `@astrojs/starlight` (0.43) are peer dependencies. The options, the home page front matter, GitHub
 alerts and the Starlight internals the stylesheet depends on: see
 [docs/HELIX-STARLIGHT.md](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-STARLIGHT.md).

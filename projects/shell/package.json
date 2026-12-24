@@ -2,7 +2,7 @@
   "name": "@gravionlabs/helix-shell",
   "version": "0.2.0",
   "description": "Obsolete: use @gravionlabs/helix-app/web and @gravionlabs/helix-ui. The Helix application shell for Angular under its old names.",
-  "license": "MIT",
+  "license": "MIT OR Apache-2.0",
   "keywords": [
     "helix",
     "angular",

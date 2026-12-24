@@ -2,7 +2,7 @@
   "name": "@gravionlabs/helix-starlight",
   "version": "0.1.0",
   "description": "Helix Starlight theme: the look of the VitePress default theme for Astro Starlight sites, as a Starlight plugin.",
-  "license": "MIT",
+  "license": "MIT OR Apache-2.0",
   "type": "module",
   "keywords": [
     "helix",
@@ -57,6 +57,7 @@
     "routes",
     "styles",
     "README.md",
-    "LICENSE.md"
+    "LICENSE-MIT",
+    "LICENSE-APACHE"
   ]
 }
