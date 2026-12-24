@@ -224,7 +224,7 @@ hx-flow .hx-flow-list {
     border-color: Highlight;
   }
 
-  hx-flow .hx-flow-connection .f-connection-path {
+  hx-flow .hx-flow-connection[data-state] .f-connection-path {
     stroke: CanvasText;
   }
 
