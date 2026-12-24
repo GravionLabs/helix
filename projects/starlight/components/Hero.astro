@@ -5,6 +5,8 @@
 // `light`, plus `alt`) stands beside the text, from 50rem down above it. Its `html` shape is wide media (a video, a
 // picture): from 50rem a second column about as wide as the text, which the media fills; below 50rem it stands under
 // the actions in full width. Where the html comes from (front matter, a route middleware) does not matter here.
+// `vpHero.backdrop` lays a full-width backdrop mixed from the brand color behind the hero (gradient, a grid that fades
+// to the left, a glow behind the media); `vpHero.frame` draws the wide media in a window frame. Both are opt-in.
 
 import { Image } from 'astro:assets';
 
@@ -18,16 +20,18 @@ interface Feature {
 }
 const { data } = Astro.locals.starlightRoute.entry;
 const extended = data as typeof data & {
-  vpHero?: { name?: string; text?: string; tagline?: string };
+  vpHero?: { name?: string; text?: string; tagline?: string; backdrop?: boolean; frame?: boolean };
   features?: Feature[];
 };
 const name = extended.vpHero?.name ?? data.hero?.title ?? data.title;
 const text = extended.vpHero?.text;
 const tagline = extended.vpHero?.tagline ?? data.hero?.tagline;
 const features = extended.features ?? [];
+const backdrop = extended.vpHero?.backdrop === true;
 const actions = data.hero?.actions ?? [];
 const media = data.hero?.image && 'html' in data.hero.image ? data.hero.image.html : undefined;
 const image = data.hero?.image && !('html' in data.hero.image) ? data.hero.image : undefined;
+const frame = media !== undefined && extended.vpHero?.frame === true;
 const darkImage = image && ('file' in image ? image.file : image.dark);
 const lightImage = image && 'light' in image ? image.light : undefined;
 const imageAttrs = { loading: 'eager', decoding: 'async', width: 400, alt: image?.alt ?? '' } as const;
@@ -35,7 +39,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const href = (link: string) => (link.startsWith('/') && !link.startsWith(`${base}/`) ? `${base}${link}` : link);
 ---
 
-<div class:list={['VPHero', { 'has-image': darkImage, 'has-media': media }]}>
+<div
+  class:list={['VPHero', { 'has-image': darkImage, 'has-media': media, 'has-backdrop': backdrop, 'has-frame': frame }]}
+>
+  {backdrop && <div class="backdrop" aria-hidden="true" />}
   {
     darkImage && (
       <div class="image">
@@ -111,6 +118,80 @@ const href = (link: string) => (link.startsWith('/') && !link.startsWith(`${base
     width: 100%;
     height: auto;
     border-radius: 8px;
+  }
+  /* the backdrop: full width (the page clips the overflow), from above the hero down into the feature cards */
+  .VPHero.has-backdrop {
+    position: relative;
+    isolation: isolate;
+  }
+  :global(html:has(.VPHero.has-backdrop)) {
+    overflow-x: clip;
+  }
+  /* stronger on dark ground, where a tint reads weaker */
+  .backdrop {
+    --hx-backdrop-glow: 34%;
+    --hx-backdrop-tint: 22%;
+    position: absolute;
+    z-index: -1;
+    inset-block: -96px -48px;
+    left: 50%;
+    width: 100vw;
+    translate: -50% 0;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        50% 70% at 78% 45%,
+        color-mix(in srgb, var(--vp-c-brand-1) var(--hx-backdrop-glow), transparent),
+        transparent 70%
+      ),
+      radial-gradient(70% 90% at 10% 0%, color-mix(in srgb, var(--vp-c-brand-1) var(--hx-backdrop-tint), transparent), transparent 70%);
+    mask-image: linear-gradient(to bottom, #000 65%, transparent);
+  }
+  :global(:root[data-theme='light']) .backdrop {
+    --hx-backdrop-glow: 22%;
+    --hx-backdrop-tint: 12%;
+  }
+  .backdrop::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--vp-c-text-1) 7%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--vp-c-text-1) 7%, transparent) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: linear-gradient(90deg, transparent 15%, #000 70%);
+  }
+  /* the window frame around wide media: a title bar with three dots, a hairline, a shadow */
+  .has-frame .media {
+    padding: 0;
+    margin-top: 32px;
+    overflow: hidden;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 12px;
+    background-color: var(--vp-c-bg-alt);
+    box-shadow:
+      0 24px 64px rgb(0 0 0 / 0.28),
+      0 0 0 6px color-mix(in srgb, var(--vp-c-text-1) 4%, transparent);
+  }
+  .has-frame .media::before {
+    content: '';
+    display: block;
+    height: 28px;
+    border-bottom: 1px solid var(--vp-c-divider);
+    background:
+      radial-gradient(circle at 16px 50%, #ff5f57 5px, transparent 5.5px),
+      radial-gradient(circle at 34px 50%, #febc2e 5px, transparent 5.5px),
+      radial-gradient(circle at 52px 50%, #28c840 5px, transparent 5.5px),
+      var(--vp-c-bg-soft);
+  }
+  /* one picture per theme: Starlight's light:sl-hidden and dark:sl-hidden win over the display of the media rule */
+  :global(:root[data-theme='light']) .media > :global(.light\:sl-hidden),
+  :global(:root[data-theme='dark']) .media > :global(.dark\:sl-hidden) {
+    display: none;
+  }
+  .has-frame .media > :global(:is(img, video, picture)),
+  .has-frame .media > :global(picture) > :global(img) {
+    border-radius: 0;
   }
   .heading {
     display: flex;
@@ -257,8 +338,10 @@ const href = (link: string) => (link.startsWith('/') && !link.startsWith(`${base
       align-items: center;
       gap: 32px;
     }
-    .media {
+    .media,
+    .has-frame .media {
       padding: 0;
+      margin: 0;
     }
     /* one size down beside wide media, so the title does not wrap into many lines in its narrower column */
     .has-media .name,

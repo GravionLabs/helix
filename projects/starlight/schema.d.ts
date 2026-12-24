@@ -9,6 +9,8 @@ export declare const vpHeroSchema: z.ZodObject<{
   name: z.ZodOptional<z.ZodString>;
   text: z.ZodOptional<z.ZodString>;
   tagline: z.ZodOptional<z.ZodString>;
+  backdrop: z.ZodOptional<z.ZodBoolean>;
+  frame: z.ZodOptional<z.ZodBoolean>;
 }>;
 /** The extension of Starlight's docs schema: `docsSchema({ extend: helixSchema })`. */
 export declare const helixSchema: z.ZodObject<{

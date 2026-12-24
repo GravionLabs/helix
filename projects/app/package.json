@@ -2,7 +2,7 @@
   "name": "@gravionlabs/helix-app",
   "version": "0.1.0",
   "description": "Helix frame for Angular apps: settings, commands and status bar, the workbench for desktop and phone, and the layout of web apps.",
-  "license": "MIT",
+  "license": "MIT OR Apache-2.0",
   "keywords": [
     "helix",
     "angular",

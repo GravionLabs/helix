@@ -82,7 +82,7 @@ export default defineConfig({
             { text: 'Roadmap', link: '/ROADMAP' },
             { text: 'GitHub', link: REPO_URL },
           ],
-          footer: 'Released under the MIT licence.',
+          footer: 'Released under the MIT or Apache-2.0 license.',
         }),
         // A link that leads nowhere fails the build. The `localhost` addresses are examples of a local
         // run; the demo is added next to the site after the build, and the home page keeps its trailing

@@ -1,0 +1,8 @@
+Helix
+Copyright (c) 2026 GravionLabs
+
+Licensed under either of the Apache License, Version 2.0 (LICENSE-APACHE) or the MIT license
+(LICENSE-MIT) at your option.
+
+The design token values of `projects/tokens` derive from the Aura preset of PrimeNG / PrimeUIX
+(MIT, PrimeTek) and from Tailwind CSS (MIT); see `projects/tokens/NOTICE` for the notices.

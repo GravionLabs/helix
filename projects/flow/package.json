@@ -2,7 +2,7 @@
   "name": "@gravionlabs/helix-flow",
   "version": "0.1.0",
   "description": "Helix flow for Angular: a read-only graph of steps with automatic layout and the state of each step.",
-  "license": "MIT",
+  "license": "MIT OR Apache-2.0",
   "keywords": [
     "helix",
     "angular",
