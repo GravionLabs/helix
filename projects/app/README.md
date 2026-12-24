@@ -62,7 +62,7 @@ See [HxGroupedList](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-AP
 | `@gravionlabs/helix-app/workbench` | The frames: app shell, activity bar, mobile shell.                                        |
 | `@gravionlabs/helix-app/web`       | The layout of a web app: navigation by routes, top bar, footer.                           |
 
-Stylesheets: `styles.css` (main entry) `workbench.css` (the `/workbench` entry), and `web.css` with the opt-in `web-globals.css` (the `/web` entry, see [Web apps](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-APP.md#web-apps)). Moving from the former desktop package, or from the former names of these two: [migration note](https://github.com/GravionLabs/helix/blob/main/docs/MIGRATION-helix-app.md).
+Stylesheets: `styles.css` (main entry), `workbench.css` (the `/workbench` entry), and `web.css` with the opt-in `web-globals.css` (the `/web` entry, see [Web apps](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-APP.md#web-apps)). Moving from the former desktop package, or from the former names of these two: [migration note](https://github.com/GravionLabs/helix/blob/main/docs/MIGRATION-helix-app.md).
 
 The Tauri bindings are in [`@gravionlabs/helix-tauri`](../tauri); `pnpm lint:no-tauri` fails on an `@tauri-apps/*` import outside that package.
 

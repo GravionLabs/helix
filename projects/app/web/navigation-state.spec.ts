@@ -120,6 +120,41 @@ describe('HxNavigationState', () => {
       expect(await stored('nav-groups')).toEqual({ collapsed: [] });
     });
 
+    it('keeps the last state when an earlier write is slower', async () => {
+      vi.useFakeTimers();
+      try {
+        const memory = backend;
+        const delays = [40, 5];
+        backend = {
+          ...memory,
+          write: async (key, value) => {
+            const delay = delays.shift() ?? 0;
+            await new Promise((resolve) => setTimeout(resolve, delay));
+            await memory.write(key, value);
+          },
+        };
+        const state = create();
+        await state.whenRestored();
+        state.toggleGroup('A');
+        state.toggleGroup('A');
+        await vi.runAllTimersAsync();
+        expect(state.collapsedGroups()).toEqual([]);
+        expect(await stored('nav-groups')).toEqual({ collapsed: [] });
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('keeps the old value of helix-shell while it cannot be written', async () => {
+      localStorage.setItem(OLD_GROUPS, '["Admin"]');
+      backend = { ...backend, write: () => Promise.reject(new Error('full')) };
+      const state = create();
+      await state.whenRestored();
+      expect(state.collapsedGroups()).toEqual(['Admin']);
+      expect(localStorage.getItem(OLD_GROUPS)).toBe('["Admin"]');
+      expect(errors.length).toBe(1);
+    });
+
     it('takes over the value of helix-shell once', async () => {
       localStorage.setItem(OLD_GROUPS, '["Admin", 7]');
       const state = create();

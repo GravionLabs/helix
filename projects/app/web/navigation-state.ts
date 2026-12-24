@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { computed, DestroyRef, ErrorHandler, Injectable, inject, signal } from '@angular/core';
-import { HX_STORAGE_BACKEND, HxLayoutState } from '@gravionlabs/helix-app';
+import { HX_STORAGE_BACKEND, HxLayoutState, hxStorageWriter } from '@gravionlabs/helix-app';
 
 /** How the navigation sits beside the content from 992px on. */
 export type HxMenuMode = 'static' | 'overlay';
@@ -24,6 +24,13 @@ export class HxNavigationState {
   private readonly layout = inject(HxLayoutState);
   private readonly backend = inject(HX_STORAGE_BACKEND);
   private readonly errorHandler = inject(ErrorHandler);
+  /** One write at a time, so a slow one cannot overtake a later one. */
+  private readonly groupsWriter = hxStorageWriter(this.backend, GROUPS_KEY, {
+    onError: (error) => {
+      this.groupsFailed = true;
+      this.errorHandler.handleError(error);
+    },
+  });
 
   private readonly _menuMode = signal<HxMenuMode>('static');
   private readonly _overlayMenuActive = signal(false);
@@ -52,6 +59,8 @@ export class HxNavigationState {
   /** A choice made while the stored one is still read wins over it. */
   private railTouched = false;
   private groupsTouched = false;
+  /** Whether the last write of the closed sections was rejected. */
+  private groupsFailed = false;
   private readonly restored: Promise<unknown>;
 
   constructor() {
@@ -111,7 +120,7 @@ export class HxNavigationState {
     this._collapsedGroups.update((names) =>
       names.includes(name) ? names.filter((n) => n !== name) : [...names, name],
     );
-    void this.writeGroups();
+    this.writeGroups();
   }
 
   private async restoreRail(): Promise<void> {
@@ -133,18 +142,16 @@ export class HxNavigationState {
     } catch (error) {
       this.errorHandler.handleError(error);
     }
-    if (old !== null && (await this.writeGroups())) this.removeOld(OLD_GROUPS_KEY);
+    if (old === null) return;
+    this.writeGroups();
+    await this.groupsWriter.flush();
+    // Kept when it could not be written, so the next start tries again.
+    if (!this.groupsFailed) this.removeOld(OLD_GROUPS_KEY);
   }
 
-  /** Whether the closed sections were written. */
-  private async writeGroups(): Promise<boolean> {
-    try {
-      await this.backend.write(GROUPS_KEY, { collapsed: [...this._collapsedGroups()] });
-      return true;
-    } catch (error) {
-      this.errorHandler.handleError(error);
-      return false;
-    }
+  private writeGroups(): void {
+    this.groupsFailed = false;
+    this.groupsWriter.write({ collapsed: [...this._collapsedGroups()] });
   }
 
   private readOld(key: string): string | null {
