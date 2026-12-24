@@ -214,6 +214,15 @@ describe('HxShortcutRecorder', () => {
     expect(recorder.recording()).toBe(true);
   });
 
+  it('adds the text named by ariaDescribedby to its description', async () => {
+    const recorder = TestBed.createComponent(HxShortcutRecorder);
+    recorder.componentRef.setInput('ariaDescribedby', 'why');
+    await recorder.whenStable();
+    const button = (recorder.nativeElement as HTMLElement).querySelector('button')!;
+
+    expect(button.getAttribute('aria-describedby')!.split(' ')[0]).toBe('why');
+  });
+
   it('is wired by hx-field: label as name, hint in the description', async () => {
     @Component({
       imports: [HxField, HxShortcutRecorder],
