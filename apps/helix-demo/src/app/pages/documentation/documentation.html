@@ -3,7 +3,7 @@
   <h2 class="demo-title mb-2!">Get Started</h2>
   <p class="text-lg mb-2">
     Helix is an Angular UI component ecosystem by Gravion Labs — plain Angular components with CSS
-    on design tokens (<i>hx-</i> selectors), plus an application shell, form utilities, and AG Grid
+    on design tokens (<i>hx-</i> selectors), plus the frame of an app, form utilities, and AG Grid
     helpers built on top of them.
   </p>
   <pre class="app-code"><code>npm install &#64;gravionlabs/helix-ui</code></pre>
@@ -49,16 +49,20 @@ pnpm start</code></pre>
     >. Update <i>DEMO_MENU_MODEL</i> to add or rearrange menu items.
   </p>
 
-  <h2 class="demo-title mb-2!">Layout Store</h2>
+  <h2 class="demo-title mb-2!">Layout State</h2>
   <p class="text-lg mb-2">
-    The layout state (dark mode, theme preset, menu mode) is managed by
-    <span class="bg-highlight px-2 py-1 rounded-border not-italic text-base">LayoutStore</span>, an
-    NgRx Signal Store exported from <i>&#64;gravionlabs/helix-shell</i>.
+    Dark mode and the theme preset belong to
+    <span class="bg-highlight px-2 py-1 rounded-border not-italic text-base">HxTheme</span> of
+    <i>&#64;gravionlabs/helix-ui</i>. The menu mode and the open menus belong to
+    <span class="bg-highlight px-2 py-1 rounded-border not-italic text-base"
+      >HxNavigationState</span
+    >
+    of <i>&#64;gravionlabs/helix-app/web</i>.
   </p>
 
   <h2 class="demo-title mb-2!">Tailwind CSS</h2>
   <p class="text-lg mb-2">
-    The demo pages are developed with Tailwind CSS, while the application shell itself ships its own
+    The demo pages are developed with Tailwind CSS, while the web layout itself ships its own
     pre-built stylesheet.
   </p>
 
@@ -66,6 +70,6 @@ pnpm start</code></pre>
   <p class="text-lg mb-2">
     Full API references live in the repository under <i>docs/</i> — the
     <i>&#64;gravionlabs/helix-ui</i> component reference, plus the
-    <i>&#64;gravionlabs/helix-shell</i> API reference and project roadmap.
+    <i>&#64;gravionlabs/helix-app</i> API reference and project roadmap.
   </p>
 </div>

@@ -13,13 +13,13 @@ const PACKAGES = [
     name: 'shell',
     page: 'HELIX-SHELL',
     summary:
-      'Application shell: layout (topbar, nav rail, status bar), auth pages, landing widgets and the layout signal store.',
+      'Obsolete: forwards to helix-app/web and helix-ui under its old names, until it is removed.',
   },
   {
     name: 'app',
     page: 'HELIX-APP',
     summary:
-      'The desktop frame: app shell, activity bar, status bar, settings view, mobile shell and the update service.',
+      'The frame of an app: settings, commands and status bar, the workbench for desktop and phone, and the layout of web apps (topbar, nav rail, auth pages, landing widgets).',
   },
   {
     name: 'tauri',
@@ -32,6 +32,12 @@ const PACKAGES = [
     page: 'HELIX-CODE',
     summary:
       'CodeMirror editor, diff and merge views, and Git views for changed files and the commit graph.',
+  },
+  {
+    name: 'flow',
+    page: 'HELIX-FLOW',
+    summary:
+      'A read-only graph of steps with automatic layout and the state of each step. Not on npm until the first release with it.',
   },
   {
     name: 'zod',

@@ -1,5 +1,5 @@
 import type { Routes } from '@angular/router';
-import { authRoutes, HelixLanding, HelixNotfound, helixRoutesFrom } from '@gravionlabs/helix-shell';
+import { hxAuthRoutes, HxLanding, HxNotfound, hxRoutesFrom } from '@gravionlabs/helix-app/web';
 import { AppShell } from './shell/app-shell';
 import { DEMO_MENU_MODEL } from './shell/menu.model';
 
@@ -7,10 +7,10 @@ export const appRoutes: Routes = [
   {
     path: '',
     component: AppShell,
-    children: helixRoutesFrom(DEMO_MENU_MODEL),
+    children: hxRoutesFrom(DEMO_MENU_MODEL),
   },
-  { path: 'landing', component: HelixLanding },
-  { path: 'notfound', component: HelixNotfound },
-  { path: 'auth', children: authRoutes },
+  { path: 'landing', component: HxLanding },
+  { path: 'notfound', component: HxNotfound },
+  { path: 'auth', children: hxAuthRoutes },
   { path: '**', redirectTo: '/notfound' },
 ];

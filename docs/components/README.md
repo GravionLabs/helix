@@ -92,6 +92,15 @@ import { HxButton } from '@gravionlabs/helix-ui';
 | [Skeleton](skeleton.md) | `hx-skeleton`: a placeholder for loading content.                      |
 | [Timeline](timeline.md) | `hx-timeline`: events along a line.                                    |
 
+## Page (4)
+
+| Component                                 | Description                                                          |
+| ----------------------------------------- | -------------------------------------------------------------------- |
+| [Page header](page-header.md)             | `hx-page-header`: breadcrumb, title, subtitle and actions of a page. |
+| [Stat card](stat-card.md)                 | `hx-stat-card`: a figure with an icon and a trend.                   |
+| [Empty state](empty-state.md)             | `hx-empty-state`: what a list or page shows when it has nothing.     |
+| [Environment badge](environment-badge.md) | `hx-environment-badge`: which environment the application runs in.   |
+
 ## Media (3)
 
 | Component               | Description                                                      |

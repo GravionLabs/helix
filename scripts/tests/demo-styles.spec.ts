@@ -11,7 +11,9 @@ const demoStyles: string[] = JSON.parse(read('angular.json')).projects['helix-de
 
 /** `dist/<pkg>/styles.css` that a package script writes with the tailwindcss CLI (`-o …`). */
 const tailwindOutputs = (text: string): string[] =>
-  [...text.matchAll(/-o (dist\/[\w-]+\/(?:styles|frame)\.css)/g)].map((m) => m[1]);
+  [...text.matchAll(/-o (dist\/[\w-]+\/(?:styles|workbench|web|web-globals)\.css)/g)].map(
+    (m) => m[1],
+  );
 
 /** `dist/<pkg>/styles.css` that the library builder copies as an asset of a library (helix-app). */
 function packagedStylesheets(): string[] {
@@ -33,8 +35,8 @@ function packagedStylesheets(): string[] {
     const globs = (build.options?.assets ?? []).flatMap((a) =>
       typeof a === 'object' ? [(a as { glob?: string }).glob ?? ''] : [],
     );
-    for (const file of ['styles.css', 'frame.css']) {
-      const copied = globs.some((g) => g === file || g === '{styles,frame}.css');
+    for (const file of ['styles.css', 'workbench.css']) {
+      const copied = globs.some((g) => g === file || g === '{styles,workbench}.css');
       if (copied) found.push(posix.join(build.options?.outputPath ?? `dist/${name}`, file));
     }
   }
@@ -50,20 +52,26 @@ const expand = (name: string, seen = new Set<string>()): string => {
   );
 };
 
+// The stylesheets of the obsolete helix-shell are copies; the demo uses the new entries only (ADR 0041).
 const shipped = [
   ...new Set([...Object.values(scripts).flatMap(tailwindOutputs), ...packagedStylesheets()]),
-];
+].filter((file) => !file.startsWith('dist/shell/'));
 
 describe('demo stylesheets', () => {
   it('finds the library stylesheets', () => {
     expect(shipped).toEqual(
       expect.arrayContaining([
-        'dist/shell/styles.css',
+        'dist/app/web.css',
+        'dist/app/web-globals.css',
         'dist/ag-grid/styles.css',
         'dist/app/styles.css',
-        'dist/app/frame.css',
+        'dist/app/workbench.css',
       ]),
     );
+  });
+
+  it('the demo loads nothing of helix-shell', () => {
+    expect(demoStyles.filter((file) => file.includes('dist/shell/'))).toEqual([]);
   });
 
   it.each(shipped)('the demo loads %s', (stylesheet) => {

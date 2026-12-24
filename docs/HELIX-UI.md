@@ -29,15 +29,15 @@ npm install @gravionlabs/helix-ui
 ### Component-only CSS
 
 `@gravionlabs/helix-ui/core.css` has the same header (layer order statement) and the same single `components` layer as
-`styles.css`, but only 40 stylesheets. Load **either** `styles.css` **or** `core.css`, plus `tokens.css`.
+`styles.css`, but only 43 stylesheets. Load **either** `styles.css` **or** `core.css`, plus `tokens.css`.
 
 | File in `dist/ui` after `pnpm build:lib` | Raw size |
 | ---------------------------------------- | -------- |
-| `styles.css` (66 stylesheets)            | 300.0 kB |
-| `core.css` (40 stylesheets, 48 %)        | 145.2 kB |
-| `tokens.css`                             | 139.1 kB |
+| `styles.css` (73 stylesheets)            | 318.4 kB |
+| `core.css` (43 stylesheets, 50 %)        | 157.7 kB |
+| `tokens.css`                             | 139.9 kB |
 
-For comparison, `@gravionlabs/helix-shell/styles.css` is about 49 kB and `primeicons.css` about 19 kB, all raw
+For comparison, `@gravionlabs/helix-app/web.css` is about 49 kB and `primeicons.css` about 19 kB, all raw
 (1 kB = 1000 bytes).
 `tokens.css` stays whole in both cases, so it is the larger share of a component-only setup.
 
@@ -48,7 +48,8 @@ For comparison, `@gravionlabs/helix-shell/styles.css` is about 49 kB and `primei
 - **Only in `styles.css`:** chart; galleria, carousel, image; table, data-table, tree, timeline, paginator;
   date-picker, time-picker, date-time-picker, date-time-range-picker, date-range-quick-select (and time-row, the time
   fields they share); menubar, breadcrumb, stepper, list; auto-complete,
-  multi-select, file-upload, rating, slider, select-button, toggle-button.
+  multi-select, file-upload, rating, slider, select-button, toggle-button; page header, stat card, empty state,
+  environment badge.
 
 A component outside the list renders unstyled with `core.css`; use `styles.css` then.
 
@@ -78,6 +79,7 @@ One page per component (usage, inputs and outputs, accessibility, tokens): see t
 - **Overlays and messages:** [Dialog](components/dialog.md), [Drawer](components/drawer.md), [Popover](components/popover.md), [Confirm](components/confirm.md), [Toast](components/toast.md), [Message](components/message.md), [Tooltip](components/tooltip.md)
 - **Navigation:** [List row](components/list-row.md), [Menu](components/menu.md), [Menubar](components/menubar.md), [Tabs](components/tabs.md), [Tab bar](components/tab-bar.md), [Stepper](components/stepper.md), [Paginator](components/paginator.md), [Breadcrumb](components/breadcrumb.md)
 - **Display:** [Avatar](components/avatar.md), [Badge](components/badge.md), [Chip](components/chip.md), [Kbd](components/kbd.md), [Tag](components/tag.md), [Progress](components/progress.md), [Skeleton](components/skeleton.md), [Timeline](components/timeline.md)
+- **Page:** [Page header](components/page-header.md), [Stat card](components/stat-card.md), [Empty state](components/empty-state.md), [Environment badge](components/environment-badge.md)
 - **Media:** [Carousel](components/carousel.md), [Galleria](components/galleria.md), [Image](components/image.md)
 - **Data:** [Table](components/table.md), [Data table](components/data-table.md), [Tree](components/tree.md), [Chart](components/chart.md) (entry point `@gravionlabs/helix-ui/chart`)
 

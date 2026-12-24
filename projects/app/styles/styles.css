@@ -1,6 +1,7 @@
 /*
- * @gravionlabs/helix-app: the stylesheet of the main entry. The frame has its own, `frame.css`
- * (ADR 0036), so a web app that loads only this file gets no CSS of the frame.
+ * @gravionlabs/helix-app: the stylesheet of the main entry. The frame has its own, `workbench.css`
+ * (ADR 0036), so a web app that loads only this file gets no CSS of the frame. The status bar is here, since a web
+ * app uses it too (ADR 0041).
  */
 /* The layer order Tailwind uses, stated here so it holds whichever stylesheet loads first. */
 @layer theme, base, components, utilities;
@@ -12,6 +13,171 @@ html[style*="--hx-font-family"] body {
 }
 
 @layer components {
+  /* The status bar (`hx-status-bar`) and its items, for a desktop app and a web app. */
+  .hx-status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    height: 22px;
+    padding: 0 4px;
+    background: var(--h-surface-frame);
+    border-block-start: 1px solid var(--h-content-border-color);
+    color: var(--h-text-muted-color);
+    font-size: 12px;
+    line-height: 1;
+  }
+  .hx-status-group {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+  }
+  .hx-status-item,
+  .hx-status-zoom,
+  .hx-status-version {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .hx-status-control {
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    white-space: nowrap;
+  }
+  /*
+   * The bar holds one line. A text item may shrink and ends in an ellipsis; every other item keeps its width.
+   * An item with other elements, such as an icon, stays a flex box and is not cut. The last item at the start,
+   * where a note stands, gives way first, and the start group before the end group. The popover is outside the
+   * clipped box.
+   */
+  .hx-status-item:not(:has(> button, > span > :not(a, strong, em, b, code))) {
+    min-width: 0;
+  }
+  span.hx-status-control:not(:has(> :not(a, strong, em, b, code))) {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 18px;
+  }
+  .hx-status-start {
+    flex-shrink: 1000;
+  }
+  .hx-status-start > .hx-status-item:last-child {
+    flex-shrink: 1000;
+  }
+  .hx-status-zoom,
+  .hx-status-version,
+  .hx-status-bar .hx-environment-badge {
+    flex: none;
+    white-space: nowrap;
+  }
+  button.hx-status-control {
+    cursor: pointer;
+  }
+  button.hx-status-control:hover:not(:disabled) {
+    color: var(--h-text-color);
+    background: var(--h-content-hover-background);
+  }
+  button.hx-status-control:focus-visible {
+    outline: 2px solid var(--h-primary-color);
+    outline-offset: -2px;
+  }
+  button.hx-status-control:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .hx-status-warn {
+    color: var(--h-warn-color, var(--h-tag-warn-color, var(--h-orange-700)));
+  }
+  .hx-status-error {
+    color: var(--h-error-color, var(--h-tag-danger-color, var(--h-red-700)));
+  }
+  .hx-status-accent {
+    color: var(--h-primary-color);
+  }
+  .hx-status-channel {
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: var(--h-primary-color);
+    color: var(--h-primary-contrast-color);
+    font-size: 10px;
+  }
+  .hx-status-popover {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-end: 0;
+    margin-block-end: 4px;
+    box-sizing: border-box;
+    min-width: 200px;
+    max-width: calc(100vw - 8px);
+    max-height: calc(100vh - 34px);
+    overflow: auto;
+    padding: 8px 12px;
+    border: 1px solid var(--h-content-border-color);
+    border-radius: 6px;
+    background: var(--h-content-background, var(--h-surface-frame));
+    color: var(--h-text-color);
+    box-shadow: 0 4px 16px color-mix(in srgb, black 20%, transparent);
+    z-index: 10;
+  }
+
+  /* A link in the bar takes the color of the bar, so it stays readable; a popover keeps its own colors. */
+  .hx-status-bar a:not(.hx-status-popover *) {
+    color: inherit;
+  }
+  .hx-status-bar .hx-environment-badge {
+    margin-inline: 2px;
+  }
+
+  /*
+   * A bar with a tone other than neutral is a filled strip between the outer edges of the panels. Each fill
+   * holds white text at 4.5:1 or more. Items lose their own color on it, and the badges are inverted.
+   */
+  .hx-status-bar-tinted {
+    margin-inline: var(--helix-panel-gap, 4px);
+    border-block-start: 0;
+    border-radius: var(--helix-panel-radius, 6px);
+    background: var(--hx-status-bar-fill);
+    color: white;
+  }
+  .hx-status-bar-staging {
+    --hx-status-bar-fill: var(--h-amber-700);
+  }
+  .hx-status-bar-production {
+    --hx-status-bar-fill: var(--h-surface-800);
+  }
+  .hx-status-bar-success {
+    --hx-status-bar-fill: var(--h-green-700);
+  }
+  .hx-status-bar-danger {
+    --hx-status-bar-fill: var(--h-red-700);
+  }
+  .hx-status-bar-tinted
+    :is(.hx-status-warn, .hx-status-error, .hx-status-accent):not(.hx-status-popover *) {
+    color: inherit;
+  }
+  .hx-status-bar-tinted button.hx-status-control:hover:not(:disabled, .hx-status-popover *) {
+    color: white;
+    background: color-mix(in srgb, black 20%, transparent);
+  }
+  .hx-status-bar-tinted button.hx-status-control:focus-visible:not(.hx-status-popover *) {
+    outline-color: white;
+  }
+  .hx-status-bar-tinted
+    :is(.hx-status-channel, .hx-environment-badge .hx-tag):not(.hx-status-popover *) {
+    background: white;
+    color: var(--hx-status-bar-fill);
+  }
+
   /* The editor area (`hx-editor-area`): a tree of splits whose leaves are groups, each a tab bar over its content. */
   .hx-editor-area {
     display: flex;

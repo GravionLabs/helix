@@ -79,16 +79,16 @@ a shortcut can look right in one and wrong in another.
 
 ### Font rendering
 
-- `--h-font-family-sans` of `tokens.css` names Inter first. An app with the `helix-shell` stylesheet loads the font
+- `--h-font-family-sans` of `tokens.css` names Inter first. An app with the `web.css` of `helix-app` loads the font
   file (`@fontsource-variable/inter`); without it each system draws another fallback font.
-- Font smoothing is set by the `globals.css` of `helix-shell`; app CSS sets no `-webkit-font-smoothing` and no
+- Font smoothing is set by the `web-globals.css` of `helix-app`; app CSS sets no `-webkit-font-smoothing` and no
   `text-rendering`. `-webkit-font-smoothing` changes nothing on Linux and Windows.
 
 ### Scrollbars and native controls
 
 - `tokens.css` sets `color-scheme` for light and dark, so the native controls the web view draws follow the theme. App
   CSS sets no `color-scheme`.
-- A desktop app gets its scrollbars from `@gravionlabs/helix-app/frame.css`; app CSS sets no `scrollbar-*`
+- A desktop app gets its scrollbars from `@gravionlabs/helix-app/workbench.css`; app CSS sets no `scrollbar-*`
   property and no `::-webkit-scrollbar` rule; a different look overrides the
   [`--h-scrollbar-*` tokens](../THEMING.md#scrollbars).
 

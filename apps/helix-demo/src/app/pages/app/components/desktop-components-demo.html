@@ -259,3 +259,26 @@
   <kbd>Mod</kbd>+<kbd>-</kbd> and <kbd>Mod</kbd>+<kbd>0</kbd> work too.
   <button type="button" (click)="synced.set(!synced())">Toggle sync state</button>
 </p>
+
+<h4>The bar of a web app</h4>
+<p>
+  Name, environment, note and versions are items. <code>tone</code> fills the whole bar with the
+  color of an environment or a state. The bar is in the main entry, so a web app needs no frame for
+  it.
+</p>
+<div id="web-status-bar" style="border: 1px solid var(--h-content-border-color)">
+  <hx-status-bar [tone]="barTone()">
+    <hx-status-item slot="start"><strong>Orders</strong></hx-status-item>
+    <hx-environment-badge slot="start" environment="staging" />
+    <hx-status-item slot="start">Data is reset every night</hx-status-item>
+    <hx-status-version slot="end" label="UI" version="2.1.0" />
+    <hx-status-version slot="end" label="API" version="3.0.1" />
+  </hx-status-bar>
+</div>
+<p>
+  @for (tone of barTones; track tone) {
+    <button type="button" [attr.aria-pressed]="barTone() === tone" (click)="barTone.set(tone)">
+      {{ tone }}
+    </button>
+  }
+</p>

@@ -1,0 +1,26 @@
+<app-source-tabs
+  library="helix-app"
+  directory="app/settings-server"
+  componentName="settings-server-demo"
+  [extraSources]="['sample-settings-server.ts']"
+>
+  <h2>Settings from a server</h2>
+  <p>
+    <code>hx-settings-view</code> in a web app. A sample server answers late, refuses the address
+    "admin" and more than 365 days, and locks "Delete protection": you are an editor, not an owner.
+  </p>
+
+  <div class="settings-server-frame">
+    @if (values()) {
+      <hx-settings-view [(page)]="page" />
+    } @else {
+      <p class="settings-server-loading" role="status">Loading the settings…</p>
+    }
+  </div>
+
+  <p>
+    <button hx-button type="button" variant="text" [disabled]="!values()" (click)="changeByOther()">
+      Rename the organization as someone else
+    </button>
+  </p>
+</app-source-tabs>

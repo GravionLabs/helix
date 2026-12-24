@@ -1,0 +1,27 @@
+<div class="flex gap-4 top-8 right-8" [class.fixed]="float()">
+  <button
+    hx-button
+    type="button"
+    iconOnly
+    rounded
+    severity="secondary"
+    [attr.aria-label]="darkModeLabel()"
+    (click)="toggleDarkMode()"
+  >
+    <hx-web-icon [name]="isDarkTheme() ? 'moon' : 'sun'" />
+  </button>
+  <div class="relative">
+    <button
+      hx-button
+      type="button"
+      iconOnly
+      rounded
+      [attr.aria-label]="configuratorLabel()"
+      hxDisclosure
+      hxDisclosureAnimate
+    >
+      <hx-web-icon name="palette" />
+    </button>
+    <hx-configurator />
+  </div>
+</div>

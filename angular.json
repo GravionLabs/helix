@@ -169,7 +169,7 @@
             "assets": [
               {
                 "input": "projects/app/styles",
-                "glob": "{styles,frame}.css",
+                "glob": "{styles,workbench}.css",
                 "output": "."
               }
             ]
@@ -179,7 +179,7 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/app/tsconfig.spec.json",
-            "include": ["**/*.spec.ts", "../frame/**/*.spec.ts"]
+            "include": ["**/*.spec.ts", "../workbench/**/*.spec.ts", "../web/**/*.spec.ts"]
           },
           "configurations": {
             "ci": {
@@ -215,6 +215,44 @@
           "options": {
             "tsConfig": "projects/code/tsconfig.spec.json",
             "include": ["**/*.spec.ts", "../git/**/*.spec.ts"]
+          },
+          "configurations": {
+            "ci": {
+              "coverage": true,
+              "coverageReporters": ["cobertura"],
+              "reporters": ["junit"],
+              "outputFile": "test-results/junit.xml"
+            }
+          }
+        }
+      }
+    },
+    "flow": {
+      "projectType": "library",
+      "root": "projects/flow",
+      "sourceRoot": "projects/flow/src",
+      "prefix": "helix-flow",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "allowedNonPeerDependencies": ["@dagrejs/dagre", "tslib"]
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/flow/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/flow/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/flow/tsconfig.spec.json",
+            "include": ["**/*.spec.ts"]
           },
           "configurations": {
             "ci": {
@@ -294,13 +332,13 @@
               "node_modules/primeicons/primeicons.css",
               "node_modules/@fontsource-variable/inter/index.css",
               "apps/helix-demo/src/styles.scss",
-              "dist/shell/styles.css",
-              "dist/shell/globals.css",
+              "dist/app/styles.css",
+              "dist/app/web.css",
+              "dist/app/web-globals.css",
               "dist/ag-grid/styles.css",
               "dist/ui/tokens.css",
               "dist/ui/styles.css",
-              "dist/app/styles.css",
-              "dist/app/frame.css"
+              "dist/app/workbench.css"
             ]
           },
           "configurations": {

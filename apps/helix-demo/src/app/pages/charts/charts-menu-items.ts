@@ -1,11 +1,11 @@
-import type { HelixRouteMenuItem } from '@gravionlabs/helix-shell';
+import type { HxRouteMenuItem } from '@gravionlabs/helix-app/web';
 
 /**
  * Menu metadata for the charts section.
  * No component imports — safe to include in the main bundle.
  * `charts.routes.ts` uses this same array to generate Angular routes.
  */
-export const CHARTS_MENU_ITEMS: HelixRouteMenuItem[] = [
+export const CHARTS_MENU_ITEMS: HxRouteMenuItem[] = [
   { label: 'Line', icon: 'pi pi-fw pi-chart-line', path: 'line' },
   { label: 'Bar', icon: 'pi pi-fw pi-chart-bar', path: 'bar' },
   { label: 'Pie & Doughnut', icon: 'pi pi-fw pi-chart-pie', path: 'pie' },

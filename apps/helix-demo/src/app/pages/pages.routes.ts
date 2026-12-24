@@ -1,12 +1,12 @@
 import type { Type } from '@angular/core';
 import type { Routes } from '@angular/router';
-import { HelixEmpty } from '@gravionlabs/helix-shell';
+import { HxEmpty } from '@gravionlabs/helix-app/web';
 import { Documentation } from './documentation/documentation';
 import { PAGES_MENU_ITEMS } from './pages-menu-items';
 
 const COMPONENTS: Record<string, Type<unknown>> = {
   documentation: Documentation,
-  empty: HelixEmpty,
+  empty: HxEmpty,
 };
 
 export default [

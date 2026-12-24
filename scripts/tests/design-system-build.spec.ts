@@ -45,7 +45,7 @@ describe('inkMarkOf', () => {
   it('is the default mark of the nav rail: one ink, no script or style', () => {
     const svg = inkMarkOf();
     expect(svg).toBe(
-      `${readFileSync(resolve(ROOT, 'projects/shell/src/lib/layout/components/nav-rail/helix-mark.svg'), 'utf8').trim()}\n`,
+      `${readFileSync(resolve(ROOT, 'projects/app/web/nav-rail/mark.svg'), 'utf8').trim()}\n`,
     );
     expect(svg).toMatch(/^<svg[^>]*viewBox="0 0 24 24"[^>]*stroke="currentColor"/);
     expect(svg).not.toMatch(/#[0-9a-f]{3,6}\b|<style|<script|href=/i);

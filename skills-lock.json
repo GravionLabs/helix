@@ -1,33 +1,4 @@
 {
-  "skills": {
-    "ng-ag-grid": {
-      "commit": "b85be05ea4b4fead0fd35e76029ce4eb7a995c60",
-      "computedHash": "9978dd87a115eea12e2d1fbb19fc42b0f7b9e79042fd233f65f889396a6c9bad",
-      "skillPath": "skills/ng/ng-ag-grid/SKILL.md",
-      "source": "GravionLabs/skills",
-      "sourceType": "github"
-    },
-    "ng-create-project": {
-      "commit": "b85be05ea4b4fead0fd35e76029ce4eb7a995c60",
-      "computedHash": "bfce9efe56ffe35ab8222a4fb9a27ed09aa9dc5dd0225f1e0fe1ea8381ead4d6",
-      "skillPath": "skills/ng/ng-create-project/SKILL.md",
-      "source": "GravionLabs/skills",
-      "sourceType": "github"
-    },
-    "ng-implementation": {
-      "commit": "b85be05ea4b4fead0fd35e76029ce4eb7a995c60",
-      "computedHash": "dd16a5ea9ad858d90c8469428794d9ecfd1306f040204507c894459852f5f5e1",
-      "skillPath": "skills/ng/ng-implementation/SKILL.md",
-      "source": "GravionLabs/skills",
-      "sourceType": "github"
-    },
-    "ng-test": {
-      "commit": "b85be05ea4b4fead0fd35e76029ce4eb7a995c60",
-      "computedHash": "13d5f323080ab57d3453a609822584b281247a45b87bdb04b4eab64003ac35c1",
-      "skillPath": "skills/ng/ng-test/SKILL.md",
-      "source": "GravionLabs/skills",
-      "sourceType": "github"
-    }
-  },
+  "skills": {},
   "version": 2
 }

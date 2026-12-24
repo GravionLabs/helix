@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { HelixStatCard } from '@gravionlabs/helix-shell';
+import { HxStatCard } from '@gravionlabs/helix-ui';
 
 @Component({
   standalone: true,
   selector: 'app-stats-widget',
-  imports: [HelixStatCard],
+  imports: [HxStatCard],
   templateUrl: './statswidget.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './statswidget.scss',

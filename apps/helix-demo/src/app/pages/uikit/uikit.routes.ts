@@ -18,6 +18,7 @@ import { MenuDemo } from './menu/menu-demo';
 import { MessagesDemo } from './message/messages-demo';
 import { MiscDemo } from './misc/misc-demo';
 import { OverlayDemo } from './overlay/overlay-demo';
+import { PagePartsDemo } from './page-parts/page-parts-demo';
 import { PanelsDemo } from './panel/panels-demo';
 import { TabBarDemo } from './tab-bar/tab-bar-demo';
 import { UikitTableDemo } from './table/table-demo';
@@ -42,6 +43,7 @@ const COMPONENTS: Record<string, Type<unknown>> = {
   message: MessagesDemo,
   misc: MiscDemo,
   overlay: OverlayDemo,
+  'page-parts': PagePartsDemo,
   panel: PanelsDemo,
   'tab-bar': TabBarDemo,
   table: UikitTableDemo,

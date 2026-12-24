@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import type { AbstractControl } from '@angular/forms';
 
+/** @deprecated Use `HxField` of `@gravionlabs/helix-ui`. */
 @Component({
   selector: 'helix-form-field',
   templateUrl: './form-field.html',

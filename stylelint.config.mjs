@@ -82,11 +82,8 @@ export default {
         'apps/helix-demo/src/app/pages/uikit/dynamicform-json/dynamic-form-json-demo.scss',
         'apps/helix-demo/src/app/shared/source-tabs/source-tabs.scss',
         'projects/app/styles/styles.css',
-        'projects/app/styles/frame.css',
-        'projects/shell/src/lib/layout/components/nav-rail-item/nav-rail-item.scss',
-        'projects/shell/src/lib/layout/components/nav-rail/nav-rail.scss',
-        'projects/shell/src/lib/layout/components/topbar/actions/alert-action.scss',
-        'projects/shell/src/lib/ui/empty-state/empty-state.scss',
+        'projects/app/styles/workbench.css',
+        'projects/app/styles/web.css',
       ],
       rules: [FONT_SIZE],
       reason:
@@ -114,7 +111,7 @@ export default {
         'The Starlight theme reproduces the VitePress default theme, not Helix: its palette and px sizes are the VitePress values, and #_top is the title id Starlight renders (#1618)',
     }),
     helixAllow({
-      files: ['projects/shell/globals-src.css'],
+      files: ['projects/shell/globals-src.css', 'projects/app/styles/web-globals.css'],
       rules: [FONT_SIZE],
       reason:
         'Opt-in page globals: the 14px base size of the page is deliberately in px (scripts/tests/shell-css.spec.ts asserts it)',

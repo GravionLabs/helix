@@ -1,7 +1,7 @@
 # @gravionlabs/helix-app
 
-The Helix desktop frame for Angular: app shell, activity bar, views, status bar, mobile shell, settings view and the
-platform switch (see [ADR 0036](../../docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md)).
+The Helix frame for Angular apps: app shell, activity bar, views, status bar, mobile shell, settings view, the
+platform switch and the layout and pages of web apps (see [ADR 0036](../../docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md)).
 
 ```sh
 pnpm add @gravionlabs/helix-app
@@ -9,22 +9,22 @@ pnpm add @gravionlabs/helix-app
 
 ## Components
 
-| Selector                | Component            | Entry  | What it is                                                      |
-| ----------------------- | -------------------- | ------ | --------------------------------------------------------------- |
-| `hx-app-shell`          | `HxAppShell`         | /frame | desktop layout: toolbar, activity bar, sidebar, content, panels |
-| `hx-app-toolbar`        | `HxAppToolbar`       | /frame | top bar that drags a Tauri window                               |
-| `hx-activity-bar`       | `HxActivityBar`      | /frame | icon rail that selects the sidebar view and holds actions       |
-| `hx-status-bar`         | `HxStatusBar`        | /frame | bottom bar with a start and an end group                        |
-| `hx-status-item`        | `HxStatusItem`       | /frame | text or button item of the status bar, with an optional popover |
-| `hx-status-version`     | `HxStatusVersion`    | /frame | version with an optional channel badge                          |
-| `hx-status-zoom`        | `HxStatusZoom`       | /frame | zoom control                                                    |
-| `hx-mobile-shell`       | `HxMobileShell`      | /frame | phone layout: top bar, content, bottom bar and a drawer         |
-| `hx-bottom-bar`         | `HxBottomBar`        | /frame | bottom navigation of the phone layout                           |
-| `hx-view-outlet`        | `HxViewOutlet`       | main   | renders the content of the active view for the platform         |
-| `hx-grouped-list`       | `HxGroupedList`      | main   | grouped list of the phone: groups of rows                       |
-| `hx-settings-view`      | `HxSettingsView`     | main   | tree of settings pages with a search                            |
-| `hx-status-update`      | `HxStatusUpdate`     | /frame | update state as a status item                                   |
-| `hx-status-app-version` | `HxStatusAppVersion` | /frame | version and channel of the running app                          |
+| Selector                | Component            | Entry      | What it is                                                      |
+| ----------------------- | -------------------- | ---------- | --------------------------------------------------------------- |
+| `hx-app-shell`          | `HxAppShell`         | /workbench | desktop layout: toolbar, activity bar, sidebar, content, panels |
+| `hx-app-toolbar`        | `HxAppToolbar`       | /workbench | top bar that drags a Tauri window                               |
+| `hx-activity-bar`       | `HxActivityBar`      | /workbench | icon rail that selects the sidebar view and holds actions       |
+| `hx-status-bar`         | `HxStatusBar`        | main       | bottom bar with a start and an end group                        |
+| `hx-status-item`        | `HxStatusItem`       | main       | text or button item of the status bar, with an optional popover |
+| `hx-status-version`     | `HxStatusVersion`    | main       | version with an optional channel badge                          |
+| `hx-status-zoom`        | `HxStatusZoom`       | main       | zoom control                                                    |
+| `hx-mobile-shell`       | `HxMobileShell`      | /workbench | phone layout: top bar, content, bottom bar and a drawer         |
+| `hx-bottom-bar`         | `HxBottomBar`        | /workbench | bottom navigation of the phone layout                           |
+| `hx-view-outlet`        | `HxViewOutlet`       | main       | renders the content of the active view for the platform         |
+| `hx-grouped-list`       | `HxGroupedList`      | main       | grouped list of the phone: groups of rows                       |
+| `hx-settings-view`      | `HxSettingsView`     | main       | tree of settings pages with a search                            |
+| `hx-status-update`      | `HxStatusUpdate`     | main       | update state as a status item                                   |
+| `hx-status-app-version` | `HxStatusAppVersion` | main       | version and channel of the running app                          |
 
 See [Helix App](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-APP.md) for the full reference.
 
@@ -56,12 +56,13 @@ See [HxGroupedList](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-AP
 
 ## Entry points
 
-| Entry                          | Content                                                                       |
-| ------------------------------ | ----------------------------------------------------------------------------- |
-| `@gravionlabs/helix-app`       | View contract, platform switch, settings, update service. No `@tauri-apps/*`. |
-| `@gravionlabs/helix-app/frame` | The frames: app shell, activity bar, status bar, mobile shell.                |
+| Entry                              | Content                                                                                   |
+| ---------------------------------- | ----------------------------------------------------------------------------------------- |
+| `@gravionlabs/helix-app`           | View contract, platform switch, settings, update service, status bar. No `@tauri-apps/*`. |
+| `@gravionlabs/helix-app/workbench` | The frames: app shell, activity bar, mobile shell.                                        |
+| `@gravionlabs/helix-app/web`       | The layout of a web app, its login, error and landing pages and the theme configurator.   |
 
-Stylesheets: `styles.css` (main entry) and `frame.css` (the `/frame` entry). Moving from the former desktop package: [migration note](https://github.com/GravionLabs/helix/blob/main/docs/MIGRATION-helix-app.md).
+Stylesheets: `styles.css` (main entry), `workbench.css` (the `/workbench` entry), and `web.css` with the opt-in `web-globals.css` (the `/web` entry, see [Web apps](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-APP.md#web-apps)). Moving from the former desktop package, or from the former names of these two: [migration note](https://github.com/GravionLabs/helix/blob/main/docs/MIGRATION-helix-app.md).
 
 The Tauri bindings are in [`@gravionlabs/helix-tauri`](../tauri); `pnpm lint:no-tauri` fails on an `@tauri-apps/*` import outside that package.
 
@@ -110,7 +111,12 @@ inject(DestroyRef).onDestroy(() => undo.forEach((remove) => remove()));
   and `custom`. A `custom` item renders its own `template` (a `TemplateRef`) and needs `keywords`, because the search
   cannot read its texts.
 - A section with `form` groups dependent fields under one Save button. There `set` only stages the value, so `get`
-  returns the staged value; `form.dirty()` enables Save and `form.save()` stores the values.
+  returns the staged value; `form.dirty()` enables Save and `form.save()` stores the values. What `set` throws is shown at the row,
+  what `save` throws at the section; after a refused save the first row with an error gets the focus.
+- `error: () => string | undefined` shows a text at the row, for example what a server refused;
+  `disabledReason: () => string | undefined` says why a disabled row is locked. For a web app (route, address,
+  loading, content security policy) see
+  [Settings in a web app](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-APP.md#settings-in-a-web-app).
 
 Persistence and deep links are the app's: keep `page` and `collapsed` in the app's state and bind them.
 
@@ -163,12 +169,13 @@ Persistence and deep links are the app's: keep `page` and `collapsed` in the app
 }
 ```
 
-The demo page `apps/helix-demo` (route `/desktop/settings`) shows every item kind, a form and a deep link. See
+The demo page `apps/helix-demo` (route `/app/settings`) shows every item kind, a form and a deep link;
+`/app/settings-server` shows values from a server. See
 [Settings](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-APP.md#settings) for the full reference.
 
 ## Peer dependencies
 
-Required: `@angular/core`, `@angular/common` and `@angular/cdk` (`>=22`), and `@gravionlabs/helix-ui` (`>=0.1.0`).
+Required: `@angular/core`, `@angular/common` and `@angular/cdk` (`>=22`), and `@gravionlabs/helix-ui` (`>=0.1.0`); for `/web` also `@angular/forms`, `@angular/router`, `@angular/platform-browser` and `rxjs`.
 
 ## Styles
 

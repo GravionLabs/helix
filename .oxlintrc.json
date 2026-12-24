@@ -122,8 +122,53 @@
       }
     },
     {
-      // ADR 0036: the frame entry imports the main entry, never the other way. The main entry of helix-app must not
-      // import its frame, neither by package name nor by a relative path into projects/app/frame.
+      // ADR 0041: /web and /workbench never import each other.
+      "files": ["projects/app/web/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@gravionlabs/helix-app/workbench",
+                  "@gravionlabs/helix-app/workbench/**",
+                  "@gravionlabs/helix-app/frame",
+                  "@gravionlabs/helix-app/frame/**",
+                  "**/workbench/**",
+                  "**/frame/**",
+                  "@ngrx/**"
+                ],
+                "message": "ADR 0041: the web entry imports neither the workbench nor @ngrx."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["projects/app/workbench/**/*.ts", "projects/app/frame/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@gravionlabs/helix-app/web",
+                  "@gravionlabs/helix-app/web/**",
+                  "**/web/**"
+                ],
+                "message": "ADR 0041: the workbench must not import the web entry."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // ADR 0036: the workbench entry imports the main entry, never the other way. The main entry of helix-app must not
+      // import its workbench (or the old name, frame), neither by package name nor by a relative path into them.
       "files": ["projects/app/src/**/*.ts"],
       "rules": {
         "no-restricted-imports": [
@@ -131,14 +176,32 @@
           {
             "paths": [
               {
+                "name": "@gravionlabs/helix-app/workbench",
+                "message": "ADR 0036: the main entry of helix-app must not import its workbench entry (the workbench imports the main entry, never the other way)."
+              },
+              {
+                "name": "@gravionlabs/helix-app/web",
+                "message": "ADR 0041: the main entry of helix-app must not import its web entry (the web entry imports the main entry, never the other way)."
+              },
+              {
                 "name": "@gravionlabs/helix-app/frame",
                 "message": "ADR 0036: the main entry of helix-app must not import its frame entry (the frame imports the main entry, never the other way)."
               }
             ],
             "patterns": [
               {
-                "group": ["@gravionlabs/helix-app/frame/**", "**/frame", "**/frame/**"],
-                "message": "ADR 0036: the main entry of helix-app must not import projects/app/frame (the frame imports the main entry, never the other way)."
+                "group": [
+                  "@gravionlabs/helix-app/workbench/**",
+                  "@gravionlabs/helix-app/frame/**",
+                  "@gravionlabs/helix-app/web/**",
+                  "**/web",
+                  "**/web/**",
+                  "**/workbench",
+                  "**/workbench/**",
+                  "**/frame",
+                  "**/frame/**"
+                ],
+                "message": "ADR 0036: the main entry of helix-app must not import projects/app/workbench or projects/app/frame (they import the main entry, never the other way)."
               }
             ]
           }

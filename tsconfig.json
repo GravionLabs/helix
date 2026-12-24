@@ -16,9 +16,12 @@
       "@gravionlabs/helix-zod": ["./projects/zod/src/public-api.ts"],
       "@gravionlabs/helix-ag-grid": ["./projects/ag-grid/src/public-api.ts"],
       "@gravionlabs/helix-app": ["./projects/app/src/public-api.ts"],
+      "@gravionlabs/helix-app/workbench": ["./projects/app/workbench/public_api.ts"],
       "@gravionlabs/helix-app/frame": ["./projects/app/frame/public_api.ts"],
+      "@gravionlabs/helix-app/web": ["./projects/app/web/public_api.ts"],
       "@gravionlabs/helix-code/git": ["./projects/code/git/src/public-api.ts"],
       "@gravionlabs/helix-code": ["./projects/code/src/public-api.ts"],
+      "@gravionlabs/helix-flow": ["./projects/flow/src/public-api.ts"],
       "@gravionlabs/helix-tauri/testing": ["./projects/tauri/testing/public_api.ts"],
       "@gravionlabs/helix-tauri": ["./projects/tauri/src/public-api.ts"],
       "@gravionlabs/helix-ui": ["./dist/ui"],
@@ -68,6 +71,12 @@
     },
     {
       "path": "./projects/code/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/flow/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/flow/tsconfig.spec.json"
     },
     {
       "path": "./projects/tauri/tsconfig.lib.json"

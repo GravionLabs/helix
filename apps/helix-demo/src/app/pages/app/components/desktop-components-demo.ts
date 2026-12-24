@@ -11,23 +11,24 @@ import {
   HxCommandPalette,
   HxPaletteButton,
   HxPaletteRegistry,
+  HxStatusBar,
+  type HxStatusBarTone,
+  HxStatusItem,
+  HxStatusPopover,
+  HxStatusVersion,
+  HxStatusZoom,
   HxViewOutlet,
   HxZoom,
   hxViewsFor,
 } from '@gravionlabs/helix-app';
-import { HxListRow } from '@gravionlabs/helix-ui';
+import { HxEnvironmentBadge, HxListRow } from '@gravionlabs/helix-ui';
 import {
   HxActivityBar,
   type HxActivityBarItem,
   HxAppShell,
   HxAppToolbar,
   HxMobileShell,
-  HxStatusBar,
-  HxStatusItem,
-  HxStatusPopover,
-  HxStatusVersion,
-  HxStatusZoom,
-} from '@gravionlabs/helix-app/frame';
+} from '@gravionlabs/helix-app/workbench';
 import { DEMO_VIEWS, DESKTOP_ONLY_VIEW_ID } from './demo-views';
 
 /** The components of `@gravionlabs/helix-app` one by one, each with a live demo. */
@@ -39,6 +40,7 @@ import { DEMO_VIEWS, DESKTOP_ONLY_VIEW_ID } from './demo-views';
     HxAppShell,
     HxAppToolbar,
     HxCommandPalette,
+    HxEnvironmentBadge,
     HxGroupedFooter,
     HxGroupedGroup,
     HxGroupedHeader,
@@ -75,6 +77,14 @@ export class DesktopComponentsDemo {
   protected readonly panelWidth = signal(180);
   protected readonly synced = signal(true);
   protected readonly updateOpen = signal(false);
+  protected readonly barTones: readonly HxStatusBarTone[] = [
+    'neutral',
+    'staging',
+    'production',
+    'success',
+    'danger',
+  ];
+  protected readonly barTone = signal<HxStatusBarTone>('staging');
   protected readonly mobileView = signal<string | null>('files');
   protected readonly drawerOpen = signal(false);
   protected readonly backs = signal(0);

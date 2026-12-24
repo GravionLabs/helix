@@ -15,10 +15,11 @@ What the published packages contain:
 | Package                        | Source               | What it is                                                                                       | Docs                                  | Issues and ADRs                                                 |
 | ------------------------------ | -------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------- | --------------------------------------------------------------- |
 | `@gravionlabs/helix-ui`        | `projects/ui`        | Vanilla components on the Helix tokens, `tokens.css`, `provideHxTheme`, the UX style guide       | [HELIX-UI](HELIX-UI.md)               | #523, #872, #1205; ADRs 0001, 0002, 0004, 0006, 0008–0013, 0015 |
-| `@gravionlabs/helix-shell`     | `projects/shell`     | App shell (inset layout, nav rail, topbar, status bar), auth and landing pages, layout store     | [HELIX-SHELL](HELIX-SHELL.md)         | #1030; ADR 0003                                                 |
+| `@gravionlabs/helix-shell`     | `projects/shell`     | Obsolete: forwards to `helix-app/web` and `helix-ui` (ADR 0041)                                  | [HELIX-SHELL](HELIX-SHELL.md)         | #1030; ADR 0003                                                 |
 | `@gravionlabs/helix-app`       | `projects/app`       | Application shell for Tauri apps on desktop and mobile, update flow, settings view               | [HELIX-APP](HELIX-APP.md)             | #1072, #1111, #1165, #1275; ADRs 0005, 0014                     |
 | `@gravionlabs/helix-tauri`     | `projects/tauri`     | Tauri bindings for helix-app (platform, app version, updater) and the crate `tauri-plugin-helix` | [HELIX-TAURI](HELIX-TAURI.md)         |
 | `@gravionlabs/helix-code`      | `projects/code`      | CodeMirror 6 editor host with the Helix theme, diff view, review, conflicts, commit graph        | [HELIX-CODE](HELIX-CODE.md)           | #1133–#1137; ADR 0007                                           |
+| `@gravionlabs/helix-flow`      | `projects/flow`      | Read-only graph of steps with automatic layout and states; not on npm yet                        | [HELIX-FLOW](HELIX-FLOW.md)           | #1724; ADR 0042                                                 |
 | `@gravionlabs/helix-zod`       | `projects/zod`       | Zod v4 validator bridge for reactive forms and dynamic forms from Zod schemas                    | [HELIX-ZOD](HELIX-ZOD.md)             | #199                                                            |
 | `@gravionlabs/helix-ag-grid`   | `projects/ag-grid`   | AG Grid theme on the Helix tokens, formatters and cell helpers, the choice for large grids       | [HELIX-AG-GRID](HELIX-AG-GRID.md)     | #170                                                            |
 | `@gravionlabs/helix-lint`      | `projects/lint`      | ESLint and Stylelint preset that keeps apps on the Helix tokens and components                   | [LINT](LINT.md)                       | #1206; ADR 0009                                                 |
@@ -70,10 +71,11 @@ helix/
 ├── projects/
 │   ├── ui/                    # @gravionlabs/helix-ui — vanilla components on the Helix tokens
 │   ├── tokens/                # token data (private; resolved to tokens.css)
-│   ├── shell/                 # @gravionlabs/helix-shell — app shell, auth/landing pages, layout store
+│   ├── shell/                 # @gravionlabs/helix-shell — obsolete, forwards to app/web and ui
 │   ├── app/                   # @gravionlabs/helix-app — shell for Tauri desktop and mobile apps
 │   ├── tauri/                 # @gravionlabs/helix-tauri — Tauri bindings and the tauri-plugin-helix crate
 │   ├── code/                  # @gravionlabs/helix-code — CodeMirror 6 editor, diff and Git views
+│   ├── flow/                  # @gravionlabs/helix-flow — graph of steps with their states
 │   ├── zod/                   # @gravionlabs/helix-zod — Zod v4 dynamic forms
 │   ├── ag-grid/               # @gravionlabs/helix-ag-grid — AG Grid helpers
 │   ├── lint/                  # @gravionlabs/helix-lint — ESLint and Stylelint preset

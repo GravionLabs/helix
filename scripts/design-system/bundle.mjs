@@ -1,10 +1,9 @@
 // components/bundle.css and the component folders of the Design System (#528): the resolved `--h-*` tokens
 // (light, and `[data-theme="dark"]`, which the preview frame sets), the compiled stylesheets of @gravionlabs/helix-ui (projects/ui/styles) of every previewed component
-// and, for the chrome previews, the styles of helix-shell and helix-app. Run: node scripts/design-system/bundle.mjs [outDir]
+// and, for the chrome previews, the styles of the entries of helix-app. Run: node scripts/design-system/bundle.mjs [outDir]
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as sass from 'sass';
 import { componentStyles, TOKEN_COMPONENTS } from '../build-ui-css.mjs';
 import { helixTokens } from '../../projects/tokens/src/index.ts';
 import { resolveTokens } from '../tokens/resolve.mjs';
@@ -22,48 +21,52 @@ const PREVIEW_CSS = `body{margin:0;padding:20px 24px;background:var(--content-bg
 .inline{display:inline-flex;align-items:center;gap:8px;margin-right:16px}
 .msg{color:var(--danger);font-weight:400}`;
 
-const SHELL_COMPONENTS = 'projects/shell/src/lib/layout/components';
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 /**
  * The desktop layout whatever the width of the preview card: the narrow rules (which move the nav rail off screen)
- * are dropped and the wide ones apply always. Sass writes every `@media` block at the top level.
+ * are dropped and the wide ones apply always. The stylesheet writes these `@media` blocks at the top level.
  */
 const desktopOnly = (css) => css.replace(/^@media \(width <= 991px\) \{\n[\s\S]*?^\}\n?/gm, '').replace(/^@media \(width >= 992px\) \{\n([\s\S]*?)^\}/gm, '$1');
 
-/** A component stylesheet as global CSS: `:host` is the component's element, `::ng-deep` has nothing to pierce. */
-function componentCss(name, host) {
-  const { css } = sass.compile(path.join(ROOT, SHELL_COMPONENTS, name, `${name}.scss`), { style: 'expanded' });
-  return desktopOnly(css).replace(/:host\(([^)]*)\)/g, `${host}$1`).replace(/:host\b/g, host).replace(/::ng-deep\s+/g, '').trim();
-}
+const webCss = () => read('projects/app/styles/web.css');
 
-/** The custom properties the shell's components read: the `:root` rules of its stylesheet. */
-function shellVariables() {
-  return [...read('projects/shell/styles-src.css').matchAll(/^:root[^{]*\{[^}]*\}/gm)].map((m) => m[0]).join('\n');
+/** The custom properties the web layout reads: the `:root` rules of its stylesheet. */
+function webVariables() {
+  return [...webCss().matchAll(/^:root[^{]*\{[^}]*\}/gm)].map((m) => m[0]).join('\n');
 }
 
 /**
- * The rules of `@layer components` of frame.css, without the layer: the other sheets of the bundle are unlayered
- * and would win over it. The page globals of its base layer (font, scrollbars) would restyle every preview.
+ * The rules of the web layout itself: what `web.css` holds from its frame section on. The page rules before it
+ * (headings, paragraphs, links) would restyle every preview.
  */
-function frameCss() {
-  const rules = /^@layer components \{\n([\s\S]*?)^\}/m.exec(read('projects/app/styles/frame.css'));
-  if (!rules) throw new Error('projects/app/styles/frame.css has no "@layer components" block');
+function webLayoutCss() {
+  const css = webCss();
+  const start = css.indexOf('/* ===== FRAME AND CONTENT PANEL');
+  if (start < 0) throw new Error('projects/app/styles/web.css has no "FRAME AND CONTENT PANEL" section');
+  return desktopOnly(css.slice(start)).trim();
+}
+
+/**
+ * The rules of `@layer components` of a stylesheet of helix-app, without the layer: the other sheets of the bundle are
+ * unlayered and would win over it. The page globals of the base layer of workbench.css (font, scrollbars) would restyle
+ * every preview.
+ */
+function appCss(file) {
+  const rules = /^@layer components \{\n([\s\S]*?)^\}/m.exec(read(`projects/app/styles/${file}`));
+  if (!rules) throw new Error(`projects/app/styles/${file} has no "@layer components" block`);
   return rules[1].trim();
 }
 
-/** What the topbar relies on from the Tailwind preflight in the shell's styles.css; no specificity above its own rules. */
-const BUTTON_RESET = ':where(helix-topbar) button{padding:0;border:0;background:transparent;color:inherit;font:inherit}';
+/** What the topbar relies on from the Tailwind preflight in web.css; no specificity above its own rules. */
+const BUTTON_RESET = ':where(hx-topbar) button{padding:0;border:0;background:transparent;color:inherit;font:inherit}';
 
 /** The chrome stylesheets outside projects/ui/styles a preview can name, with the component tokens they read. */
 export const CHROME_SHEETS = {
-  'shell/variables': { css: shellVariables },
-  'shell/topbar': { css: () => `${BUTTON_RESET}\n${componentCss('topbar', 'helix-topbar')}` },
-  'shell/nav-rail': { css: () => componentCss('nav-rail', 'helix-nav-rail'), tokens: ['inputtext'] },
-  'shell/nav-rail-item': { css: () => componentCss('nav-rail-item', '[helix-nav-rail-item]') },
-  'shell/status-bar': { css: () => componentCss('status-bar', 'helix-status-bar') },
-  'shell/app-layout': { css: () => componentCss('app-layout', 'helix-app-layout') },
-  'app/frame': { css: frameCss },
+  'web/variables': { css: webVariables },
+  'web/layout': { css: () => `${BUTTON_RESET}\n${webLayoutCss()}`, tokens: ['inputtext'] },
+  'app/styles': { css: () => appCss('styles.css') },
+  'app/workbench': { css: () => appCss('workbench.css') },
 };
 
 export async function buildBundleCss() {
@@ -73,7 +76,7 @@ export async function buildBundleCss() {
   const { css: tokens } = resolveTokens(helixTokens, { darkSelector: DARK_SELECTOR, components });
   const parts = [
     '/* Helix Design System: generated by scripts/design-system/bundle.mjs from the Helix tokens (do not edit). */',
-    '/* The application root is 14px, as in helix-shell. */\nhtml{font-size:14px}',
+    '/* The application root is 14px, as in the web layout. */\nhtml{font-size:14px}',
     `/* tokens: light on :root, dark under ${DARK_SELECTOR} */\n${tokens}`,
     '/* base */\n*,*::before,*::after{box-sizing:border-box}',
     ...dirs.map((d) => {

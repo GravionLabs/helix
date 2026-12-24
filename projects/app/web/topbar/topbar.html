@@ -1,0 +1,78 @@
+<ng-template #actionTpl let-entry>
+  @if (customTemplate(entry); as template) {
+    <ng-container [ngTemplateOutlet]="template" />
+  } @else {
+    @switch (entry.action) {
+      @case ('search') {
+        <hx-search-action [placeholder]="searchPlaceholder()" (search)="search.emit($event)" />
+      }
+      @case ('darkMode') {
+        <hx-dark-mode-action />
+      }
+      @case ('configurator') {
+        <hx-configurator-action />
+      }
+      @case ('alerts') {
+        <hx-alert-action [count]="alerts().length" [alerts]="alerts()" />
+      }
+    }
+  }
+</ng-template>
+
+<div class="layout-topbar" [class.layout-topbar-narrow]="narrow()">
+  <div class="layout-topbar-start">
+    <button
+      type="button"
+      class="layout-menu-button layout-topbar-action"
+      [class.layout-menu-button-mobile-only]="store.isStatic()"
+      aria-label="Toggle navigation"
+      (click)="store.onMenuToggle()"
+    >
+      <hx-web-icon name="bars" />
+    </button>
+    @if (showBreadcrumbs()) {
+      <!-- the home step is drawn here: `hx-breadcrumb` takes an icon only as a CSS class -->
+      <div class="layout-topbar-trail">
+        <a class="hx-breadcrumb-link layout-topbar-home" routerLink="/" aria-label="Home">
+          <hx-web-icon name="home" class="hx-breadcrumb-icon" />
+        </a>
+        <span class="hx-breadcrumb-separator" aria-hidden="true"></span>
+        <hx-breadcrumb [model]="effectiveBreadcrumbs()" />
+      </div>
+    } @else {
+      <hx-page-header class="layout-topbar-title" [title]="effectiveTitle()" [headingLevel]="2" />
+    }
+    @if (zones().start.length > 0) {
+      <div class="layout-topbar-zone layout-topbar-zone-start">
+        @for (entry of zones().start; track $index) {
+          <ng-container
+            [ngTemplateOutlet]="actionTpl"
+            [ngTemplateOutletContext]="{ $implicit: entry.config }"
+          />
+        }
+      </div>
+    }
+  </div>
+
+  @if (zones().center.length > 0) {
+    <div class="layout-topbar-center layout-topbar-zone">
+      @for (entry of zones().center; track $index) {
+        <ng-container
+          [ngTemplateOutlet]="actionTpl"
+          [ngTemplateOutletContext]="{ $implicit: entry.config }"
+        />
+      }
+    </div>
+  }
+
+  @if (zones().end.length > 0) {
+    <div class="layout-topbar-end layout-topbar-zone">
+      @for (entry of zones().end; track $index) {
+        <ng-container
+          [ngTemplateOutlet]="actionTpl"
+          [ngTemplateOutletContext]="{ $implicit: entry.config }"
+        />
+      }
+    </div>
+  }
+</div>

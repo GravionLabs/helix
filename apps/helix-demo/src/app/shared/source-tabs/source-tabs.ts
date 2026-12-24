@@ -26,10 +26,10 @@ const LANGUAGES: Record<string, string> = { html: 'xml', scss: 'scss', ts: 'type
 export type DemoLibrary =
   | 'helix-ui'
   | 'helix-ag-grid'
-  | 'helix-shell'
   | 'helix-zod'
   | 'helix-app'
   | 'helix-code'
+  | 'helix-flow'
   | 'helix-tauri';
 
 /** The documentation site; a component page is `components/<slug>/`. */

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { LayoutStore } from '@gravionlabs/helix-shell';
-import { HxButton } from '@gravionlabs/helix-ui';
+import { HxNavigationState } from '@gravionlabs/helix-app/web';
+import { HxButton, HxTheme } from '@gravionlabs/helix-ui';
 import { SourceTabsComponent } from '../../../shared/source-tabs/source-tabs';
 import { ShellSection } from '../sections/shell/shell-section';
 
@@ -14,5 +14,6 @@ import { ShellSection } from '../sections/shell/shell-section';
   styleUrl: './topbar-demo.scss',
 })
 export class TopbarDemo {
-  protected store = inject(LayoutStore);
+  protected readonly navigation = inject(HxNavigationState);
+  protected readonly theme = inject(HxTheme);
 }

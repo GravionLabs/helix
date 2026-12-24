@@ -77,7 +77,7 @@ export default defineConfig({
           brand: { light: 'var(--h-primary-color)', dark: 'var(--h-primary-color)' },
           nav: [
             { text: 'Components', link: '/components' },
-            { text: 'Shell API', link: '/HELIX-SHELL' },
+            { text: 'Web apps', link: '/HELIX-APP#web-apps' },
             { text: 'Theming', link: '/THEMING' },
             { text: 'Roadmap', link: '/ROADMAP' },
             { text: 'GitHub', link: REPO_URL },

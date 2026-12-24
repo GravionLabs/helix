@@ -1,4 +1,9 @@
-<helix-form-field [label]="label()" [hint]="hint()" [error]="firstError()">
+<hx-field
+  [label]="label()"
+  [hint]="fieldHint()"
+  [error]="firstError()"
+  [required]="state().required()"
+>
   <hx-input-number
     fluid
     [placeholder]="placeholder()"
@@ -9,4 +14,4 @@
     (valueChange)="state().value.set($event)"
     (touch)="state().markAsTouched()"
   />
-</helix-form-field>
+</hx-field>

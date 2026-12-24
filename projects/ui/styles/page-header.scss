@@ -1,0 +1,57 @@
+/*
+ * Page header: `<hx-page-header>`. The breadcrumb, the title with its subtitle and the page's actions.
+ */
+.hx-page-header {
+  display: block;
+  margin-bottom: var(--helix-layout-gap, 1.5rem);
+}
+
+.hx-page-header-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.hx-page-header-breadcrumb {
+  --h-breadcrumb-padding: 0;
+  --h-breadcrumb-background: transparent;
+}
+
+.hx-page-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.hx-page-header-text {
+  min-width: 0;
+  flex: 1 1 16rem;
+}
+
+.hx-page-header-title {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--h-text-color);
+  overflow-wrap: anywhere;
+}
+
+.hx-page-header-subtitle {
+  line-height: 1.5;
+  margin: 0.25rem 0 0;
+  color: var(--h-text-muted-color);
+}
+
+.hx-page-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hx-page-header-actions:empty {
+  display: none;
+}

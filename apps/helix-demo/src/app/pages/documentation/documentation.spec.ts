@@ -19,6 +19,7 @@ describe('Documentation', () => {
       ['@gravionlabs/helix-app', `${site}/HELIX-APP`],
       ['@gravionlabs/helix-tauri', `${site}/HELIX-TAURI`],
       ['@gravionlabs/helix-code', `${site}/HELIX-CODE`],
+      ['@gravionlabs/helix-flow', `${site}/HELIX-FLOW`],
       ['@gravionlabs/helix-zod', `${site}/HELIX-ZOD`],
       ['@gravionlabs/helix-ag-grid', `${site}/HELIX-AG-GRID`],
       ['@gravionlabs/helix-lint', `${site}/LINT`],

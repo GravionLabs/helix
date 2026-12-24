@@ -7,3 +7,10 @@ version = "23.16.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/GravionLabs/helix"
+
+# Line tables keep file and line in backtraces; full debuginfo makes target/ large and linking slow.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

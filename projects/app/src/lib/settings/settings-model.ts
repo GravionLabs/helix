@@ -45,7 +45,8 @@ export interface HxSettingsSection {
 
 /**
  * Saves the dependent fields of a section together. The `set` of its items only stages a value, which `get`
- * returns from then on; `save` stores the staged values.
+ * returns from then on; `save` stores the staged values. What `set` throws is shown at the row of the item,
+ * what `save` throws at the section.
  */
 export interface HxSettingsForm {
   readonly dirty: () => boolean;
@@ -65,6 +66,13 @@ export interface HxSettingItemBase {
   /** Extra words the search matches. */
   readonly keywords?: readonly string[];
   readonly disabled?: () => boolean;
+  /** Why the item is disabled. The row shows it while `disabled()` is true. */
+  readonly disabledReason?: () => string | undefined;
+  /**
+   * What is wrong with the value, for example what a server refused. The row shows it at the control while it
+   * returns a text.
+   */
+  readonly error?: () => string | undefined;
 }
 
 /** An item with a value. `set` saves it. */
@@ -127,7 +135,7 @@ export interface HxShortcutSettingItem extends HxSettingItemBase {
 
 /**
  * A control the app renders itself, in the row of the item. The template gets the item as `$implicit`; it
- * applies `disabled` itself.
+ * applies `disabled` itself. An input in it is wired to `error` like the other controls.
  */
 export interface HxCustomSettingItem extends HxSettingItemBase {
   readonly kind: 'custom';
