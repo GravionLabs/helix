@@ -293,9 +293,9 @@ describe('status bar in styles.css (#1736)', () => {
   });
 
   it('holds one line and ends a long text item in an ellipsis, the note first', () => {
-    const textOnly = ':not(:has(> :not(a, strong, em, b, code)))';
-    expect(rules(`span.hx-status-control${textOnly}`)).toEqual(
-      expect.arrayContaining(['display: block', 'overflow: hidden', 'text-overflow: ellipsis']),
+    // Matched as text: `declarations` splits a selector list at every comma, also inside `:not()`.
+    expect(mainCss.replace(/\s+/g, ' ')).toMatch(
+      /span\.hx-status-control:not\(:has\(> :not\(a, strong, em, b, code\)\)\) \{ display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis;/,
     );
     expect(rules('.hx-status-start > .hx-status-item:last-child')).toEqual(['flex-shrink: 1000']);
     expect(rules('.hx-status-version')).toContain('flex: none');
