@@ -62,7 +62,7 @@ export const toast = {
       success: {
         background: 'color-mix(in srgb, {green.50}, transparent 5%)',
         borderColor: '{green.200}',
-        color: '{green.600}',
+        color: '{green.700}',
         detailColor: '{surface.700}',
         shadow: '0px 4px 8px 0px color-mix(in srgb, {green.500}, transparent 96%)',
         closeButton: {
@@ -76,7 +76,7 @@ export const toast = {
       warn: {
         background: 'color-mix(in srgb,{yellow.50}, transparent 5%)',
         borderColor: '{yellow.200}',
-        color: '{yellow.600}',
+        color: '{yellow.700}',
         detailColor: '{surface.700}',
         shadow: '0px 4px 8px 0px color-mix(in srgb, {yellow.500}, transparent 96%)',
         closeButton: {
@@ -90,7 +90,7 @@ export const toast = {
       error: {
         background: 'color-mix(in srgb, {red.50}, transparent 5%)',
         borderColor: '{red.200}',
-        color: '{red.600}',
+        color: '{red.700}',
         detailColor: '{surface.700}',
         shadow: '0px 4px 8px 0px color-mix(in srgb, {red.500}, transparent 96%)',
         closeButton: {
@@ -137,7 +137,7 @@ export const toast = {
       info: {
         background: 'color-mix(in srgb, {blue.500}, transparent 84%)',
         borderColor: 'color-mix(in srgb, {blue.700}, transparent 64%)',
-        color: '{blue.500}',
+        color: '{blue.400}',
         detailColor: '{surface.0}',
         shadow: '0px 4px 8px 0px color-mix(in srgb, {blue.500}, transparent 96%)',
         closeButton: {
@@ -179,7 +179,7 @@ export const toast = {
       error: {
         background: 'color-mix(in srgb, {red.500}, transparent 84%)',
         borderColor: 'color-mix(in srgb, {red.700}, transparent 64%)',
-        color: '{red.500}',
+        color: '{red.400}',
         detailColor: '{surface.0}',
         shadow: '0px 4px 8px 0px color-mix(in srgb, {red.500}, transparent 96%)',
         closeButton: {
