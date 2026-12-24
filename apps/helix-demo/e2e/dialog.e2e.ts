@@ -28,13 +28,7 @@ test('hx-dialog: opens by click and closes with Escape', async ({ page }) => {
   await openAndEscape(page);
 });
 
-test('hx-dialog: returns the focus to the button that opened it', async ({ page, browserName }) => {
-  // known defect, Bug #1717: remove this with the fix (the test then fails until it is gone); WebKit
-  // on Linux focuses a clicked button, so the focus returns there
-  test.fail(
-    browserName === 'webkit' && process.platform === 'darwin',
-    '#1717: the focus does not return to a clicked button',
-  );
+test('hx-dialog: returns the focus to the button that opened it', async ({ page }) => {
   await openAndEscape(page);
   await expect(dialogOpener(page)).toBeFocused();
 });

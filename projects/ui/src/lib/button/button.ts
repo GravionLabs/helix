@@ -1,4 +1,5 @@
 import { booleanAttribute, DestroyRef, Directive, ElementRef, inject, input } from '@angular/core';
+import { HxDialogOpener } from '../dialog/dialog-opener';
 
 export type HxButtonVariant = 'filled' | 'outlined' | 'text' | 'link';
 export type HxButtonSeverity =
@@ -76,6 +77,8 @@ export class HxButton {
   readonly loading = input(false, { transform: booleanAttribute });
 
   constructor() {
+    // listens for clicks from now on, so a dialog created by the click on this button still returns the focus to it
+    inject(HxDialogOpener);
     // A capture listener on the host itself fires before the click listeners of the consuming template
     // (a host `(click)` binding would not: its order against the template's is not guaranteed).
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
