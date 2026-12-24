@@ -310,5 +310,34 @@ describe('HxLayoutState', () => {
       expect(values(layout)).toEqual({ ...DEFAULTS, sidebarWidth: 300, collapsed: true });
       expect(handleError.mock.calls).toEqual([[error]]);
     });
+
+    it('says whether the last write was saved', async () => {
+      let fail = true;
+      const layout = await createLoaded({
+        read: async () => ({ state: 'missing' }),
+        write: () => (fail ? Promise.reject(new Error('full')) : Promise.resolve()),
+      });
+      await expect(layout.saved()).resolves.toBe(true);
+      layout.setCollapsed(true);
+      await expect(layout.saved()).resolves.toBe(false);
+      fail = false;
+      layout.setCollapsed(false);
+      await expect(layout.saved()).resolves.toBe(true);
+    });
+
+    it('counts the last write when an earlier one that still ran is rejected', async () => {
+      let rejectFirst: (error: unknown) => void = () => {};
+      const write = vi
+        .fn<HxStorageBackend['write']>(async () => {})
+        .mockImplementationOnce(() => new Promise((_, reject) => (rejectFirst = reject)));
+      const layout = await createLoaded({ read: async () => ({ state: 'missing' }), write });
+      layout.setCollapsed(true);
+      layout.setCollapsed(false);
+      const saved = layout.saved();
+      await vi.waitFor(() => expect(write).toHaveBeenCalledTimes(1));
+      rejectFirst(new Error('full'));
+      await expect(saved).resolves.toBe(true);
+      expect(write).toHaveBeenCalledTimes(2);
+    });
   });
 });

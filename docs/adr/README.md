@@ -46,6 +46,7 @@ that status line and links to later records.
 | [0041](0041-helix-app-takes-over-helix-shell.md)                                    | helix-app takes over helix-shell                                                         | accepted |
 | [0042](0042-helix-flow-package.md)                                                  | helix-flow package and its graph dependencies                                            | proposed |
 | [0043](0043-page-header-stat-card-empty-state-and-environment-badge-in-helix-ui.md) | page header, stat card, empty state and environment badge in helix-ui                    | proposed |
+| [0044](0044-what-the-web-layout-remembers-and-what-it-takes-over.md)                | What the web layout remembers and what it takes over                                     | proposed |
 
 Template:
 

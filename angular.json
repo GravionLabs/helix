@@ -179,7 +179,7 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/app/tsconfig.spec.json",
-            "include": ["**/*.spec.ts", "../workbench/**/*.spec.ts"]
+            "include": ["**/*.spec.ts", "../workbench/**/*.spec.ts", "../web/**/*.spec.ts"]
           },
           "configurations": {
             "ci": {

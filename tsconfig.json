@@ -18,6 +18,7 @@
       "@gravionlabs/helix-app": ["./projects/app/src/public-api.ts"],
       "@gravionlabs/helix-app/workbench": ["./projects/app/workbench/public_api.ts"],
       "@gravionlabs/helix-app/frame": ["./projects/app/frame/public_api.ts"],
+      "@gravionlabs/helix-app/web": ["./projects/app/web/public_api.ts"],
       "@gravionlabs/helix-code/git": ["./projects/code/git/src/public-api.ts"],
       "@gravionlabs/helix-code": ["./projects/code/src/public-api.ts"],
       "@gravionlabs/helix-flow": ["./projects/flow/src/public-api.ts"],

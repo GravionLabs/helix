@@ -66,6 +66,8 @@ export class HxLayoutState {
   /** What was changed before the stored layout was read; it wins over the stored one. */
   private held: Partial<HxLayout> | null = null;
   private reported = false;
+  /** Whether the last write failed. */
+  private failed = false;
 
   readonly sidebarWidth = computed(() => this.state().sidebarWidth);
   readonly collapsed = computed(() => this.state().collapsed);
@@ -86,7 +88,13 @@ export class HxLayoutState {
     this.backend = options.backend ?? inject(HX_STORAGE_BACKEND);
     this.key = options.key ?? 'layout';
     this.writer = hxStorageWriter(this.backend, this.key, {
-      onError: (error) => this.report(error),
+      onError: (error) => {
+        this.failed = true;
+        this.report(error);
+      },
+      onWritten: () => {
+        this.failed = false;
+      },
     });
   }
 
@@ -149,6 +157,12 @@ export class HxLayoutState {
   async flush(): Promise<void> {
     await this.load();
     while (this.writer.pending()) await this.writer.flush();
+  }
+
+  /** Flushes, and says whether the last write reached the backend; never rejects. */
+  async saved(): Promise<boolean> {
+    await this.flush();
+    return !this.failed;
   }
 
   private async read(): Promise<void> {

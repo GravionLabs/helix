@@ -4,7 +4,7 @@
  * The view contract, the platform switch, the window, the settings, the commands and their shortcuts, the
  * storage backends, the layout state, the zoom, the app info, the update service and the status bar (ADR 0005, ADR 0036). This entry imports
  * nothing from `@tauri-apps/*` and nothing of the frame components: those are in
- * `@gravionlabs/helix-tauri` and in the secondary entry point `/workbench` of this package.
+ * `@gravionlabs/helix-tauri` and in the secondary entry points `/workbench` and `/web` of this package.
  */
 
 export const HELIX_DESKTOP_VERSION = '0.1.0';

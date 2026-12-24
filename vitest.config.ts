@@ -19,6 +19,7 @@ export default defineConfig({
         'projects/app/workbench/public_api.ts',
       ),
       '@gravionlabs/helix-app/frame': resolve(__dirname, 'projects/app/frame/public_api.ts'),
+      '@gravionlabs/helix-app/web': resolve(__dirname, 'projects/app/web/public_api.ts'),
       '@gravionlabs/helix-tauri/testing': resolve(
         __dirname,
         'projects/tauri/testing/public_api.ts',

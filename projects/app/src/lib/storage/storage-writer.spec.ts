@@ -28,6 +28,18 @@ function manualBackend() {
 }
 
 describe('hxStorageWriter', () => {
+  it('calls onWritten after a write that reached the backend, not after a failed one', async () => {
+    const { backend, succeed, fail } = manualBackend();
+    const onWritten = vi.fn<() => void>();
+    const writer = hxStorageWriter(backend, 'k', { onError: () => {}, onWritten });
+    writer.write({ n: 1 });
+    writer.write({ n: 2 });
+    await fail(new Error('full'));
+    expect(onWritten).not.toHaveBeenCalled();
+    await succeed();
+    expect(onWritten).toHaveBeenCalledTimes(1);
+  });
+
   it('has nothing pending at first, and flush resolves', async () => {
     const writer = hxStorageWriter(manualBackend().backend, 'k');
     expect(writer.pending()).toBe(false);
