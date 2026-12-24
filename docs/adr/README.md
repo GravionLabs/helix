@@ -43,6 +43,7 @@ that status line and links to later records.
 | [0038](0038-grouped-list-for-the-phone-in-helix-app.md)                      | Grouped list for the phone in helix-app                                                  | accepted |
 | [0039](0039-palette-button-in-helix-app.md)                                  | Palette button in helix-app                                                              | proposed |
 | [0040](0040-locale-and-time-zone-of-the-ag-grid-formatters.md)               | Locale and time zone of the helix-ag-grid formatters                                     | proposed |
+| [0041](0041-helix-app-takes-over-helix-shell.md)                             | helix-app takes over helix-shell                                                         | proposed |
 
 Template:
 
