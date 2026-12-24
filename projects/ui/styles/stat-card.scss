@@ -1,0 +1,115 @@
+/*
+ * Stat card: `<hx-stat-card>`. A figure in an `hx-card` with an icon box and a trend. The colours of a rising and a
+ * falling trend are those of the success and danger tag, which are readable (4.5:1) in light and dark.
+ */
+.hx-stat-card {
+  display: block;
+  --hx-stat-accent: var(--h-primary-color);
+  --hx-stat-accent-bg: color-mix(in srgb, var(--h-primary-color) 12%, transparent);
+}
+
+.hx-stat-card-info {
+  --hx-stat-accent: var(--h-sky-500);
+  --hx-stat-accent-bg: color-mix(in srgb, var(--h-sky-500) 12%, transparent);
+}
+
+.hx-stat-card-success {
+  --hx-stat-accent: var(--h-green-500);
+  --hx-stat-accent-bg: color-mix(in srgb, var(--h-green-500) 12%, transparent);
+}
+
+.hx-stat-card-warn {
+  --hx-stat-accent: var(--h-orange-500);
+  --hx-stat-accent-bg: color-mix(in srgb, var(--h-orange-500) 12%, transparent);
+}
+
+.hx-stat-card-danger {
+  --hx-stat-accent: var(--h-red-500);
+  --hx-stat-accent-bg: color-mix(in srgb, var(--h-red-500) 12%, transparent);
+}
+
+.hx-stat-card-card {
+  display: block;
+  height: 100%;
+}
+
+.hx-stat-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.hx-stat-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.hx-stat-card-label {
+  color: var(--h-text-muted-color);
+  font-weight: 500;
+}
+
+.hx-stat-card-value {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-weight: 600;
+  color: var(--h-text-color);
+  overflow-wrap: anywhere;
+}
+
+.hx-stat-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--h-content-border-radius);
+  background: var(--hx-stat-accent-bg);
+  color: var(--hx-stat-accent);
+  font-size: 1.25rem;
+}
+
+.hx-stat-card-trend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin: 0.75rem 0 0;
+  color: var(--h-text-muted-color);
+}
+
+.hx-stat-card-arrow {
+  align-self: center;
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.hx-stat-card-trend-value {
+  font-weight: 600;
+}
+
+.hx-stat-card-trend-up .hx-stat-card-arrow,
+.hx-stat-card-trend-up .hx-stat-card-trend-value {
+  color: var(--h-tag-success-color);
+}
+
+.hx-stat-card-trend-down .hx-stat-card-arrow,
+.hx-stat-card-trend-down .hx-stat-card-trend-value {
+  color: var(--h-tag-danger-color);
+}
+
+.hx-stat-card-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

@@ -1,0 +1,73 @@
+<h1 class="sr-only">Page parts</h1>
+<app-source-tabs
+  library="helix-ui"
+  directory="page-parts"
+  componentName="page-parts-demo"
+  [docs]="['page-header', 'stat-card', 'empty-state', 'environment-badge']"
+>
+  <div class="card">
+    <h2 class="demo-title mb-2!">Page header</h2>
+    <hx-page-header
+      title="Invoices"
+      subtitle="Open and paid invoices"
+      [headingLevel]="3"
+      [breadcrumb]="crumbs"
+      [home]="home"
+    >
+      <button hxPageActions hx-button type="button">New invoice</button>
+    </hx-page-header>
+  </div>
+
+  <div class="grid grid-cols-12 gap-layout mb-4">
+    <hx-stat-card
+      class="col-span-12 sm:col-span-4"
+      label="Orders"
+      [value]="152"
+      icon="pi pi-shopping-cart"
+      [trend]="24"
+      trendUnit=""
+      trendLabel="since last visit"
+    />
+    <hx-stat-card
+      class="col-span-12 sm:col-span-4"
+      label="Revenue"
+      [value]="2100"
+      [format]="currency"
+      icon="pi pi-wallet"
+      severity="warn"
+      [trend]="-3.2"
+      trendLabel="since last week"
+    />
+    <hx-stat-card
+      class="col-span-12 sm:col-span-4"
+      label="Comments"
+      value="152 unread"
+      icon="pi pi-comment"
+      severity="info"
+      [trend]="0"
+    />
+  </div>
+
+  <div class="card">
+    <h2 class="demo-title mb-2!">Empty state</h2>
+    <hx-empty-state
+      icon="pi pi-inbox"
+      title="No invoices yet"
+      description="Invoices you create appear here."
+    >
+      <button hx-button type="button">New invoice</button>
+    </hx-empty-state>
+    <hx-empty-state title="Nothing found" size="small" [headingLevel]="4" />
+  </div>
+
+  <div class="card">
+    <h2 class="demo-title mb-2!">Environment badge</h2>
+    <div class="flex flex-wrap gap-2">
+      <hx-environment-badge environment="development" />
+      <hx-environment-badge environment="testing" />
+      <hx-environment-badge environment="staging" />
+      <hx-environment-badge environment="production" />
+      <hx-environment-badge [environment]="{ label: 'Canary', severity: 'warn' }" />
+    </div>
+  </div>
+</app-source-tabs>

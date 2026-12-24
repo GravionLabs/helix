@@ -1,0 +1,26 @@
+<div class="hx-empty-state-inner">
+  @if (icon(); as icon) {
+    <span class="hx-empty-state-icon" aria-hidden="true"><i [class]="icon"></i></span>
+  }
+  @switch (headingLevel()) {
+    @case (2) {
+      <h2 class="hx-empty-state-title">{{ title() }}</h2>
+    }
+    @case (4) {
+      <h4 class="hx-empty-state-title">{{ title() }}</h4>
+    }
+    @case (5) {
+      <h5 class="hx-empty-state-title">{{ title() }}</h5>
+    }
+    @case (6) {
+      <h6 class="hx-empty-state-title">{{ title() }}</h6>
+    }
+    @default {
+      <h3 class="hx-empty-state-title">{{ title() }}</h3>
+    }
+  }
+  @if (description(); as description) {
+    <p class="hx-empty-state-description">{{ description }}</p>
+  }
+  <div class="hx-empty-state-actions"><ng-content /></div>
+</div>

@@ -20,8 +20,13 @@ describe('helix-ui styles', () => {
   it('reads only --h-* tokens or its own --hx-* locals, never an engine class or helix-core name', () => {
     for (const { name, css: source } of styles) {
       const vars = new Set([...source.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]));
+      // --helix-layout-gap is the one --helix-* variable of the themes: HxTheme of this package sets it per density
       for (const v of vars)
-        expect({ name, v, ok: /^--(h|hx)-/.test(v) }).toEqual({ name, v, ok: true });
+        expect({ name, v, ok: /^--(h|hx)-/.test(v) || v === '--helix-layout-gap' }).toEqual({
+          name,
+          v,
+          ok: true,
+        });
       expect(source).not.toMatch(/\.h-[a-z]/); // core's class prefix
       expect(source).not.toMatch(/p-component|primeng|primeuix/i);
     }

@@ -1,0 +1,31 @@
+/*
+ * Environment badge: `<hx-environment-badge>`. A small pill on top of `hx-tag`, whose severity gives the colours.
+ */
+.hx-environment-badge {
+  display: inline-block;
+}
+
+/* two classes, so these win over tag.scss, which comes later in styles.css */
+.hx-environment-badge .hx-tag {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* the warn tag alone is below 4.5:1 in the light theme: mix in some of the text colour */
+.hx-environment-badge .hx-tag-warn {
+  color: color-mix(in srgb, var(--h-tag-warn-color), var(--h-text-color) 20%);
+}
+
+.hx-environment-badge-content {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--h-tag-gap);
+}
+
+.hx-environment-badge-icon {
+  flex: none;
+  width: var(--h-tag-icon-size);
+  height: var(--h-tag-icon-size);
+}

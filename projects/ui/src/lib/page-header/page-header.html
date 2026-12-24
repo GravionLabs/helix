@@ -1,0 +1,35 @@
+<header class="hx-page-header-inner">
+  @if (breadcrumb()?.length || home()) {
+    <hx-breadcrumb class="hx-page-header-breadcrumb" [model]="breadcrumb() ?? []" [home]="home()" />
+  }
+  <div class="hx-page-header-row">
+    <div class="hx-page-header-text">
+      @switch (headingLevel()) {
+        @case (2) {
+          <h2 class="hx-page-header-title">{{ title() }}</h2>
+        }
+        @case (3) {
+          <h3 class="hx-page-header-title">{{ title() }}</h3>
+        }
+        @case (4) {
+          <h4 class="hx-page-header-title">{{ title() }}</h4>
+        }
+        @case (5) {
+          <h5 class="hx-page-header-title">{{ title() }}</h5>
+        }
+        @case (6) {
+          <h6 class="hx-page-header-title">{{ title() }}</h6>
+        }
+        @default {
+          <h1 class="hx-page-header-title">{{ title() }}</h1>
+        }
+      }
+      @if (subtitle(); as subtitle) {
+        <p class="hx-page-header-subtitle">{{ subtitle }}</p>
+      }
+    </div>
+    <div class="hx-page-header-actions">
+      <ng-content select="[hxPageActions], [helixPageActions]" />
+    </div>
+  </div>
+</header>

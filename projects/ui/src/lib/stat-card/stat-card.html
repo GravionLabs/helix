@@ -1,0 +1,43 @@
+<hx-card class="hx-stat-card-card" [attr.aria-label]="label()">
+  <div class="hx-stat-card-top">
+    <div class="hx-stat-card-text">
+      <span class="hx-stat-card-label">{{ label() }}</span>
+      <span class="hx-stat-card-value">{{ formattedValue() }}</span>
+    </div>
+    @if (icon(); as icon) {
+      <span class="hx-stat-card-icon" aria-hidden="true"><i [class]="icon"></i></span>
+    }
+  </div>
+  @if (direction(); as direction) {
+    <p class="hx-stat-card-trend" [class]="'hx-stat-card-trend hx-stat-card-trend-' + direction">
+      <svg
+        class="hx-stat-card-arrow"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        @switch (direction) {
+          @case ('up') {
+            <path d="M12 19V5M5 12l7-7 7 7" />
+          }
+          @case ('down') {
+            <path d="M12 5v14M5 12l7 7 7-7" />
+          }
+          @default {
+            <path d="M5 12h14" />
+          }
+        }
+      </svg>
+      <span class="hx-stat-card-sr">{{ direction }}</span>
+      <span class="hx-stat-card-trend-value">{{ trendText() }}</span>
+      @if (trendLabel(); as trendLabel) {
+        <span class="hx-stat-card-trend-label">{{ trendLabel }}</span>
+      }
+    </p>
+  }
+  <ng-content />
+</hx-card>
