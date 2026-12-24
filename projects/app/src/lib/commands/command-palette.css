@@ -2,13 +2,59 @@
   display: contents;
 }
 
+/*
+ * The height (#1722): the palette is at most 60% of the window, never higher than the window, and only the list of the
+ * quick pick scrolls. The pane of the dialog is in the overlay and the list belongs to the template of hx-quick-pick,
+ * hence `::ng-deep`; every rule is scoped to the classes of the palette, so another dialog or quick pick keeps its own
+ * layout.
+ */
+::ng-deep .hx-command-palette-panel .hx-dialog {
+  max-height: min(60vh, calc(100vh - 2rem));
+}
+
+::ng-deep .hx-command-palette-panel .hx-dialog-content {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
 .hx-command-palette {
-  display: block;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  min-height: 0;
   color: var(--h-text-color);
 }
 
+::ng-deep .hx-command-palette .hx-quick-pick-input {
+  flex: none;
+}
+
+::ng-deep .hx-command-palette .hx-quick-pick-scroll {
+  min-height: 0;
+}
+
+/* The heading of the group in view stays at the top of the list; its height is fixed, so the rows can keep clear. */
+::ng-deep .hx-command-palette .hx-quick-pick-heading {
+  position: sticky;
+  z-index: 1;
+  inset-block-start: 0;
+  display: flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  block-size: 2rem;
+  padding-block: 0;
+  background: var(--h-listbox-background);
+}
+
+/* a row scrolled into view ends below the heading, not under it */
+::ng-deep .hx-command-palette .hx-quick-pick-group > .hx-quick-pick-option {
+  scroll-margin-block-start: 2rem;
+}
+
 .hx-command-palette-hints {
+  flex: none;
   margin: 0;
   padding: var(--h-space-2) var(--h-space-3);
   color: var(--h-text-muted-color);

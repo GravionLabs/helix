@@ -962,6 +962,8 @@ palette.close();
 
 Enter or a click closes the palette and then runs the command; commands whose `enabled` returns `false` are not listed. `ariaLabel`, `placeholder` and `recentLabel` are inputs of the component.
 
+The palette is as high as its content, at most 60% of the window height and never higher than the window. Its top edge stays where it is while the number of rows changes. Only the list scrolls: the search field and the hints stay in place, the heading of the group in view sticks to the top of the list, and the highlighted row is scrolled into view below it. An `hx-quick-pick` of your own is not affected; limit its list with `scrollHeight`.
+
 #### Palette button
 
 `<hx-palette-button>` is a button with the icon of the app for the bottom left of the shell. It emits `activated` on a click, Enter or Space. It knows no registry, so an app with a palette of its own opens that one from the output. An app with `HxCommandPalette` opens it through `HxPaletteRegistry`. `HxAppShell` has no slot of its own for the button: put it at the bottom left, in a flex column of the `activity` slot under the activity bar:
