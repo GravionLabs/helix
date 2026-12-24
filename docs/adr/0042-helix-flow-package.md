@@ -1,4 +1,4 @@
-# ADR 0041: helix-flow package and its graph dependencies
+# ADR 0042: helix-flow package and its graph dependencies
 
 - Status: Proposed
 - Date: 2026-12-24
