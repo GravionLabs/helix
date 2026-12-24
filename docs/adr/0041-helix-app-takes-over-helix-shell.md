@@ -1,6 +1,6 @@
 # ADR 0041: helix-app takes over helix-shell
 
-- Status: Proposed
+- Status: Accepted (owner, 2026-12-24)
 - Date: 2026-12-24
 - Issues: #1728
 - Supersedes: [ADR 0036](0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md) in part (`helix-shell` as a package of its own, the name of the entry `/frame`)
