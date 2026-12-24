@@ -210,9 +210,9 @@
   background: currentcolor;
 }
 
-.hx-tab-bar-tab-modified:hover .hx-tab-bar-modified,
+/* the same state shows the close button: never both in the slot, nor neither */
 .hx-tab-bar-tab-modified.hx-tab-bar-tab-hover .hx-tab-bar-modified,
-.hx-tab-bar-tab-modified:focus-visible .hx-tab-bar-modified {
+.hx-tab-bar-tab-modified.hx-tab-bar-tab-focused .hx-tab-bar-modified {
   visibility: hidden;
 }
 

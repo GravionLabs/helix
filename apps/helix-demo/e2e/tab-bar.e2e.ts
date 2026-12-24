@@ -81,3 +81,33 @@ test('hx-tab-bar: a right click on the close button opens a menu that stays open
   await expect(menu).toBeHidden();
   await expect(tab(page, 'component-5.ts')).toBeFocused();
 });
+
+test('hx-tab-bar: a modifier key shows no close button over the dot of unsaved changes', async ({
+  page,
+}) => {
+  const modified = tab(page, 'component-2.ts, unsaved changes');
+  const dot = modified.locator('.hx-tab-bar-modified');
+  // focused by the pointer, so the focus is not visible
+  await modified.click();
+  await page.mouse.move(0, 0);
+  await page.keyboard.press('Control');
+  await page.keyboard.press('Control+s');
+  await expect(dot).toBeVisible();
+  await expect(closeButton(page, 'component-2.ts')).toBeHidden();
+});
+
+test('hx-tab-bar: the close buttons stay in their slots in a right-to-left page', async ({
+  page,
+}) => {
+  await page.evaluate(() => (document.documentElement.dir = 'rtl'));
+  const fitted = page.locator('hx-tab-bar').nth(1);
+  const short = fitted.getByRole('tab', { name: 'notes.md' });
+  await short.evaluate((el: HTMLElement) => (el.style.minWidth = '15rem'));
+  for (let i = 0; i < 3; i++) {
+    await short.hover();
+    const slot = await short.locator('.hx-tab-bar-slot').boundingBox();
+    const button = await fitted.getByRole('button', { name: 'Close notes.md' }).boundingBox();
+    expect(Math.abs(button!.x - slot!.x)).toBeLessThan(1);
+    await page.mouse.move(0, 0);
+  }
+});

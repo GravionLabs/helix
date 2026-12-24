@@ -256,21 +256,26 @@ export class HxTabBar {
 
   /**
    * Lays each close button over the slot of its tab. The columns of the grid line them up where the slot is at the
-   * end of the tab; a tab wider than its content (`fitTabs` at the minimum width) has the slot before the end.
+   * end of the tab; a tab wider than its content (`fitTabs` at the minimum width) has the slot before the end. The
+   * correction is the margin at the inline end, the edge the button is aligned to, also in a right-to-left page.
    */
   private alignCloseButtons(): void {
     const host = this.#host.nativeElement;
     const slots = host.querySelectorAll<HTMLElement>('.hx-tab-bar-slot');
     const buttons = host.querySelectorAll<HTMLElement>('.hx-tab-bar-close');
+    const rtl = getComputedStyle(host).direction === 'rtl';
+    // how far the button has to move from the inline end towards the start
+    const distance = (button: DOMRect, slot: DOMRect) =>
+      rtl ? slot.left - button.left : button.right - slot.right;
     const moves = [...buttons].map((button, i) => {
-      const old = Number.parseFloat(button.style.marginRight) || 0;
+      const old = Number.parseFloat(button.style.marginInlineEnd) || 0;
       const off = slots[i]
-        ? button.getBoundingClientRect().right - slots[i].getBoundingClientRect().right
+        ? distance(button.getBoundingClientRect(), slots[i].getBoundingClientRect())
         : 0;
       return { button, old, next: Math.round((old + off) * 100) / 100 };
     });
     for (const { button, old, next } of moves) {
-      if (Math.abs(next - old) > 0.1) button.style.marginRight = next ? `${next}px` : '';
+      if (Math.abs(next - old) > 0.1) button.style.marginInlineEnd = next ? `${next}px` : '';
     }
   }
 
@@ -436,7 +441,11 @@ export class HxTabBar {
     this.closed.emit(id);
   }
 
-  protected focus(event: FocusEvent, id: string): void {
+  /**
+   * Notes whether the focus of the tab is visible, on focus and on keys: a key can make it visible, but not every
+   * key does (a lone modifier or a shortcut). The close button and the dot of unsaved changes both follow this.
+   */
+  protected focus(event: Event, id: string): void {
     const visible = (event.target as HTMLElement).matches(':focus-visible');
     this.focused.set(visible ? id : null);
   }

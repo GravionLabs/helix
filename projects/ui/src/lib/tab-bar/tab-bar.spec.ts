@@ -235,6 +235,13 @@ describe('HxTabBar', () => {
       return event;
     };
 
+    /** jsdom has no heuristic for `:focus-visible`: says whether the focus of `el` is visible. */
+    const visibleFocus = (el: HTMLElement, visible = true) => {
+      const matches = Element.prototype.matches;
+      el.matches = ((selector: string) =>
+        selector === ':focus-visible' ? visible : matches.call(el, selector)) as Element['matches'];
+    };
+
     it('has no control in a tab, and only tabs in the tablist', () => {
       const list = bar('a').querySelector('[role=tablist]') as HTMLElement;
       for (const tab of tabs()) {
@@ -263,6 +270,7 @@ describe('HxTabBar', () => {
       await settle();
       expect(shown()).toEqual([false, true, true, false, false]);
       mouse(tabs()[2], 'mouseleave');
+      visibleFocus(tabs()[3]);
       key(tabs()[3], 'x');
       await settle();
       expect(shown()).toEqual([false, true, false, true, false]);
@@ -280,6 +288,23 @@ describe('HxTabBar', () => {
       expect(shown()).toEqual([true]);
     });
 
+    it('takes a key for keyboard focus only if the focus becomes visible by it', async () => {
+      host.left.set([{ id: 'b', label: 'beta', modified: true }]);
+      await settle();
+      const tab = tabs()[0];
+      const focused = () => tab.classList.contains('hx-tab-bar-tab-focused');
+      visibleFocus(tab, false);
+      key(tab, 'Control');
+      key(tab, 's', { ctrlKey: true });
+      await settle();
+      expect([shown()[0], focused()]).toEqual([false, false]);
+      // a browser may make the focus visible only after the keydown
+      visibleFocus(tab);
+      tab.dispatchEvent(new KeyboardEvent('keyup', { key: 'x', bubbles: true }));
+      await settle();
+      expect([shown()[0], focused()]).toEqual([true, true]);
+    });
+
     it('keeps the hover look of the tab while the pointer is on its button', async () => {
       mouse(closes()[2], 'mouseenter');
       await settle();
@@ -294,7 +319,10 @@ describe('HxTabBar', () => {
       for (const enter of [
         () => mouse(tabs()[0], 'mouseenter'),
         () => mouse(closes()[0], 'mouseenter'),
-        () => key(tabs()[0], 'x'),
+        () => {
+          visibleFocus(tabs()[0]);
+          key(tabs()[0], 'x');
+        },
       ]) {
         host.left.set([gamma]);
         await settle();
@@ -315,14 +343,31 @@ describe('HxTabBar', () => {
         (el.getBoundingClientRect = () => ({ right: right() }) as DOMRect);
       const button = closes()[0];
       at(tabs()[0].querySelector('.hx-tab-bar-slot') as HTMLElement, () => 80);
-      at(button, () => 120 - (Number.parseFloat(button.style.marginRight) || 0));
+      at(button, () => 120 - (Number.parseFloat(button.style.marginInlineEnd) || 0));
       mouse(tabs()[0], 'mouseenter');
       await settle();
-      expect(button.style.marginRight).toBe('40px');
+      expect(button.style.marginInlineEnd).toBe('40px');
       at(tabs()[0].querySelector('.hx-tab-bar-slot') as HTMLElement, () => 120);
       mouse(tabs()[0], 'mouseleave');
       await settle();
-      expect(button.style.marginRight).toBe('');
+      expect(button.style.marginInlineEnd).toBe('');
+    });
+
+    it('lays a button over its slot in a right-to-left page without drifting', async () => {
+      (bar('a') as HTMLElement).style.direction = 'rtl';
+      const button = closes()[0];
+      const slot = tabs()[0].querySelector('.hx-tab-bar-slot') as HTMLElement;
+      slot.getBoundingClientRect = () => ({ left: 90, right: 110 }) as DOMRect;
+      // aligned to the left end of its cell, so only the margin there moves it
+      button.getBoundingClientRect = () => {
+        const left = 50 + (Number.parseFloat(button.style.marginInlineEnd) || 0);
+        return { left, right: left + 20 } as DOMRect;
+      };
+      for (const type of ['mouseenter', 'mouseleave', 'mouseenter']) {
+        mouse(tabs()[0], type);
+        await settle();
+        expect(button.style.marginInlineEnd).toBe('40px');
+      }
     });
 
     it('takes the tooltip of the tab', () => {
