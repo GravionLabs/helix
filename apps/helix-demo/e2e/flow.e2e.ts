@@ -28,15 +28,17 @@ test('hx-flow: draws the loops beside the nodes and tells the chosen step', asyn
   await expect(flow.locator('.hx-flow-node[data-state="current"]')).toBeVisible();
   await expect(flow.locator('.hx-flow-node[data-state="failed"]')).toBeVisible();
 
-  // the way back and the self loop have a drawn line that reaches below their nodes
-  const bottom = async (selector: string) => {
-    const box = await flow.locator(selector).boundingBox();
-    return box!.y + box!.height;
-  };
-  const build = await bottom('[data-node-id="build"]');
+  // the way back and the self loop have a drawn line that reaches clearly below their node
+  const box = async (selector: string) => (await flow.locator(selector).boundingBox())!;
   for (const route of ['back', 'self']) {
-    const line = `[data-route="${route}"] .f-connection-path`;
-    await expect.poll(() => bottom(line)).toBeGreaterThan(build);
+    // how far below `build` the line reaches, in the pixels of the layout: a node is 100 high
+    await expect
+      .poll(async () => {
+        const node = await box('[data-node-id="build"]');
+        const line = await box(`[data-route="${route}"] .f-connection-path`);
+        return (line.y + line.height - node.y - node.height) / (node.height / 100);
+      })
+      .toBeGreaterThan(20);
   }
 
   const step = flow.locator('[data-node-id="test"]');

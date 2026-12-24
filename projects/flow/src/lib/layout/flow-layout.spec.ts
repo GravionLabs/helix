@@ -85,6 +85,18 @@ describe.each(['LR', 'TB'] as const)('layoutFlow %s', (direction) => {
     });
   });
 
+  it('draws a self loop clearly beside its node', () => {
+    const loop = flow.connections.find((c) => c.kind === 'self')!;
+    const { position } = flow.nodes.find((n) => n.node.id === loop.connection.from)!;
+    const [cross, side] =
+      direction === 'LR'
+        ? (['y', position.y + SIZE.height] as const)
+        : (['x', position.x + SIZE.width] as const);
+    // Out and back: without both points the line runs flat along the border.
+    expect(loop.waypoints).toHaveLength(2);
+    for (const point of loop.waypoints) expect(point[cross]).toBeGreaterThanOrEqual(side + 20);
+  });
+
   it('gives ways back and self loops segments that no other line covers', () => {
     const cross = direction === 'LR' ? 'y' : 'x';
     // The longest run along the flow of each of them: its lane, or the far side of its loop.
