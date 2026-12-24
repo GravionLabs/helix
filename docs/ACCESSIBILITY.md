@@ -179,6 +179,7 @@ Keep the placeholders (`{0}`, `{page}`, `{count}`) in a translated template: the
 | `hx-password`                | `hideLabel`                 | `Hide password`                                                 |
 | `hx-progress-spinner`        | `ariaLabel`                 | `Loading`                                                       |
 | `hx-quick-pick`              | `emptyMessage`              | `No results`                                                    |
+| `hx-quick-pick`              | `resultsLabel`              | `{n} results` (a function; `1 result`)                          |
 | `hx-rating`                  | `ariaLabel`                 | `Rating`                                                        |
 | `hx-select`                  | `emptyMessage`              | `No options`                                                    |
 | `hx-select`                  | `filterPlaceholder`         | `Search`                                                        |

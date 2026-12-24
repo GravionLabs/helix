@@ -11,6 +11,12 @@ import type { HxQuickPickItem } from '@gravionlabs/helix-ui';
 import { type HxCommand, HxCommandRegistry } from './command-registry';
 import { HxShortcutRegistry } from '../shortcuts/shortcut-registry';
 
+/** How the row of a palette mode was chosen. */
+export interface HxPaletteRunOptions {
+  /** `true` when Enter or the click came with Mod: ⌘ on macOS and iOS, Ctrl elsewhere. */
+  readonly mod: boolean;
+}
+
 /**
  * A way the palette searches: the prefix character picks it, `items` lists what the rest of the query finds.
  * An app adds modes with `HxPaletteRegistry.registerMode`.
@@ -31,12 +37,14 @@ export interface HxPaletteMode {
   /** `true` (default): the palette ranks the items by `text`. `false`: the mode ranks itself, its order is kept. */
   readonly filter?: boolean;
   /** Called after the palette closed, for the row that Enter or a click chose. */
-  run(item: HxQuickPickItem): void;
+  run(item: HxQuickPickItem, options: HxPaletteRunOptions): void;
 }
 
 export interface HxCommandPaletteOptions {
   /** The prefix of the built-in `commands` mode; by default `''`: the commands need no prefix. */
   readonly commandPrefix?: string;
+  /** The name of the built-in `commands` mode in the hint of its prefix; by default `'commands'`. */
+  readonly commandsLabel?: string;
 }
 
 const HX_COMMAND_PALETTE_OPTIONS = new InjectionToken<HxCommandPaletteOptions>(
@@ -116,11 +124,12 @@ export class HxPaletteRegistry {
   );
 
   constructor() {
-    const prefix = inject(HX_COMMAND_PALETTE_OPTIONS, { optional: true })?.commandPrefix ?? '';
+    const options = inject(HX_COMMAND_PALETTE_OPTIONS, { optional: true });
+    const prefix = options?.commandPrefix ?? '';
     this.registerMode({
       id: HX_PALETTE_MODE_COMMANDS,
       prefix,
-      label: 'commands',
+      label: options?.commandsLabel ?? 'commands',
       items: () => {
         // opening reads the conditions again, also those that read no signal
         this.opened();

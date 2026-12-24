@@ -913,7 +913,8 @@ hxViewsFor(views); // no terminal on ios, android and web
 interface HxCommand {
   id: string;
   title: string;
-  group?: string; // heading in the palette
+  group?: string; // heading in the palette, also searched there
+  keywords?: string[]; // more terms the palette search finds the command by
   icon?: string; // CSS classes
   detail?: string; // a second, muted text
   enabled?: () => boolean; // absent: always
@@ -960,7 +961,39 @@ palette.toggle(); // opens the closed palette, closes the open one
 palette.close();
 ```
 
-Enter or a click closes the palette and then runs the command; commands whose `enabled` returns `false` are not listed. `ariaLabel`, `placeholder` and `recentLabel` are inputs of the component.
+Enter or a click closes the palette and then runs the command; commands whose `enabled` returns `false` are not listed.
+
+#### Search
+
+The commands are searched with `hxFuzzyMatch` (see the [matching rules](components/quick-pick.md#fuzzy-matching)): by initials (`of` finds _Open file_), with the words in any order (`tab close` finds _Close tab_), and by title, `keywords` and `group`.
+
+```ts
+commands.register({ id: "app.quit", title: "Close window", keywords: ["exit", "quit"], run: () => quit() });
+```
+
+- Every command found by its title is listed above those found only by a keyword or the group. Only title matches are highlighted.
+- A `scattered` match (some run of characters starts inside a word) is listed only when no command matches better, in any of its title, keywords or group.
+- The modes you register are searched by the label of their items only.
+
+#### Delay
+
+`delay` (milliseconds, default `0`) makes the palette wait for that long after the last key before it lists again; the typed text shows at once. Enter and the keys that move in the list (arrows, PageUp, PageDown, Ctrl+Home, Ctrl+End) apply the typed text first. Opening the palette and a change of the mode do not wait. An async or costly mode gets `items(text)` only for the applied text.
+
+```html
+<hx-command-palette [delay]="150" />
+```
+
+#### Texts
+
+Every text can be translated: the inputs `ariaLabel`, `placeholder`, `recentLabel`, `emptyMessage` (for a mode without one of its own) and `resultsLabel` of the component, and `commandsLabel` of `provideHxCommandPalette`, the name of the commands in the hint of their prefix.
+
+```html
+<hx-command-palette ariaLabel="Befehle" emptyMessage="Nichts gefunden" [resultsLabel]="results" />
+```
+
+```ts
+results = (count: number) => `${count} Treffer`;
+```
 
 #### Palette button
 
@@ -1001,11 +1034,11 @@ const remove = palette.registerMode({
   label: "headings", // the hint "# headings" in the empty field
   placeholder: "Go to a heading",
   items: () => headings().map((h) => ({ id: h.id, label: h.title })),
-  run: (item) => scrollTo(item.id),
+  run: (item, { mod }) => scrollTo(item.id, { newTab: mod }),
 });
 ```
 
-`items(text)` gets the text after the prefix and is read inside a computed, so signals it reads are tracked. The palette ranks the items by `text`; set `filter: false` when the mode ranks itself.
+`items(text)` gets the text after the prefix and is read inside a computed, so signals it reads are tracked. The palette ranks the items by `text`; set `filter: false` when the mode ranks itself. `run(item, { mod })` is told whether Enter or the click came with Mod (⌘ on macOS and iOS, Ctrl elsewhere); a mode that does not care takes `item` only.
 
 `provideHxCommandPalette({ commandPrefix: ">" })` moves the commands to a prefix, so a mode of the app can take the empty prefix.
 
