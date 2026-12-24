@@ -89,14 +89,23 @@
 .hx-list-row-current {
   background: var(--h-list-row-current-background);
   color: var(--h-list-row-current-color);
-  box-shadow: inset var(--h-list-row-current-indicator-width) 0 0
-    var(--h-list-row-current-indicator-color);
   font-weight: var(--h-list-row-current-font-weight);
 }
 
-.hx-list-row-current:dir(rtl) {
-  box-shadow: inset calc(-1 * var(--h-list-row-current-indicator-width)) 0 0
-    var(--h-list-row-current-indicator-color);
+/* the box of the bar; no specificity, so a row the app positions itself (sticky, absolute) stays so */
+:where(.hx-list-row-current) {
+  position: relative;
+}
+
+/* The bar is an element of its own, so it stays straight and does not follow the corners of the row. */
+.hx-list-row-current::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--h-list-row-current-indicator-width);
+  border-radius: 2px;
+  background: var(--h-list-row-current-indicator-color);
 }
 
 .hx-list-row-selected {
