@@ -20,7 +20,7 @@
 
   @if (!store.isCollapsed()) {
     <div class="helix-nav-rail-search">
-      <i class="pi pi-search" aria-hidden="true"></i>
+      <hx-web-icon name="search" />
       <input
         #search
         type="search"
@@ -47,11 +47,11 @@
             (click)="toggleGroup(group)"
           >
             <span>{{ group.section }}</span>
-            <i
-              class="pi pi-chevron-down helix-nav-rail-section-chevron"
+            <hx-web-icon
+              name="chevron-down"
+              class="helix-nav-rail-section-chevron"
               [class.helix-nav-rail-section-chevron-closed]="isGroupCollapsed(group)"
-              aria-hidden="true"
-            ></i>
+            />
           </button>
         }
         @if (group.section && store.isCollapsed() && $index > 0) {
@@ -91,13 +91,7 @@
       [attr.aria-label]="store.isCollapsed() ? 'Expand navigation' : 'Collapse navigation'"
       [attr.aria-expanded]="!store.isCollapsed()"
     >
-      <i
-        class="pi"
-        [ngClass]="{
-          'pi-angle-double-left': !store.isCollapsed(),
-          'pi-angle-double-right': store.isCollapsed(),
-        }"
-      ></i>
+      <hx-web-icon [name]="store.isCollapsed() ? 'angle-double-right' : 'angle-double-left'" />
     </button>
   </div>
 </aside>

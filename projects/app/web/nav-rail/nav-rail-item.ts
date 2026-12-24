@@ -1,3 +1,4 @@
+import { HxWebIcon } from '../icon/icon';
 import { CommonModule } from '@angular/common';
 import {
   type AfterViewInit,
@@ -42,7 +43,7 @@ function linkTarget(item: HxRouteMenuItem): string | null {
 
 @Component({
   selector: '[hx-nav-rail-item], [helix-nav-rail-item]',
-  imports: [CommonModule, RouterModule, HxTooltip],
+  imports: [HxWebIcon, CommonModule, RouterModule, HxTooltip],
   templateUrl: './nav-rail-item.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {

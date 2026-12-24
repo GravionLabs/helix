@@ -4,7 +4,7 @@
   (click)="open.set(!open())"
   (blur)="open.set(false)"
 >
-  <i class="pi pi-bell"></i>
+  <hx-web-icon name="bell" />
   @if (count() > 0) {
     <span class="alert-badge-count">{{ count() }}</span>
   }

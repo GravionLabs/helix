@@ -208,3 +208,34 @@ describe('the stylesheet split (ADR 0041)', () => {
     expect(scripts['build:lib']).toContain('pnpm build:lib:css:web');
   });
 });
+
+// The swatches of the configurator get their colour by attribute, so their values are written into web.css.
+describe('web.css: the swatches of the configurator', () => {
+  const sheet = () => readFileSync(join(STYLES, 'web.css'), 'utf8');
+
+  it('show step 500 of every surface scale of helix-ui', () => {
+    const source = readFileSync(join(ROOT, 'projects/ui/src/lib/theme/surfaces.ts'), 'utf8');
+    const scales = [...source.matchAll(/(\w+): \{[^}]*?\b500: '(#[0-9a-fA-F]+)'/g)];
+    expect(scales).toHaveLength(8);
+    for (const [, name, colour] of scales) {
+      expect(sheet()).toContain(
+        `.hx-swatch[data-surface="${name}"] {\n  background-color: ${colour};`,
+      );
+    }
+  });
+
+  it('show step 500 of every primary colour, noir in the colour of the text', () => {
+    const source = readFileSync(join(ROOT, 'projects/ui/src/lib/theme/presets.ts'), 'utf8');
+    const list = source.match(/HX_PRIMARY_COLORS = \[([^\]]*)\]/)?.[1] ?? '';
+    const names = [...list.matchAll(/'(\w+)'/g)].map((m) => m[1]).filter((name) => name !== 'noir');
+    expect(names).toHaveLength(16);
+    for (const name of names) {
+      expect(sheet()).toContain(
+        `.hx-swatch[data-primary="${name}"] {\n  background-color: var(--h-${name}-500);`,
+      );
+    }
+    expect(sheet()).toContain(
+      '.hx-swatch[data-primary="noir"] {\n  background-color: var(--text-color);',
+    );
+  });
+});

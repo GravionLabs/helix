@@ -1,3 +1,4 @@
+import { HxWebIcon } from '../icon/icon';
 import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
 
@@ -11,7 +12,7 @@ export interface HxAlertItem {
 @Component({
   selector: 'hx-alert-action, helix-alert-action',
   host: { class: 'hx-alert-action' },
-  imports: [RouterModule],
+  imports: [HxWebIcon, RouterModule],
   templateUrl: './alert-action.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

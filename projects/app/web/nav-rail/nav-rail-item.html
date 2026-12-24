@@ -14,10 +14,11 @@
     }
     @if (!isCollapsed()) {
       <span class="helix-nav-rail-label">{{ item()?.label }}</span>
-      <i
-        class="pi pi-chevron-right helix-nav-rail-chevron"
+      <hx-web-icon
+        name="chevron-right"
+        class="helix-nav-rail-chevron"
         [class.helix-nav-rail-chevron-open]="isExpanded()"
-      ></i>
+      />
     }
   </a>
   @if (isCollapsed() && flyoutOpen()) {

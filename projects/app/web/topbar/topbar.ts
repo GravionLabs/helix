@@ -1,3 +1,4 @@
+import { HxWebIcon } from '../icon/icon';
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -18,6 +19,7 @@ import { hxBreadcrumbsFromRoutes, hxPageTitleFromRoutes } from '../breadcrumb-ut
 import { HxNavigationState } from '../navigation-state';
 import type { HxAlertItem } from './alert-action';
 import { HxAlertAction } from './alert-action';
+import { HxConfiguratorAction } from './configurator-action';
 import { HxDarkModeAction } from './dark-mode-action';
 import { HxSearchAction } from './search-action';
 import {
@@ -39,11 +41,13 @@ interface ZoneEntry {
   selector: 'hx-topbar, helix-topbar',
   host: { class: 'hx-topbar' },
   imports: [
+    HxWebIcon,
     RouterModule,
     CommonModule,
     HxBreadcrumb,
     HxPageHeader,
     HxAlertAction,
+    HxConfiguratorAction,
     HxDarkModeAction,
     HxSearchAction,
   ],
@@ -58,7 +62,7 @@ export class HxTopbar implements OnInit, OnDestroy {
   pageTitle = input<string | undefined>(undefined);
 
   /**
-   * Action list. Without input the default toolbar renders (search in the center, dark mode at the end, alerts when `alerts` has items); `[]` renders no actions.
+   * Action list. Without input the default toolbar renders (search in the center, dark mode and configurator at the end, alerts when `alerts` has items); `[]` renders no actions.
    */
   actions = input<HxTopbarActionConfig[] | undefined>(undefined);
   /** Alert items of the `alerts` action. */
