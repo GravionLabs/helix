@@ -518,8 +518,14 @@ p:last-child {
         outline-color var(--transition-duration);
     }
 
-    :is(i, svg) {
+    /* On the host of an own icon, not on its svg (1em of the host), so the size of one action can override it. */
+    i,
+    .hx-web-icon {
       font-size: 1.25rem;
+    }
+
+    .hx-web-icon > i {
+      font-size: inherit;
     }
   }
 

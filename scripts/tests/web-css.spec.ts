@@ -52,6 +52,19 @@ const MARKUP = `
       <hx-topbar class="hx-topbar">
         <div class="layout-topbar">
           <hx-alert-action class="hx-alert-action"></hx-alert-action>
+          <hx-dark-mode-action class="hx-dark-mode-action">
+            <button class="layout-topbar-action">
+              <hx-web-icon id="dark-mode-icon" class="hx-web-icon"><svg></svg></hx-web-icon>
+            </button>
+          </hx-dark-mode-action>
+          <hx-configurator-action class="hx-configurator-action">
+            <button class="layout-topbar-action">
+              <hx-web-icon id="palette-icon" class="hx-web-icon"><svg></svg></hx-web-icon>
+            </button>
+          </hx-configurator-action>
+          <button class="layout-topbar-action layout-menu-button">
+            <hx-web-icon id="menu-icon" class="hx-web-icon"><i id="app-icon"></i></hx-web-icon>
+          </button>
         </div>
       </hx-topbar>
       <div class="layout-main"></div>
@@ -162,6 +175,16 @@ describe('web.css: frame', () => {
     const style = cascade('hx-alert-action', 1024);
     expect(style['width']).toBe('var(--helix-control-height, 32px)');
     expect(style['height']).toBe('var(--helix-control-height, 32px)');
+  });
+
+  it('sizes an own icon of a top bar action on its host, so one action can size it larger', () => {
+    expect(cascade('#menu-icon', 1024)['font-size']).toBe('1.25rem');
+    expect(cascade('#dark-mode-icon', 1024)['font-size']).toBe('1.4rem');
+    expect(cascade('#palette-icon', 1024)['font-size']).toBe('1.4rem');
+    // The svg is 1em and an icon class of the app inherits: neither may get a size of its own.
+    expect(cascade('#dark-mode-icon svg', 1024)['font-size']).toBeUndefined();
+    expect(cascade('#palette-icon svg', 1024)['font-size']).toBeUndefined();
+    expect(cascade('#app-icon', 1024)['font-size']).toBe('inherit');
   });
 
   it('sizes the default mark, but leaves an inline SVG of the app at its own size', () => {
