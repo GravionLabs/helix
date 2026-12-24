@@ -8,5 +8,6 @@ import type { HelixRouteMenuItem } from '@gravionlabs/helix-shell';
 export const AG_GRID_MENU_ITEMS: HelixRouteMenuItem[] = [
   { label: 'Overview & theme', icon: 'pi pi-fw pi-table', path: 'overview' },
   { label: 'Cells', icon: 'pi pi-fw pi-th-large', path: 'cells' },
+  { label: 'Editing', icon: 'pi pi-fw pi-pen-to-square', path: 'editing' },
   { label: 'CRUD', icon: 'pi pi-fw pi-pencil', path: 'crud' },
 ];

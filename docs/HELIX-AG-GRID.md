@@ -48,6 +48,21 @@ global styles only then:
 "styles": ["node_modules/@gravionlabs/helix-ag-grid/styles.css", "src/styles.scss"]
 ```
 
+AG Grid 37 deprecates legacy themes, and with them the `.helix-ag-grid` class. Both still work in 37; move such grids
+to `helixGridTheme`.
+
+## AG Grid 37
+
+Helix is developed with AG Grid 37; the peer range stays `>=33`. A Helix app that upgrades notices these changes, see
+the [migration guide](https://www.ag-grid.com/angular-data-grid/upgrading-to-ag-grid-37/):
+
+- **Legacy themes** are deprecated, and with them the `.helix-ag-grid` class (see [Theme](#theme)).
+- **Row selection:** Space on a non-checkbox cell no longer selects the row unless `enableClickSelection` is on in
+  `rowSelection`.
+- **CSV export:** `exportDataAsCsv` returns a promise; await it or handle its rejection.
+- **Rows:** row borders are drawn on the row, rows fill the full grid width and cells have no transparent border any
+  more. Check your own CSS that targets `.ag-row` or `.ag-cell`.
+
 ## Data grids
 
 The demo page "Helix UI Data grid" shows everything below.
@@ -88,7 +103,8 @@ side bar and tool panels, the set filter, the multi filter, the server-side row 
 | ---------------------------------------------------------------- | ------------------------------------------------------------- |
 | `numberFormatter` / `rawNumberFormatter` / `intlNumberFormatter` | Numbers (grouped, raw, or custom `Intl.NumberFormat` options) |
 | `currencyFormatter`                                              | Currency values                                               |
-| `cetDateFormatter` / `cetTimeFormatter` / `cetDateTimeFormatter` | Dates/times in CET                                            |
+| `dateFormatter` / `timeFormatter` / `dateTimeFormatter`          | Dates/times in a chosen locale and time zone                  |
+| `cetDateFormatter` / `cetTimeFormatter` / `cetDateTimeFormatter` | Dates/times in `de-DE` and `Europe/Berlin`                    |
 
 ```ts
 import { currencyFormatter } from '@gravionlabs/helix-ag-grid';
@@ -98,16 +114,41 @@ const columnDefs: ColDef[] = [
 ];
 ```
 
+### Dates and times
+
+`dateFormatter`, `dateTimeFormatter` and `timeFormatter` are factories with the parameters
+`(locale?, timeZone?, options?)`. Without a locale or time zone they use those of the browser. They accept a `Date` or an
+ISO string and give `''` for `null`, `undefined` and invalid dates. A malformed locale or an unknown time zone throws a
+`RangeError` when the factory is called.
+
+```ts
+import { dateFormatter, dateTimeFormatter, timeFormatter } from '@gravionlabs/helix-ag-grid';
+
+const columnDefs: ColDef[] = [
+  { field: 'date', valueFormatter: dateFormatter('en-US', 'America/New_York') }, // '06/15/2024'
+  { field: 'updatedAt', valueFormatter: dateTimeFormatter('de-DE', 'Europe/Berlin') }, // '15.06.2024 12:30:00'
+  { field: 'start', valueFormatter: timeFormatter() }, // locale and time zone of the browser
+  { field: 'due', valueFormatter: dateFormatter('en-US', 'UTC', { dateStyle: 'long' }) }, // 'June 15, 2024'
+];
+```
+
+`options` are `Intl.DateTimeFormatOptions`, merged over the default fields. `dateStyle` and `timeStyle` replace the
+default fields, so `dateTimeFormatter` then needs both to show date and time.
+
 See `AgGridFormatterParams` for the accepted parameter shape.
 
 ## Parsers
 
-Number parsing for cell editing:
+Number parsing for cell editing. The demo page "AG Grid → Editing" shows the accepted formats, bounds and what
+happens to rejected input. Give the column a text editor (`cellEditor: 'agTextCellEditor'`, `cellDataType: false`):
+AG Grid's number editor does not take `1.234,56`.
 
-- `parseNumber(value, locale, options?)` — parses a number string with the separators of `locale`.
-- `parseNumberValue(value, options?)` — a string with a comma is read as `de-DE`, any other with `parseFloat`.
+- `parseNumber(value, locale, options?)` — parses a number string with the separators of `locale`. Where the locale groups with a space, a normal, no-break and narrow no-break space are accepted.
+- `parseNumberValue(value, options?)` — a string with a comma is read as `de-DE`, any other as digits with an optional decimal dot.
 - `numberValueParser` — drop-in `valueParser` for numeric columns.
 - `coerceValue(value, options?)` — returns the number, or `null` when it is missing, `NaN` or out of bounds.
+
+Text that is not a number as a whole (`12abc`, `12 €`, `12%`) gives `null`.
 
 `ParseNumberOptions` holds the bounds `min` and `max`.
 

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, type OnInit, signal } from '@angular/core';
-import { helixGridTheme } from '@gravionlabs/helix-ag-grid';
+import { dateFormatter, helixGridTheme } from '@gravionlabs/helix-ag-grid';
 import {
   HxButton,
   HxIconField,
@@ -15,7 +15,6 @@ import {
   type GridApi,
   type GridReadyEvent,
   ModuleRegistry,
-  type ValueFormatterParams,
 } from 'ag-grid-community';
 import { type Customer, CustomerService } from '@/app/pages/service/customer.service';
 import { SourceTabsComponent } from '../../../shared/source-tabs/source-tabs';
@@ -91,8 +90,7 @@ export class TableDemo implements OnInit {
       headerName: 'Date',
       minWidth: 130,
       filter: 'agDateColumnFilter',
-      valueFormatter: (p: ValueFormatterParams) =>
-        p.value ? new Date(p.value).toLocaleDateString('en-US') : '',
+      valueFormatter: dateFormatter('en-US'),
       filterValueGetter: (p) => (p.data?.date ? new Date(p.data.date) : null),
     },
     {

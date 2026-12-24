@@ -106,13 +106,24 @@ pnpm install
 pnpm start          # Build libs + serve the demo app
 pnpm build:lib      # Build all libraries (ui, code, shell, zod, ag-grid, desktop, lint) and the tokens (dist/tokens/)
 pnpm test:lib       # Run library unit tests
-pnpm test:ci        # The CI test run: shell, ui, desktop, code, demo, site and script tests
+pnpm test:ci        # The CI test run: shell, zod, ag-grid, ui, app, code, tauri, demo, site, Starlight fixture and script tests
+pnpm test:e2e       # Playwright tests of the demo in Chromium and WebKit (see below)
 pnpm lint           # Stylelint (CSS/SCSS) + oxlint (TypeScript, type-aware) + ESLint (templates) + import guards
 pnpm format         # format with oxfmt (pnpm format:check only checks)
 pnpm screenshots    # Re-create docs/public/screenshots from the demo app: [name...] [--out <dir>]
 pnpm docs:dev       # Serve the documentation site for development
 pnpm build:site     # Build the documentation site
 pnpm design-system:build  # Write the Design System folder to dist/design-system/ (after pnpm tokens:export)
+```
+
+`pnpm test:e2e` runs the tests of [`apps/helix-demo/e2e`](apps/helix-demo/e2e): real pointer clicks, and a smoke
+test that opens every route of the demo menu and fails on an uncaught error or a console error. Install the
+browsers once with `pnpm exec playwright install chromium webkit`. A running `pnpm start` is reused, otherwise the
+tests start it. To test a build as CI does on pull requests, set `DEMO_DIST`:
+
+```bash
+pnpm build:lib && pnpm build:demo
+DEMO_DIST=dist/helix-demo/browser pnpm test:e2e   # port 4200 must be free
 ```
 
 ## Attribution & License

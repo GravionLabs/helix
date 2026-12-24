@@ -51,6 +51,13 @@ export const DEMO_ROUTES: Readonly<Record<string, readonly string[]>> = {
   'charts/line': ['chart'],
   'uikit/timeline': ['timeline'],
   'uikit/misc': ['avatar', 'badge', 'chip', 'progress', 'skeleton', 'tag'],
+  'code/changed-files': ['changed-files'],
+  'code/editor': ['code-editor'],
+  'code/theme': ['code-theme'],
+  'code/commit-graph': ['commit-graph'],
+  'code/conflict-markers': ['conflict-markers'],
+  'code/conflict-merge': ['conflict-merge'],
+  'code/diff': ['diff-view'],
 };
 
 /** The demo page that runs the example of a guide: `{ guide page, relative to `docs`: demo route }`. */
@@ -58,6 +65,7 @@ export const GUIDE_DEMO_ROUTES: Readonly<Record<string, string>> = {
   'styleguide/form-patterns.md': 'uikit/form-patterns',
   // The desktop frame components (`hx-app-shell`, `hx-activity-bar`, `hx-mobile-shell`, `hx-view-outlet`) have no page in `docs/components`.
   'HELIX-APP.md': 'app/components',
+  'HELIX-AG-GRID.md': 'ag-grid/overview',
 };
 
 /**
@@ -68,6 +76,12 @@ export const GUIDE_SECTION_DEMO_ROUTES: Readonly<Record<string, Readonly<Record<
   {
     'HELIX-APP.md': { 'Editor area': 'app/editor-area' },
   };
+
+/**
+ * Demo pages with one section per component, its `id` the name of the component page: the link of a
+ * component goes to its section. The demo's tests fail when a section is missing.
+ */
+export const SECTION_ROUTES: readonly string[] = ['uikit/input'];
 
 /** The demo route that shows a component page (`button`), or null when there is none. */
 export function demoRouteOf(component: string): string | null {
@@ -80,7 +94,9 @@ export function demoRouteOf(component: string): string | null {
 /** The address of the demo page of a component under the site's `base` (`/helix/`), or null. */
 export function demoLinkOf(component: string, base: string): string | null {
   const route = demoRouteOf(component);
-  return route ? `${base}demo/${route}` : null;
+  if (!route) return null;
+  const section = SECTION_ROUTES.includes(route) ? `#${component}` : '';
+  return `${base}demo/${route}${section}`;
 }
 
 /** The address of the demo of a page of the site (`components/button.md`), or null. */

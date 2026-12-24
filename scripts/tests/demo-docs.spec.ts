@@ -5,7 +5,7 @@ import { DEMO_ROUTES } from '../../apps/site/src/lib/demo-links';
 
 const ROOT = resolve(__dirname, '../..');
 const PAGES = join(ROOT, 'apps/helix-demo/src/app/pages');
-const SECTIONS = ['uikit', 'ag-grid', 'charts'];
+const SECTIONS = ['uikit', 'ag-grid', 'charts', 'code'];
 
 /** The `docs` slugs each demo page passes to `app-source-tabs`. */
 function pageDocs(): Record<string, string[]> {
@@ -14,9 +14,12 @@ function pageDocs(): Record<string, string[]> {
     for (const dir of readdirSync(join(PAGES, section), { withFileTypes: true })) {
       if (!dir.isDirectory() || dir.name === 'sections') continue;
       const folder = join(PAGES, section, dir.name);
-      const html = readdirSync(folder).find((f) => f.endsWith('-demo.html'));
-      if (!html) continue;
-      const source = readFileSync(join(folder, html), 'utf8');
+      // Not every page file ends in `-demo.html` (`code/conflict-markers`).
+      const source = readdirSync(folder)
+        .filter((f) => f.endsWith('.html'))
+        .map((f) => readFileSync(join(folder, f), 'utf8'))
+        .find((s) => s.includes('<app-source-tabs'));
+      if (!source) continue;
       const match = /<app-source-tabs[^>]*\[docs\]="\[([^\]]*)\]"/.exec(source);
       result[`${section}/${dir.name}`] = match
         ? [...match[1].matchAll(/'([\w-]+)'/g)].map((m) => m[1])

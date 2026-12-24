@@ -16,24 +16,12 @@ pnpm start</code></pre>
 
   <h2 class="demo-title mb-2!">Packages</h2>
   <ul class="leading-normal list-disc pl-8 text-lg mb-2">
-    <li>
-      <span class="text-primary font-medium">&#64;gravionlabs/helix-ui</span>: Component library —
-      standalone, signal-based Angular components on the Helix design tokens, plain CSS and no
-      runtime styling engine (<i>hx-button</i>, <i>hx-select</i>, …), and the
-      <i>&#64;gravionlabs/helix-ui/validators</i> entry point.
-    </li>
-    <li>
-      <span class="text-primary font-medium">&#64;gravionlabs/helix-shell</span>: Application shell
-      — layout (topbar, nav rail, footer), auth pages, landing widgets, and the layout signal store.
-    </li>
-    <li>
-      <span class="text-primary font-medium">&#64;gravionlabs/helix-zod</span>: Zod v4 adapter —
-      reactive-forms validator bridge and dynamic forms from annotated Zod schemas.
-    </li>
-    <li>
-      <span class="text-primary font-medium">&#64;gravionlabs/helix-ag-grid</span>: AG Grid helpers
-      — value formatters, number parsers, and cell styles.
-    </li>
+    @for (pkg of packages; track pkg.name) {
+      <li>
+        <a class="text-primary font-medium underline" [href]="pkg.docs">{{ pkg.name }}</a>:
+        {{ pkg.summary }}
+      </li>
+    }
   </ul>
 
   <h2 class="demo-title mb-2!">Structure</h2>
