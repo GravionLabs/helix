@@ -332,3 +332,20 @@ describe('defineTopbarActions', () => {
     expect(result).not.toBe(defaults);
   });
 });
+
+describe('HxTopbar home step', () => {
+  it('links to / with an inline SVG before the breadcrumb trail', async () => {
+    await TestBed.configureTestingModule({
+      imports: [HxTopbar],
+      providers: [provideRouter([])],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(HxTopbar);
+    fixture.componentRef.setInput('breadcrumbs', [{ label: 'A' }, { label: 'B' }]);
+    await fixture.whenStable();
+    const home = fixture.nativeElement.querySelector('a.layout-topbar-home') as HTMLAnchorElement;
+    expect(home.getAttribute('href')).toBe('/');
+    expect(home.getAttribute('aria-label')).toBe('Home');
+    expect(home.querySelector('svg')).not.toBeNull();
+    expect(home.parentElement?.querySelector('hx-breadcrumb')?.textContent).toContain('B');
+  });
+});

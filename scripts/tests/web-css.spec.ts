@@ -225,7 +225,7 @@ describe('web.css: the swatches of the configurator', () => {
   });
 
   it('show step 500 of every primary colour, noir in the colour of the text', () => {
-    const source = readFileSync(join(ROOT, 'projects/ui/src/lib/theme/presets.ts'), 'utf8');
+    const source = readFileSync(join(ROOT, 'projects/ui/src/lib/theme/theme.ts'), 'utf8');
     const list = source.match(/HX_PRIMARY_COLORS = \[([^\]]*)\]/)?.[1] ?? '';
     const names = [...list.matchAll(/'(\w+)'/g)].map((m) => m[1]).filter((name) => name !== 'noir');
     expect(names).toHaveLength(16);
