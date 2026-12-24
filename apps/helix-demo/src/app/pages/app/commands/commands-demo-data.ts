@@ -1,14 +1,23 @@
 import type { HxQuickPickItem } from '@gravionlabs/helix-ui';
 
 /** The conditions the switches of the page flip. */
-export type DemoCondition = 'changes' | 'canPublish' | 'released';
+export type DemoCondition = 'changes' | 'canPublish' | 'released' | 'many';
 
 /** The switches: each one is the condition of some commands. */
 export const SWITCHES: readonly { readonly key: DemoCondition; readonly label: string }[] = [
   { key: 'changes', label: 'The file has changes' },
   { key: 'canPublish', label: 'Publish is available' },
   { key: 'released', label: 'A release exists' },
+  { key: 'many', label: 'Many commands' },
 ];
+
+/** The commands of the switch "Many commands": enough that the list of the palette scrolls. */
+export const MANY_COMMANDS = Array.from({ length: 40 }, (_, i) => ({
+  id: `demo.recent-file-${i + 1}`,
+  title: `Open recent file ${i + 1}`,
+  group: i < 20 ? 'Recent files' : 'Older files',
+  icon: 'pi pi-file',
+}));
 
 /** A command of the page before it gets its `run` and `enabled` functions. */
 export interface DemoCommand {

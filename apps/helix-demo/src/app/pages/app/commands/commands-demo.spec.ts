@@ -80,6 +80,15 @@ describe('CommandsDemo', () => {
     expect(row('Publish')).toBeUndefined();
   });
 
+  it('adds the 40 commands of the switch "Many commands" to the palette', async () => {
+    TestBed.inject(HxPaletteRegistry).open();
+    await render();
+    expect(row('Open recent file 1')).toBeUndefined();
+
+    await flip('many', true);
+    expect(rows().filter((r) => r.textContent?.includes('Open recent file')).length).toBe(40);
+  });
+
   it('lists the headings for the prefix #', async () => {
     TestBed.inject(HxPaletteRegistry).open('#');
     await render();
