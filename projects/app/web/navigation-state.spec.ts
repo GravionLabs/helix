@@ -35,12 +35,28 @@ describe('HxNavigationState', () => {
     return document.state === 'ok' ? document.value : document.state;
   };
 
+  function rejectFirstWrite(): void {
+    const memory = backend;
+    let first = true;
+    backend = {
+      ...memory,
+      write: (key, value) => {
+        if (!first) return memory.write(key, value);
+        first = false;
+        return Promise.reject(new Error('full'));
+      },
+    };
+  }
+
   beforeEach(() => {
     localStorage.clear();
     errors.length = 0;
     backend = hxMemoryStorageBackend();
     setWidth(1024);
   });
+
+  // The window is shared with the spec files that run after this one.
+  afterEach(() => setWidth(1024));
 
   describe('collapsed rail', () => {
     it('is kept by HxLayoutState on the storage backend', async () => {
@@ -98,6 +114,35 @@ describe('HxNavigationState', () => {
       expect(errors.length).toBeGreaterThan(0);
     });
 
+    it('removes the old value once a later write succeeds', async () => {
+      localStorage.setItem(OLD_RAIL, 'true');
+      rejectFirstWrite();
+      const state = create();
+      await state.whenRestored();
+      expect(localStorage.getItem(OLD_RAIL)).toBe('true');
+
+      state.toggleSidebar();
+      TestBed.tick();
+      await vi.waitFor(() => expect(localStorage.getItem(OLD_RAIL)).toBeNull());
+      expect(await stored('layout')).toMatchObject({ collapsed: false });
+
+      const next = create();
+      await next.whenRestored();
+      expect(next.isCollapsed()).toBe(false);
+    });
+
+    it('removes the old value when another part of the layout is written', async () => {
+      localStorage.setItem(OLD_RAIL, 'true');
+      rejectFirstWrite();
+      const state = create();
+      await state.whenRestored();
+      TestBed.tick();
+      TestBed.inject(HxLayoutState).setSidebarWidth(300);
+      TestBed.tick();
+      await vi.waitFor(() => expect(localStorage.getItem(OLD_RAIL)).toBeNull());
+      expect(await stored('layout')).toMatchObject({ collapsed: true, sidebarWidth: 300 });
+    });
+
     it('lets a toggle made before the stored state was read win over the old value', async () => {
       localStorage.setItem(OLD_RAIL, 'false');
       const state = create();
@@ -153,6 +198,21 @@ describe('HxNavigationState', () => {
       expect(state.collapsedGroups()).toEqual(['Admin']);
       expect(localStorage.getItem(OLD_GROUPS)).toBe('["Admin"]');
       expect(errors.length).toBe(1);
+    });
+
+    it('removes the old value of helix-shell once a later write succeeds', async () => {
+      localStorage.setItem(OLD_GROUPS, '["Admin"]');
+      rejectFirstWrite();
+      const state = create();
+      await state.whenRestored();
+      expect(localStorage.getItem(OLD_GROUPS)).toBe('["Admin"]');
+
+      state.toggleGroup('Admin');
+      await vi.waitFor(() => expect(localStorage.getItem(OLD_GROUPS)).toBeNull());
+
+      const next = create();
+      await next.whenRestored();
+      expect(next.collapsedGroups()).toEqual([]);
     });
 
     it('takes over the value of helix-shell once', async () => {

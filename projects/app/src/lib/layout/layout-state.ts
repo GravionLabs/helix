@@ -92,6 +92,9 @@ export class HxLayoutState {
         this.failed = true;
         this.report(error);
       },
+      onWritten: () => {
+        this.failed = false;
+      },
     });
   }
 
@@ -183,7 +186,6 @@ export class HxLayoutState {
   }
 
   private write(): void {
-    this.failed = false;
     this.writer.write({ ...untracked(this.state) });
   }
 

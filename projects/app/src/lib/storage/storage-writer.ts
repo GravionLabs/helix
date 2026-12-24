@@ -3,6 +3,8 @@ import type { HxStorageBackend } from './storage-model';
 export interface HxStorageWriterOptions {
   /** Gets what a failed write rejected with; by default it is logged to the console. */
   readonly onError?: (error: unknown) => void;
+  /** Called after each write that reached the backend. */
+  readonly onWritten?: () => void;
 }
 
 /** Writes one document of a backend, one write at a time. */
@@ -43,6 +45,7 @@ export function hxStorageWriter(
       queued = null;
       try {
         await backend.write(key, value);
+        options.onWritten?.();
       } catch (error) {
         report(error);
       }

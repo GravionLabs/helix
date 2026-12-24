@@ -288,6 +288,8 @@ describe('HxNavRailItem', () => {
       fixture.detectChanges();
     };
 
+    afterEach(() => vi.useRealTimers());
+
     it('shows a tooltip with the label on a leaf link, only when collapsed', () => {
       fixture.componentRef.setInput('item', {
         label: 'Dashboard',

@@ -82,7 +82,7 @@ The old selectors keep working. The built-in topbar action `configurator` is not
 
 ### What is remembered
 
-`HxNavigationState` keeps the collapsed rail in `HxLayoutState` and the closed sections under the key `nav-groups`, both on `HX_STORAGE_BACKEND` ([Storage backends](#storage-backends)). The values helix-shell wrote to `localStorage` (`helix.nav-rail.collapsed`, `helix.nav-rail.collapsed-groups`) are taken over once and then removed.
+`HxNavigationState` keeps the collapsed rail in `HxLayoutState` and the closed sections under the key `nav-groups`, both on `HX_STORAGE_BACKEND` ([Storage backends](#storage-backends)). The values helix-shell wrote to `localStorage` (`helix.nav-rail.collapsed`, `helix.nav-rail.collapsed-groups`) are taken over once; each is removed as soon as a write of that state succeeds.
 
 ### Content security policy
 
@@ -830,11 +830,11 @@ type HxStorageRead = { state: "missing" } | { state: "ok"; value: Record<string,
 
 In a Tauri app, `provideHxTauriStorage()` of helix-tauri keeps the documents in files instead, see [Settings file](HELIX-TAURI.md#settings-file).
 
-| Function                                      | What it does                                                                                                                                                                                                                |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `hxLocalStorageBackend({ prefix? })`          | One `localStorage` entry `<prefix><key>` per document; `watch` reports changes of other tabs. With blocked storage `read` gives `missing` and `write` rejects.                                                              |
-| `hxMemoryStorageBackend(initial?)`            | For tests and the server; `initial` are the documents by key. `changeOutside(key, value)` simulates a change by someone else (`null` removes the document), `damage(key)` a damaged document; both report to `watch`.       |
-| `hxStorageWriter(backend, key, { onError? })` | Writes one document, one write at a time. While a write runs, later values replace each other, so only the last is written next. A failed write goes to `onError` (by default to the console) and does not stop later ones. |
+| Function                                                  | What it does                                                                                                                                                                                                                                                                                 |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hxLocalStorageBackend({ prefix? })`                      | One `localStorage` entry `<prefix><key>` per document; `watch` reports changes of other tabs. With blocked storage `read` gives `missing` and `write` rejects.                                                                                                                               |
+| `hxMemoryStorageBackend(initial?)`                        | For tests and the server; `initial` are the documents by key. `changeOutside(key, value)` simulates a change by someone else (`null` removes the document), `damage(key)` a damaged document; both report to `watch`.                                                                        |
+| `hxStorageWriter(backend, key, { onError?, onWritten? })` | Writes one document, one write at a time. While a write runs, later values replace each other, so only the last is written next. A failed write goes to `onError` (by default to the console) and does not stop later ones. `onWritten` is called after each write that reached the backend. |
 
 ```ts
 providers: [{ provide: HX_STORAGE_BACKEND, useFactory: () => hxLocalStorageBackend({ prefix: "my-app." }) }];

@@ -1,5 +1,13 @@
 import { DOCUMENT } from '@angular/common';
-import { computed, DestroyRef, ErrorHandler, Injectable, inject, signal } from '@angular/core';
+import {
+  computed,
+  DestroyRef,
+  effect,
+  ErrorHandler,
+  Injectable,
+  inject,
+  signal,
+} from '@angular/core';
 import { HX_STORAGE_BACKEND, HxLayoutState, hxStorageWriter } from '@gravionlabs/helix-app';
 
 /** How the navigation sits beside the content from 992px on. */
@@ -7,7 +15,7 @@ export type HxMenuMode = 'static' | 'overlay';
 
 /** Above this width the rail is static and collapsible, below it is a drawer. */
 const DESKTOP_MIN_WIDTH = 992;
-/** The `localStorage` entries `helix-shell` wrote; each is taken over once and then removed. */
+/** The `localStorage` entries `helix-shell` wrote; each is taken over once and removed as soon as a write succeeded. */
 const OLD_COLLAPSED_KEY = 'helix.nav-rail.collapsed';
 const OLD_GROUPS_KEY = 'helix.nav-rail.collapsed-groups';
 /** The document of the closed sections in the storage backend. */
@@ -26,10 +34,9 @@ export class HxNavigationState {
   private readonly errorHandler = inject(ErrorHandler);
   /** One write at a time, so a slow one cannot overtake a later one. */
   private readonly groupsWriter = hxStorageWriter(this.backend, GROUPS_KEY, {
-    onError: (error) => {
-      this.groupsFailed = true;
-      this.errorHandler.handleError(error);
-    },
+    onError: (error) => this.errorHandler.handleError(error),
+    // Also after a later write: the old value must not override a newer choice at the next start.
+    onWritten: () => this.removeOld(OLD_GROUPS_KEY),
   });
 
   private readonly _menuMode = signal<HxMenuMode>('static');
@@ -59,8 +66,8 @@ export class HxNavigationState {
   /** A choice made while the stored one is still read wins over it. */
   private railTouched = false;
   private groupsTouched = false;
-  /** Whether the last write of the closed sections was rejected. */
-  private groupsFailed = false;
+  /** Whether the old value of the rail was applied, but is not known to be written yet. */
+  private oldRailLeft = false;
   private readonly restored: Promise<unknown>;
 
   constructor() {
@@ -70,6 +77,18 @@ export class HxNavigationState {
       view.addEventListener('resize', onResize);
       inject(DestroyRef).onDestroy(() => view.removeEventListener('resize', onResize));
     }
+    // The rail is written with the whole layout, so a change of any part of it can be the write that succeeds.
+    effect(() => {
+      this.layout.sidebarWidth();
+      this.layout.collapsed();
+      this.layout.activeId();
+      this.layout.bottomOpen();
+      this.layout.bottomHeight();
+      this.layout.panelOpen();
+      this.layout.panelWidth();
+      this.layout.panelId();
+      void this.removeOldRail();
+    });
     this.restored = Promise.all([this.restoreRail(), this.restoreGroups()]);
   }
 
@@ -128,8 +147,15 @@ export class HxNavigationState {
     const old = this.readOld(OLD_COLLAPSED_KEY);
     if (old === null) return;
     if (!this.railTouched) this.layout.setCollapsed(old === 'true');
-    // Kept when it could not be written, so the next start tries again.
-    if (await this.layout.saved()) this.removeOld(OLD_COLLAPSED_KEY);
+    this.oldRailLeft = true;
+    await this.removeOldRail();
+  }
+
+  /** Keeps the old value while it cannot be written, so a later write or the next start tries again. */
+  private async removeOldRail(): Promise<void> {
+    if (!this.oldRailLeft || !(await this.layout.saved())) return;
+    this.oldRailLeft = false;
+    this.removeOld(OLD_COLLAPSED_KEY);
   }
 
   private async restoreGroups(): Promise<void> {
@@ -145,12 +171,9 @@ export class HxNavigationState {
     if (old === null) return;
     this.writeGroups();
     await this.groupsWriter.flush();
-    // Kept when it could not be written, so the next start tries again.
-    if (!this.groupsFailed) this.removeOld(OLD_GROUPS_KEY);
   }
 
   private writeGroups(): void {
-    this.groupsFailed = false;
     this.groupsWriter.write({ collapsed: [...this._collapsedGroups()] });
   }
 

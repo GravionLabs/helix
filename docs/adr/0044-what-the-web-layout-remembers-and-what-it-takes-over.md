@@ -18,12 +18,13 @@ removed although the new one was not written is lost, and `flush()` does not say
 - The closed sections are a document of their own, `nav-groups`, on `HX_STORAGE_BACKEND`. They are not part of
   `HxLayout`, which every app of `helix-app` reads, also one without the web layout.
 - The values under `helix.nav-rail.collapsed` and `helix.nav-rail.collapsed-groups` are taken over once. Each is removed
-  from `localStorage` only after its write succeeded; otherwise the next start tries again.
+  from `localStorage` only after a write of that state succeeded, the takeover or a later one; otherwise the next start
+  tries again.
 
 ## Consequences
 
 - A rejected write does not lose what a user chose in the shell.
-- The main entry of `helix-app` has one more public method.
+- The main entry of `helix-app` has one more public method, and `hxStorageWriter` one more option, `onWritten`.
 - While the backend rejects writes, the old value stays and is applied again at each start.
 
 ## Alternatives

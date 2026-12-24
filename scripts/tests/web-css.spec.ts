@@ -38,6 +38,12 @@ const MARKUP = `
 <div class="layout-wrapper layout-static">
   <hx-nav-rail class="hx-nav-rail">
     <aside class="helix-nav-rail">
+      <div class="helix-nav-rail-brand">
+        <a>
+          <hx-mark class="hx-mark"><svg></svg></hx-mark>
+          <span><svg id="brand-icon" width="120" height="24"></svg></span>
+        </a>
+      </div>
       <div class="helix-nav-rail-footer"></div>
     </aside>
   </hx-nav-rail>
@@ -156,6 +162,13 @@ describe('web.css: frame', () => {
     const style = cascade('hx-alert-action', 1024);
     expect(style['width']).toBe('var(--helix-control-height, 32px)');
     expect(style['height']).toBe('var(--helix-control-height, 32px)');
+  });
+
+  it('sizes the default mark, but leaves an inline SVG of the app at its own size', () => {
+    expect(cascade('hx-mark svg', 1024)).toMatchObject({ width: '1.75rem', height: '1.75rem' });
+    const icon = cascade('#brand-icon', 1024);
+    expect(icon['width']).toBeUndefined();
+    expect(icon['height']).toBeUndefined();
   });
 
   it('aligns the collapse button to the inline end of the rail', () => {
