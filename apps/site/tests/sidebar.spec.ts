@@ -229,6 +229,11 @@ describe('the guides of the sidebar', () => {
     expect(readFileSync(resolve(docs, 'HELIX-CODE.md'), 'utf8')).toContain('# Helix Code');
   });
 
+  it('lists the Helix Flow guide, and its file exists', () => {
+    expect(guides).toContainEqual({ text: 'Helix Flow', link: '/HELIX-FLOW' });
+    expect(readFileSync(resolve(docs, 'HELIX-FLOW.md'), 'utf8')).toContain('# Helix Flow');
+  });
+
   it('lists the Helix Zod and Helix AG Grid guides', () => {
     expect(guides).toContainEqual({ text: 'Helix Zod', link: '/HELIX-ZOD' });
     expect(guides).toContainEqual({ text: 'Helix AG Grid', link: '/HELIX-AG-GRID' });

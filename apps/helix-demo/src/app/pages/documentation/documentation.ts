@@ -34,6 +34,12 @@ const PACKAGES = [
       'CodeMirror editor, diff and merge views, and Git views for changed files and the commit graph.',
   },
   {
+    name: 'flow',
+    page: 'HELIX-FLOW',
+    summary:
+      'A read-only graph of steps with automatic layout and the state of each step. Not on npm until the first release with it.',
+  },
+  {
     name: 'zod',
     page: 'HELIX-ZOD',
     summary:

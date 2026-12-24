@@ -32,7 +32,8 @@ describe('DEMO_MENU_MODEL charts group', () => {
     expect(labels.indexOf('Charts')).toBe(labels.indexOf('AG Grid') + 1);
     expect(labels.indexOf('App')).toBe(labels.indexOf('Charts') + 1);
     expect(labels.indexOf('Code')).toBe(labels.indexOf('App') + 1);
-    expect(labels.indexOf('Tauri')).toBe(labels.indexOf('Code') + 1);
+    expect(labels.indexOf('Flow')).toBe(labels.indexOf('Code') + 1);
+    expect(labels.indexOf('Tauri')).toBe(labels.indexOf('Flow') + 1);
     expect(labels.indexOf('Pages')).toBe(labels.indexOf('Tauri') + 1);
   });
 
@@ -141,6 +142,7 @@ describe('DEMO_MENU_MODEL AG Grid group', () => {
       'Charts',
       'App',
       'Code',
+      'Flow',
       'Tauri',
       'Pages',
       'Resources',
