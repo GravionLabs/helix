@@ -50,6 +50,9 @@ features:
   - title: '@gravionlabs/helix-code'
     details: A CodeMirror editor, diff and merge views, and Git views for changed files and the commit graph.
     link: /HELIX-CODE
+  - title: '@gravionlabs/helix-flow'
+    details: A read-only graph of steps with automatic layout and the state of each step.
+    link: /HELIX-FLOW
   - title: '@gravionlabs/helix-lint'
     details: Stylelint and ESLint presets that check the UX rules, and a check for Tauri configs.
     link: /LINT

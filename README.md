@@ -22,6 +22,7 @@ schemas, AG Grid helpers and a lint preset. Helix began as a PrimeNG fork and is
 | [`@gravionlabs/helix-app`](projects/app)         | Desktop frame: app shell, activity bar, status bar, mobile shell, settings view, update service and platform switch.                                  |
 | [`@gravionlabs/helix-tauri`](projects/tauri)     | Tauri bindings: platform, app version and updater for helix-app; the Rust crate `tauri-plugin-helix` in `projects/tauri/crate`.                       |
 | [`@gravionlabs/helix-code`](projects/code)       | Code editing: CodeMirror editor, diff view with comments and conflict merge; changed files and commit graph in the `/git` entry.                      |
+| [`@gravionlabs/helix-flow`](projects/flow)       | Flow: a read-only graph of steps with automatic layout and the state of each step. Not on npm until the first release with it.                        |
 | [`@gravionlabs/helix-zod`](projects/zod)         | Zod v4 adapter: reactive-forms validator bridge and dynamic forms from annotated Zod schemas.                                                         |
 | [`@gravionlabs/helix-ag-grid`](projects/ag-grid) | AG Grid helpers: the Helix grid theme, value formatters, number parsers, and cell styles.                                                             |
 | [`@gravionlabs/helix-lint`](projects/lint)       | Lint preset: a Stylelint config and an ESLint flat config that enforce the [UX style guide](docs/styleguide/STYLEGUIDE.md).                           |
@@ -82,6 +83,7 @@ Browse it as a website at [gravionlabs.github.io/helix](https://gravionlabs.gith
 - [Helix App](docs/HELIX-APP.md) — `@gravionlabs/helix-app`: the desktop frame, settings and the update service
 - [Helix Tauri](docs/HELIX-TAURI.md) — `@gravionlabs/helix-tauri` and the crate `tauri-plugin-helix`
 - [Helix Code](docs/HELIX-CODE.md) — `@gravionlabs/helix-code`: editor, diff, merge and Git views
+- [Helix Flow](docs/HELIX-FLOW.md) — `@gravionlabs/helix-flow`: a graph of steps with their states (not on npm until the first release with it)
 - [Helix Zod](docs/HELIX-ZOD.md) — `@gravionlabs/helix-zod`: dynamic forms and the validator bridge
 - [Helix AG Grid](docs/HELIX-AG-GRID.md) — `@gravionlabs/helix-ag-grid`: theme, formatters and parsers
 - [Lint preset](docs/LINT.md) — `@gravionlabs/helix-lint`: the Stylelint and ESLint configs

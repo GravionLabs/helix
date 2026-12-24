@@ -5,6 +5,7 @@ import { CODE_MENU_ITEMS } from '../pages/code/code-menu-items';
 import { Dashboard } from '../pages/dashboard/dashboard';
 import { APP_MENU_ITEMS } from '../pages/app/app-menu-items';
 import { Documentation } from '../pages/documentation/documentation';
+import { FLOW_MENU_ITEMS } from '../pages/flow/flow-menu-items';
 import { PAGES_MENU_ITEMS } from '../pages/pages-menu-items';
 import { TAURI_MENU_ITEMS } from '../pages/tauri/tauri-menu-items';
 import { UIKIT_MENU_ITEMS } from '../pages/uikit/uikit-menu-items';
@@ -57,6 +58,14 @@ export const DEMO_MENU_MODEL: HelixRouteMenuItem[] = [
     path: 'code',
     loadChildren: () => import('../pages/code/code.routes'),
     items: helixMenuLinksFrom(CODE_MENU_ITEMS, '/code'),
+  },
+  {
+    label: 'Flow',
+    icon: 'pi pi-fw pi-sitemap',
+    breadcrumb: 'Flow',
+    path: 'flow',
+    loadChildren: () => import('../pages/flow/flow.routes'),
+    items: helixMenuLinksFrom(FLOW_MENU_ITEMS, '/flow'),
   },
   {
     label: 'Tauri',

@@ -1,0 +1,129 @@
+<div
+  #viewport
+  class="hx-flow-viewport"
+  role="group"
+  tabindex="0"
+  [attr.aria-label]="label()"
+  (scroll)="unscroll($event)"
+  (pointerdown)="pressed($event)"
+  (pointermove)="moved($event)"
+>
+  <f-flow fDraggable (fFullRendered)="rendered()" (scroll)="unscroll($event)">
+    <f-canvas fZoom [fZoomMinimum]="minScale" [fZoomMaximum]="1.8">
+      @for (item of layout().connections; track item.id) {
+        <f-connection
+          class="hx-flow-connection"
+          [attr.data-state]="stateOf(item.connection)"
+          [attr.data-route]="item.kind"
+          [fConnectionId]="uid + ':' + item.id"
+          [fSourceId]="uid + ':' + ends[item.kind].from + ':' + item.connection.from"
+          [fTargetId]="uid + ':' + ends[item.kind].to + ':' + item.connection.to"
+          [fType]="route"
+          fBehavior="fixed"
+          [fReassignDisabled]="true"
+          [fSelectionDisabled]="true"
+        >
+          <f-connection-waypoints [waypoints]="item.waypoints" [visibility]="false" />
+          <f-connection-marker-arrow />
+          @if (item.connection.label || stateOf(item.connection) !== "open") {
+            <span fConnectionContent class="hx-flow-connection-label" aria-hidden="true">
+              @if (stateOf(item.connection) !== "open") {
+                {{ symbols[stateOf(item.connection)] }}
+              }
+              {{ item.connection.label }}
+            </span>
+          }
+        </f-connection>
+      }
+      @for (item of layout().nodes; track item.node.id) {
+        <div
+          fNode
+          class="hx-flow-node"
+          role="button"
+          tabindex="0"
+          [attr.data-state]="item.node.state"
+          [attr.data-node-id]="item.node.id"
+          [attr.aria-label]="describe(item.node)"
+          [fNodeId]="uid + ':' + item.node.id"
+          [fNodePosition]="item.position"
+          [fNodeSize]="nodeSize()"
+          [fNodeDraggingDisabled]="true"
+          [fNodeSelectionDisabled]="true"
+          [fConnectOnNode]="false"
+          (click)="click(item.node, $event)"
+          (keydown.enter)="chooseByKey(item.node, $event)"
+          (keydown.space)="chooseByKey(item.node, $event)"
+          (focus)="reveal(item.node.id, $event)"
+        >
+          <span
+            fConnector
+            fConnectorType="target"
+            class="hx-flow-end"
+            [class]="'hx-flow-end hx-flow-end-' + inSide()"
+            [fConnectorId]="uid + ':in:' + item.node.id"
+            [fConnectorConnectableSide]="inSide()"
+            [fConnectorDisabled]="true"
+          ></span>
+          <span
+            fConnector
+            fConnectorType="source"
+            [class]="'hx-flow-end hx-flow-end-' + outSide()"
+            [fConnectorId]="uid + ':out:' + item.node.id"
+            [fConnectorConnectableSide]="outSide()"
+            [fConnectorDisabled]="true"
+          ></span>
+          @for (end of crossEnds; track end.name) {
+            <span
+              fConnector
+              [fConnectorType]="end.type"
+              [class]="'hx-flow-end hx-flow-end-' + backSide()"
+              [style.--hx-flow-end-at]="end.at"
+              [fConnectorId]="uid + ':' + end.name + ':' + item.node.id"
+              [fConnectorConnectableSide]="backSide()"
+              [fConnectorDisabled]="true"
+            ></span>
+          }
+          <span class="hx-flow-badge" aria-hidden="true">{{ symbols[item.node.state] }}</span>
+          <div class="hx-flow-content">
+            @if (nodeTemplate(); as custom) {
+              <ng-container
+                *ngTemplateOutlet="
+                  custom.template;
+                  context: { $implicit: item.node, state: item.node.state }
+                "
+              />
+            } @else {
+              <span class="hx-flow-row">
+                <span class="hx-flow-kind">{{ item.node.kind }}</span>
+                <span class="hx-flow-state">{{ item.node.state }}</span>
+              </span>
+              <span class="hx-flow-label">{{ item.node.label }}</span>
+              <span class="hx-flow-note">{{ item.node.note }}</span>
+            }
+          </div>
+        </div>
+      }
+    </f-canvas>
+  </f-flow>
+</div>
+
+<div class="hx-flow-tools" role="group" aria-label="View">
+  <button type="button" aria-label="Zoom in" title="Zoom in (+)" (click)="zoomIn()">+</button>
+  <button type="button" aria-label="Zoom out" title="Zoom out (-)" (click)="zoomOut()">−</button>
+  <button type="button" aria-label="Fit" title="Fit (0)" (click)="fit()">⛶</button>
+</div>
+
+<ol class="hx-flow-list" [attr.aria-label]="label() + ', steps'">
+  @for (step of list(); track step.id) {
+    <li>
+      {{ step.text }}
+      @if (step.ways.length) {
+        <ul>
+          @for (way of step.ways; track way.id) {
+            <li>{{ way.text }}</li>
+          }
+        </ul>
+      }
+    </li>
+  }
+</ol>
