@@ -1,7 +1,7 @@
 {
   "name": "@gravionlabs/helix-shell",
   "version": "0.2.0",
-  "description": "Helix application shell for Angular — layout (topbar, nav rail, footer), auth pages, landing widgets, and a signal-store-backed layout state.",
+  "description": "Obsolete: use @gravionlabs/helix-app/web and @gravionlabs/helix-ui. The Helix application shell for Angular under its old names.",
   "license": "MIT",
   "keywords": [
     "helix",
@@ -22,7 +22,7 @@
     "@angular/common": ">=22",
     "@angular/core": ">=22",
     "@angular/router": ">=22",
-    "@ngrx/signals": ">=21",
+    "@gravionlabs/helix-app": ">=0.1.0",
     "@gravionlabs/helix-ui": ">=0.1.0",
     "primeicons": ">=7"
   },

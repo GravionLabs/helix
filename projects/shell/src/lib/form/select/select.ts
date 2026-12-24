@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { type ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 
+/** @deprecated Use `HxSelect` of `@gravionlabs/helix-ui`. */
 @Component({
   selector: 'helix-select',
   standalone: true,

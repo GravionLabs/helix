@@ -39,7 +39,7 @@ Only `--h-*` tokens are read, so light and dark follow `HxTheme`.
 
 ## Web apps
 
-`@gravionlabs/helix-app/web` is the layout of a web app: navigation by routes, a top bar, a status bar and a footer, with the route menu and the breadcrumb helpers ([ADR 0041](https://github.com/GravionLabs/helix/blob/main/docs/adr/0041-helix-app-takes-over-helix-shell.md)). It has all that [`helix-shell`](HELIX-SHELL.md) has: the layout, the [pages and the configurator](#pages-and-configurator). An app takes `/web` or `/workbench`, not both: the two never import each other.
+`@gravionlabs/helix-app/web` is the layout of a web app: navigation by routes, a top bar, a status bar and a footer, with the route menu and the breadcrumb helpers ([ADR 0041](https://github.com/GravionLabs/helix/blob/main/docs/adr/0041-helix-app-takes-over-helix-shell.md)). It replaces the obsolete [`helix-shell`](HELIX-SHELL.md) ([migration](MIGRATION-helix-shell.md)) with the [layout and routes](#layout-and-routes) and the [pages and the configurator](#pages-and-configurator). An app takes `/web` or `/workbench`, not both: the two never import each other.
 
 ```ts
 // app.config.ts
@@ -63,6 +63,509 @@ Load the stylesheets; `web-globals.css` (14px base size and the look of the page
 ```
 
 The icons of `/web` are inline SVG, so no icon font is needed. An icon an app passes in (a menu item, a custom topbar action, a suggestion, a feature or a highlight) stays a CSS class: with [PrimeIcons](https://www.npmjs.com/package/primeicons) classes (`pi pi-home`) the app loads `primeicons/primeicons.css` itself.
+
+### Layout and routes
+
+#### Inset layout (frame and panels)
+
+The layout is as a **frame** with **inset panels**. There is exactly one layout; there is no option to switch it.
+
+- **Frame.** One ground (`--helix-surface-chrome`) sits behind everything. The status bar lies flat on it, without background or hairline, and the frame itself never scrolls.
+- **Inset panels.** The nav rail and the content panel (`.layout-panel`) are panels with a 1px `--h-content-border-color` border, a `--helix-panel-radius` radius and `--helix-panel-gap` of space to each other and to the window edge.
+- **Page header.** The page header ([`HxTopbar`](#hxtopbar): breadcrumb trail or page title, plus the configurable [topbar actions](#topbar-actions)) is the head of the content panel, separated from the content by one divider. `.layout-main` below it scrolls inside the panel. The gap from the page header down to the content equals the gap from the nav rail across to the content: `--helix-panel-gap` + the 1px panel border + `--helix-layout-gap` (26px comfortable), so both scale together in compact density.
+- **Global actions** (search, dark mode, configurator, alerts, custom actions) live in the page header, configured by `topbarActions` (see [topbar actions](#topbar-actions)). The footer of the nav rail holds only the **collapse toggle**.
+- **Below 992px** the content panel goes edge to edge (no gap, radius or border) and the nav rail is an overlay drawer opened by the menu toggle in the page header.
+
+![The demo shell in the light theme: frame ground, inset nav rail and content panel with the page header, flat status bar](/screenshots/inset-shell-light.png)
+
+![The demo shell in the dark theme](/screenshots/inset-shell-dark.png)
+
+Moving an existing app from an older layout of `helix-shell`: see the [inset shell migration notes](MIGRATION-inset-shell.md).
+
+##### Layout tokens
+
+Declared on `:root` in `projects/app/styles/web.css`; override them in the app stylesheet.
+
+| Token                       | Default                      | Used for                                                                   |
+| --------------------------- | ---------------------------- | -------------------------------------------------------------------------- |
+| `--helix-panel-radius`      | `6px`                        | Corner radius of the nav rail and the content panel                        |
+| `--helix-panel-gap`         | `4px`                        | Gap between the panels and between the panels and the window edge          |
+| `--helix-topbar-height`     | `3rem` (48px)                | Page header, the head of the content panel                                 |
+| `--helix-status-bar-height` | `28px`                       | Status bar; the rail and the container end above it                        |
+| `--helix-control-height`    | `32px`                       | Chrome controls: icon buttons (squares) and the rail search / header field |
+| `--helix-surface-chrome`    | theme-aware (light and dark) | Frame ground behind the panels and the status bar                          |
+| `--helix-nav-width`         | `17rem`                      | Nav rail width; `--helix-nav-width-collapsed` (`4.75rem`) when collapsed   |
+
+`--helix-control-height` is also exposed as the `control-height` spacing token of the design system.
+
+#### HxWebLayout
+
+**Selector:** `<hx-web-layout>`  
+Top-level shell that composes the nav rail, the content panel (page header plus router outlet) and the status bar into a full application layout. Forwards `appTitle` to `HxTopbar` and `HxNavRail`. See the [inset layout](#inset-layout-frame-and-panels) for the frame/panel model.
+
+##### Inputs
+
+| Name                | Type                     | Default         | Description                                                                                                                                                                                      |
+| ------------------- | ------------------------ | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `appTitle`          | `string`                 | `'Helix'`       | Application title forwarded to `HxTopbar`                                                                                                                                                        |
+| `menu`              | `HxRouteMenuItem[]`      | `[]`            | Navigation menu model. Overrides route data when provided                                                                                                                                        |
+| `pageTitle`         | `string`                 | route title     | Title of the page header where there is no breadcrumb trail. Defaults to the title of the deepest route that has a title (`title` or `data['title']`), then the last breadcrumb, then `appTitle` |
+| `topbarActions`     | `HxTopbarActionConfig[]` | default toolbar | Actions of the page header with their zone. Without input the [default toolbar](#topbar-actions) renders; `[]` renders no actions                                                                |
+| `alerts`            | `AlertItem[]`            | `[]`            | Items of the `alerts` action; the default toolbar shows alerts when there are any                                                                                                                |
+| `searchPlaceholder` | `string`                 | `'Search'`      | Placeholder of the `search` action                                                                                                                                                               |
+| `brandIcon`         | `string`                 | —               | Nav-rail brand icon: inline SVG (`<svg>…</svg>`) or URL to an SVG file. Falls back to the Helix mark                                                                                             |
+| `navStyle`          | `'sections' \| 'tree'`   | `'sections'`    | How `menu` maps onto the rail: top-level items with children as always-open section headings (`'sections'`), or as expandable folders (`'tree'`). See [`hxNavGroupsFromMenu`](#hxnavgroup)       |
+| `navGroups`         | `HxNavGroup[]`           | —               | Explicit nav groups; win over the mapped `menu`                                                                                                                                                  |
+
+##### Outputs
+
+| Name     | Type     | Description                                 |
+| -------- | -------- | ------------------------------------------- |
+| `search` | `string` | Text of the `search` action, on every input |
+
+##### Content slots
+
+| Selector           | Description                                                                  |
+| ------------------ | ---------------------------------------------------------------------------- |
+| `[hxStatusBarEnd]` | Projected at the right end of the status bar. See [status bar](#hxstatusbar) |
+
+The `[hxTopbarEnd]` slot is removed. Put such controls into `topbarActions` as custom template actions ([migration](MIGRATION-inset-shell.md#topbar-actions-223)).
+
+##### Example
+
+```html
+<hx-web-layout
+  appTitle="Gravion Portal"
+  [menu]="myMenu"
+  [topbarActions]="myActions"
+  brandIcon="/assets/logo.svg"
+>
+  <button hxStatusBarEnd type="button">Reload</button>
+</hx-web-layout>
+```
+
+#### HxTopbar
+
+**Selector:** `<hx-topbar>`  
+Page header: the head of the content panel (`.layout-panel` of `HxWebLayout`), 48px (`--helix-topbar-height`) with one divider below it. It is not a bar across the window. A three-column grid: `start` holds the menu toggle and the breadcrumb trail (or the page title where there is no trail), `center` and `end` hold the [topbar actions](#topbar-actions).
+
+##### Inputs
+
+| Name                | Type                     | Default                 | Description                                                                                                                                           |
+| ------------------- | ------------------------ | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `appTitle`          | `string`                 | `'Helix'`               | Last-resort title, so the start of the header is never empty                                                                                          |
+| `breadcrumbs`       | `HxMenuItem[]`           | Derived from route data | Breadcrumb trail. Falls back to route `data['breadcrumb']` resolution. A trail of two or more items replaces the page title                           |
+| `pageTitle`         | `string`                 | route title             | Page title shown without a trail. Default: `title` / `data['title']` of the deepest route that has a title, else the last breadcrumb, else `appTitle` |
+| `actions`           | `HxTopbarActionConfig[]` | default toolbar         | Action list, see [topbar actions](#topbar-actions)                                                                                                    |
+| `alerts`            | `AlertItem[]`            | `[]`                    | Items of the `alerts` action                                                                                                                          |
+| `searchPlaceholder` | `string`                 | `'Search'`              | Placeholder of the `search` action                                                                                                                    |
+
+Output `search` emits the text of the `search` action.
+
+##### Topbar actions
+
+One list configures all global actions. Each entry is a `HxTopbarActionConfig`:
+
+- `action`: `'search'`, `'darkMode'`, `'configurator'`, `'alerts'`, or a custom action `{ id: string; template: TemplateRef }` rendered from a template.
+- `position`: `'start'`, `'center'` or `'end'` (default `'end'`). `start` follows the toggle and the breadcrumb or title.
+- `order`: sort key within a position (default `0`); equal values keep list order.
+- `hidden`: skips the entry.
+
+**Defaults.** Without input the header shows `HX_DEFAULT_TOPBAR_ACTIONS`: `search` in `center`, `darkMode` and `configurator` in `end`, and `alerts` in `end` only when `alerts` has items. `[]` renders no actions (and no center or end zone). An explicit list is used as given; an explicit `alerts` entry always renders.
+
+**Changing single entries.** `defineTopbarActions(defaults, overrides)` returns a copy of `defaults` where each override replaces the fields it sets on the entry with the same action id (built-in id or custom `id`); an override without a match is appended.
+
+```ts
+protected actions = defineTopbarActions(HX_DEFAULT_TOPBAR_ACTIONS, [
+  { action: 'configurator', hidden: true },
+  { action: { id: 'help', template: this.helpTpl() }, position: 'end', order: 5 },
+]);
+```
+
+```html
+<ng-template #help><button type="button" aria-label="Help">?</button></ng-template>
+<hx-web-layout [topbarActions]="actions" />
+```
+
+The menu toggle (mobile) and the breadcrumb trail or page title are fixed in `start`; they are not configurable actions.
+
+**Narrow screens.** Up to 991px the `center` zone is dropped and its actions render in the `end` zone, sorted together with the `end` actions by `order`. The header keeps its fixed height; zones never wrap.
+
+**Breaking (22.3; [migration notes](MIGRATION-inset-shell.md#topbar-actions-223)):** `topbarItems` and the ellipsis-menu shape of `topbarActions` (`HxTopbarAction`, `HxTopbarItem`) are gone, the nav rail no longer takes `items` / `menuActions` / `menuLabel`, and the `[hxTopbarEnd]` slot is removed.
+
+##### Menu toggle
+
+The toggle stays in the header start. In `static` menu mode it is mobile-only (hidden above 991px, where the rail has its own collapse toggle); below 992px, or in `overlay` mode, it opens the rail. The header is not part of the content that goes `inert` while the mobile menu is open.
+
+##### Example
+
+```html
+<hx-topbar appTitle="My App" pageTitle="Reports" [actions]="actions" />
+```
+
+#### HxFooter
+
+**Selector:** `<hx-footer>`  
+Application footer with optional multi-column link layout and a branded copyright line.
+
+##### Inputs
+
+| Name        | Type               | Default                                  | Description                                                                                          |
+| ----------- | ------------------ | ---------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `brandName` | `string`           | `'SAKAI'`                                | Brand name shown in the copyright line                                                               |
+| `brandUrl`  | `string`           | `'https://gravionlabs.github.io/helix/'` | URL the brand name links to                                                                          |
+| `columns`   | `HxFooterColumn[]` | `[]`                                     | Optional link columns rendered side-by-side. Uses the same [`HxFooterColumn`](#hxfootercolumn) model |
+
+##### Content Slots
+
+| Slot  | Selector          | Description                                     |
+| ----- | ----------------- | ----------------------------------------------- |
+| Start | `[gvFooterStart]` | Custom content rendered before the link columns |
+
+##### Example
+
+```html
+<hx-footer
+  brandName="Gravion"
+  brandUrl="https://gravion.io"
+  [columns]="footerColumns">
+  <span gvFooterStart>© 2024 Gravion GmbH</span>
+</hx-footer>
+```
+
+```ts
+footerColumns: HxFooterColumn[] = [
+  {
+    title: 'Product',
+    links: [
+      { label: 'Features', url: '/features' },
+      { label: 'Pricing',  url: '/pricing' },
+    ],
+  },
+];
+```
+
+#### HxNavRail
+
+**Selector:** `<hx-nav-rail>`  
+Branded side-navigation rail: gradient surface (theme-aware — "Harbor Tint" light
+/ a neutral dark gradient that aliases the app's own dark-mode surface tokens
+(`--surface-card`/`--surface-ground`), so the rail matches the panels and body
+around it instead of an invented hue), a pill active state with a teal accent
+bar, expandable submenus, and collapse-to-icons. Wired into `HxWebLayout` in
+place of a
+sidebar/menu pair. Items reuse `HxRouteMenuItem` (the same shape
+consumed by `hxMenuLinksFrom`/`hxRoutesFrom`) — route-driven active state
+and breadcrumbs keep working unchanged.
+
+Expandable items (any item with children that is not lifted into a section — every top-level
+folder in `navStyle="tree"`, deeper levels in `'sections'`) render as a clickable row with a
+chevron (right when closed, down when open) and a subtle indent guide for the children.
+Several items can be open at once (`HxNavigationState.expandedKeys()`); the group holding the
+active route opens automatically on navigation and can still be collapsed by the user.
+
+Keyboard: Tab reaches every link; `ArrowDown`/`ArrowUp` move between visible links;
+`Enter`/`Space` toggle an expandable item (also `ArrowRight` to open, `ArrowLeft` to
+close). Expandable items expose `aria-expanded`; the active link has `aria-current="page"`.
+
+**Chrome controls.** Icon buttons (the topbar actions, the rail's collapse toggle) are squares of `--helix-control-height` (32px) with `border.radius.md`. The rail search uses the `hx-input` look (`--h-inputtext-*` tokens) at the same height. The `search` action uses the `hx-input` look at the same height.
+
+**Collapsing.** On desktop (> 991px) the rail's own toggle (bottom of the rail) collapses it to
+icons and back — it is the only collapse control; the topbar hamburger is hidden there in
+`static` menu mode. At ≤ 991px the rail is a drawer: the hamburger opens it with a mask, and
+a click outside or a navigation closes it (the drawer always shows labels).
+
+The footer holds the collapse toggle. The collapsed
+state is remembered in `localStorage` (reads/writes are guarded, so it works without storage).
+
+**Collapsed rail.** Links show a tooltip with their label. A section that has an `icon`
+(`hxNavGroupsFromMenu` copies it from the top-level item) becomes a single icon, and any
+expandable item opens its children in a flyout on hover and on keyboard focus (also `Enter`,
+`Space` or `ArrowRight`); `Escape`, leaving the item, or navigating closes it, and it is
+kept inside the viewport. Sections without an icon list their items directly.
+
+The rail's brand icon is customizable via the `brandIcon` input — pass an inline SVG
+(`<svg>…</svg>`) or a URL to an SVG file. Falls back to the Helix mark when
+not provided. The app title (`appTitle`) renders alongside regardless.
+
+##### Inputs
+
+| Name        | Type           | Default   | Description                                                                                                        |
+| ----------- | -------------- | --------- | ------------------------------------------------------------------------------------------------------------------ |
+| `model`     | `HxNavGroup[]` | `[]`      | Grouped navigation model — each group has an optional uppercase `section` label and a `HxRouteMenuItem[]` of items |
+| `appTitle`  | `string`       | `'Helix'` | Application title shown in the brand area. Hidden when nav is collapsed                                            |
+| `brandIcon` | `string`       | —         | Brand icon: inline SVG (`<svg>…</svg>`) or URL to an SVG file. Falls back to the Helix mark                        |
+
+##### `HxNavGroup`
+
+```ts
+interface HxNavGroup {
+  section?: string;             // uppercase group label; omit for an unlabeled group
+  items: HxRouteMenuItem[];
+}
+```
+
+Use `hxNavGroupsFromMenu(items: HxRouteMenuItem[], style: 'sections' | 'tree' = 'sections'): HxNavGroup[]`
+to adapt an existing flat `HxRouteMenuItem[]` tree (as used by `HxWebLayout`'s `menu`
+input) into the shape `HxNavRail` expects:
+
+- **`'sections'`** (default) — every top-level item with children becomes an uppercase
+  section heading (its icon is not shown) with its children listed directly beneath it,
+  always visible. Consecutive top-level items without children form one unlabeled group.
+  Deeper levels (a child that itself has children) still expand inline.
+- **`'tree'`** — the whole list is one unlabeled group, so each top-level item with
+  children renders as an expandable folder.
+
+> **Changed default:** menus with nested items used to render as collapsed folders. Pass
+> `navStyle="tree"` to keep that look.
+
+Construct `HxNavGroup[]` by hand (and pass it as `navGroups`) for full control.
+
+##### Example
+
+```ts
+import { hxNavGroupsFromMenu, type HxRouteMenuItem } from '@gravionlabs/helix-app/web';
+
+const menu: HxRouteMenuItem[] = [
+  {
+    label: 'Overview',
+    items: [
+      { label: 'Dashboard', icon: 'pi pi-fw pi-home', routerLink: ['/'] },
+      { label: 'Analytics', icon: 'pi pi-fw pi-chart-bar', routerLink: ['/analytics'] },
+    ],
+  },
+];
+
+const navGroups = hxNavGroupsFromMenu(menu); // 'sections': OVERVIEW → Dashboard, Analytics
+const treeGroups = hxNavGroupsFromMenu(menu, 'tree'); // Overview folder
+```
+
+```html
+<hx-web-layout [menu]="menu" navStyle="sections" brandIcon="/assets/logo.svg" />
+```
+
+#### Internal Layout Components
+
+The following components are exported for completeness but have **no public inputs**
+beyond what's listed here. They are orchestrated internally by `HxWebLayout`.
+
+| Component                | Selector                     | Purpose                                     |
+| ------------------------ | ---------------------------- | ------------------------------------------- |
+| `HxNavRailItem`          | `[hx-nav-rail-item]`         | Recursive item renderer used by `HxNavRail` |
+| `HxConfigurator`         | `<hx-configurator>`          | Theme/layout configuration panel            |
+| `HxFloatingConfigurator` | `<hx-floating-configurator>` | Floating toggle button for the configurator |
+
+#### Topbar action components
+
+The built-in [topbar actions](#topbar-actions) are standalone components. `HxTopbar` renders the first four
+for the action ids `search`, `darkMode`, `configurator` and `alerts`; an app normally configures them through
+`topbarActions` and does not place them itself. They are exported so that a custom page header, or a custom
+template action, can reuse them.
+
+| Component              | Selector                   | Action id      | Inputs                                            | Outputs          |
+| ---------------------- | -------------------------- | -------------- | ------------------------------------------------- | ---------------- |
+| `HxSearchAction`       | `<hx-search-action>`       | `search`       | `placeholder` (`'Search'`), `label` (`'Search'`)  | `search: string` |
+| `HxDarkModeAction`     | `<hx-dark-mode-action>`    | `darkMode`     | —                                                 | —                |
+| `HxConfiguratorAction` | `<hx-configurator-action>` | `configurator` | `label` (`'Configure theme'`)                     | —                |
+| `HxAlertAction`        | `<hx-alert-action>`        | `alerts`       | `count: number` (required), `alerts: AlertItem[]` | —                |
+| `HxMobileMenuAction`   | `<hx-mobile-menu-action>`  | —              | `label` (`'More actions'`)                        | —                |
+
+- **`HxSearchAction`**: a `type="search"` field (`hx-input` of helix-ui) that fills the free width of its zone.
+  `label` is its `aria-label`; `search` emits the typed text on every input.
+- **`HxDarkModeAction`**: an icon button that calls `toggleDarkMode()` of the [layout store](#layout-store) and
+  shows `pi-sun` in the light theme and `pi-moon` in the dark theme.
+- **`HxConfiguratorAction`**: an icon button (`pi-palette`, `aria-label` from `label`) that opens and closes the
+  `HxConfigurator` panel next to it; a click outside closes it, and so does Escape while the focus is on the
+  button (not from inside the panel).
+- **`HxAlertAction`**: a bell button with the `count` as a badge (hidden at `0`). A click opens a list of the
+  `alerts`, each a link to its `route`, coloured by `severity` (`'warn'`, `'error'`, `'success'`); leaving the
+  button closes it.
+- **`HxMobileMenuAction`**: an ellipsis icon button (`pi-ellipsis-v`, `aria-label` from `label`). `HxTopbar`
+  does not render it; it draws the trigger only, has no panel of its own and no output, so a click opens nothing.
+  An app that uses it listens to `(click)` on the element and opens its own menu.
+
+`AlertItem`:
+
+```ts
+interface AlertItem {
+  id: string;
+  label: string;
+  severity: string;
+  route?: string;
+}
+```
+
+##### Example
+
+A custom page header that reuses all five actions. `HxMobileMenuAction` opens nothing by itself, so the
+header toggles its own menu on `(click)`:
+
+```ts
+import { Component, signal } from '@angular/core';
+import {
+  type AlertItem,
+  HxAlertAction,
+  HxConfiguratorAction,
+  HxDarkModeAction,
+  HxMobileMenuAction,
+  HxSearchAction,
+} from '@gravionlabs/helix-app/web';
+
+@Component({
+  selector: 'app-header',
+  imports: [
+    HxSearchAction,
+    HxDarkModeAction,
+    HxConfiguratorAction,
+    HxAlertAction,
+    HxMobileMenuAction,
+  ],
+  template: `
+    <header class="app-header">
+      <hx-search-action placeholder="Search orders" (search)="query.set($event)" />
+      <hx-dark-mode-action />
+      <hx-configurator-action label="Theme settings" />
+      <hx-alert-action [count]="alerts.length" [alerts]="alerts" />
+      <hx-mobile-menu-action label="More" (click)="menuOpen.set(!menuOpen())" />
+    </header>
+    @if (menuOpen()) {
+      <nav class="app-header-menu">…</nav>
+    }
+  `,
+})
+export class AppHeader {
+  protected readonly query = signal('');
+  protected readonly menuOpen = signal(false);
+  protected readonly alerts: AlertItem[] = [
+    { id: 'disk', label: 'Disk almost full', severity: 'warn', route: '/admin/storage' },
+  ];
+}
+```
+
+### Routing Utilities
+
+Built-in helpers for deriving Angular routes, menu link models, and breadcrumbs from a single `HxRouteMenuItem[]` tree — keeping route configuration and navigation menus in sync.
+
+#### hxRoutesFrom
+
+Converts a `HxRouteMenuItem` tree into Angular `Routes` for use with the Router.
+
+```ts
+import { hxRoutesFrom, type HxRouteMenuItem } from '@gravionlabs/helix-app/web';
+
+const menu: HxRouteMenuItem[] = [
+  {
+    label: 'Dashboard',
+    icon: 'pi pi-home',
+    path: 'dashboard',
+    component: DashboardComponent,
+  },
+  {
+    label: 'Settings',
+    icon: 'pi pi-cog',
+    path: 'settings',
+    breadcrumb: 'Settings',
+    component: SettingsComponent,
+  },
+];
+
+export const appRoutes: Routes = hxRoutesFrom(menu);
+```
+
+Behaviour:
+
+- Items with `path` + `component` or `loadChildren` generate a route entry.
+- Items without `path` (visual-only section headers) are skipped, but their children are still recursed.
+- The `breadcrumb` value is injected into `route.data['breadcrumb']`.
+- Nested `items` under a routable item become child routes.
+- Route guards (`canActivate`) and lazy loading (`loadChildren`) are carried through.
+
+**Returns:** `Routes`
+
+#### hxMenuLinksFrom
+
+Recursively copies a `HxRouteMenuItem[]` tree and auto-populates `routerLink` from each item's `path`, relative to a `basePath`.
+
+```ts
+import { hxMenuLinksFrom, type HxRouteMenuItem } from '@gravionlabs/helix-app/web';
+
+const menu: HxRouteMenuItem[] = [
+  { label: 'Form Layout', icon: 'pi pi-fw pi-id-card', path: 'formlayout' },
+  { label: 'Input',       icon: 'pi pi-fw pi-check-square', path: 'input' },
+];
+
+const links = hxMenuLinksFrom(menu, '/uikit');
+// → routerLink: ['/uikit/formlayout'], routerLink: ['/uikit/input']
+```
+
+**Parameters:**
+
+| Param      | Type                | Description               |
+| ---------- | ------------------- | ------------------------- |
+| `items`    | `HxRouteMenuItem[]` | Source menu items         |
+| `basePath` | `string`            | Absolute base path prefix |
+
+**Returns:** `HxRouteMenuItem[]`
+
+#### hxBreadcrumbsFromRoutes
+
+Builds a breadcrumb trail from the current Angular `ActivatedRoute` tree. Reads the `breadcrumb` key from each route's `data` and accumulates URL segments.
+
+```ts
+import { inject } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { hxBreadcrumbsFromRoutes } from '@gravionlabs/helix-app/web';
+
+const route = inject(ActivatedRoute);
+const crumbs = hxBreadcrumbsFromRoutes(route);
+```
+
+Where `breadcrumb` can be a static string or a function:
+
+```ts
+{
+  path: 'users/:id',
+  data: { breadcrumb: (snapshot) => `User #${snapshot.params['id']}` },
+}
+```
+
+**Returns:** `HxMenuItem[]`
+
+#### HX_BREADCRUMB
+
+An `InjectionToken<HxBreadcrumb[]>` for a static breadcrumb trail. Without a provider it resolves to `[]`.
+The components of `/web` do not read it: `HxTopbar` takes its trail from the `breadcrumbs` input or the route
+data (see [`hxBreadcrumbsFromRoutes`](#hxbreadcrumbsfromroutes)). An app provides the token and injects it
+in its own components.
+
+```ts
+interface HxBreadcrumb {
+  label: string;
+  route?: string;
+}
+```
+
+```ts
+import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { HX_BREADCRUMB, type HxBreadcrumb } from '@gravionlabs/helix-app/web';
+
+const ADMIN_TRAIL: HxBreadcrumb[] = [{ label: 'Admin', route: '/admin' }, { label: 'Users' }];
+
+@Component({
+  selector: 'app-users',
+  imports: [RouterLink],
+  providers: [{ provide: HX_BREADCRUMB, useValue: ADMIN_TRAIL }],
+  template: `
+    @for (crumb of trail; track crumb.label) {
+      <a [routerLink]="crumb.route">{{ crumb.label }}</a>
+    }
+  `,
+})
+export class AppUsers {
+  protected readonly trail = inject(HX_BREADCRUMB);
+}
+```
 
 ### Pages and configurator
 
@@ -90,24 +593,7 @@ The pages need `web.css`; `HxLanding` and the default texts are samples to repla
 
 ### Coming from helix-shell
 
-| helix-shell                                                         | `/web`                                                                                                               |
-| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `HelixAppLayout`, `helix-app-layout`                                | `HxWebLayout`, `hx-web-layout`                                                                                       |
-| `HelixTopbar`, `HelixNavRail`, `HelixFooter`, the topbar actions    | the same name with `Hx` / `hx-`                                                                                      |
-| `helixRoutesFrom`, `helixMenuLinksFrom`, `helixNavGroupsFromMenu`   | `hxRoutesFrom`, `hxMenuLinksFrom`, `hxNavGroupsFromMenu`                                                             |
-| `helixBreadcrumbsFromRoutes`, `HelixBreadcrumb`, `HELIX_BREADCRUMB` | `hxBreadcrumbsFromRoutes`, `HxBreadcrumb` (an interface; helix-ui has a component of the same name), `HX_BREADCRUMB` |
-| `AlertItem`                                                         | `HxAlertItem`                                                                                                        |
-| `HelixLogin`, `HelixAccess`, `HelixError`, `authRoutes`             | `HxLogin`, `HxAccess`, `HxError`, `hxAuthRoutes`                                                                     |
-| `HelixEmpty`, `HelixNotfound`, `HelixLanding` and its widgets       | the same name with `Hx` / `hx-`, as are their types                                                                  |
-| `HelixConfigurator` and the two that hold it                        | the same name with `Hx` / `hx-`                                                                                      |
-| `HelixPageHeader`, `HelixStatCard`, `HelixEmptyState`, badge        | [helix-ui](HELIX-UI.md): `HxPageHeader`, `HxStatCard`, `HxEmptyState`, `HxEnvironmentBadge`, `HxTag`                 |
-| `HelixFormField`, `HelixSelect`                                     | `hx-field`, `hx-select` of helix-ui                                                                                  |
-| `LayoutStore`: open menus, active path, menu mode                   | `HxNavigationState`                                                                                                  |
-| `LayoutStore`: collapsed rail                                       | `HxLayoutState` ([Layout state](#layout-state)); `HxNavigationState.toggleSidebar()`                                 |
-| `LayoutStore`: dark mode, colors, density, preset                   | `HxTheme` of helix-ui                                                                                                |
-| `styles.css`, `globals.css`                                         | `web.css`, `web-globals.css`                                                                                         |
-
-The old selectors keep working. The default topbar has the action `configurator`, as in helix-shell. The status bar is [`hx-status-bar`](#hxstatusbar): the inputs `statusBar*` of the layout are unchanged, and `[hxStatusBarEnd]` content goes to its end group.
+The table of old and new names, the stylesheets, the peers and the status bar as items are in the [migration guide](MIGRATION-helix-shell.md). The old selectors keep working.
 
 ### What is remembered
 
@@ -270,7 +756,7 @@ The layout: toolbar, activity bar, one sidebar, content, an optional right panel
 
 ### Inset layout (frame and panels)
 
-The shell uses the inset layout of helix-shell (see [HELIX-SHELL.md](HELIX-SHELL.md#inset-layout-frame-and-panels)). There is one layout and no option to switch it.
+The shell uses the inset layout of the web layout (see [Inset layout](#inset-layout-frame-and-panels)). There is one layout and no option to switch it.
 
 - **Frame.** `--h-surface-frame` sits behind everything. The toolbar and the status bar lie flat on it; inside the shell the status bar has no top hairline.
 - **Inset panels.** The activity bar, the sidebar, the content and the `panel` slot each have a 1px `--h-content-border-color` border, the panel radius and `--h-content-background`, with the panel gap to each other and to the window edge.
@@ -281,7 +767,7 @@ The shell uses the inset layout of helix-shell (see [HELIX-SHELL.md](HELIX-SHELL
 | `--helix-panel-radius` | `6px`   | Corner radius of the panels                                       |
 | `--helix-panel-gap`    | `4px`   | Gap between the panels and to the window edge; `0` makes it flush |
 
-They are the tokens of helix-shell, so one value in the app stylesheet sets both packages. helix-app has its own fallbacks and does not need the shell stylesheet.
+They are the tokens of the web layout, so one value in the app stylesheet sets both. The workbench has its own fallbacks and does not need `web.css`.
 
 ## HxAppToolbar
 

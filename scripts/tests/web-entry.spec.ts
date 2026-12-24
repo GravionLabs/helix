@@ -47,13 +47,6 @@ describe('the sources of /web', () => {
     expect(offending('web', /^@ngrx\//)).toEqual([]);
   });
 
-  it('draw the same Helix mark as helix-shell', () => {
-    const shell = join(ROOT, 'projects/shell/src/lib/layout/components/nav-rail/helix-mark.svg');
-    expect(readFileSync(join(APP, 'web/nav-rail/mark.svg'), 'utf8')).toBe(
-      readFileSync(shell, 'utf8'),
-    );
-  });
-
   // A content security policy that forbids inline styles blocks style attributes and style elements.
   it('add no style attribute and no component style', () => {
     const found = sources('web')

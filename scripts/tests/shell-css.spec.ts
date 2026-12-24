@@ -7,12 +7,31 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 const ROOT = resolve(__dirname, '../..');
 const tailwind = join(ROOT, 'node_modules/.bin/tailwindcss');
 
-const build = (input: string, out: string, content?: string) =>
-  execFileSync(
-    tailwind,
-    ['-i', join(ROOT, input), '-o', out, ...(content ? ['--content', content] : [])],
-    { cwd: ROOT, stdio: 'pipe' },
-  );
+const build = (input: string, out: string) =>
+  execFileSync(tailwind, ['-i', join(ROOT, input), '-o', out], { cwd: ROOT, stdio: 'pipe' });
+
+/** Every style rule with the at-rules around it, without comments. */
+const rules = (css: string): string[] => {
+  const found: string[] = [];
+  const heads: string[] = [];
+  let buf = '';
+  for (const ch of css.replace(/\/\*[\s\S]*?\*\//g, '')) {
+    if (ch === '{') {
+      // what stands before the last `;` are statements or declarations before a nested rule, not the selector
+      const statements = buf.split(';');
+      heads.push((statements.pop() ?? '').trim().replace(/\s+/g, ' '));
+      const before = statements.join(';').trim().replace(/\s+/g, ' ');
+      if (before && heads.length > 1) found.push(`${heads.slice(0, -1).join(' | ')} { ${before} }`);
+      buf = '';
+    } else if (ch === '}') {
+      const body = buf.trim().replace(/\s+/g, ' ');
+      if (body) found.push(`${heads.join(' | ')} { ${body} }`);
+      heads.pop();
+      buf = '';
+    } else buf += ch;
+  }
+  return found;
+};
 
 // top-level rules only: strips @layer blocks' contents by tracking brace depth
 const unlayeredSelectors = (css: string): string[] => {
@@ -49,11 +68,10 @@ describe('shell stylesheet build', () => {
   let globalsCss = '';
   beforeAll(() => {
     dir = mkdtempSync(join(tmpdir(), 'shell-css-'));
-    build(
-      'projects/shell/styles-src.css',
-      join(dir, 'styles.css'),
-      'projects/shell/src/**/*.{html,ts}',
-    );
+    build('projects/shell/styles-src.css', join(dir, 'styles.css'));
+    build('projects/app/styles/styles.css', join(dir, 'app.css'));
+    build('projects/app/styles/web.css', join(dir, 'web.css'));
+    build('projects/app/styles/web-globals.css', join(dir, 'web-globals.css'));
     build('projects/shell/globals-src.css', join(dir, 'globals.css'));
     stylesCss = readFileSync(join(dir, 'styles.css'), 'utf8');
     globalsCss = readFileSync(join(dir, 'globals.css'), 'utf8');
@@ -67,8 +85,22 @@ describe('shell stylesheet build', () => {
   const pageSelector = (s: string) =>
     /(^|[\s,])(html|body)\s*$/.test(s) || /^(html|body)\b/.test(s);
 
+  it.each([
+    ['styles.css', 'web.css'],
+    ['styles.css', 'app.css'],
+    ['globals.css', 'web-globals.css'],
+  ])('holds in %s every rule of %s', (shell, successor) => {
+    const own = new Set(rules(readFileSync(join(dir, shell), 'utf8')));
+    const theirs = rules(readFileSync(join(dir, successor), 'utf8'));
+    expect(theirs.length).toBeGreaterThan(0);
+    // the theme block of Tailwind lists the variables in use, so it is a superset rather than the same rule
+    expect(theirs.filter((rule) => !rule.startsWith('@layer theme') && !own.has(rule))).toEqual([]);
+  });
+
   it('has no unlayered html or body rule in styles.css', () => {
-    expect(unlayeredSelectors(stylesCss).filter(pageSelector)).toEqual([]);
+    // the one exception is the font chosen in the settings, which applies only while it is set (app styles.css)
+    const selectors = unlayeredSelectors(stylesCss).filter(pageSelector);
+    expect(selectors).toEqual(['html[style*="--hx-font-family"] body']);
   });
 
   it('keeps the app-dark surface overrides in styles.css', () => {
@@ -133,10 +165,8 @@ describe('shell stylesheet build', () => {
     expect(readFileSync(join(pkgDir, 'package.json'), 'utf8')).toBe(original);
   });
 
-  it('wires globals.css into build:lib:css and the demo styles', () => {
+  it('wires globals.css into build:lib:css', () => {
     const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
     expect(pkg.scripts['build:lib:css']).toMatch(/add-css-export\.mjs dist\/shell globals\.css/);
-    const angular = JSON.parse(readFileSync(join(ROOT, 'angular.json'), 'utf8'));
-    expect(JSON.stringify(angular)).toContain('dist/shell/globals.css');
   });
 });

@@ -102,6 +102,7 @@ beforeAll(() => {
     paths: {
       '@gravionlabs/helix-ui': [FILES.ui],
       '@gravionlabs/helix-app': [FILES.app],
+      '@gravionlabs/helix-app/web': [FILES.web],
     },
     baseUrl: dirname(FILES.shell),
     noEmit: true,

@@ -15,7 +15,7 @@ describe('stylesheets', () => {
     expect(css).not.toMatch(/\.h-button\b/);
   });
 
-  it('bundle the shell and frame chrome as global desktop CSS', async () => {
+  it('bundle the web layout and frame chrome as global desktop CSS', async () => {
     const css = (await buildComponents())['components/bundle.css'];
     expect(css).toContain('.helix-nav-rail');
     expect(css).toContain('.hx-app-shell');

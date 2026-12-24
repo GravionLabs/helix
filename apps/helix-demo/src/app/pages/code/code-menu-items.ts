@@ -1,11 +1,11 @@
-import type { HelixRouteMenuItem } from '@gravionlabs/helix-shell';
+import type { HxRouteMenuItem } from '@gravionlabs/helix-app/web';
 
 /**
  * Menu metadata for the code section.
  * No component imports — safe to include in the main bundle.
  * `code.routes.ts` uses this same array to generate Angular routes.
  */
-export const CODE_MENU_ITEMS: HelixRouteMenuItem[] = [
+export const CODE_MENU_ITEMS: HxRouteMenuItem[] = [
   { label: 'Overview', icon: 'pi pi-fw pi-code', path: 'overview' },
   { label: 'Theme', icon: 'pi pi-fw pi-palette', path: 'theme' },
   { label: 'Editor', icon: 'pi pi-fw pi-pencil', path: 'editor' },

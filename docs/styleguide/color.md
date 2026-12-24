@@ -31,7 +31,7 @@ sets, or inherits, the foreground of the same row.
 - App CSS reads a role, not a scale step: no `--h-surface-0` to `--h-surface-950`. A step does not follow the role
   in the other color scheme.
 - New app CSS reads the `--h-*` names above. The `--helix-surface-*`, `--helix-border` and `--surface-*`
-  [aliases](../THEMING.md#surface-roles) of `helix-shell` are for existing CSS.
+  [aliases](../THEMING.md#surface-roles) of `helix-app/web` are for existing CSS.
 - `--h-mask-*` belongs to the mask of `hx-dialog` and `hx-drawer`; app CSS does not read it.
 
 ```css

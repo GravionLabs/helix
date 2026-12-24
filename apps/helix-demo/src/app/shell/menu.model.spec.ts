@@ -1,4 +1,4 @@
-import type { HelixRouteMenuItem } from '@gravionlabs/helix-shell';
+import type { HxRouteMenuItem } from '@gravionlabs/helix-app/web';
 import { DEMO_ROUTES } from '../../../e2e/routes';
 import agGridRoutes from '../pages/ag-grid/ag-grid.routes';
 import { CellsDemo } from '../pages/ag-grid/cells/cells-demo';
@@ -14,7 +14,7 @@ import uikitRoutes from '../pages/uikit/uikit.routes';
 import { DEMO_MENU_MODEL } from './menu.model';
 
 describe('routes of the e2e smoke test', () => {
-  const links = (items: HelixRouteMenuItem[]): string[] =>
+  const links = (items: HxRouteMenuItem[]): string[] =>
     items.flatMap((item) => [
       ...(item.routerLink ? [[item.routerLink].flat().join('/')] : []),
       ...links(item.items ?? []),

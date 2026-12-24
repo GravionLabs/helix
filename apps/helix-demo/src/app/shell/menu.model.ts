@@ -1,4 +1,4 @@
-import { type HelixRouteMenuItem, helixMenuLinksFrom } from '@gravionlabs/helix-shell';
+import { type HxRouteMenuItem, hxMenuLinksFrom } from '@gravionlabs/helix-app/web';
 import { AG_GRID_MENU_ITEMS } from '../pages/ag-grid/ag-grid-menu-items';
 import { CHARTS_MENU_ITEMS } from '../pages/charts/charts-menu-items';
 import { CODE_MENU_ITEMS } from '../pages/code/code-menu-items';
@@ -10,7 +10,7 @@ import { PAGES_MENU_ITEMS } from '../pages/pages-menu-items';
 import { TAURI_MENU_ITEMS } from '../pages/tauri/tauri-menu-items';
 import { UIKIT_MENU_ITEMS } from '../pages/uikit/uikit-menu-items';
 
-export const DEMO_MENU_MODEL: HelixRouteMenuItem[] = [
+export const DEMO_MENU_MODEL: HxRouteMenuItem[] = [
   {
     label: 'Dashboard',
     icon: 'pi pi-fw pi-home',
@@ -25,7 +25,7 @@ export const DEMO_MENU_MODEL: HelixRouteMenuItem[] = [
     breadcrumb: 'Components',
     path: 'uikit',
     loadChildren: () => import('../pages/uikit/uikit.routes'),
-    items: helixMenuLinksFrom(UIKIT_MENU_ITEMS, '/uikit'),
+    items: hxMenuLinksFrom(UIKIT_MENU_ITEMS, '/uikit'),
   },
   {
     label: 'AG Grid',
@@ -33,7 +33,7 @@ export const DEMO_MENU_MODEL: HelixRouteMenuItem[] = [
     breadcrumb: 'AG Grid',
     path: 'ag-grid',
     loadChildren: () => import('../pages/ag-grid/ag-grid.routes'),
-    items: helixMenuLinksFrom(AG_GRID_MENU_ITEMS, '/ag-grid'),
+    items: hxMenuLinksFrom(AG_GRID_MENU_ITEMS, '/ag-grid'),
   },
   {
     label: 'Charts',
@@ -41,7 +41,7 @@ export const DEMO_MENU_MODEL: HelixRouteMenuItem[] = [
     breadcrumb: 'Charts',
     path: 'charts',
     loadChildren: () => import('../pages/charts/charts.routes'),
-    items: helixMenuLinksFrom(CHARTS_MENU_ITEMS, '/charts'),
+    items: hxMenuLinksFrom(CHARTS_MENU_ITEMS, '/charts'),
   },
   {
     label: 'App',
@@ -49,7 +49,7 @@ export const DEMO_MENU_MODEL: HelixRouteMenuItem[] = [
     breadcrumb: 'App',
     path: 'app',
     loadChildren: () => import('../pages/app/app.routes'),
-    items: helixMenuLinksFrom(APP_MENU_ITEMS, '/app'),
+    items: hxMenuLinksFrom(APP_MENU_ITEMS, '/app'),
   },
   {
     label: 'Code',
@@ -57,7 +57,7 @@ export const DEMO_MENU_MODEL: HelixRouteMenuItem[] = [
     breadcrumb: 'Code',
     path: 'code',
     loadChildren: () => import('../pages/code/code.routes'),
-    items: helixMenuLinksFrom(CODE_MENU_ITEMS, '/code'),
+    items: hxMenuLinksFrom(CODE_MENU_ITEMS, '/code'),
   },
   {
     label: 'Flow',
@@ -65,7 +65,7 @@ export const DEMO_MENU_MODEL: HelixRouteMenuItem[] = [
     breadcrumb: 'Flow',
     path: 'flow',
     loadChildren: () => import('../pages/flow/flow.routes'),
-    items: helixMenuLinksFrom(FLOW_MENU_ITEMS, '/flow'),
+    items: hxMenuLinksFrom(FLOW_MENU_ITEMS, '/flow'),
   },
   {
     label: 'Tauri',
@@ -73,7 +73,7 @@ export const DEMO_MENU_MODEL: HelixRouteMenuItem[] = [
     breadcrumb: 'Tauri',
     path: 'tauri',
     loadChildren: () => import('../pages/tauri/tauri.routes'),
-    items: helixMenuLinksFrom(TAURI_MENU_ITEMS, '/tauri'),
+    items: hxMenuLinksFrom(TAURI_MENU_ITEMS, '/tauri'),
   },
   {
     label: 'Pages',
@@ -92,7 +92,7 @@ export const DEMO_MENU_MODEL: HelixRouteMenuItem[] = [
           { label: 'Access Denied', icon: 'pi pi-fw pi-lock', routerLink: ['/auth/access'] },
         ],
       },
-      ...helixMenuLinksFrom(PAGES_MENU_ITEMS, '/pages'),
+      ...hxMenuLinksFrom(PAGES_MENU_ITEMS, '/pages'),
       {
         label: 'Not Found',
         icon: 'pi pi-fw pi-exclamation-circle',

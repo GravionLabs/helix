@@ -93,16 +93,16 @@ export class App {}
 `ng build` warns that the initial bundle is over the 500 kB budget of a new app, mostly because of the CSS. Raise
 `budgets` in `angular.json`, or load [`core.css`](HELIX-UI.md#component-only-css) to make it smaller.
 
-## The application shell (optional)
+## The layout of a web app (optional)
 
-`@gravionlabs/helix-shell` adds the layout: nav rail, page header and status bar.
+`@gravionlabs/helix-app/web` adds the layout: nav rail, page header and status bar.
 
 ```bash
-npm install @gravionlabs/helix-shell @ngrx/signals primeicons
+npm install @gravionlabs/helix-app primeicons
 ```
 
-**The icon font is yours to load.** The shell draws its icons with PrimeIcons classes (`pi pi-*`) and its stylesheet
-does not bundle them; without `primeicons.css` the icons are missing. The full `styles` list is then:
+**The icon font is for your icons only.** The layout draws its own icons as SVG; an icon you pass in, such as the
+menu entry below, is a CSS class, here of PrimeIcons. The full `styles` list is then:
 
 ```json
 "styles": [
@@ -110,14 +110,15 @@ does not bundle them; without `primeicons.css` the icons are missing. The full `
   "node_modules/primeicons/primeicons.css",
   "node_modules/@gravionlabs/helix-ui/tokens.css",
   "node_modules/@gravionlabs/helix-ui/styles.css",
-  "node_modules/@gravionlabs/helix-shell/styles.css",
-  "node_modules/@gravionlabs/helix-shell/globals.css",
+  "node_modules/@gravionlabs/helix-app/styles.css",
+  "node_modules/@gravionlabs/helix-app/web.css",
+  "node_modules/@gravionlabs/helix-app/web-globals.css",
   "src/styles.css"
 ]
 ```
 
-`globals.css` is the Helix page look (14 px root font size, body font and colors). It replaces the `body` rule from
-above, so remove that rule from `src/styles.css`. If you keep your own page styles, leave `globals.css` out.
+`web-globals.css` is the Helix page look (14 px root font size, body font and colors). It replaces the `body` rule from
+above, so remove that rule from `src/styles.css`. If you keep your own page styles, leave `web-globals.css` out.
 
 The layout contains the router outlet, so the button moves to a page of its own:
 
@@ -145,21 +146,21 @@ export const routes: Routes = [{ path: '', component: Home, title: 'Home' }];
 ```ts
 // src/app/app.ts
 import { Component } from '@angular/core';
-import { HelixAppLayout, type HelixRouteMenuItem } from '@gravionlabs/helix-shell';
+import { type HxRouteMenuItem, HxWebLayout } from '@gravionlabs/helix-app/web';
 
 @Component({
   selector: 'app-root',
-  imports: [HelixAppLayout],
-  template: `<helix-app-layout appTitle="My App" [menu]="menu" />`,
+  imports: [HxWebLayout],
+  template: `<hx-web-layout appTitle="My App" [menu]="menu" />`,
 })
 export class App {
-  protected readonly menu: HelixRouteMenuItem[] = [
+  protected readonly menu: HxRouteMenuItem[] = [
     { label: 'Home', icon: 'pi pi-home', routerLink: ['/'] },
   ];
 }
 ```
 
-The [shell API reference](HELIX-SHELL.md) lists the inputs, the topbar actions and the pages.
+The [reference of the web layout](HELIX-APP.md#web-apps) lists the inputs, the topbar actions and the pages.
 
 ## Lint preset (optional)
 

@@ -7,21 +7,21 @@
     <div class="grid">
       <div class="col-12 md:col-6">
         <div class="card flex justify-content-center">
-          <button hx-button type="button" severity="secondary" (click)="store.toggleSidebar()">
+          <button hx-button type="button" severity="secondary" (click)="navigation.toggleSidebar()">
             <span class="pi pi-angle-double-left hx-button-icon" aria-hidden="true"></span>
-            {{ store.isCollapsed() ? 'Expand Sidebar' : 'Collapse Sidebar' }}
+            {{ navigation.isCollapsed() ? 'Expand Sidebar' : 'Collapse Sidebar' }}
           </button>
         </div>
       </div>
 
       <div class="col-12 md:col-6">
         <div class="card flex justify-content-center">
-          <button hx-button type="button" severity="secondary" (click)="store.toggleDarkMode()">
+          <button hx-button type="button" severity="secondary" (click)="theme.toggleDark()">
             <span
-              [class]="(store.isDarkTheme() ? 'pi pi-sun' : 'pi pi-moon') + ' hx-button-icon'"
+              [class]="(theme.dark() ? 'pi pi-sun' : 'pi pi-moon') + ' hx-button-icon'"
               aria-hidden="true"
             ></span>
-            {{ store.isDarkTheme() ? 'Light Mode' : 'Dark Mode' }}
+            {{ theme.dark() ? 'Light Mode' : 'Dark Mode' }}
           </button>
         </div>
       </div>

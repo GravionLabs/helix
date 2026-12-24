@@ -1,18 +1,20 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { HelixEmptyState, HelixPageHeader, HelixStatCard } from '@gravionlabs/helix-shell';
 import {
   type HxBreadcrumbItem,
   HxButton,
   type HxColumn,
   HxDataTable,
+  HxEmptyState,
+  HxPageHeader,
+  HxStatCard,
   HxTableEmpty,
 } from '@gravionlabs/helix-ui';
 
-/** `@gravionlabs/helix-shell` wrappers: Page header, Stat card, Empty state. */
+/** Page header, Stat card and Empty state of `@gravionlabs/helix-ui`. */
 @Component({
   selector: 'app-shell-section',
   standalone: true,
-  imports: [HelixEmptyState, HelixPageHeader, HelixStatCard, HxButton, HxDataTable, HxTableEmpty],
+  imports: [HxEmptyState, HxPageHeader, HxStatCard, HxButton, HxDataTable, HxTableEmpty],
   templateUrl: './shell-section.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './shell-section.scss',

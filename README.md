@@ -18,8 +18,8 @@ schemas, AG Grid helpers and a lint preset. Helix began as a PrimeNG fork and is
 | Package                                          | Description                                                                                                                                           |
 | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`@gravionlabs/helix-ui`](projects/ui)           | Vanilla Angular components on the Helix tokens (plain CSS, no PrimeNG): form controls, date pickers, data table, tree, dialogs, menus, tabs and more. |
-| [`@gravionlabs/helix-shell`](projects/shell)     | Application shell: layout (topbar, nav rail, status bar, footer), auth pages, landing widgets, layout signal store, and form field.                   |
-| [`@gravionlabs/helix-app`](projects/app)         | Desktop frame: app shell, activity bar, status bar, mobile shell, settings view, update service and platform switch.                                  |
+| [`@gravionlabs/helix-shell`](projects/shell)     | Obsolete: forwards to `helix-app/web` and `helix-ui` under its old names ([migration](docs/MIGRATION-helix-shell.md)).                                |
+| [`@gravionlabs/helix-app`](projects/app)         | The frame of an app: settings, commands, status bar, the workbench for desktop and phone, and the layout of web apps.                                 |
 | [`@gravionlabs/helix-tauri`](projects/tauri)     | Tauri bindings: platform, app version and updater for helix-app; the Rust crate `tauri-plugin-helix` in `projects/tauri/crate`.                       |
 | [`@gravionlabs/helix-code`](projects/code)       | Code editing: CodeMirror editor, diff view with comments and conflict merge; changed files and commit graph in the `/git` entry.                      |
 | [`@gravionlabs/helix-flow`](projects/flow)       | Flow: a read-only graph of steps with automatic layout and the state of each step. Not on npm until the first release with it.                        |
@@ -76,9 +76,9 @@ The Angular agent skills are installed with [`npx skills`](https://github.com/Gr
 
 Browse it as a website at [gravionlabs.github.io/helix](https://gravionlabs.github.io/helix/), or read the Markdown here:
 
-- [Getting started](docs/GETTING-STARTED.md) — install, styles, theme, font, icons, shell and lint preset
+- [Getting started](docs/GETTING-STARTED.md) — install, styles, theme, font, icons, web layout and lint preset
 - [Component docs](docs/components/README.md) — one page per `@gravionlabs/helix-ui` component
-- [`helix-shell` API reference](docs/HELIX-SHELL.md)
+- [Migrating from helix-shell](docs/MIGRATION-helix-shell.md) — names, stylesheets, peers and the status bar
 - [Helix UI](docs/HELIX-UI.md) — the component library: install, theming, validators, rules
 - [Helix App](docs/HELIX-APP.md) — `@gravionlabs/helix-app`: the desktop frame, settings and the update service
 - [Helix Tauri](docs/HELIX-TAURI.md) — `@gravionlabs/helix-tauri` and the crate `tauri-plugin-helix`

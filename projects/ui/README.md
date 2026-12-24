@@ -20,7 +20,7 @@ Peer dependencies: `@angular/cdk`, `@angular/common`, `@angular/core`, `@angular
 @import "@gravionlabs/helix-ui/tokens.css";
 ```
 
-Dark mode: tokens switch under the `app-dark` class on `<html>`, as in `helix-shell`.
+Dark mode: tokens switch under the `app-dark` class on `<html>`, as in `helix-app`.
 
 ### Chart
 

@@ -79,9 +79,9 @@ a shortcut can look right in one and wrong in another.
 
 ### Font rendering
 
-- `--h-font-family-sans` of `tokens.css` names Inter first. An app with the `helix-shell` stylesheet loads the font
+- `--h-font-family-sans` of `tokens.css` names Inter first. An app with the `web.css` of `helix-app` loads the font
   file (`@fontsource-variable/inter`); without it each system draws another fallback font.
-- Font smoothing is set by the `globals.css` of `helix-shell`; app CSS sets no `-webkit-font-smoothing` and no
+- Font smoothing is set by the `web-globals.css` of `helix-app`; app CSS sets no `-webkit-font-smoothing` and no
   `text-rendering`. `-webkit-font-smoothing` changes nothing on Linux and Windows.
 
 ### Scrollbars and native controls
