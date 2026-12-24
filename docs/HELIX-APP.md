@@ -21,7 +21,7 @@ The package builds, is tested and is published with the other packages. Componen
 
 ## Styles
 
-The package has two stylesheets. `styles.css` is the one of the main entry; `workbench.css` holds the CSS of the frame and goes with the `/workbench` entry. Both had another name before: see [the new names](MIGRATION-helix-app.md#the-workbench-names).
+The package has two stylesheets. `styles.css` is the one of the main entry; `workbench.css` holds the CSS of the frame and goes with the `/workbench` entry. The `/workbench` entry and its stylesheet had another name before: see [the new names](MIGRATION-helix-app.md#the-workbench-names).
 
 ```css
 @import "@gravionlabs/helix-ui/tokens.css";
