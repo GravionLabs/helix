@@ -50,6 +50,35 @@ html[style*="--hx-font-family"] body {
     background: transparent;
     color: inherit;
     font: inherit;
+    white-space: nowrap;
+  }
+  /*
+   * The bar holds one line. A text item may shrink and ends in an ellipsis; every other item keeps its width.
+   * An item with other elements, such as an icon, stays a flex box and is not cut. The last item at the start,
+   * where a note stands, gives way first, and the start group before the end group. The popover is outside the
+   * clipped box.
+   */
+  .hx-status-item:not(:has(> button, > span > :not(a, strong, em, b, code))) {
+    min-width: 0;
+  }
+  span.hx-status-control:not(:has(> :not(a, strong, em, b, code))) {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 18px;
+  }
+  .hx-status-start {
+    flex-shrink: 1000;
+  }
+  .hx-status-start > .hx-status-item:last-child {
+    flex-shrink: 1000;
+  }
+  .hx-status-zoom,
+  .hx-status-version,
+  .hx-status-bar .hx-environment-badge {
+    flex: none;
+    white-space: nowrap;
   }
   button.hx-status-control {
     cursor: pointer;

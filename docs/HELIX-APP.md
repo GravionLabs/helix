@@ -139,6 +139,7 @@ The 22 px bottom bar with a start and an end group, for a desktop app and a web 
 - `HxStatusZoom`: `value` (two-way, percent), `min`, `max`, `step`, `reset`. The percentage resets. With `bound` it uses `HxZoom` instead (see [Zoom](#zoom)).
 - `HxStatusVersion`: `version` and an optional `channel` badge; it reads `v1.4.0`. With `label` it names the version of a part and writes the value as it is: `API: 3.0.1`.
 - `HxStatusBar`: `tone` is `neutral` (default, flat on the frame), `staging`, `production`, `success` or `danger`. Every tone but `neutral` fills the bar as a strip with white text; item tones (`warn`, `error`, `accent`) then take the color of the bar, and the channel and environment badges are inverted. Text and items have a contrast of 4.5:1 or more in each tone, light and dark.
+- The bar holds one line. A text item that does not fit ends in an ellipsis, the last one at the start (where a note stands) first.
 
 ### The bar of a web app
 

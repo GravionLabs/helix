@@ -276,7 +276,7 @@ describe('status bar in styles.css (#1736)', () => {
     ['.hx-status-item', 'position: relative|display: inline-flex|align-items: center'],
     [
       '.hx-status-control',
-      'display: inline-flex|align-items: center|height: 18px|padding: 0 6px|border: 0|border-radius: 3px|background: transparent|color: inherit|font: inherit',
+      'display: inline-flex|align-items: center|height: 18px|padding: 0 6px|border: 0|border-radius: 3px|background: transparent|color: inherit|font: inherit|white-space: nowrap',
     ],
     [
       'button.hx-status-control:hover:not(:disabled)',
@@ -290,6 +290,21 @@ describe('status bar in styles.css (#1736)', () => {
     ],
   ])('keeps the rule of %s', (selector, expected) => {
     expect(rules(selector)).toEqual(expected.split('|'));
+  });
+
+  it('holds one line and ends a long text item in an ellipsis, the note first', () => {
+    const textOnly = ':not(:has(> :not(a, strong, em, b, code)))';
+    expect(rules(`span.hx-status-control${textOnly}`)).toEqual(
+      expect.arrayContaining(['display: block', 'overflow: hidden', 'text-overflow: ellipsis']),
+    );
+    expect(rules('.hx-status-start > .hx-status-item:last-child')).toEqual(['flex-shrink: 1000']);
+    expect(rules('.hx-status-version')).toContain('flex: none');
+  });
+
+  it('clips no box that holds the popover', () => {
+    for (const selector of ['.hx-status-bar', '.hx-status-group', '.hx-status-item']) {
+      expect(rules(selector).join()).not.toContain('overflow');
+    }
   });
 
   it('keeps the popover above the bar', () => {
