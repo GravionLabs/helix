@@ -17,15 +17,15 @@ The output is deterministic: a second run writes the same bytes. `pnpm test:scri
 checks the files against the type's grammar and caps, and fails when a preview uses a class that
 `bundle.css` does not define.
 
-| File                            | Comes from                                                                                                              |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `tokens.json`                   | `dist/tokens/helix.json` (`scripts/design-system/tokens.mjs`); values follow the Helix tokens                           |
-| `README.md`                     | `scripts/design-system/content/README.md` (hand-written brand book; names tokens, no values)                            |
-| `components/bundle.css`         | resolved `--h-*` tokens + the components' real structural CSS (`bundle.mjs`)                                            |
-| `components/<Name>/…`           | `scripts/design-system/previews.mjs`: markup captured from the demo, guidelines, selector                               |
-| `components/Cover/preview.html` | `build.mjs`: palette blocks, a helix of dots and the name, all in tokens                                                |
-| `fonts/*.woff2`                 | `@fontsource-variable/inter` (latin, variable); code uses the system monospace                                          |
-| `assets/Logos/…`                | the double strand: the tile from `apps/helix-demo/public/favicon.svg`, the single ink from the shell's `helix-mark.svg` |
+| File                            | Comes from                                                                                                                      |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `tokens.json`                   | `dist/tokens/helix.json` (`scripts/design-system/tokens.mjs`); values follow the Helix tokens                                   |
+| `README.md`                     | `scripts/design-system/content/README.md` (hand-written brand book; names tokens, no values)                                    |
+| `components/bundle.css`         | resolved `--h-*` tokens + the components' real structural CSS (`bundle.mjs`)                                                    |
+| `components/<Name>/…`           | `scripts/design-system/previews.mjs`: markup captured from the demo, guidelines, selector                                       |
+| `components/Cover/preview.html` | `build.mjs`: palette blocks, a helix of dots and the name, all in tokens                                                        |
+| `fonts/*.woff2`                 | `@fontsource-variable/inter` (latin, variable); code uses the system monospace                                                  |
+| `assets/Logos/…`                | the double strand: the tile from `apps/helix-demo/public/favicon.svg`, the single ink from `projects/app/web/nav-rail/mark.svg` |
 
 To add a component: capture its markup from the demo (class names only, no Angular attributes), add an entry
 to `PREVIEWS` with `css` (the stylesheets of `projects/ui/styles` it needs, e.g. `'button'`, or a shell or frame

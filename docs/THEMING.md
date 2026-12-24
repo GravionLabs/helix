@@ -493,7 +493,7 @@ generated and published: [CONTRIBUTING-design-system](CONTRIBUTING-design-system
 | Token data                                                                  | `projects/tokens`                                                                                                      |
 | Resolver                                                                    | `scripts/tokens/resolve.mjs`; users: `scripts/export-tokens.mjs`, `scripts/build-ui-css.mjs`, `scripts/design-system/` |
 | Runtime colour switching                                                    | `HxTheme` and `provideHxTheme` in `@gravionlabs/helix-ui` ([Theming](HELIX-UI.md#theming))                             |
-| Shell layer (`--helix-surface-*`, layout sizes, fonts, Tailwind colour map) | `projects/shell/styles-src.css`, `projects/shell/styles/helix-tailwind`                                                |
+| Shell layer (`--helix-surface-*`, layout sizes, fonts, Tailwind colour map) | `projects/app/styles/web.css`, `projects/shell/styles/helix-tailwind`                                                  |
 | Configurator (primary / surface / density / menu mode)                      | `HxConfigurator` in `@gravionlabs/helix-app/web`                                                                       |
 
 ## Before helix-ui

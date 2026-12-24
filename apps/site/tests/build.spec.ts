@@ -67,7 +67,7 @@ describe('the built site', () => {
 
   it('has the nav links, the hero with the demo and the feature cards on the home page', () => {
     const home = page('index.html');
-    for (const link of ['components', 'HELIX-SHELL', 'THEMING', 'ROADMAP']) {
+    for (const link of ['components', 'HELIX-APP#web-apps', 'THEMING', 'ROADMAP']) {
       expect(home).toContain(`href="${base}${link}"`);
     }
     expect(home).toContain(`href="${base}demo/"`);

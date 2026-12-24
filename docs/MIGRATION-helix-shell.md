@@ -156,15 +156,19 @@ import { HxEnvironmentBadge } from '@gravionlabs/helix-ui';
 
 ## The layout state
 
-| `LayoutStore`                                                                                          | Now                       |
-| ------------------------------------------------------------------------------------------------------ | ------------------------- |
-| `menuMode`, `setMenuMode`, `updateConfig`, `isOverlay`, `isStatic`                                     | `HxNavigationState`       |
-| `overlayMenuActive`, `mobileMenuActive`, `isSidebarActive`, `onMenuToggle`, `closeMobileMenu`          | `HxNavigationState`       |
-| `activePath`, `setActivePath`, `expandedKeys`, `setExpanded`, `desktop`, `setDesktop`, `isDesktop`     | `HxNavigationState`       |
-| `sidebarCollapsed`                                                                                     | `HxLayoutState.collapsed` |
-| `isCollapsed`, `toggleSidebar`                                                                         | `HxNavigationState`       |
-| `darkTheme`, `isDarkTheme`, `toggleDarkMode`, `primary`, `surface`, `density`, `preset`, their setters | `HxTheme`                 |
-| `configSidebarVisible`, `menuHoverActive`, `staticMenuDesktopInactive`, `reset`                        | no successor              |
+| `LayoutStore`                                                                                      | Now                                                                |
+| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `menuMode`, `setMenuMode`, `isStatic`                                                              | `HxNavigationState`                                                |
+| `updateConfig({ menuMode })`                                                                       | `HxNavigationState.setMenuMode(menuMode)`                          |
+| `isOverlay`                                                                                        | `HxNavigationState`: `menuMode() === 'overlay'`                    |
+| `overlayMenuActive`, `mobileMenuActive`, `onMenuToggle`, `closeMobileMenu`                         | `HxNavigationState`                                                |
+| `isSidebarActive`                                                                                  | `HxNavigationState`: `overlayMenuActive() \|\| mobileMenuActive()` |
+| `activePath`, `setActivePath`, `expandedKeys`, `setExpanded`, `desktop`, `setDesktop`, `isDesktop` | `HxNavigationState`                                                |
+| `sidebarCollapsed`                                                                                 | `HxLayoutState.collapsed`                                          |
+| `isCollapsed`, `toggleSidebar`                                                                     | `HxNavigationState`                                                |
+| `darkTheme`, `isDarkTheme`, `toggleDarkMode`                                                       | `HxTheme`: `dark()`, `toggleDark()`                                |
+| `primary`, `surface`, `density`, `preset`, their setters                                           | `HxTheme`                                                          |
+| `configSidebarVisible`, `menuHoverActive`, `staticMenuDesktopInactive`, `reset`                    | no successor                                                       |
 
 While the app uses both, they agree: `LayoutStore` holds no state that the new parts hold. The collapsed rail is now
 remembered by `HxLayoutState` in `HX_STORAGE_BACKEND`; the value of `helix.nav-rail.collapsed` is taken over once. Add

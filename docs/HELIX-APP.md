@@ -216,7 +216,7 @@ Application footer with optional multi-column link layout and a branded copyrigh
 
 | Slot  | Selector          | Description                                     |
 | ----- | ----------------- | ----------------------------------------------- |
-| Start | `[gvFooterStart]` | Custom content rendered before the link columns |
+| Start | `[hxFooterStart]` | Custom content rendered before the link columns |
 
 ##### Example
 
@@ -225,7 +225,7 @@ Application footer with optional multi-column link layout and a branded copyrigh
   brandName="Gravion"
   brandUrl="https://gravion.io"
   [columns]="footerColumns">
-  <span gvFooterStart>© 2024 Gravion GmbH</span>
+  <span hxFooterStart>© 2024 Gravion GmbH</span>
 </hx-footer>
 ```
 
@@ -1180,7 +1180,7 @@ The frame: a 240 px navigation with the search field and the tree of groups and 
 
 ### Settings in a web app
 
-The view needs no Tauri. In a web app on [`helix-shell`](HELIX-SHELL.md) it is a route inside `HelixAppLayout`, with the page id in the address.
+The view needs no Tauri. In a web app on [`helix-app/web`](#web-apps) it is a route inside `HxWebLayout`, with the page id in the address.
 
 ```ts
 // app.routes.ts
@@ -1224,7 +1224,7 @@ export class SettingsPage {
 }
 ```
 
-- Styles: `@gravionlabs/helix-app/styles.css` beside the styles and tokens of helix-ui and helix-shell.
+- Styles: `@gravionlabs/helix-app/styles.css` and `@gravionlabs/helix-app/web.css` beside the styles and tokens of helix-ui.
 - A query parameter keeps one route for all pages, so the view is not created again when the page changes. The back button of the browser returns from a page to the list.
 - `narrow`: one column at a time; `page` is `''` on the list. The app decides the width.
 - Loading: show the view once the values are there, or give the items `disabled` with a `disabledReason`. Register the pages in the component or a service; `sections()` is read again when a signal in it changes.
