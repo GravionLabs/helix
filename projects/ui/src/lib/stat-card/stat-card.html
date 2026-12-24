@@ -9,7 +9,7 @@
     }
   </div>
   @if (direction(); as direction) {
-    <p class="hx-stat-card-trend" [class]="'hx-stat-card-trend hx-stat-card-trend-' + direction">
+    <div class="hx-stat-card-trend" [class]="'hx-stat-card-trend hx-stat-card-trend-' + direction">
       <svg
         class="hx-stat-card-arrow"
         viewBox="0 0 24 24"
@@ -37,7 +37,7 @@
       @if (trendLabel(); as trendLabel) {
         <span class="hx-stat-card-trend-label">{{ trendLabel }}</span>
       }
-    </p>
+    </div>
   }
   <ng-content />
 </hx-card>

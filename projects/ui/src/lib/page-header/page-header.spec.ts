@@ -51,6 +51,10 @@ describe('HxPageHeader', () => {
     expect(old.querySelector('.hx-page-header-actions button')?.textContent).toBe('Old action');
   });
 
+  it('uses no paragraph, so an unlayered paragraph rule of an app does not move the parts', () => {
+    expect(el.querySelector('p')).toBeNull();
+  });
+
   it('projects the actions', () => {
     const actions = el.querySelector('hx-page-header .hx-page-header-actions') as HTMLElement;
     expect(actions.querySelector('button')?.textContent).toBe('New');

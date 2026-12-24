@@ -88,4 +88,8 @@ describe('HxStatCard', () => {
     expect(old.classList.contains('hx-stat-card')).toBe(true);
     expect(old.textContent).toContain('Old name');
   });
+
+  it('uses no paragraph, so an unlayered paragraph rule of an app does not move the parts', () => {
+    expect(el.querySelector('p')).toBeNull();
+  });
 });
