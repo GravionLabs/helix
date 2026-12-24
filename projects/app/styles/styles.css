@@ -1,5 +1,5 @@
 /*
- * @gravionlabs/helix-app: the stylesheet of the main entry. The frame has its own, `frame.css`
+ * @gravionlabs/helix-app: the stylesheet of the main entry. The frame has its own, `workbench.css`
  * (ADR 0036), so a web app that loads only this file gets no CSS of the frame.
  */
 /* The layer order Tailwind uses, stated here so it holds whichever stylesheet loads first. */

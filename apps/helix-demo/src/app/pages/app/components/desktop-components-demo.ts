@@ -27,7 +27,7 @@ import {
   HxStatusPopover,
   HxStatusVersion,
   HxStatusZoom,
-} from '@gravionlabs/helix-app/frame';
+} from '@gravionlabs/helix-app/workbench';
 import { DEMO_VIEWS, DESKTOP_ONLY_VIEW_ID } from './demo-views';
 
 /** The components of `@gravionlabs/helix-app` one by one, each with a live demo. */

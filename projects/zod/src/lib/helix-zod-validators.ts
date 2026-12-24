@@ -33,8 +33,8 @@ export const HelixZodValidators = {
   /**
    * Converts a Zod field schema into a Helix-compatible Angular `ValidatorFn`.
    *
-   * Each `ZodIssue` is mapped to its `ValidatorKey`. `HelixFormField` reads
-   * those keys directly — no template changes required.
+   * Each `ZodIssue` is mapped to its `ValidatorKey`, with the Zod message as
+   * the value. The app reads the message from `control.errors`.
    *
    * All issues from a single `safeParse` are processed simultaneously, producing
    * one `ValidationErrors` key per issue — equivalent to stacking multiple

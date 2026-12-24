@@ -18,7 +18,7 @@ export abstract class HelixFieldWidgetBase<T = any> {
 
   protected readonly state = computed<FieldState<T>>(() => this.field()());
 
-  /** Touched-gated first error message — mirrors `HelixFormField.activeError`. */
+  /** Touched-gated first error message — the `error` of the widget's `hx-field`. */
   protected readonly firstError = computed<string | null>(() => {
     const state = this.state();
     if (!state.touched()) return null;
@@ -38,6 +38,8 @@ export abstract class HelixFieldWidgetBase<T = any> {
     () => this.descriptor().meta.label ?? humanize(this.descriptor().key),
   );
   protected readonly hint = computed(() => this.descriptor().meta.hint);
+  /** The `hint` of the widget's `hx-field`: the error takes its place. */
+  protected readonly fieldHint = computed(() => (this.firstError() ? undefined : this.hint()));
   protected readonly placeholder = computed(() => this.descriptor().meta.placeholder ?? '');
 }
 

@@ -2,7 +2,7 @@
 
 `@gravionlabs/helix-zod` is the Zod v4 adapter for Helix forms. The validators and their keys come from `@gravionlabs/helix-ui/validators`. Two independent features:
 
-1. **Reactive-forms validator bridge** — `HelixZodValidators.fromZod()` converts a Zod field schema into an Angular `ValidatorFn` that emits `ValidatorKey`-keyed `ValidationErrors` — compatible with `HelixFormField` of `@gravionlabs/helix-shell` and anything else that reads `control.errors`.
+1. **Reactive-forms validator bridge** — `HelixZodValidators.fromZod()` converts a Zod field schema into an Angular `ValidatorFn` that emits `ValidatorKey`-keyed `ValidationErrors` — for anything that reads `control.errors`.
 2. **Dynamic forms** — `HelixDynamicForm` generates a complete, validated form from a single annotated Zod object schema, built on Angular's signal forms (`@angular/forms/signals`).
 
 ---
@@ -19,14 +19,23 @@ npm install @gravionlabs/helix-zod zod
 | ------------------------------------------------------ | --------- |
 | `@angular/core` / `@angular/common` / `@angular/forms` | `>=22`    |
 | `@gravionlabs/helix-ui`                                | `>=0.1.0` |
-| `@gravionlabs/helix-shell`                             | `>=22`    |
 | `zod`                                                  | `^4.6.6`  |
+
+`@gravionlabs/helix-shell` is no longer a peer: the widgets draw their fields with `hx-field` of `helix-ui`. An app that
+uses the shell only through `helix-zod` can uninstall it, together with its stylesheets. An app that uses
+`HelixFormField` or other parts of the shell itself has to keep `@gravionlabs/helix-shell` in its own dependencies.
 
 ---
 
 ## Styles
 
-The built-in widgets draw their fields with `@gravionlabs/helix-ui` (`input[hx-input]`, `hx-input-number`, `hx-select`, `input[hx-checkbox]`, `button[hx-button]`) and the field frame (label, hint, error) with `@gravionlabs/helix-shell`. They have no styles of their own for the controls: the app must load the helix-ui styles and tokens (`@gravionlabs/helix-ui/styles.css` and `tokens.css`, see [Helix UI](HELIX-UI.md)) or the fields render unstyled. The shell, a peer, also needs the PrimeIcons stylesheet for its own icons (see [Shell API](HELIX-SHELL.md)).
+The built-in widgets draw their fields (label, hint, error, required marker) with `hx-field` and their controls
+(`input[hx-input]`, `hx-input-number`, `hx-select`, `input[hx-checkbox]`, `button[hx-button]`) with
+`@gravionlabs/helix-ui`. They have no styles of their own for these: the app must load the helix-ui styles and tokens
+(`@gravionlabs/helix-ui/styles.css` and `tokens.css`, see [Helix UI](HELIX-UI.md)) or the fields render unstyled.
+
+Label, hint and error are tied to the control: a click on the label focuses it, and a screen reader hears the hint or
+the error with it. The error shows once the field was touched, and takes the place of the hint.
 
 ---
 
@@ -97,7 +106,26 @@ provideHelixDynamicForms({
 })
 ```
 
-Custom widgets extend `HelixFieldWidgetBase` (inputs `field` + `descriptor`, computeds `state`/`firstError`/`label`/`hint`/`placeholder`) and bind their control via `[formField]="field()"`.
+Custom widgets extend `HelixFieldWidgetBase` (inputs `field` + `descriptor`, computeds
+`state`/`firstError`/`label`/`hint`/`fieldHint`/`placeholder`) and bind their control via `[formField]="field()"`. Draw
+the field with `hx-field`:
+
+```html
+<hx-field [label]="label()" [hint]="fieldHint()" [error]="firstError()">
+  <input hx-input fluid [formField]="field()" />
+</hx-field>
+```
+
+**A widget of your own that uses `helix-form-field`** keeps working as long as your app depends on
+`@gravionlabs/helix-shell` itself. To move it to `hx-field`:
+
+- import `HxField` from `@gravionlabs/helix-ui` instead of `HelixFormField`;
+- pass `fieldHint()` as `hint`: `hx-field` shows hint and error together, `fieldHint()` is empty while an error shows;
+- keep `[error]="firstError()"`, which shows the error only after the field was touched;
+- with a control that is bound by `value` and `valueChange` instead of `[formField]`, set
+  `[required]="state().required()"`, as the field cannot read it from the form;
+- for a control made of several inputs (radios, `hx-rating`), set `group` on the field: the label then names the
+  controls instead of pointing at the first one.
 
 ### Notes & caveats
 
@@ -121,7 +149,8 @@ form = this.fb.group({
 });
 ```
 
-`HelixFormField` reads the resulting `ValidationErrors` keys directly — no template changes required.
+The value of each `ValidationErrors` key is the Zod message. `hx-field` does not read it from a reactive form: pass it as
+`error`.
 
 ---
 
@@ -243,9 +272,9 @@ HelixZodValidators.fromZod(
 
 ```ts
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
+import { type AbstractControl, ReactiveFormsModule, FormBuilder } from '@angular/forms';
 import { z } from 'zod';
-import { HelixFormField } from '@gravionlabs/helix-shell';
+import { HxField, HxInput } from '@gravionlabs/helix-ui';
 import { Validators, ValidatorKey } from '@gravionlabs/helix-ui/validators';
 import { HelixZodValidators } from '@gravionlabs/helix-zod';
 
@@ -260,21 +289,21 @@ const bannedUsernames = ['admin', 'root'];
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [ReactiveFormsModule, HelixFormField],
+  imports: [ReactiveFormsModule, HxField, HxInput],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <form [formGroup]="form" (ngSubmit)="onSubmit()">
-      <helix-form-field label="Email" [control]="form.controls.email">
-        <input type="email" formControlName="email" />
-      </helix-form-field>
+      <hx-field label="Email" [error]="message(form.controls.email)">
+        <input hx-input type="email" formControlName="email" />
+      </hx-field>
 
-      <helix-form-field label="Name" [control]="form.controls.name">
-        <input type="text" formControlName="name" />
-      </helix-form-field>
+      <hx-field label="Name" [error]="message(form.controls.name)">
+        <input hx-input type="text" formControlName="name" />
+      </hx-field>
 
-      <helix-form-field label="Username" [control]="form.controls.username">
-        <input type="text" formControlName="username" />
-      </helix-form-field>
+      <hx-field label="Username" [error]="message(form.controls.username)">
+        <input hx-input type="text" formControlName="username" />
+      </hx-field>
 
       <button type="submit" [disabled]="form.invalid">Register</button>
     </form>
@@ -311,6 +340,12 @@ export class RegisterComponent {
     ],
   });
 
+  /** The first message of a control; `hx-field` shows it once the control was touched. */
+  protected message(control: AbstractControl): string | null {
+    const first = Object.values(control.errors ?? {})[0];
+    return typeof first === 'string' ? first : null;
+  }
+
   protected onSubmit() {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -323,9 +358,10 @@ export class RegisterComponent {
 }
 ```
 
-### How errors surface in `HelixFormField`
+### How errors surface in `hx-field`
 
-`HelixFormField` reads `control.errors` and takes the first string value. Since `fromZod` stores the Zod error message as the value (e.g. `{ Email: 'Invalid email' }`), `activeError` picks it up with no adapter layer.
+`fromZod` stores the Zod error message as the value of the key (e.g. `{ Email: 'Invalid email' }`). `hx-field` shows the
+`error` it is given once the control is invalid and touched; `message()` above takes the first string value.
 
 The same errors are on `form.controls.email.errors`, so any code that reads `control.errors` (for example a summary of all field errors) works the same way.
 

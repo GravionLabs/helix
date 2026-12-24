@@ -88,7 +88,7 @@ a shortcut can look right in one and wrong in another.
 
 - `tokens.css` sets `color-scheme` for light and dark, so the native controls the web view draws follow the theme. App
   CSS sets no `color-scheme`.
-- A desktop app gets its scrollbars from `@gravionlabs/helix-app/frame.css`; app CSS sets no `scrollbar-*`
+- A desktop app gets its scrollbars from `@gravionlabs/helix-app/workbench.css`; app CSS sets no `scrollbar-*`
   property and no `::-webkit-scrollbar` rule; a different look overrides the
   [`--h-scrollbar-*` tokens](../THEMING.md#scrollbars).
 

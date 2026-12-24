@@ -3,29 +3,11 @@
   width: 100%;
 }
 
-.helix-checkbox-widget {
-  display: flex;
-  flex-direction: column;
+.helix-checkbox-widget__label {
+  display: inline-flex;
+  align-items: center;
   gap: 0.5rem;
-
-  &__label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.875rem;
-    color: var(--h-text-color);
-    cursor: pointer;
-  }
-
-  &__message {
-    font-size: 0.75rem;
-
-    &--hint {
-      color: var(--h-text-muted-color);
-    }
-
-    &--error {
-      color: var(--h-red-500);
-    }
-  }
+  font-size: 0.875rem;
+  color: var(--h-text-color);
+  cursor: pointer;
 }

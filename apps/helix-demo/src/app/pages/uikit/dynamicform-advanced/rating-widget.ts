@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
-import { HelixFormField } from '@gravionlabs/helix-shell';
-import { HxRating } from '@gravionlabs/helix-ui';
+import { HxField, HxRating } from '@gravionlabs/helix-ui';
 import { HelixFieldWidgetBase } from '@gravionlabs/helix-zod';
 
 /**
@@ -11,7 +10,7 @@ import { HelixFieldWidgetBase } from '@gravionlabs/helix-zod';
 @Component({
   selector: 'app-rating-widget',
   standalone: true,
-  imports: [HxRating, HelixFormField],
+  imports: [HxField, HxRating],
   templateUrl: './rating-widget.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
