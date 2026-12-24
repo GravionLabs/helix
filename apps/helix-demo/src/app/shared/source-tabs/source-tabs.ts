@@ -30,6 +30,7 @@ export type DemoLibrary =
   | 'helix-zod'
   | 'helix-app'
   | 'helix-code'
+  | 'helix-flow'
   | 'helix-tauri';
 
 /** The documentation site; a component page is `components/<slug>/`. */

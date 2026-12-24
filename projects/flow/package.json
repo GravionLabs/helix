@@ -1,0 +1,33 @@
+{
+  "name": "@gravionlabs/helix-flow",
+  "version": "0.1.0",
+  "description": "Helix flow for Angular: a read-only graph of steps with automatic layout and the state of each step.",
+  "license": "MIT",
+  "keywords": [
+    "helix",
+    "angular",
+    "flow",
+    "graph",
+    "workflow"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GravionLabs/helix.git",
+    "directory": "projects/flow"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@angular/common": ">=22",
+    "@angular/core": ">=22",
+    "@foblex/flow": "^19.5.0"
+  },
+  "dependencies": {
+    "@dagrejs/dagre": "^3.1.5",
+    "tslib": "^2.3.0"
+  },
+  "exports": {
+    ".": "./src/public-api.ts"
+  }
+}

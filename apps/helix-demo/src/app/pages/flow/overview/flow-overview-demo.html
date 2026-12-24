@@ -1,0 +1,41 @@
+<h1 class="sr-only">Flow</h1>
+<app-source-tabs library="helix-flow" directory="flow/overview" componentName="flow-overview-demo">
+  <div class="card flex flex-col gap-3">
+    <h2 class="demo-title">A run with a loop</h2>
+    <p class="m-0">
+      <code>hx-flow</code> places the steps itself. Build leads to itself, and Test leads back to
+      Build. Zoom with the wheel or <kbd>+</kbd> and <kbd>-</kbd>, fit with <kbd>0</kbd>, pan by
+      dragging or with the arrow keys.
+    </p>
+    <div class="flex gap-2">
+      <button type="button" hx-button size="small" (click)="toggleDirection()">
+        {{ direction() === "LR" ? "Top to bottom" : "Left to right" }}
+      </button>
+      <button type="button" hx-button size="small" (click)="passTest()">Pass the test</button>
+    </div>
+    <p class="m-0" aria-live="polite">Chosen: {{ chosen() ?? "none" }}</p>
+    <hx-flow
+      label="Run"
+      style="height: 28rem"
+      [nodes]="steps()"
+      [connections]="ways"
+      [direction]="direction()"
+      (nodeChosen)="chosen.set($event.label)"
+    />
+
+    <h2 class="demo-title">Your own nodes</h2>
+    <p class="m-0">A template gives the content of a node, and <code>nodeSize</code> its size.</p>
+    <hx-flow
+      label="Run with own nodes"
+      style="height: 16rem"
+      [nodes]="steps()"
+      [connections]="ways"
+      [nodeSize]="small"
+    >
+      <ng-template [hxFlowNode]="steps()" let-step>
+        <strong>{{ step.label }}</strong>
+        <span>{{ step.state }}</span>
+      </ng-template>
+    </hx-flow>
+  </div>
+</app-source-tabs>

@@ -72,7 +72,7 @@ describe('the built site', () => {
     }
     expect(home).toContain(`href="${base}demo/"`);
     expect(home).toContain('VPHero');
-    expect(home.match(/<a class="VPFeature"/g)).toHaveLength(9);
+    expect(home.match(/<a class="VPFeature"/g)).toHaveLength(10);
   });
 
   it("declares Starlight's layer order before every stylesheet, as Starlight does", () => {
