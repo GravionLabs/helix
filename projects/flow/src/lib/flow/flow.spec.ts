@@ -23,7 +23,7 @@ const CONNECTIONS: HxFlowConnection[] = [
   template: `
     <hx-flow
       [nodes]="nodes()"
-      [connections]="connections"
+      [connections]="connections()"
       [nodeSize]="size()"
       (nodeChosen)="chosen.push($event.id)"
     >
@@ -39,7 +39,7 @@ const CONNECTIONS: HxFlowConnection[] = [
 })
 class Host {
   readonly nodes = signal<HxFlowNode[]>(NODES);
-  readonly connections = CONNECTIONS;
+  readonly connections = signal<HxFlowConnection[]>(CONNECTIONS);
   readonly chosen: string[] = [];
   readonly custom = signal(false);
   readonly size = signal(HX_FLOW_NODE_SIZE);
@@ -209,6 +209,38 @@ describe('HxFlow', () => {
     }
     for (const name of ['+', '-']) key(node('plan'), name);
     expect([zoomIn.mock.calls.length, zoomOut.mock.calls.length]).toEqual([2, 2]);
+  });
+
+  it('never makes the view larger when zooming out of a long flow', async () => {
+    await create();
+    fixture.componentInstance.nodes.set(
+      Array.from({ length: 16 }, (_, i) => ({ id: `s${i}`, label: `Step ${i}`, state: 'open' })),
+    );
+    fixture.componentInstance.connections.set(
+      Array.from({ length: 15 }, (_, i) => ({ from: `s${i}`, to: `s${i + 1}` })),
+    );
+    await settle();
+    const ways = {
+      button: () => el.querySelector<HTMLButtonElement>('[aria-label="Zoom out"]')!.click(),
+      key: () => key(node('s0'), '-'),
+      wheel: () =>
+        el
+          .querySelector('f-flow')!
+          .dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true })),
+    };
+    for (const [name, zoomOut] of Object.entries(ways)) {
+      key(node('s0'), '0');
+      let last = canvas().getScale();
+      expect(last, name).toBeLessThan(0.25);
+      zoomOut();
+      expect(canvas().getScale(), name).toBeLessThan(last);
+      // on to the lower limit, and against it
+      for (let i = 0; i < 20; i++) {
+        last = canvas().getScale();
+        zoomOut();
+        expect(canvas().getScale(), name).toBeLessThanOrEqual(last);
+      }
+    }
   });
 
   it('fits nodes and lines into the view with the button and the key', async () => {

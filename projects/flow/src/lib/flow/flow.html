@@ -9,7 +9,7 @@
   (pointermove)="moved($event)"
 >
   <f-flow fDraggable (fFullRendered)="rendered()" (scroll)="unscroll($event)">
-    <f-canvas fZoom [fZoomMinimum]="0.25" [fZoomMaximum]="1.8">
+    <f-canvas fZoom [fZoomMinimum]="minScale" [fZoomMaximum]="1.8">
       @for (item of layout().connections; track item.id) {
         <f-connection
           class="hx-flow-connection"

@@ -75,7 +75,7 @@ The view fits the flow on the first drawing, and again when the set of node ids,
 ## Keyboard and screen reader
 
 - Tab reaches the nodes in the order of the flow; a focused node outside the view is brought into it.
-- `+` and `-` zoom, `0` fits, the arrow keys pan. The buttons in the corner zoom and fit.
+- `+` and `-` zoom (from 5 % to 180 %), `0` fits, the arrow keys pan. The buttons in the corner zoom and fit.
 - A visually hidden list holds every step with the ways that leave it.
 
 Each state is told by a sign and by text as well as by color: `○` open, `▶` current, `✓` done, `↷` skipped, `✕` failed. In high contrast (`forced-colors`) the system colors are used. With `prefers-reduced-motion` nothing moves.

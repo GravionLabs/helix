@@ -45,8 +45,12 @@ import {
 import { HxFlowNodeTemplate } from './flow-node-template';
 
 const FIT_PADDING = 24;
-/** So that a view smaller than the padding still gets a scale above zero. */
-const MIN_FIT_SCALE = 0.05;
+/**
+ * The smallest scale of a fit, so that a view smaller than the padding still gets one above zero.
+ * It is the limit of the zoom as well: with a higher one, zooming out of a long flow that was
+ * fitted below it would make the view larger.
+ */
+const MIN_SCALE = 0.05;
 const PAN_STEP = 40;
 /** As @foblex/flow: a pointer that moved this far dragged, and did not click. */
 const DRAG_THRESHOLD = 3;
@@ -103,6 +107,7 @@ export class HxFlow<T extends HxFlowNode = HxFlowNode> {
 
   protected readonly uid = `hx-flow-${flows++}`;
   protected readonly route = HX_FLOW_ROUTE;
+  protected readonly minScale = MIN_SCALE;
   /** The connectors a line of each kind starts and ends at. */
   protected readonly ends = {
     forward: { from: 'out', to: 'in' },
@@ -199,7 +204,7 @@ export class HxFlow<T extends HxFlowNode = HxFlowNode> {
     this.fitted = this.shape();
     if (!nodes.length) return;
     const scale = Math.max(
-      MIN_FIT_SCALE,
+      MIN_SCALE,
       Math.min(
         1,
         (clientWidth - 2 * FIT_PADDING) / bounds.width,
