@@ -410,6 +410,54 @@ describe('HxSettingsView', () => {
     expect([...items].map((b) => b.textContent)).toEqual(['custom ver', 'custom fetch']);
   });
 
+  it('focuses the item with an error after a refused save, also with the content slot', async () => {
+    @Component({
+      imports: [HxSettingsView, HxSettingItemTemplate],
+      changeDetection: ChangeDetectionStrategy.OnPush,
+      template: `<hx-settings-view page="form">
+        <ng-template hxSettingItem let-item><input [name]="item.id" /></ng-template>
+      </hx-settings-view>`,
+    })
+    class FormSlotHost {}
+    const refused = signal<string | undefined>(undefined);
+    const item = (id: string, error?: () => string | undefined): HxSettingItem => ({
+      id,
+      kind: 'text',
+      label: id,
+      get: () => '',
+      set() {},
+      error,
+    });
+    TestBed.inject(HxSettingsRegistry).registerPage(
+      page('form', HX_SETTINGS_GROUP_GENERAL, 'Form', {
+        sections: () => [
+          {
+            id: 'f',
+            form: {
+              dirty: () => true,
+              save: () => {
+                refused.set('taken');
+                throw new Error('refused');
+              },
+            },
+            items: [item('host'), item('port', refused)],
+          },
+        ],
+      }),
+    );
+    const slot = TestBed.createComponent(FormSlotHost);
+    const element = slot.nativeElement as HTMLElement;
+    document.body.appendChild(element);
+    await slot.whenStable();
+
+    element.querySelector<HTMLButtonElement>('.hx-settings-save')!.click();
+    await new Promise((resolve) => setTimeout(resolve));
+    await slot.whenStable();
+
+    expect(document.activeElement).toBe(element.querySelector('input[name="port"]'));
+    element.remove();
+  });
+
   it('shows only the search while no page is registered', async () => {
     root.remove();
     TestBed.resetTestingModule();
@@ -970,6 +1018,24 @@ describe('HxSettingsView rows', () => {
       await settle();
       expect(rowError()).toBe('');
       expect(message()).toBeNull();
+    });
+
+    it('keeps what set throws while a save runs', async () => {
+      let done!: () => void;
+      save.mockImplementation(() => new Promise<void>((resolve) => (done = resolve)));
+      dirty.set(true);
+      await settle();
+      saveButton().click();
+      set.mockImplementationOnce(() => {
+        throw new Error('no spaces');
+      });
+      await fire(input(), 'a b', 'change');
+
+      done();
+      await new Promise((resolve) => setTimeout(resolve));
+      await settle();
+
+      expect(rowError()).toBe('no spaces');
     });
 
     it('does not save twice while a save runs', async () => {

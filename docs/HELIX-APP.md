@@ -581,7 +581,7 @@ The frame: a 240 px navigation with the search field and the tree of groups and 
 - `disabledReason: () => string | undefined`: shown below the control, and part of its description, while `disabled()` is true.
 - After a `save` that throws or rejects, the focus goes to the first row of the section with an error: to its control, or to the row when the control cannot take the focus. A `save` that is refused for single fields therefore sets what their `error()` reads and throws.
 - A `custom` template applies `disabled` itself. An `input` in it is wired to the error like the built-in controls.
-- With `<ng-template hxSettingItem>` there are no rows: the template shows `error()` and `disabledReason()` itself, and what `set` of a form section throws is shown as a message of the section.
+- With `<ng-template hxSettingItem>` the app renders the items: the template shows `error()` and `disabledReason()` itself and handles what its calls of `set` throw. After a refused `save` the focus still goes to the first item whose `error()` has a text.
 
 ### Settings in a web app
 

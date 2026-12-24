@@ -9,7 +9,7 @@
     <div
       class="hx-settings-item"
       [class.hx-settings-hit]="hits().has(item.id)"
-      [class.hx-settings-item-invalid]="!itemTemplate() && errorOf(item)"
+      [class.hx-settings-item-invalid]="!!errorOf(item)"
     >
       @if (itemTemplate(); as template) {
         <ng-container
@@ -180,14 +180,6 @@
         </hx-field>
       }
     </div>
-  }
-  @if (itemTemplate()) {
-    <!-- the app renders the items: there is no row to show what `set` threw -->
-    @for (item of section().items; track item.id) {
-      @if (failureOf(item); as failed) {
-        <hx-message class="hx-settings-error" severity="error">{{ failed }}</hx-message>
-      }
-    }
   }
   @if (failure() !== null) {
     <hx-message class="hx-settings-error" severity="error">{{ failure() }}</hx-message>

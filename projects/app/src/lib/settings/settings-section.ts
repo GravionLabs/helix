@@ -76,7 +76,7 @@ export class HxSettingsSectionView {
   /** What the last `save` of the form threw. */
   protected readonly failure = signal<string | null>(null);
   /** What `set` threw, by item id; only with a form. */
-  private readonly itemFailures = signal<ReadonlyMap<string, string>>(new Map());
+  private readonly itemFailures = signal<ReadonlyMap<string, { message: string }>>(new Map());
   protected readonly saving = signal(false);
   /** The number of `set` calls of an item that have not finished. */
   private readonly pending = new Map<string, number>();
@@ -87,11 +87,7 @@ export class HxSettingsSectionView {
 
   /** The error of a row: what `set` threw, else what the item names. */
   protected errorOf(item: HxSettingItem): string | null {
-    return this.itemFailures().get(item.id) || item.error?.() || null;
-  }
-
-  protected failureOf(item: HxSettingItem): string | undefined {
-    return this.itemFailures().get(item.id);
+    return this.itemFailures().get(item.id)?.message || item.error?.() || null;
   }
 
   /** The reason a row shows, only while its item is disabled. */
@@ -177,9 +173,13 @@ export class HxSettingsSectionView {
     if (this.saving()) return;
     this.saving.set(true);
     this.failure.set(null);
+    const before = this.itemFailures();
     try {
       await form.save();
-      this.itemFailures.set(new Map());
+      // what `set` threw while `save` ran stays: it is about a later value
+      this.itemFailures.update(
+        (failures) => new Map([...failures].filter(([id, failed]) => before.get(id) !== failed)),
+      );
     } catch (error) {
       this.failure.set(messageOf(error));
       this.focusFirstError();
@@ -211,7 +211,7 @@ export class HxSettingsSectionView {
       if (message === null && !failures.has(id)) return failures;
       const next = new Map(failures);
       if (message === null) next.delete(id);
-      else next.set(id, message);
+      else next.set(id, { message });
       return next;
     });
   }
