@@ -133,14 +133,14 @@ helix-ui declares it; it is the same in light and dark.
 | `target-size-min` | smallest height and width of an interactive target | 24px  |
 
 `hx-button` is at least that high in every size, and that wide with `iconOnly`; `[hx-list-row]` is at least that high.
-The value is in px, so the [density](#density) does not shrink it. `frame.css` of helix-app sets it to 44px
+The value is in px, so the [density](#density) does not shrink it. `workbench.css` of helix-app sets it to 44px
 inside `hx-mobile-shell`, its drawer and `hx-bottom-bar`. An element the app draws as a target takes
 `min-block-size: var(--h-target-size-min)` and `min-inline-size: var(--h-target-size-min)`.
 
 ## Scrollbars
 
 Three tokens in the semantic layer, decided in [ADR 0028](adr/0028-scrollbar-tokens-for-desktop-apps.md). `tokens.css`
-of helix-ui declares them; `frame.css` of helix-app applies them. A web app on helix-ui alone keeps the
+of helix-ui declares them; `workbench.css` of helix-app applies them. A web app on helix-ui alone keeps the
 scrollbars of the browser.
 
 | Token (`--h-*`)         | Used for                    | Light         | Dark          |

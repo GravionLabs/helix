@@ -1,18 +1,18 @@
 # Helix App
 
-`@gravionlabs/helix-app` is what an app has exactly once: the view contract, the platform switch, the settings view, the update service and the app info and, in the `/frame` entry, the desktop frame (an activity bar with views, a sidebar or tab area and a status bar). The decision is [ADR 0036](https://github.com/GravionLabs/helix/blob/main/docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md). The package was named differently before; see the [migration note](MIGRATION-helix-app.md).
+`@gravionlabs/helix-app` is what an app has exactly once: the view contract, the platform switch, the settings view, the update service and the app info and, in the `/workbench` entry, the desktop frame (an activity bar with views, a sidebar or tab area and a status bar). The decision is [ADR 0036](https://github.com/GravionLabs/helix/blob/main/docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md). The package was named differently before; see the [migration note](MIGRATION-helix-app.md).
 
-The package builds, is tested and is published with the other packages. Components in `/frame`: `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`, `HxStatusBar` and the status items `HxStatusItem`, `HxStatusVersion`, `HxStatusAppVersion`, `HxStatusUpdate` and `HxStatusZoom`. Components in the main entry: `HxViewOutlet`, `HxCommandPalette`, `HxPaletteButton`, `HxEditorArea` and `HxSettingsView` (with the settings model and `HxSettingsRegistry`). The Tauri bindings are in [`@gravionlabs/helix-tauri`](HELIX-TAURI.md).
+The package builds, is tested and is published with the other packages. Components in `/workbench`: `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`, `HxStatusBar` and the status items `HxStatusItem`, `HxStatusVersion`, `HxStatusAppVersion`, `HxStatusUpdate` and `HxStatusZoom`. Components in the main entry: `HxViewOutlet`, `HxCommandPalette`, `HxPaletteButton`, `HxEditorArea` and `HxSettingsView` (with the settings model and `HxSettingsRegistry`). The Tauri bindings are in [`@gravionlabs/helix-tauri`](HELIX-TAURI.md).
 
 ## Entry points
 
-| Entry                          | Exported symbols                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@gravionlabs/helix-app`       | `HelixView`, `HelixViewPlacement`, `HelixViewPosition`; `getHxPlatform`, `setHxPlatform`, `getHxPlatformKind`, `HxPlatform`, `HxOs`; `HX_WINDOW_MIN_WIDTH`, `HX_WINDOW_MIN_HEIGHT`; the update service (`HxUpdateService`, `HxUpdateBackend`, `HX_UPDATE_AUTO_CHECK`, `HX_UPDATE_BACKEND`, `HX_UPDATE_BEFORE_INSTALL`, `noopUpdateBackend`) and the app info (`provideHxAppInfo`, `HX_APP_INFO`); the settings: `provideHxSettings`, `HxSettingsRegistry`, `HxSettingsView`, `hxFilterSettings`, `HX_SETTINGS_GROUP_*`, `HX_SETTINGS_PAGE_APPEARANCE`, `provideHxUpdateSettings`, `HX_SETTINGS_PAGE_UPDATES` and the settings model types |
-| `@gravionlabs/helix-app/frame` | `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`, `HxStatusBar`, `HxStatusItem`, `HxStatusVersion`, `HxStatusZoom`, `HxStatusUpdate`, `HxStatusAppVersion` and their types and constants                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Entry                              | Exported symbols                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@gravionlabs/helix-app`           | `HelixView`, `HelixViewPlacement`, `HelixViewPosition`; `getHxPlatform`, `setHxPlatform`, `getHxPlatformKind`, `HxPlatform`, `HxOs`; `HX_WINDOW_MIN_WIDTH`, `HX_WINDOW_MIN_HEIGHT`; the update service (`HxUpdateService`, `HxUpdateBackend`, `HX_UPDATE_AUTO_CHECK`, `HX_UPDATE_BACKEND`, `HX_UPDATE_BEFORE_INSTALL`, `noopUpdateBackend`) and the app info (`provideHxAppInfo`, `HX_APP_INFO`); the settings: `provideHxSettings`, `HxSettingsRegistry`, `HxSettingsView`, `hxFilterSettings`, `HX_SETTINGS_GROUP_*`, `HX_SETTINGS_PAGE_APPEARANCE`, `provideHxUpdateSettings`, `HX_SETTINGS_PAGE_UPDATES` and the settings model types |
+| `@gravionlabs/helix-app/workbench` | `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`, `HxStatusBar`, `HxStatusItem`, `HxStatusVersion`, `HxStatusZoom`, `HxStatusUpdate`, `HxStatusAppVersion` and their types and constants                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 - The main entry imports nothing from `@tauri-apps/*` and nothing of the frame components, so an app that uses only the view contract, the platform switch and the settings does not load the frames.
-- `/frame` imports the main entry by its package name.
+- `/workbench` imports the main entry by its package name.
 - The Tauri bindings (`providePlatform()`, the updater backend, the app version) are not in this package: see [Helix Tauri](HELIX-TAURI.md). Outside Tauri the update backend is `noopUpdateBackend`.
 
 ## Peer dependencies
@@ -21,16 +21,16 @@ The package builds, is tested and is published with the other packages. Componen
 
 ## Styles
 
-The package has two stylesheets. `styles.css` is the one of the main entry; `frame.css` holds the CSS of the frame and goes with the `/frame` entry.
+The package has two stylesheets. `styles.css` is the one of the main entry; `workbench.css` holds the CSS of the frame and goes with the `/workbench` entry. Both had another name before: see [the new names](MIGRATION-helix-app.md#the-workbench-names).
 
 ```css
 @import "@gravionlabs/helix-ui/tokens.css";
 @import "@gravionlabs/helix-app/styles.css";
-@import "@gravionlabs/helix-app/frame.css";
+@import "@gravionlabs/helix-app/workbench.css";
 ```
 
 - `styles.css`: the UI font chosen in the settings (`--hx-font-family`) and the other rules the main entry needs. It has no CSS of the frame, so a web app that loads only this file gets none.
-- `frame.css`: the shell, activity bar, status bar and mobile shell, the touch-target and scrollbar rules of the frame. An app that imports from `/frame` loads it next to `styles.css`.
+- `workbench.css`: the shell, activity bar, status bar and mobile shell, the touch-target and scrollbar rules of the frame. An app that imports from `/workbench` loads it next to `styles.css`.
 
 The shell's resizers are `hx-splitter` of helix-ui, styled by the helix-ui component CSS. Load `@gravionlabs/helix-ui/core.css` (or `styles.css`) as well, or the resizers collapse and cannot be dragged.
 
@@ -156,7 +156,7 @@ The layout: toolbar, activity bar, one sidebar, content, an optional right panel
 ```
 
 - Slots: `toolbar`, `activity`, `sidebar`, `panel`, `activity-end`, `bottom`, `status`, and the default slot for content.
-- Right activity bar: `slot="activity-end"` renders an `hx-activity-bar` at the right window edge, right of `slot="panel"`, visible with or without the panel. Give the bar `side="right"` (marker on the right edge, border facing the content) and, for a narrow rail, `size="small"`. Sizes come from the `--hx-activity-bar-*` variables (width, item width and height, icon size, marker offset) in `frame.css`.
+- Right activity bar: `slot="activity-end"` renders an `hx-activity-bar` at the right window edge, right of `slot="panel"`, visible with or without the panel. Give the bar `side="right"` (marker on the right edge, border facing the content) and, for a narrow rail, `size="small"`. Sizes come from the `--hx-activity-bar-*` variables (width, item width and height, icon size, marker offset) in `workbench.css`.
 - One sidebar: the app shows the view of `activeId` in it. `selectView(id)` collapses the sidebar when `id` is the active view, and otherwise makes it active and expands the sidebar. `showView(id)` never collapses: it activates the view and expands the sidebar, for links from outside the activity bar (status bar, notifications, commands). Both report through `sidebarChange`.
 - Models: `sidebarWidth` (px), `collapsed`, `activeId`. Inputs: `minWidth` (160), `maxWidth` (480), `step` (16), `resizerLabel`, `fixedWidth`. Output `sidebarChange` emits `{ width, collapsed }` so the app can store them.
 - The splitter is `role="separator"` with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`. Drag it, or use Left/Right (Shift: 4 times the step), Home and End.
@@ -895,7 +895,7 @@ await layout.flush(); // everything is written
 providers: [provideHxLayoutState({ defaults: { sidebarWidth: 300, activeId: "files" } })];
 
 // app.ts
-imports: [HxAppShell, HxLayoutStateBinding]; // from '@gravionlabs/helix-app/frame'
+imports: [HxAppShell, HxLayoutStateBinding]; // from '@gravionlabs/helix-app/workbench'
 ```
 
 ```html
@@ -912,7 +912,7 @@ inject(HxLayoutState).setCollapsed(true); // a command collapses the shell
 - The first write happens after the stored values were applied, so the defaults of the shell never overwrite the stored layout.
 - The models stay usable: `shell.collapsed()` can be read and an output bound. Do not bind the same models and use `hxLayoutState` at once: there would be two writers.
 - Without `provideHxLayoutState()` the directive uses the root `HxLayoutState` with the default backend and reads the stored layout when it is created.
-- `HxLayoutStateBinding` is in the frame entry (`@gravionlabs/helix-app/frame`), because it injects `HxAppShell`. The main entry does not import it. `HxMobileShell` is not covered.
+- `HxLayoutStateBinding` is in the workbench entry (`@gravionlabs/helix-app/workbench`), because it injects `HxAppShell`. The main entry does not import it. `HxMobileShell` is not covered.
 
 ## Zoom
 

@@ -169,7 +169,7 @@
             "assets": [
               {
                 "input": "projects/app/styles",
-                "glob": "{styles,frame}.css",
+                "glob": "{styles,workbench}.css",
                 "output": "."
               }
             ]
@@ -179,7 +179,7 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/app/tsconfig.spec.json",
-            "include": ["**/*.spec.ts", "../frame/**/*.spec.ts"]
+            "include": ["**/*.spec.ts", "../workbench/**/*.spec.ts"]
           },
           "configurations": {
             "ci": {
@@ -300,7 +300,7 @@
               "dist/ui/tokens.css",
               "dist/ui/styles.css",
               "dist/app/styles.css",
-              "dist/app/frame.css"
+              "dist/app/workbench.css"
             ]
           },
           "configurations": {

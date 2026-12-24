@@ -280,7 +280,7 @@ describe('HxMobileShell', () => {
 
     it('lets the content keep the safe area only while the bottom slot is empty', async () => {
       const { fixture, root } = await setupNoBar();
-      // The selector of the rule in styles/frame.css.
+      // The selector of the rule in styles/workbench.css.
       const selector = '.hx-mobile-shell-content:has(+ .hx-mobile-shell-bottom-safe:empty)';
       expect(root.querySelector(selector)).not.toBeNull();
       fixture.componentInstance.context.set(true);

@@ -1,7 +1,7 @@
 import { ApplicationInitStatus, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { HX_APP_INFO, HX_UPDATE_BACKEND, HxUpdateService } from '@gravionlabs/helix-app';
-import { HxStatusAppVersion } from '@gravionlabs/helix-app/frame';
+import { HxStatusAppVersion } from '@gravionlabs/helix-app/workbench';
 import { provideTauriAppInfo, readTauriIdentifier } from './app-info';
 
 const app = vi.hoisted(() => ({

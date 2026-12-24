@@ -12,7 +12,7 @@ import { HxAppShell } from '../app-shell/app-shell';
  * <hx-app-shell hxLayoutState [hxLayoutStateViews]="['files', 'search']">...</hx-app-shell>
  * ```
  *
- * It is in the frame entry because it injects `HxAppShell`; the main entry does not import it. Do not bind the
+ * It is in the workbench entry because it injects `HxAppShell`; the main entry does not import it. Do not bind the
  * same models in the app as well: there would be two writers.
  */
 @Directive({ selector: 'hx-app-shell[hxLayoutState]' })

@@ -30,6 +30,7 @@
   ],
   "exports": {
     ".": "./src/public-api.ts",
+    "./workbench": "./workbench/public_api.ts",
     "./frame": "./frame/public_api.ts"
   }
 }

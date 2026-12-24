@@ -9,22 +9,22 @@ pnpm add @gravionlabs/helix-app
 
 ## Components
 
-| Selector                | Component            | Entry  | What it is                                                      |
-| ----------------------- | -------------------- | ------ | --------------------------------------------------------------- |
-| `hx-app-shell`          | `HxAppShell`         | /frame | desktop layout: toolbar, activity bar, sidebar, content, panels |
-| `hx-app-toolbar`        | `HxAppToolbar`       | /frame | top bar that drags a Tauri window                               |
-| `hx-activity-bar`       | `HxActivityBar`      | /frame | icon rail that selects the sidebar view and holds actions       |
-| `hx-status-bar`         | `HxStatusBar`        | /frame | bottom bar with a start and an end group                        |
-| `hx-status-item`        | `HxStatusItem`       | /frame | text or button item of the status bar, with an optional popover |
-| `hx-status-version`     | `HxStatusVersion`    | /frame | version with an optional channel badge                          |
-| `hx-status-zoom`        | `HxStatusZoom`       | /frame | zoom control                                                    |
-| `hx-mobile-shell`       | `HxMobileShell`      | /frame | phone layout: top bar, content, bottom bar and a drawer         |
-| `hx-bottom-bar`         | `HxBottomBar`        | /frame | bottom navigation of the phone layout                           |
-| `hx-view-outlet`        | `HxViewOutlet`       | main   | renders the content of the active view for the platform         |
-| `hx-grouped-list`       | `HxGroupedList`      | main   | grouped list of the phone: groups of rows                       |
-| `hx-settings-view`      | `HxSettingsView`     | main   | tree of settings pages with a search                            |
-| `hx-status-update`      | `HxStatusUpdate`     | /frame | update state as a status item                                   |
-| `hx-status-app-version` | `HxStatusAppVersion` | /frame | version and channel of the running app                          |
+| Selector                | Component            | Entry      | What it is                                                      |
+| ----------------------- | -------------------- | ---------- | --------------------------------------------------------------- |
+| `hx-app-shell`          | `HxAppShell`         | /workbench | desktop layout: toolbar, activity bar, sidebar, content, panels |
+| `hx-app-toolbar`        | `HxAppToolbar`       | /workbench | top bar that drags a Tauri window                               |
+| `hx-activity-bar`       | `HxActivityBar`      | /workbench | icon rail that selects the sidebar view and holds actions       |
+| `hx-status-bar`         | `HxStatusBar`        | /workbench | bottom bar with a start and an end group                        |
+| `hx-status-item`        | `HxStatusItem`       | /workbench | text or button item of the status bar, with an optional popover |
+| `hx-status-version`     | `HxStatusVersion`    | /workbench | version with an optional channel badge                          |
+| `hx-status-zoom`        | `HxStatusZoom`       | /workbench | zoom control                                                    |
+| `hx-mobile-shell`       | `HxMobileShell`      | /workbench | phone layout: top bar, content, bottom bar and a drawer         |
+| `hx-bottom-bar`         | `HxBottomBar`        | /workbench | bottom navigation of the phone layout                           |
+| `hx-view-outlet`        | `HxViewOutlet`       | main       | renders the content of the active view for the platform         |
+| `hx-grouped-list`       | `HxGroupedList`      | main       | grouped list of the phone: groups of rows                       |
+| `hx-settings-view`      | `HxSettingsView`     | main       | tree of settings pages with a search                            |
+| `hx-status-update`      | `HxStatusUpdate`     | /workbench | update state as a status item                                   |
+| `hx-status-app-version` | `HxStatusAppVersion` | /workbench | version and channel of the running app                          |
 
 See [Helix App](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-APP.md) for the full reference.
 
@@ -56,12 +56,12 @@ See [HxGroupedList](https://github.com/GravionLabs/helix/blob/main/docs/HELIX-AP
 
 ## Entry points
 
-| Entry                          | Content                                                                       |
-| ------------------------------ | ----------------------------------------------------------------------------- |
-| `@gravionlabs/helix-app`       | View contract, platform switch, settings, update service. No `@tauri-apps/*`. |
-| `@gravionlabs/helix-app/frame` | The frames: app shell, activity bar, status bar, mobile shell.                |
+| Entry                              | Content                                                                       |
+| ---------------------------------- | ----------------------------------------------------------------------------- |
+| `@gravionlabs/helix-app`           | View contract, platform switch, settings, update service. No `@tauri-apps/*`. |
+| `@gravionlabs/helix-app/workbench` | The frames: app shell, activity bar, status bar, mobile shell.                |
 
-Stylesheets: `styles.css` (main entry) and `frame.css` (the `/frame` entry). Moving from the former desktop package: [migration note](https://github.com/GravionLabs/helix/blob/main/docs/MIGRATION-helix-app.md).
+Stylesheets: `styles.css` (main entry) and `workbench.css` (the `/workbench` entry). Moving from the former desktop package, or from the former names of these two: [migration note](https://github.com/GravionLabs/helix/blob/main/docs/MIGRATION-helix-app.md).
 
 The Tauri bindings are in [`@gravionlabs/helix-tauri`](../tauri); `pnpm lint:no-tauri` fails on an `@tauri-apps/*` import outside that package.
 
