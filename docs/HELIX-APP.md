@@ -609,7 +609,7 @@ The table of old and new names, the stylesheets, the peers and the status bar as
 
 ### What is remembered
 
-`HxNavigationState` keeps the collapsed rail in `HxLayoutState` and the closed sections under the key `nav-groups`, both on `HX_STORAGE_BACKEND` ([Storage backends](#storage-backends)). The values helix-shell wrote to `localStorage` (`helix.nav-rail.collapsed`, `helix.nav-rail.collapsed-groups`) are taken over once; each is removed as soon as a write of that state succeeds.
+`HxNavigationState` (`toggleSidebar()`, `setCollapsed()`) keeps the collapsed rail in `HxLayoutState` and the closed sections under the key `nav-groups`, both on `HX_STORAGE_BACKEND` ([Storage backends](#storage-backends)). The values helix-shell wrote to `localStorage` (`helix.nav-rail.collapsed`, `helix.nav-rail.collapsed-groups`) are taken over once; each is removed as soon as a write of that state succeeds.
 
 ### Content security policy
 

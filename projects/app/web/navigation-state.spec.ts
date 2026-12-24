@@ -74,6 +74,28 @@ describe('HxNavigationState', () => {
       expect(next.isCollapsed()).toBe(true);
     });
 
+    it('collapses, expands and remembers on request, also before the stored value was read', async () => {
+      localStorage.setItem(OLD_RAIL, 'true');
+      const state = create();
+      state.setCollapsed(false);
+      await state.whenRestored();
+      expect(state.isCollapsed()).toBe(false);
+      state.setCollapsed(true);
+      await TestBed.inject(HxLayoutState).flush();
+      expect(await stored('layout')).toMatchObject({ collapsed: true });
+    });
+
+    it('takes a set viewport over until the next resize', async () => {
+      const state = create();
+      await state.whenRestored();
+      state.setCollapsed(true);
+      state.setDesktop(false);
+      expect(state.desktop()).toBe(false);
+      expect(state.isCollapsed()).toBe(false);
+      window.dispatchEvent(new Event('resize'));
+      expect(state.desktop()).toBe(true);
+    });
+
     it('takes over the value of helix-shell once', async () => {
       localStorage.setItem(OLD_RAIL, 'true');
       const state = create();

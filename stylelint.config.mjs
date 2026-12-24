@@ -84,10 +84,6 @@ export default {
         'projects/app/styles/styles.css',
         'projects/app/styles/workbench.css',
         'projects/app/styles/web.css',
-        'projects/shell/src/lib/layout/components/nav-rail-item/nav-rail-item.scss',
-        'projects/shell/src/lib/layout/components/nav-rail/nav-rail.scss',
-        'projects/shell/src/lib/layout/components/topbar/actions/alert-action.scss',
-        'projects/shell/src/lib/ui/empty-state/empty-state.scss',
       ],
       rules: [FONT_SIZE],
       reason:
