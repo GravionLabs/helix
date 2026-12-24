@@ -261,26 +261,57 @@ describe('HxFlow', () => {
     expect(view()).toEqual(fitted);
   });
 
-  it('fits a flow drawn without a size once it has one', async () => {
+  describe('in a box that gets its size later', () => {
     const observed: ((entries: never[]) => void)[] = [];
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        constructor(callback: (entries: never[]) => void) {
-          observed.push(callback);
-        }
-        observe(): void {}
-        unobserve(): void {}
-        disconnect(): void {}
-      },
-    );
-    size = 0;
-    await create();
-    expect(canvas().getScale()).toBe(1);
-    size = 400;
-    for (const resized of observed) resized([]);
-    expect(canvas().getScale()).toBeLessThan(1);
-    vi.unstubAllGlobals();
+    const resize = (to: number) => {
+      size = to;
+      for (const resized of observed) resized([]);
+    };
+
+    beforeEach(() => {
+      observed.length = 0;
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(callback: (entries: never[]) => void) {
+            observed.push(callback);
+          }
+          observe(): void {}
+          unobserve(): void {}
+          disconnect(): void {}
+        },
+      );
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('fits a flow drawn without a size once it has one', async () => {
+      size = 0;
+      await create();
+      expect(canvas().getScale()).toBe(1);
+      resize(400);
+      expect(canvas().getScale()).toBeLessThan(1);
+    });
+
+    it('fits a flow whose nodes changed while it was hidden once it is shown again', async () => {
+      await create();
+      key(node('plan'), 'ArrowLeft');
+      canvas().setScale(0.5);
+      const before = place();
+      resize(0);
+      resize(800);
+      expect(canvas().getScale()).toBe(0.5);
+      expect(place()).toEqual(before);
+
+      resize(0);
+      fixture.componentInstance.nodes.set([...NODES, { id: 'ship', label: 'Ship', state: 'open' }]);
+      await settle();
+      expect(canvas().getScale()).toBe(0.5);
+      resize(800);
+      const shown = { ...place(), scale: canvas().getScale() };
+      expect(shown.scale).not.toBe(0.5);
+      key(node('plan'), '0');
+      expect({ ...place(), scale: canvas().getScale() }).toEqual(shown);
+    });
   });
 
   it('pans with the arrow keys', async () => {

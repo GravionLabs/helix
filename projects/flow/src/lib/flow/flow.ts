@@ -177,8 +177,8 @@ export class HxFlow<T extends HxFlowNode = HxFlowNode> {
       const timer = setTimeout(() => this.fit(false));
       onCleanup(() => clearTimeout(timer));
     });
-    // A flow that was drawn without a size (a hidden tab) or before its styles applied is fitted
-    // once its box has its size.
+    // A flow that was drawn or got another shape without a size (a hidden tab) or before its
+    // styles applied is fitted once its box has its size.
     let observer: ResizeObserver | undefined;
     afterNextRender(() => {
       if (typeof ResizeObserver === 'undefined') return;
@@ -189,7 +189,7 @@ export class HxFlow<T extends HxFlowNode = HxFlowNode> {
   }
 
   protected rendered(): void {
-    if (this.fitted === null) this.fit(false);
+    if (this.fitted !== this.shape()) this.fit(false);
   }
 
   /** Shows the whole flow, nodes and lines, never larger than 100 %. */
