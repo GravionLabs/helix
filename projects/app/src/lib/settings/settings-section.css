@@ -31,6 +31,17 @@ h2 {
   background: color-mix(in srgb, var(--h-text-color) 22%, transparent);
 }
 
+.hx-settings-custom {
+  display: contents;
+}
+
+/* a line of its own, below the control */
+.hx-settings-reason {
+  display: block;
+  color: var(--h-text-muted-color);
+  font-size: var(--h-font-size-xs);
+}
+
 .hx-settings-value {
   color: var(--h-text-muted-color);
   overflow-wrap: anywhere;

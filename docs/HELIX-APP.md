@@ -531,7 +531,7 @@ const unregister = settings.registerPage({
 
 - `narrow` (input, default `false`) shows one column at a time: the list while `page` is `''`, else the page. The app sets it; its back button sets `page` to `''`. The narrow list is an [`hx-grouped-list`](#hxgroupedlist): one group per settings group with pages (all open, `collapsed` does not apply), or one group with the matches of a search.
 - Hierarchy: `HxSettingsGroup` → `HxSettingsPage` (`group`, `title`, `order`, `wide`, `sections()`) → `HxSettingsSection` (`title`, `description`, `items`, optional `form` with `dirty()` and `save()`) → `HxSettingItem`.
-- Item kinds: `toggle`, `select` and `segmented` (`options`), `text` (`placeholder`), `number` (`min`, `max`, `step`), `action` (`buttonLabel`, `run`, `severity`), `readonly` (`value()`, optional `source()` as a secondary line), `shortcut` (`commandId`) and `custom` (`template`, `keywords` required). Every item has `id`, `label` and optionally `description`, `keywords` and `disabled()`. The value kinds read and write through `get()` and `set(value)`; the app owns the storage.
+- Item kinds: `toggle`, `select` and `segmented` (`options`), `text` (`placeholder`), `number` (`min`, `max`, `step`), `action` (`buttonLabel`, `run`, `severity`), `readonly` (`value()`, optional `source()` as a secondary line), `shortcut` (`commandId`) and `custom` (`template`, `keywords` required). Every item has `id`, `label` and optionally `description`, `keywords`, `disabled()`, `disabledReason()` and `error()` (see [Errors and locked rows](#errors-and-locked-rows)). The value kinds read and write through `get()` and `set(value)`; the app owns the storage.
 - Shared groups: `HX_SETTINGS_GROUP_APPEARANCE` ("Appearance & Behavior", order 0) and `HX_SETTINGS_GROUP_GENERAL` ("General", order 1000) are registered from the start; apps add pages to them and register own groups in between. Without `order` an entry has order 100; equal orders sort by title.
 - `registerGroup` and `registerPage` replace an entry with the same id and return an unregister function. `registerPage` throws for a group that is not registered. The pages of a removed group are not listed.
 - `groups()` is a signal of the groups with their pages, including groups without pages.
@@ -573,7 +573,83 @@ The frame: a 240 px navigation with the search field and the tree of groups and 
 - Ctrl/Cmd+F inside the view focuses the search, Escape clears it. A search lists the matching pages with every group open and says "No settings match." when there is none; the current page stays.
 - Items: each is an `hx-field` row with the label, the description as hint and the control of its kind: `toggle` a switch, `select` an `hx-select`, `segmented` an `hx-select-button`, `text` an input, `number` an `hx-input-number`, `action` a button, `readonly` the value and its source, `shortcut` an `hx-shortcut-recorder` (see below). The template of a `custom` item gets the item as `$implicit`. An `<ng-template hxSettingItem let-item>` inside the view renders every item instead of the rows.
 - A change calls `set`; a text field calls it on change or blur, not per keystroke. `disabled()` disables the control (a `custom` template applies it itself). During a search the labels of the matching rows are highlighted.
-- A section with a `form` has a Save button, enabled while `dirty()`, that calls `save()`. There `set` only stages the value, so `get` has to return the staged value. What `set` or `save` throw is shown as an error message in the section; outside a form, what `set` throws goes to Angular's `ErrorHandler`.
+- A section with a `form` has a Save button, enabled while `dirty()`, that calls `save()`. There `set` only stages the value, so `get` has to return the staged value. What `set` throws is shown at the row of the item, what `save` throws as a message of the section. Outside a form, what `set` throws goes to Angular's `ErrorHandler`.
+
+### Errors and locked rows
+
+- `error: () => string | undefined`: the row shows the text below the control while there is one, and ties it to the control (`aria-describedby`, `aria-invalid` where the control takes it). Use signals in it, so the row follows. Where `set` of a form section threw, its message is shown instead until `set` succeeds or a `save` does.
+- `disabledReason: () => string | undefined`: shown below the control, and part of its description, while `disabled()` is true.
+- After a `save` that throws or rejects, the focus goes to the first row of the section with an error: to its control, or to the row when the control cannot take the focus. A `save` that is refused for single fields therefore sets what their `error()` reads and throws.
+- A `custom` template applies `disabled` itself. An `input` in it is wired to the error like the built-in controls.
+- With `<ng-template hxSettingItem>` the app renders the items: the template shows `error()` and `disabledReason()` itself and handles what its calls of `set` throw. After a refused `save` the focus still goes to the first item whose `error()` has a text.
+
+### Settings in a web app
+
+The view needs no Tauri. In a web app on [`helix-shell`](HELIX-SHELL.md) it is a route inside `HelixAppLayout`, with the page id in the address.
+
+```ts
+// app.routes.ts
+export const routes: Routes = [{ path: "settings", component: SettingsPage, providers: [provideHxSettings()] }];
+// app.config.ts
+provideRouter(routes, withComponentInputBinding());
+```
+
+```ts
+@Component({
+  selector: "app-settings-page",
+  imports: [HxMessage, HxSettingsView],
+  template: `@if (org.values()) {
+      <hx-settings-view [narrow]="narrow()" [page]="id()" (pageChange)="open($event)" />
+    } @else if (org.failed()) {
+      <hx-message severity="error">The settings could not be loaded.</hx-message>
+    } @else {
+      <p role="status">Loading the settings…</p>
+    }`,
+  // the view fills its container, so the container needs a height
+  styles: ":host { display: flex; height: 100%; min-height: 30rem }",
+})
+export class SettingsPage {
+  private readonly router = inject(Router);
+  protected readonly org = inject(OrganizationSettings); // the app's client of its server
+
+  /** `?page=…`, bound by `withComponentInputBinding()`. */
+  readonly page = input<string>();
+  protected readonly narrow = toSignal(
+    inject(BreakpointObserver)
+      .observe("(max-width: 640px)")
+      .pipe(map((state) => state.matches)),
+    { initialValue: false },
+  );
+  /** Without a page in the address: the list on a small screen, else the first page. */
+  protected readonly id = computed(() => this.page() ?? "");
+
+  protected open(page: string): void {
+    void this.router.navigate([], { queryParams: { page: page || null } });
+  }
+}
+```
+
+- Styles: `@gravionlabs/helix-app/styles.css` beside the styles and tokens of helix-ui and helix-shell.
+- A query parameter keeps one route for all pages, so the view is not created again when the page changes. The back button of the browser returns from a page to the list.
+- `narrow`: one column at a time; `page` is `''` on the list. The app decides the width.
+- Loading: show the view once the values are there, or give the items `disabled` with a `disabledReason`. Register the pages in the component or a service; `sections()` is read again when a signal in it changes.
+- Refusal: outside a form, catch it in `set`, set the signal that `error()` reads and do not rethrow; `get()` still returns the old value, so the control goes back. In a form, set those signals in `save` and throw.
+- A change by someone else: write what the server reports into the signals `get()` reads. Let `get()` of a form item return the staged value if there is one, else the server's (`draft() ?? server().name`), so that untouched fields follow.
+- A right the user lacks: `disabled` with `disabledReason`. The server still has to check it.
+
+The demo page "Settings from a server" (route `/app/settings-server`) does this with a sample server.
+
+Which parts need Tauri: none of the view, its model, the registry, the search, the appearance and shortcut pages or `HxSettingsStore`, which keeps its document in `localStorage` in a browser. Only [helix-tauri](HELIX-TAURI.md) needs Tauri, for what touches the desktop: the settings file (`provideHxTauriStorage()`), the webview zoom, window size and position, installing updates and reading the app version. A web app leaves it out.
+
+#### Content security policy of a web app
+
+The view writes no `style` attributes. Angular adds its component styles as `<style>` elements, so a policy without `'unsafe-inline'` in `style-src` needs a nonce, new for each answer:
+
+- in the header: `style-src 'self' 'nonce-<value>'`,
+- for Angular: `<app-root ngCspNonce="<value>">` (or the `CSP_NONCE` token),
+- on the `<style>` element the build inlines into `index.html` (critical CSS): the server adds `nonce="<value>"`, or the app builds with `"inlineCritical": false`.
+
+`apps/helix-demo/e2e/settings-csp.e2e.ts` runs the demo page under such a policy in Chromium and WebKit.
 
 ### Appearance settings
 

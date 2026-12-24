@@ -231,6 +231,7 @@ describe('DEMO_MENU_MODEL app group', () => {
       ['Commands', ['/app/commands']],
       ['Editor area', ['/app/editor-area']],
       ['Settings', ['/app/settings']],
+      ['Settings from a server', ['/app/settings-server']],
       ['Updates', ['/app/updates']],
     ]);
   });

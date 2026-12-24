@@ -1,0 +1,10 @@
+/* a class instead of a `style` attribute, which a content security policy would block */
+.settings-server-frame {
+  display: flex;
+  height: 520px;
+  border: 1px solid var(--h-content-border-color);
+}
+
+.settings-server-loading {
+  padding: var(--h-space-3);
+}

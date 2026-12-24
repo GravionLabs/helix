@@ -65,6 +65,8 @@ export class HxShortcutRecorder implements ControlValueAccessor, FormValueContro
   /** The name of the control; the button's name is this and the current shortcut. */
   readonly ariaLabel = input('Shortcut');
   readonly ariaLabelledby = input<string>();
+  /** The `id` of a text that describes the control. */
+  readonly ariaDescribedby = input<string>();
   /** The text while there is no value. */
   readonly emptyLabel = input('Not set');
   /** The text while recording. */
@@ -102,7 +104,9 @@ export class HxShortcutRecorder implements ControlValueAccessor, FormValueContro
   );
   protected readonly valueId = `${this.generatedId}-value`;
   protected readonly describedBy = computed(() =>
-    [this.field()?.describedBy(), `${this.generatedId}-message`].filter(Boolean).join(' '),
+    [this.ariaDescribedby(), this.field()?.describedBy(), `${this.generatedId}-message`]
+      .filter(Boolean)
+      .join(' '),
   );
   protected readonly messageId = `${this.generatedId}-message`;
   /** Why the last combination was not taken; empty otherwise. */
