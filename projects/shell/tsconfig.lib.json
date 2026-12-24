@@ -7,7 +7,13 @@
     "rootDir": "./src",
     "declaration": true,
     "declarationMap": true,
-    "types": []
+    "types": [],
+    // the built packages: a library build rejects the source of another project; pnpm build:lib builds them first
+    "paths": {
+      "@gravionlabs/helix-app": ["../../dist/app"],
+      "@gravionlabs/helix-app/web": ["../../dist/app/web"],
+      "@gravionlabs/helix-ui": ["../../dist/ui"]
+    }
   },
   "include": ["src/**/*.ts"],
   "exclude": ["**/*.spec.ts"],

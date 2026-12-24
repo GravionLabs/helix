@@ -118,8 +118,18 @@ export class HxNavigationState {
   }
 
   toggleSidebar(): void {
+    this.setCollapsed(!this.layout.collapsed());
+  }
+
+  /** Collapses or expands the static rail, and remembers it. */
+  setCollapsed(collapsed: boolean): void {
     this.railTouched = true;
-    this.layout.setCollapsed(!this.layout.collapsed());
+    this.layout.setCollapsed(collapsed);
+  }
+
+  /** Says whether the viewport is above the drawer breakpoint; the next resize of the window sets it again. */
+  setDesktop(desktop: boolean): void {
+    this._desktop.set(desktop);
   }
 
   setActivePath(activePath: string | null): void {

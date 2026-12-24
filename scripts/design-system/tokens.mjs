@@ -94,7 +94,7 @@ const SURFACE_USAGE = {
 
 /** The surface roles (ADR 0004): [token name, usage]; the custom property is `--h-<name>`. */
 const SURFACE_ROLES = [
-  ['surface-frame', 'Role: the frame behind the application shell.'],
+  ['surface-frame', 'Role: the frame behind the web layout.'],
   ['surface-panel', 'Role: the panel that holds the page, and the nav rail.'],
   ['surface-card', 'Role: cards and table heads.'],
   ['surface-overlay', 'Role: dialogs, popovers, menus and select panels.'],
@@ -189,8 +189,8 @@ export function buildColors(tokens) {
 
 // ---------------------------------------------------------------------------------------- the rest
 
-/** The layout constants of helix-shell (`--helix-*` in styles-src.css), read from the source. */
-export function shellConstants(css = fs.readFileSync(path.join(ROOT, 'projects/shell/styles-src.css'), 'utf8')) {
+/** The layout constants of the web layout (`--helix-*` in web.css of helix-app), read from the source. */
+export function shellConstants(css = fs.readFileSync(path.join(ROOT, 'projects/app/styles/web.css'), 'utf8')) {
   const get = (name) => new RegExp(`--${name}:\\s*([^;]+);`).exec(css)?.[1].trim();
   return {
     'layout-gap': get('helix-layout-gap'),
@@ -224,10 +224,10 @@ export function buildSpacing(tokens, shell = shellConstants()) {
       { name: 'field-padding-y', value: toPx(L('--h-form-field-padding-y')), usage: 'Vertical padding of inputs and buttons.' },
       { name: 'list-gap', value: L('--h-list-gap'), usage: 'Gap between options in lists and menus.' },
       { name: 'list-padding', value: toPx(L('--h-list-padding')?.split(' ')[0]), usage: 'Inner padding of lists and menus.' },
-      { name: 'layout-gap', value: toPx(shell['layout-gap']), usage: 'Gap between cards and between columns of the application shell.' },
-      { name: 'topbar-height', value: toPx(shell['topbar-height']), usage: 'Height of the shell topbar.' },
-      { name: 'status-bar-height', value: toPx(shell['status-bar-height']), usage: 'Height of the shell status bar.' },
-      { name: 'control-height', value: toPx(shell['control-height']), usage: 'Height of the shell chrome controls: icon buttons and text fields of the topbar and nav rail.' },
+      { name: 'layout-gap', value: toPx(shell['layout-gap']), usage: 'Gap between cards and between columns of the web layout.' },
+      { name: 'topbar-height', value: toPx(shell['topbar-height']), usage: 'Height of the topbar of the web layout.' },
+      { name: 'status-bar-height', value: toPx(shell['status-bar-height']), usage: 'Height of the status bar of the web layout.' },
+      { name: 'control-height', value: toPx(shell['control-height']), usage: 'Height of the chrome controls of the web layout: icon buttons and text fields of the topbar and nav rail.' },
       { name: 'nav-width', value: toPx(shell['nav-width']), usage: 'Width of the expanded nav rail.' },
       { name: 'nav-width-collapsed', value: toPx(shell['nav-width-collapsed']), usage: 'Width of the collapsed nav rail.' },
     ].filter((t) => t.value),

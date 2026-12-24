@@ -37,7 +37,7 @@ describe('SourceTabsComponent library tag', () => {
   });
 
   it('renders each supported library as @gravionlabs/<library>', () => {
-    for (const lib of ['helix-ui', 'helix-shell', 'helix-zod'] as const) {
+    for (const lib of ['helix-ui', 'helix-app', 'helix-zod'] as const) {
       TestBed.resetTestingModule();
       expect(render(lib).querySelector('hx-tag')?.textContent?.trim()).toBe(`@gravionlabs/${lib}`);
     }

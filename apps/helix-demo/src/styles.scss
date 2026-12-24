@@ -2,7 +2,7 @@
 
 /*
  * Section titles of the demo pages are headings (h2) that look like the `div.font-semibold.text-xl`
- * they replaced (#525). The global h1–h6 rules of helix-shell are unlayered and so win over Tailwind's
+ * they replaced (#525). The global h1–h6 rules of web.css are unlayered and so win over Tailwind's
  * utilities: size, weight, line-height and margin are set here instead, and spacing utilities on a
  * title are written important (`mb-2!`).
  */

@@ -15,7 +15,8 @@
 This is an Angular 22 workspace containing:
 
 - **`@gravionlabs/helix-ui`** – Vanilla, signal-based components (`hx-` selectors) on the Helix design tokens, plain CSS
-- **`@gravionlabs/helix-shell`** – A reusable Angular application shell (layout, nav rail, auth pages) with NgRx Signal Store state management
+- **`@gravionlabs/helix-app`** – The frame of an app: settings, commands and status bar, the workbench (`/workbench`) and the layout of web apps (`/web`)
+- **`@gravionlabs/helix-shell`** – Obsolete (ADR 0041): only forwards to `helix-app/web` and `helix-ui`; add nothing to it
 - **`@gravionlabs/helix-zod`** and **`@gravionlabs/helix-ag-grid`** – Zod forms adapter and AG Grid helpers
 - **`helix-demo`** – A demo application showcasing the libraries
 
@@ -30,14 +31,14 @@ This is an Angular 22 workspace containing:
 
 ### Component Prefix
 
-- All library components use the `helix-` selector prefix (e.g., `helix-topbar`, `helix-nav-rail`)
-- All library class names use the `Helix` prefix (e.g., `HelixTopbar`, `HelixNavRail`)
+- All library components use the `hx-` selector prefix (e.g., `hx-topbar`, `hx-nav-rail`)
+- All library class names use the `Hx` prefix (e.g., `HxTopbar`, `HxNavRail`)
 
 ### State Management
 
-- Use NgRx Signal Store (`@ngrx/signals`) for all state management in the library
-- Avoid using `LayoutService` – always use `LayoutStore` from the library
-- Import from `@gravionlabs/helix-shell`, never from local demo layout copies
+- Use Angular signals for state in the libraries; no `@ngrx/signals`
+- Layout state is `HxNavigationState` (menus), `HxLayoutState` (what is remembered) and `HxTheme` (theme)
+- Import from the package names, never from local demo layout copies
 
 ### Dependency Injection
 
@@ -47,22 +48,17 @@ This is an Angular 22 workspace containing:
 ## File Structure
 
 ```
-projects/shell/src/lib/
-├── layout/
-│   ├── components/        # Layout components (HelixAppLayout, HelixTopbar, etc.)
-│   ├── store/             # NgRx Signal Store (LayoutStore, LayoutModels)
-│   └── menu-model.token.ts
-└── pages/
-    ├── auth/              # Auth pages (HelixLogin, HelixError, HelixAccess)
-    ├── landing/           # Landing page + widgets
-    ├── notfound/          # 404 page
-    └── empty/             # Empty state page
+projects/app/
+├── src/lib/       # main entry: settings, commands, shortcuts, storage, status bar
+├── workbench/     # entry /workbench: the frames for desktop and phone
+├── web/           # entry /web: layout, pages, landing page and configurator
+└── styles/        # styles.css, workbench.css, web.css, web-globals.css
 ```
 
 ## Exports
 
-- All public library exports go through `projects/shell/src/public-api.ts`
-- Never import directly from library source paths in the demo app – always use `@gravionlabs/helix-shell`
+- Public exports of an entry go through its `public-api.ts` / `public_api.ts`
+- Never import directly from library source paths in the demo app – always use the package names
 
 ## Testing
 

@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 /**
- * The Helix mark in one ink (ADR 0034), the default brand icon of the nav rail. `mark.svg` is a copy of the
- * `helix-mark.svg` of helix-shell, which the Design System publishes; a test keeps the two equal.
+ * The Helix mark in one ink (ADR 0034), the default brand icon of the nav rail. The Design System publishes
+ * `mark.svg` as `helix-mark.svg`.
  */
 @Component({
   selector: 'hx-mark',

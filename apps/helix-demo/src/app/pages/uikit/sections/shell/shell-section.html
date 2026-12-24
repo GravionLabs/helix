@@ -1,9 +1,8 @@
 <div class="flex flex-col gap-layout">
   <div class="card flex flex-col gap-3">
-    <h2 class="demo-title">Helix Shell wrappers</h2>
+    <h2 class="demo-title">Page blocks</h2>
     <p class="m-0">
-      Components of <code>&#64;gravionlabs/helix-shell</code> that remove boilerplate of admin
-      pages.
+      Components of <code>&#64;gravionlabs/helix-ui</code> that remove boilerplate of admin pages.
     </p>
   </div>
 
@@ -13,18 +12,18 @@
       Breadcrumb, title, subtitle and the actions of a page; the actions wrap under the title on
       narrow screens.
     </p>
-    <helix-page-header
+    <hx-page-header
       title="Invoices"
       subtitle="Open and paid invoices of the current year"
       [breadcrumb]="crumbs"
       [home]="{ icon: 'pi pi-home', routerLink: '/' }"
       [headingLevel]="3"
     >
-      <button helixPageActions hx-button type="button" variant="outlined" severity="secondary">
+      <button hxPageActions hx-button type="button" variant="outlined" severity="secondary">
         Export
       </button>
-      <button helixPageActions hx-button type="button">New invoice</button>
-    </helix-page-header>
+      <button hxPageActions hx-button type="button">New invoice</button>
+    </hx-page-header>
   </div>
 
   <div class="card flex flex-col gap-3">
@@ -37,7 +36,7 @@
       class="grid gap-layout"
       style="grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr))"
     >
-      <helix-stat-card
+      <hx-stat-card
         label="Orders"
         [value]="152"
         icon="pi pi-shopping-cart"
@@ -45,7 +44,7 @@
         trendUnit=""
         trendLabel="since last visit"
       />
-      <helix-stat-card
+      <hx-stat-card
         label="Revenue"
         [value]="2100"
         [format]="{ style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }"
@@ -54,7 +53,7 @@
         [trend]="5.2"
         trendLabel="since last week"
       />
-      <helix-stat-card
+      <hx-stat-card
         label="Churn"
         [value]="0.018"
         [format]="{ style: 'percent', maximumFractionDigits: 1 }"
@@ -63,7 +62,7 @@
         [trend]="-0.4"
         trendLabel="better than last month"
       />
-      <helix-stat-card
+      <hx-stat-card
         label="Tickets"
         value="7 open"
         icon="pi pi-ticket"
@@ -81,16 +80,16 @@
       Page level (medium) and inside the empty row of a data table (small, through
       <code>hxTableEmpty</code>).
     </p>
-    <helix-empty-state
+    <hx-empty-state
       icon="pi pi-inbox"
       title="No invoices yet"
       description="Invoices you create appear here. Start with your first one."
     >
       <button hx-button type="button">New invoice</button>
-    </helix-empty-state>
+    </hx-empty-state>
     <hx-data-table [value]="[]" [columns]="columns" ariaLabel="Invoices">
       <ng-template hxTableEmpty>
-        <helix-empty-state
+        <hx-empty-state
           size="small"
           icon="pi pi-search"
           title="No results"

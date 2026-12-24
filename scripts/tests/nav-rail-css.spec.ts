@@ -3,14 +3,8 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 // The marker of the active nav rail item matches the activity bar of helix-app (#1288).
-const scss = readFileSync(
-  resolve(
-    __dirname,
-    '../../projects/shell/src/lib/layout/components/nav-rail-item/nav-rail-item.scss',
-  ),
-  'utf8',
-);
-const accent = /\.helix-nav-rail-accent\s*\{([^}]*)\}/.exec(scss)?.[1] ?? '';
+const css = readFileSync(resolve(__dirname, '../../projects/app/styles/web.css'), 'utf8');
+const accent = /\.helix-nav-rail-accent\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
 
 describe('nav rail stylesheet: marker of the active item', () => {
   it('is as high as the tinted area', () => {

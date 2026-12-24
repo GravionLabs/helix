@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { LayoutStore } from '@gravionlabs/helix-shell';
+import { HxTheme } from '@gravionlabs/helix-ui';
 import { HighlightLoader } from 'ngx-highlightjs';
 import { AppShell } from './app-shell';
 import { BUILD_VERSION } from './build-info';
@@ -10,7 +10,7 @@ describe('AppShell', () => {
   it('shows the build version in the status bar versions', () => {
     TestBed.configureTestingModule({
       providers: [
-        { provide: LayoutStore, useValue: { isDarkTheme: () => false } },
+        { provide: HxTheme, useValue: { dark: () => false } },
         { provide: HighlightLoader, useValue: { setTheme: () => undefined } },
         { provide: DemoSettings, useValue: {} },
       ],
@@ -33,7 +33,7 @@ describe('AppShell', () => {
     await fixture.whenStable();
 
     const filter = (fixture.nativeElement as HTMLElement).querySelector(
-      '.layout-topbar-center helix-search-action input.hx-input',
+      '.layout-topbar-center hx-search-action input.hx-input',
     );
 
     expect(filter).not.toBeNull();

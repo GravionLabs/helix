@@ -29,7 +29,7 @@ export const OUT = path.join(ROOT, 'dist/design-system/project');
  * Derivation — blocks: `primary` slab 240×192, `contrast` slab 240×120 and a `primary-200` tint 120×96, three
  * state squares (success, warn, danger) the size of a spacing step; arrangement: a flush modular grid on a
  * 24px unit from x = 480, bleeding off the top and right edges; pattern: a double helix of 38 dots (the
- * mark of the shell's nav rail), two strands in `primary` and `contrast` at a 24px pitch under the blocks,
+ * mark of the web layout's nav rail), two strands in `primary` and `contrast` at a 24px pitch under the blocks,
  * the one motif only this brand has; steps and radii: 24px unit, `radius-md` on every block.
  */
 export function coverOf() {
@@ -68,7 +68,7 @@ rect{rx:var(--radius-md)}
 <rect class="d" x="888" y="144" width="48" height="24"/>
 ${dots.join('\n')}
 <text class="name" x="48" y="214" font-size="112">Helix</text>
-<text class="tag" x="52" y="256">Angular components, application shell, dynamic forms.</text>
+<text class="tag" x="52" y="256">Angular components, web layout, dynamic forms.</text>
 </svg>
 </body>
 </html>
@@ -80,8 +80,8 @@ ${dots.join('\n')}
 /** The one source of the Helix mark: the double strand, the icon of the demo and the site. */
 const MARK_FILE = path.join(ROOT, 'apps/helix-demo/public/favicon.svg');
 
-/** The same mark in one ink, the default brand icon of the shell's navigation rail (ADR 0034). */
-const INK_MARK_FILE = path.join(ROOT, 'projects/shell/src/lib/layout/components/nav-rail/helix-mark.svg');
+/** The same mark in one ink, the default brand icon of the web layout's navigation rail (ADR 0034). */
+const INK_MARK_FILE = path.join(ROOT, 'projects/app/web/nav-rail/mark.svg');
 
 const svgFile = (file) => `${fs.readFileSync(file, 'utf8').trim()}\n`;
 
@@ -110,7 +110,7 @@ export async function buildSystem() {
     'assets/Logos/README.md': `The Helix mark: a double strand, two heavy strands of a double helix with three rungs. A white strand in front of a faded one, cyan rungs, on an indigo tile with rounded corners. It is the icon of the demo and the documentation site.
 
 - \`helix-icon.svg\`: the full-colour tile, 512 × 512. It carries its own ground, so it works on light and on dark surfaces.
-- \`helix-mark.svg\`: the same shape in one ink (\`currentColor\`), without the tile, drawn for 24px. The shell's navigation rail shows it in \`--primary-color\` when an application sets no brand icon.
+- \`helix-mark.svg\`: the same shape in one ink (\`currentColor\`), without the tile, drawn for 24px. The web layout's navigation rail shows it in \`--primary-color\` when an application sets no brand icon.
 
 Use it at 16px or larger with clear space of one quarter of its size; do not recolour the tile, crop it or set its strands and rungs in \`primary\`. The colours of the tile are the mark's own and are not tokens of the system.
 `,

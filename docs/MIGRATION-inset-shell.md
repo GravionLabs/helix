@@ -1,6 +1,8 @@
 # Migrating to the inset shell layout
 
-Part of feature #1021 (PBIs #1031, #1023, #1024, #1025; docs #1026). **Breaking** for apps on `@gravionlabs/helix-shell`, released with the next minor (the version is decided by the release tooling from the Conventional Commits). The frame/inset model itself is described in the [shell reference](HELIX-SHELL.md#inset-layout-frame-and-panels).
+> This note is about `helix-shell`, which is obsolete now: see [MIGRATION-helix-shell.md](MIGRATION-helix-shell.md). It keeps the names of its time.
+
+Part of feature #1021 (PBIs #1031, #1023, #1024, #1025; docs #1026). **Breaking** for apps on `@gravionlabs/helix-shell`, released with the next minor (the version is decided by the release tooling from the Conventional Commits). The frame/inset model itself is described in the [web layout reference](HELIX-APP.md#inset-layout-frame-and-panels).
 
 The inset layout replaces the previous layout. There is no `classic` option and no flag to keep the old look.
 
@@ -53,7 +55,7 @@ Check the visual points below.
 
 ### Tokens
 
-New in `projects/shell/styles-src.css`: `--helix-panel-gap` (4px), `--helix-panel-radius` (6px), `--helix-control-height` (32px). `--helix-status-bar-height` is now 28px and `--helix-topbar-height` is 3rem (48px). `--helix-surface-chrome` is the frame ground. See the [token table](HELIX-SHELL.md#layout-tokens).
+New in `projects/shell/styles-src.css`: `--helix-panel-gap` (4px), `--helix-panel-radius` (6px), `--helix-control-height` (32px). `--helix-status-bar-height` is now 28px and `--helix-topbar-height` is 3rem (48px). `--helix-surface-chrome` is the frame ground. See the [token table](HELIX-APP.md#layout-tokens).
 
 ## Migration steps
 
@@ -107,4 +109,4 @@ Steps:
 <helix-app-layout [topbarActions]="actions" (search)="filter($event)" />
 ```
 
-See [topbar actions](HELIX-SHELL.md#topbar-actions) in the shell reference.
+See [topbar actions](HELIX-APP.md#topbar-actions) in the reference of the web layout.

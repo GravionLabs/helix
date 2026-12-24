@@ -1,11 +1,11 @@
-import type { HelixRouteMenuItem } from '@gravionlabs/helix-shell';
+import type { HxRouteMenuItem } from '@gravionlabs/helix-app/web';
 
 /**
  * Menu metadata for the uikit section.
  * No component imports — safe to include in the main bundle.
  * `uikit.routes.ts` uses this same array to generate Angular routes.
  */
-export const UIKIT_MENU_ITEMS: HelixRouteMenuItem[] = [
+export const UIKIT_MENU_ITEMS: HxRouteMenuItem[] = [
   { label: 'Form Layout', icon: 'pi pi-fw pi-id-card', path: 'formlayout' },
   { label: 'Form patterns', icon: 'pi pi-fw pi-check-circle', path: 'form-patterns' },
   { label: 'Dynamic Form', icon: 'pi pi-fw pi-sliders-h', path: 'dynamicform' },

@@ -58,7 +58,7 @@ describe('landing page', () => {
     expect(heroActions()).toContainEqual({ text: 'Live demo', link: '/demo/' });
     expect(heroActions().map((a) => a.text)).toEqual([
       'Components',
-      'Shell API',
+      'Web apps',
       'Theming',
       'Live demo',
       'GitHub',

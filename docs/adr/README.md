@@ -47,6 +47,7 @@ that status line and links to later records.
 | [0042](0042-helix-flow-package.md)                                                  | helix-flow package and its graph dependencies                                            | proposed |
 | [0043](0043-page-header-stat-card-empty-state-and-environment-badge-in-helix-ui.md) | page header, stat card, empty state and environment badge in helix-ui                    | proposed |
 | [0044](0044-what-the-web-layout-remembers-and-what-it-takes-over.md)                | What the web layout remembers and what it takes over                                     | proposed |
+| [0045](0045-how-helix-shell-forwards.md)                                            | How helix-shell forwards to its successors                                               | proposed |
 
 Template:
 

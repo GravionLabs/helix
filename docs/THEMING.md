@@ -156,18 +156,18 @@ WebKitGTK and WKWebView without it get `::-webkit-scrollbar` rules: the colors a
 ## Font families
 
 Two tokens in the semantic layer, decided in [ADR 0018](adr/0018-font-family-tokens.md). `tokens.css` of helix-ui
-declares them, so an app without `helix-shell` has them too. They are the same in light and dark.
+declares them, so an app without `helix-app/web` has them too. They are the same in light and dark.
 
 | Token (`--h-*`)    | Used for | Value                                                             |
 | ------------------ | -------- | ----------------------------------------------------------------- |
 | `font-family-sans` | UI text  | `"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif` |
 | `font-family-mono` | code     | `ui-monospace, "SF Mono", menlo, monaco, consolas, monospace`     |
 
-The font file of Inter is a dependency of `helix-shell` only; without it the stack falls back to the system font.
+No Helix package brings the font file of Inter (`@fontsource-variable/inter`); without it the stack falls back to the system font.
 
-- The `globals.css` of helix-shell and the `styles.css` of helix-app give the `body` the sans family. In
+- The `web-globals.css` and the `styles.css` of helix-app give the `body` the sans family. In
   helix-app the font chosen in the settings (`--hx-font-family`) wins over it.
-- `helix-shell` keeps `--helix-font-sans`, `--helix-font-display` (an alias of `--helix-font-sans`, so an application
+- `web.css` keeps `--helix-font-sans`, `--helix-font-display` (an alias of `--helix-font-sans`, so an application
   can give headings another face) and `--helix-font-mono` as aliases of the tokens.
 
 ## In an application
@@ -180,35 +180,36 @@ Load the tokens and the component styles of helix-ui, and the font:
   "node_modules/@fontsource-variable/inter/index.css",
   "node_modules/@gravionlabs/helix-ui/tokens.css",
   "node_modules/@gravionlabs/helix-ui/styles.css",
-  "node_modules/@gravionlabs/helix-shell/styles.css",
-  "node_modules/@gravionlabs/helix-shell/globals.css"
+  "node_modules/@gravionlabs/helix-app/styles.css",
+  "node_modules/@gravionlabs/helix-app/web.css",
+  "node_modules/@gravionlabs/helix-app/web-globals.css"
 ]
 ```
 
-`globals.css` is opt-in (the Helix page look, see below); leave it out to keep your own `html` and `body`. With
+`web-globals.css` is opt-in (the Helix page look, see below); leave it out to keep your own `html` and `body`. With
 `core.css` instead of `styles.css` (see "Component styles only"), the list is:
-`tokens.css`, `core.css`, then the shell styles.
+`tokens.css`, `core.css`, then the styles of the web layout.
 
 `tokens.css` defines every token the helix-ui components read, light on `:root,:host` and dark under `.app-dark`.
 `styles.css` is the component CSS, in the cascade layer `components`, so your own CSS and Tailwind's utilities
 win over it without specificity fights.
 
-The shell's `styles.css` no longer sets rules on `html` and `body`. They moved to the opt-in
-`@gravionlabs/helix-shell/globals.css` (14 px root font size, body font, colour and background); add it after
-`styles.css` for the Helix page look, leave it out to keep the `rem` and the `body` of your own application.
+`web.css` sets no rules on `html` and `body`. They are in the opt-in `@gravionlabs/helix-app/web-globals.css` (14 px
+root font size, body font, colour and background); add it after `web.css` for the Helix page look, leave it out to keep
+the `rem` and the `body` of your own application.
 
 ### Component styles only
 
-An app that does not use `helix-shell` and only needs everyday components can load `core.css` instead of
+An app that does not use `helix-app/web` and only needs everyday components can load `core.css` instead of
 `styles.css`. Raw sizes (1 kB = 1000 bytes), measured after `pnpm build:lib`:
 
-| File                                  | Raw size |                                                         |
-| ------------------------------------- | -------- | ------------------------------------------------------- |
-| `@gravionlabs/helix-ui/styles.css`    | 300.0 kB | all 66 stylesheets                                      |
-| `@gravionlabs/helix-ui/core.css`      | 145.2 kB | 40 stylesheets, same `components` layer and layer order |
-| `@gravionlabs/helix-ui/tokens.css`    | 139.1 kB | tokens of all components; load it with either           |
-| `@gravionlabs/helix-shell/styles.css` | 48.8 kB  | shell layout and Tailwind utilities                     |
-| `primeicons/primeicons.css`           | 19.0 kB  | icon font classes (`pi pi-*`)                           |
+| File                               | Raw size |                                                         |
+| ---------------------------------- | -------- | ------------------------------------------------------- |
+| `@gravionlabs/helix-ui/styles.css` | 300.0 kB | all 66 stylesheets                                      |
+| `@gravionlabs/helix-ui/core.css`   | 145.2 kB | 40 stylesheets, same `components` layer and layer order |
+| `@gravionlabs/helix-ui/tokens.css` | 139.1 kB | tokens of all components; load it with either           |
+| `@gravionlabs/helix-app/web.css`   | 49 kB    | web layout and Tailwind utilities                       |
+| `primeicons/primeicons.css`        | 19.0 kB  | icon font classes (`pi pi-*`)                           |
 
 ```json
 [
@@ -234,20 +235,20 @@ export const appConfig: ApplicationConfig = {
 ## Dark mode
 
 Tokens of `colorScheme.dark` are emitted under the dark selector: the class `app-dark` on `<html>`. `HxTheme`
-sets it from its [color mode](#color-mode); the layout store of `helix-shell` and its top-bar button go through it,
+sets it from its [color mode](#color-mode); the top-bar button of `helix-app/web` goes through it,
 with a view transition when `viewTransition` is on.
 An attribute (`[data-theme="dark"]`) works too: pass it as `darkSelector` to `provideHxTheme`, and build the tokens
 with it (`pnpm tokens:export --dark='[data-theme="dark"]'`).
 
 Who matches what:
 
-| Piece                                                                           | Dark when                                                                             |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `helix-ui` `tokens.css`                                                         | `.app-dark`, fixed when the file is built (the published file keys on the class only) |
-| `helix-shell` `styles.css` (the `dark:` variant and the dark surface overrides) | `[class*="app-dark"]` or `[data-theme="dark"]`                                        |
-| `HxTheme`                                                                       | writes `darkSelector` (class or attribute) to `<html>` unless `manageDark` is `false` |
+| Piece                                                                      | Dark when                                                                             |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `helix-ui` `tokens.css`                                                    | `.app-dark`, fixed when the file is built (the published file keys on the class only) |
+| `helix-app` `web.css` (the `dark:` variant and the dark surface overrides) | `[class*="app-dark"]` or `[data-theme="dark"]`                                        |
+| `HxTheme`                                                                  | writes `darkSelector` (class or attribute) to `<html>` unless `manageDark` is `false` |
 
-So the shell follows either marker, but the published helix-ui tokens follow the class only: an app that marks dark
+So the web layout follows either marker, but the published helix-ui tokens follow the class only: an app that marks dark
 mode with `data-theme` alone needs `tokens.css` built with `--dark='[data-theme="dark"]'`, or must set the class too.
 
 ### Color mode
@@ -492,8 +493,8 @@ generated and published: [CONTRIBUTING-design-system](CONTRIBUTING-design-system
 | Token data                                                                  | `projects/tokens`                                                                                                      |
 | Resolver                                                                    | `scripts/tokens/resolve.mjs`; users: `scripts/export-tokens.mjs`, `scripts/build-ui-css.mjs`, `scripts/design-system/` |
 | Runtime colour switching                                                    | `HxTheme` and `provideHxTheme` in `@gravionlabs/helix-ui` ([Theming](HELIX-UI.md#theming))                             |
-| Shell layer (`--helix-surface-*`, layout sizes, fonts, Tailwind colour map) | `projects/shell/styles-src.css`, `projects/shell/styles/helix-tailwind`                                                |
-| Configurator (primary / surface / density / menu mode)                      | `HelixConfigurator` in `@gravionlabs/helix-shell`                                                                      |
+| Shell layer (`--helix-surface-*`, layout sizes, fonts, Tailwind colour map) | `projects/app/styles/web.css`, `projects/shell/styles/helix-tailwind`                                                  |
+| Configurator (primary / surface / density / menu mode)                      | `HxConfigurator` in `@gravionlabs/helix-app/web`                                                                       |
 
 ## Before helix-ui
 

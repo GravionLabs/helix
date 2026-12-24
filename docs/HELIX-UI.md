@@ -37,7 +37,7 @@ npm install @gravionlabs/helix-ui
 | `core.css` (43 stylesheets, 50 %)        | 157.7 kB |
 | `tokens.css`                             | 139.9 kB |
 
-For comparison, `@gravionlabs/helix-shell/styles.css` is about 49 kB and `primeicons.css` about 19 kB, all raw
+For comparison, `@gravionlabs/helix-app/web.css` is about 49 kB and `primeicons.css` about 19 kB, all raw
 (1 kB = 1000 bytes).
 `tokens.css` stays whole in both cases, so it is the larger share of a component-only setup.
 

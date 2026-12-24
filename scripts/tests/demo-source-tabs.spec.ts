@@ -20,7 +20,6 @@ const PAGES = join(ROOT, 'apps/helix-demo/src/app/pages');
 const LIBRARIES = [
   'helix-ui',
   'helix-ag-grid',
-  'helix-shell',
   'helix-zod',
   'helix-app',
   'helix-code',

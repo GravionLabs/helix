@@ -71,7 +71,7 @@ const pageButton = (kind, label, disabled = false) =>
 const pageLink = (page, current = false) =>
   `<button type="button" class="hx-paginator-button hx-paginator-page${current ? ' hx-paginator-page-current' : ''}" aria-label="Page ${page}"${current ? ' aria-current="page"' : ''}>${page}</button>`;
 
-// The glyphs of the shell and the frame: an application passes icon classes (PrimeIcons), which are not
+// The glyphs of the web layout and the frame: an application passes icon classes (PrimeIcons), which are not
 // redistributed here, so the previews draw them inline.
 const glyph = (d) => icon(`<path d="${d}"/>`);
 const BARS = glyph('M4 6h16M4 12h16M4 18h16');
@@ -99,7 +99,7 @@ const statusItem = (label, { button = false, tone = '' } = {}) => {
 
 /**
  * Previews in display order. `css` lists the stylesheets the preview needs: those of `projects/ui/styles` by name,
- * and the chrome of `helix-shell` and `helix-app` by the keys of `CHROME_SHEETS` (bundle.mjs).
+ * and the chrome of `helix-app` by the keys of `CHROME_SHEETS` (bundle.mjs).
  */
 export const PREVIEWS = [
   {
@@ -598,34 +598,34 @@ export const PREVIEWS = [
     name: 'Shell',
     group: 'Application',
     height: 480,
-    css: ['breadcrumb', 'input', 'shell/variables', 'shell/topbar', 'shell/nav-rail', 'shell/nav-rail-item', 'shell/status-bar', 'shell/app-layout'],
-    selector: 'helix-topbar, helix-nav-rail',
-    exportName: 'HelixAppLayout, HelixTopbar, HelixNavRail, HelixStatusBar',
-    entry: '@gravionlabs/helix-shell',
-    summary: 'The shell chrome of a web application: a navigation rail, a page header and a status bar around the content panel.',
+    css: ['breadcrumb', 'input', 'web/variables', 'app/styles', 'web/layout'],
+    selector: 'hx-web-layout',
+    exportName: 'HxWebLayout, HxTopbar, HxNavRail',
+    entry: '@gravionlabs/helix-app/web',
+    summary: 'The layout of a web application: a navigation rail, a page header and a status bar around the content panel.',
     guidelines: [
-      '`helix-app-layout` composes the parts; use them alone only for a layout of your own.',
+      '`hx-web-layout` composes the parts; use them alone only for a layout of your own.',
       'The rail takes grouped items (`model`), filters them with Mod+K and collapses to icons.',
       'The topbar is the head of the content panel: breadcrumbs or the page title, then the actions of its `actions` list.',
-      'The application also loads `@gravionlabs/helix-shell/styles.css`; its icons are CSS classes (PrimeIcons).',
+      'The application also loads `@gravionlabs/helix-app/styles.css` and `web.css`; the icons it passes are CSS classes.',
     ],
     tokens: 'Tokens: `--helix-*` (nav width, topbar and status bar height, panel gap and radius, surfaces), which alias the `--h-surface-*` and `--h-border-*` roles.',
     body: `<div class="layout-wrapper layout-static" style="position:relative;transform:translateZ(0);height:440px">
-  <helix-nav-rail style="display:contents"><aside class="helix-nav-rail">
+  <hx-nav-rail class="hx-nav-rail" style="display:contents"><aside class="helix-nav-rail">
     <div class="helix-nav-rail-brand"><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" style="color:var(--primary-color)" aria-hidden="true"><path d="M6 2.5C6 8 18 10 18 14s-6 6-6 7.5M18 2.5C18 8 6 10 6 14s6 6 6 7.5"/></svg><span class="helix-nav-rail-brand-text"><span>Helix</span></span></a></div>
     <div class="helix-nav-rail-search"><i aria-hidden="true">${SEARCH}</i><input type="search" placeholder="Search" aria-label="Filter navigation"><kbd aria-hidden="true">Ctrl K</kbd></div>
     <nav class="helix-nav-rail-nav" aria-label="Main">${navGroup('Home', `${navLink('Dashboard', HOUSE, true)}${navLink('Projects', GRID)}`)}${navGroup('Admin', navLink('Settings', GEAR))}</nav>
     <div class="helix-nav-rail-footer"><button type="button" class="helix-nav-rail-collapse-button" aria-label="Collapse navigation" aria-expanded="true"><i>${glyph('M12 6l-6 6 6 6M18 6l-6 6 6 6')}</i></button></div>
-  </aside></helix-nav-rail>
+  </aside></hx-nav-rail>
   <div class="layout-main-container"><div class="layout-panel">
-    <helix-topbar><div class="layout-topbar">
+    <hx-topbar class="hx-topbar"><div class="layout-topbar">
       <div class="layout-topbar-start"><button type="button" class="layout-menu-button layout-topbar-action layout-menu-button-mobile-only" aria-label="Toggle navigation"><i>${BARS}</i></button><hx-breadcrumb class="hx-breadcrumb"><nav aria-label="Breadcrumb"><ol class="hx-breadcrumb-list"><li class="hx-breadcrumb-item"><a class="hx-breadcrumb-link" href="#" aria-label="Home">${HOME}</a></li><li class="hx-breadcrumb-separator" aria-hidden="true"></li><li class="hx-breadcrumb-item"><span class="hx-breadcrumb-link" aria-current="page"><span>Dashboard</span></span></li></ol></nav></hx-breadcrumb></div>
-      <div class="layout-topbar-center layout-topbar-zone" style="width:10rem"><helix-search-action style="display:flex;flex:1 1 auto;min-width:0"><input type="search" class="hx-input helix-search-action-input" style="flex:1 1 auto;min-width:0;height:var(--helix-control-height,32px);padding-block:0" aria-label="Search" placeholder="Search"></helix-search-action></div>
-      <div class="layout-topbar-end layout-topbar-zone"><helix-dark-mode-action style="display:inline-flex;align-items:center;justify-content:center;width:var(--helix-control-height,32px);height:var(--helix-control-height,32px)"><button type="button" class="layout-topbar-action" aria-label="Toggle dark mode"><i style="font-size:1.4rem">${SUN}</i></button></helix-dark-mode-action></div>
-    </div></helix-topbar>
+      <div class="layout-topbar-center layout-topbar-zone" style="width:10rem"><hx-search-action class="hx-search-action" style="display:flex;flex:1 1 auto;min-width:0"><input type="search" class="hx-input helix-search-action-input" style="flex:1 1 auto;min-width:0;height:var(--helix-control-height,32px);padding-block:0" aria-label="Search" placeholder="Search"></hx-search-action></div>
+      <div class="layout-topbar-end layout-topbar-zone"><hx-dark-mode-action class="hx-dark-mode-action" style="display:inline-flex;align-items:center;justify-content:center;width:var(--helix-control-height,32px);height:var(--helix-control-height,32px)"><button type="button" class="layout-topbar-action" aria-label="Toggle dark mode"><i style="font-size:1.4rem">${SUN}</i></button></hx-dark-mode-action></div>
+    </div></hx-topbar>
     <div class="layout-main">The page of the active route.</div>
   </div></div>
-  <helix-status-bar><div class="helix-status-bar"><span class="helix-status-bar-brand">Helix</span><div class="helix-status-bar-versions"><span class="helix-status-bar-version"><span class="helix-status-bar-version-label">App:</span><span class="helix-status-bar-version-value">1.4.0</span></span></div><div class="helix-status-bar-end"></div></div></helix-status-bar>
+  <hx-status-bar class="hx-status-bar"><div class="hx-status-group hx-status-start">${statusItem('<strong>Helix</strong>')}</div><div class="hx-status-group hx-status-end"><hx-status-version class="hx-status-version"><span class="hx-status-control">App: 1.4.0</span></hx-status-version></div></hx-status-bar>
 </div>`,
   },
   {
