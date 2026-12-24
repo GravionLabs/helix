@@ -5,6 +5,7 @@ import { AG_GRID_MENU_ITEMS } from '../src/app/pages/ag-grid/ag-grid-menu-items'
 import { APP_MENU_ITEMS } from '../src/app/pages/app/app-menu-items';
 import { CHARTS_MENU_ITEMS } from '../src/app/pages/charts/charts-menu-items';
 import { CODE_MENU_ITEMS } from '../src/app/pages/code/code-menu-items';
+import { FLOW_MENU_ITEMS } from '../src/app/pages/flow/flow-menu-items';
 import { PAGES_MENU_ITEMS } from '../src/app/pages/pages-menu-items';
 import { TAURI_MENU_ITEMS } from '../src/app/pages/tauri/tauri-menu-items';
 import { UIKIT_MENU_ITEMS } from '../src/app/pages/uikit/uikit-menu-items';
@@ -19,6 +20,7 @@ export const DEMO_ROUTES: string[] = [
   ...section('/charts', CHARTS_MENU_ITEMS),
   ...section('/app', APP_MENU_ITEMS),
   ...section('/code', CODE_MENU_ITEMS),
+  ...section('/flow', FLOW_MENU_ITEMS),
   ...section('/tauri', TAURI_MENU_ITEMS),
   '/landing',
   '/auth/login',

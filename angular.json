@@ -227,6 +227,44 @@
         }
       }
     },
+    "flow": {
+      "projectType": "library",
+      "root": "projects/flow",
+      "sourceRoot": "projects/flow/src",
+      "prefix": "helix-flow",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "allowedNonPeerDependencies": ["@dagrejs/dagre", "tslib"]
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/flow/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/flow/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/flow/tsconfig.spec.json",
+            "include": ["**/*.spec.ts"]
+          },
+          "configurations": {
+            "ci": {
+              "coverage": true,
+              "coverageReporters": ["cobertura"],
+              "reporters": ["junit"],
+              "outputFile": "test-results/junit.xml"
+            }
+          }
+        }
+      }
+    },
     "tauri": {
       "projectType": "library",
       "root": "projects/tauri",
