@@ -7,7 +7,6 @@
     "declarationMap": true,
     "types": [],
     "paths": {
-      "@gravionlabs/helix-shell": ["../../dist/shell"],
       "@gravionlabs/helix-ui": ["../../dist/ui"],
       "@gravionlabs/helix-ui/*": ["../../dist/ui/*"]
     }

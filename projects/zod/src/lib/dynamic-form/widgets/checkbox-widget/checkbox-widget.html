@@ -1,18 +1,7 @@
-<div class="helix-checkbox-widget">
+<!-- the text beside the box is its label; the field ties hint and error to the box -->
+<hx-field [hint]="fieldHint()" [error]="firstError()">
   <label class="helix-checkbox-widget__label">
     <input hx-checkbox type="checkbox" [formField]="field()" />
     <span>{{ label() }}</span>
   </label>
-
-  @if (firstError(); as err) {
-    <small
-      class="helix-checkbox-widget__message helix-checkbox-widget__message--error"
-      >{{ err }}</small
-    >
-  } @else if (hint(); as h) {
-    <small
-      class="helix-checkbox-widget__message helix-checkbox-widget__message--hint"
-      >{{ h }}</small
-    >
-  }
-</div>
+</hx-field>
