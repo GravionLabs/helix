@@ -22,7 +22,7 @@ import {
   HxStatusBar,
   HxStatusItem,
   HxStatusVersion,
-} from '@gravionlabs/helix-app/frame';
+} from '@gravionlabs/helix-app/workbench';
 import { HxInput, HxTabBar, type HxTabBarItem } from '@gravionlabs/helix-ui';
 import { SourceTabsComponent } from '../../../shared/source-tabs/source-tabs';
 import { registerDemoSettings } from './demo-settings';

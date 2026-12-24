@@ -14,6 +14,10 @@ export default defineConfig({
       '@gravionlabs/helix-code/git': resolve(__dirname, 'projects/code/git/src/public-api.ts'),
       '@gravionlabs/helix-code': resolve(__dirname, 'projects/code/src/public-api.ts'),
       '@gravionlabs/helix-flow': resolve(__dirname, 'projects/flow/src/public-api.ts'),
+      '@gravionlabs/helix-app/workbench': resolve(
+        __dirname,
+        'projects/app/workbench/public_api.ts',
+      ),
       '@gravionlabs/helix-app/frame': resolve(__dirname, 'projects/app/frame/public_api.ts'),
       '@gravionlabs/helix-tauri/testing': resolve(
         __dirname,

@@ -1,5 +1,7 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 // The inset layout of HxAppShell (#1103): the stylesheet is plain CSS, so the rules are checked as text.
@@ -8,7 +10,7 @@ const strip = (file: string) =>
     /\/\*[\s\S]*?\*\//g,
     '',
   );
-const css = strip('frame.css');
+const css = strip('workbench.css');
 const mainCss = strip('styles.css');
 
 /** The declarations of every rule whose selector list contains `selector`, joined. */
@@ -27,6 +29,35 @@ const PANELS = [
   '.hx-app-shell-content',
   '.hx-app-shell-body > [slot="panel"]',
 ];
+
+describe('obsolete name frame.css (#1733)', () => {
+  const root = resolve(__dirname, '../..');
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+
+  it('is written with the rules of workbench.css, marked as obsolete', () => {
+    const dist = mkdtempSync(join(tmpdir(), 'helix-frame-css-'));
+    try {
+      copyFileSync(join(root, 'projects/app/styles/workbench.css'), join(dist, 'workbench.css'));
+      execFileSync(process.execPath, [join(root, 'scripts/write-frame-css.mjs'), dist]);
+      const old = readFileSync(join(dist, 'frame.css'), 'utf8');
+      const [note, ...rest] = old.split('\n');
+      expect(note).toContain('@deprecated');
+      expect(rest.join('\n')).toBe(readFileSync(join(dist, 'workbench.css'), 'utf8'));
+    } finally {
+      rmSync(dist, { recursive: true, force: true });
+    }
+  });
+
+  it('is built and exported beside workbench.css', () => {
+    const build: string = pkg.scripts['build:lib'];
+    expect(build).toContain('write-frame-css.mjs dist/app');
+    expect(build).toContain('add-css-export.mjs dist/app workbench.css frame.css');
+    expect(build.indexOf('write-frame-css')).toBeLessThan(
+      build.indexOf('add-css-export.mjs dist/app'),
+    );
+    expect(pkg.scripts['build:lib:css:app']).toContain('write-frame-css.mjs dist/app');
+  });
+});
 
 describe('desktop stylesheet: UI font (#1247)', () => {
   it('gives the body the font family token in the base layer', () => {
