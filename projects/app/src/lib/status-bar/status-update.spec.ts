@@ -1,12 +1,9 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import {
-  HX_UPDATE_BACKEND,
-  type HxUpdateBackend,
-  HxUpdateService,
-  provideHxAppInfo,
-  setHxPlatform,
-} from '@gravionlabs/helix-app';
+import type { HxUpdateBackend } from '../update/update-backend';
+import { HX_UPDATE_BACKEND, HxUpdateService } from '../update/update.service';
+import { provideHxAppInfo } from '../app-info';
+import { setHxPlatform } from '../platform';
 import { HxStatusUpdate } from './status-update';
 
 const info = { version: '1.5.0', notes: 'Fixes', date: null };

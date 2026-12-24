@@ -2,7 +2,7 @@
  * Public API Surface of @gravionlabs/helix-app
  *
  * The view contract, the platform switch, the window, the settings, the commands and their shortcuts, the
- * storage backends, the layout state, the zoom, the app info and the update service (ADR 0005, ADR 0036). This entry imports
+ * storage backends, the layout state, the zoom, the app info, the update service and the status bar (ADR 0005, ADR 0036). This entry imports
  * nothing from `@tauri-apps/*` and nothing of the frame components: those are in
  * `@gravionlabs/helix-tauri` and in the secondary entry point `/workbench` of this package.
  */
@@ -39,6 +39,12 @@ export {
   hxLocalStorageBackend,
   type HxLocalStorageOptions,
 } from './lib/storage/local-storage-backend';
+export * from './lib/status-bar/status-app-version';
+export * from './lib/status-bar/status-bar';
+export * from './lib/status-bar/status-item';
+export * from './lib/status-bar/status-update';
+export * from './lib/status-bar/status-version';
+export * from './lib/status-bar/status-zoom';
 export * from './lib/storage/memory-storage-backend';
 export * from './lib/storage/storage-backend';
 export type { HxStorageBackend, HxStorageRead } from './lib/storage/storage-model';

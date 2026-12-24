@@ -1,15 +1,15 @@
 # Helix App
 
-`@gravionlabs/helix-app` is what an app has exactly once: the view contract, the platform switch, the settings view, the update service and the app info and, in the `/workbench` entry, the desktop frame (an activity bar with views, a sidebar or tab area and a status bar). The decision is [ADR 0036](https://github.com/GravionLabs/helix/blob/main/docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md). The package was named differently before; see the [migration note](MIGRATION-helix-app.md).
+`@gravionlabs/helix-app` is what an app has exactly once: the view contract, the platform switch, the settings view, the update service, the app info and the status bar and, in the `/workbench` entry, the desktop frame (an activity bar with views, a sidebar or tab area and a status bar). The decision is [ADR 0036](https://github.com/GravionLabs/helix/blob/main/docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md). The package was named differently before; see the [migration note](MIGRATION-helix-app.md).
 
-The package builds, is tested and is published with the other packages. Components in `/workbench`: `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`, `HxStatusBar` and the status items `HxStatusItem`, `HxStatusVersion`, `HxStatusAppVersion`, `HxStatusUpdate` and `HxStatusZoom`. Components in the main entry: `HxViewOutlet`, `HxCommandPalette`, `HxPaletteButton`, `HxEditorArea` and `HxSettingsView` (with the settings model and `HxSettingsRegistry`). The Tauri bindings are in [`@gravionlabs/helix-tauri`](HELIX-TAURI.md).
+The package builds, is tested and is published with the other packages. Components in `/workbench`: `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`. Components in the main entry: `HxStatusBar` with the status items `HxStatusItem`, `HxStatusVersion`, `HxStatusAppVersion`, `HxStatusUpdate` and `HxStatusZoom`, `HxViewOutlet`, `HxCommandPalette`, `HxPaletteButton`, `HxEditorArea` and `HxSettingsView` (with the settings model and `HxSettingsRegistry`). The Tauri bindings are in [`@gravionlabs/helix-tauri`](HELIX-TAURI.md).
 
 ## Entry points
 
-| Entry                              | Exported symbols                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@gravionlabs/helix-app`           | `HelixView`, `HelixViewPlacement`, `HelixViewPosition`; `getHxPlatform`, `setHxPlatform`, `getHxPlatformKind`, `HxPlatform`, `HxOs`; `HX_WINDOW_MIN_WIDTH`, `HX_WINDOW_MIN_HEIGHT`; the update service (`HxUpdateService`, `HxUpdateBackend`, `HX_UPDATE_AUTO_CHECK`, `HX_UPDATE_BACKEND`, `HX_UPDATE_BEFORE_INSTALL`, `noopUpdateBackend`) and the app info (`provideHxAppInfo`, `HX_APP_INFO`); the settings: `provideHxSettings`, `HxSettingsRegistry`, `HxSettingsView`, `hxFilterSettings`, `HX_SETTINGS_GROUP_*`, `HX_SETTINGS_PAGE_APPEARANCE`, `provideHxUpdateSettings`, `HX_SETTINGS_PAGE_UPDATES` and the settings model types |
-| `@gravionlabs/helix-app/workbench` | `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar`, `HxStatusBar`, `HxStatusItem`, `HxStatusVersion`, `HxStatusZoom`, `HxStatusUpdate`, `HxStatusAppVersion` and their types and constants                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Entry                              | Exported symbols                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@gravionlabs/helix-app`           | `HelixView`, `HelixViewPlacement`, `HelixViewPosition`; `getHxPlatform`, `setHxPlatform`, `getHxPlatformKind`, `HxPlatform`, `HxOs`; `HX_WINDOW_MIN_WIDTH`, `HX_WINDOW_MIN_HEIGHT`; the update service (`HxUpdateService`, `HxUpdateBackend`, `HX_UPDATE_AUTO_CHECK`, `HX_UPDATE_BACKEND`, `HX_UPDATE_BEFORE_INSTALL`, `noopUpdateBackend`) and the app info (`provideHxAppInfo`, `HX_APP_INFO`); the settings: `provideHxSettings`, `HxSettingsRegistry`, `HxSettingsView`, `hxFilterSettings`, `HX_SETTINGS_GROUP_*`, `HX_SETTINGS_PAGE_APPEARANCE`, `provideHxUpdateSettings`, `HX_SETTINGS_PAGE_UPDATES` and the settings model types; `HxStatusBar`, `HxStatusItem`, `HxStatusPopover`, `HxStatusVersion`, `HxStatusZoom`, `HxStatusUpdate`, `HxStatusAppVersion`, `HxStatusBarTone`, `HxStatusTone` |
+| `@gravionlabs/helix-app/workbench` | `HxAppShell`, `HxAppToolbar`, `HxActivityBar`, `HxMobileShell`, `HxBottomBar` and their types and constants; the status bar of the main entry as well                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 - The main entry imports nothing from `@tauri-apps/*` and nothing of the frame components, so an app that uses only the view contract, the platform switch and the settings does not load the frames.
 - `/workbench` imports the main entry by its package name.
@@ -29,8 +29,8 @@ The package has two stylesheets. `styles.css` is the one of the main entry; `wor
 @import "@gravionlabs/helix-app/workbench.css";
 ```
 
-- `styles.css`: the UI font chosen in the settings (`--hx-font-family`) and the other rules the main entry needs. It has no CSS of the frame, so a web app that loads only this file gets none.
-- `workbench.css`: the shell, activity bar, status bar and mobile shell, the touch-target and scrollbar rules of the frame. An app that imports from `/workbench` loads it next to `styles.css`.
+- `styles.css`: the UI font chosen in the settings (`--hx-font-family`), the status bar and the other rules the main entry needs. It has no CSS of the frame, so a web app that loads only this file gets none.
+- `workbench.css`: the shell, activity bar and mobile shell, the touch-target and scrollbar rules of the frame. An app that imports from `/workbench` loads it next to `styles.css`.
 
 The shell's resizers are `hx-splitter` of helix-ui, styled by the helix-ui component CSS. Load `@gravionlabs/helix-ui/core.css` (or `styles.css`) as well, or the resizers collapse and cannot be dragged.
 
@@ -105,7 +105,7 @@ The 48 px icon rail at the far left. It selects the sidebar view, opens tab view
 
 ## HxStatusBar
 
-The 22 px bottom bar with a start and an end group. Items are projected, not configured by inputs.
+The 22 px bottom bar with a start and an end group, for a desktop app and a web app. It is in the main entry `@gravionlabs/helix-app` and its rules are in `styles.css`; `/workbench` exports it as well. Items are projected, not configured by inputs.
 
 ```html
 <hx-status-bar>
@@ -137,7 +137,22 @@ The 22 px bottom bar with a start and an end group. Items are projected, not con
   ```
 
 - `HxStatusZoom`: `value` (two-way, percent), `min`, `max`, `step`, `reset`. The percentage resets. With `bound` it uses `HxZoom` instead (see [Zoom](#zoom)).
-- `HxStatusVersion`: `version` and an optional `channel` badge.
+- `HxStatusVersion`: `version` and an optional `channel` badge; it reads `v1.4.0`. With `label` it names the version of a part and writes the value as it is: `API: 3.0.1`.
+- `HxStatusBar`: `tone` is `neutral` (default, flat on the frame), `staging`, `production`, `success` or `danger`. Every tone but `neutral` fills the bar as a strip with white text; item tones (`warn`, `error`, `accent`) then take the color of the bar, and the channel and environment badges are inverted. Text and items have a contrast of 4.5:1 or more in each tone, light and dark.
+
+### The bar of a web app
+
+A web app without a frame shows its name, its environment, a note and its versions as items. It needs `styles.css` only, next to the CSS of helix-ui (`hx-environment-badge` is a component of helix-ui).
+
+```html
+<hx-status-bar tone="staging">
+  <hx-status-item slot="start"><strong>Orders</strong></hx-status-item>
+  <hx-environment-badge slot="start" environment="staging" />
+  <hx-status-item slot="start">Data is reset every night</hx-status-item>
+  <hx-status-version slot="end" label="UI" version="2.1.0" />
+  <hx-status-version slot="end" label="API" version="3.0.1" />
+</hx-status-bar>
+```
 
 ## HxAppShell
 

@@ -11,6 +11,30 @@ describe('DesktopComponentsDemo', () => {
     expect(text).toContain(HELIX_DESKTOP_VERSION);
   });
 
+  it('shows the bar of a web app and changes its tone', () => {
+    const fixture = TestBed.createComponent(DesktopComponentsDemo);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const bar = root.querySelector('#web-status-bar hx-status-bar') as HTMLElement;
+    for (const part of [
+      'Orders',
+      'Staging',
+      'Data is reset every night',
+      'UI: 2.1.0',
+      'API: 3.0.1',
+    ]) {
+      expect(bar.textContent).toContain(part);
+    }
+    expect(bar.classList).toContain('hx-status-bar-staging');
+    const danger = [...root.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === 'danger',
+    );
+    danger?.click();
+    fixture.detectChanges();
+    expect(bar.classList).toContain('hx-status-bar-danger');
+    expect(bar.classList).not.toContain('hx-status-bar-staging');
+  });
+
   it('shows the mobile shell at phone width', () => {
     const fixture = TestBed.createComponent(DesktopComponentsDemo);
     fixture.detectChanges();
