@@ -100,6 +100,10 @@ export class HxQuickPick {
   readonly placeholder = input('');
   readonly ariaLabel = input<string>();
   readonly emptyMessage = input('No results');
+  /** The text of the live region for a number of results above 0; a function, so an app can translate its plural. */
+  readonly resultsLabel = input<(count: number) => string>(
+    (count) => `${count} ${count === 1 ? 'result' : 'results'}`,
+  );
   /** A CSS length: the maximum height of the list. */
   readonly scrollHeight = input<string>();
   /** The text of the field. */
@@ -156,7 +160,7 @@ export class HxQuickPick {
 
   protected readonly status = computed(() => {
     const n = this.rows().length;
-    return n === 0 ? this.emptyMessage() : `${n} ${n === 1 ? 'result' : 'results'}`;
+    return n === 0 ? this.emptyMessage() : this.resultsLabel()(n);
   });
 
   constructor() {

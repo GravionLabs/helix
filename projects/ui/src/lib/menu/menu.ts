@@ -69,6 +69,8 @@ export class HxMenu {
     { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -2 },
     { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom', offsetY: -2 },
   ];
+  /** The element that was right-clicked to open the menu with `showAt`. */
+  #opener: Element | null = null;
   private readonly panel = viewChild(HxMenuPanel);
 
   /** Opens the popup at the element of the event, or closes it when it is open. */
@@ -86,11 +88,19 @@ export class HxMenu {
     this.shown.emit();
   }
 
-  /** Opens the popup at a point of the viewport (a context menu); `returnFocus` gets the focus back on close. */
-  showAt(point: HxMenuPoint, returnFocus: Element | null = null): void {
+  /**
+   * Opens the popup at `point`. The focus returns to `returnFocus`; `opener` is the element that was right-clicked,
+   * when it is not inside `returnFocus`, so the release of that click does not close the menu.
+   */
+  showAt(
+    point: HxMenuPoint,
+    returnFocus: Element | null = null,
+    opener: Element | null = returnFocus,
+  ): void {
     if (!this.popup() || this.open()) return;
     this.origin.set({ x: point.x, y: point.y });
     this.#returnFocus = returnFocus;
+    this.#opener = opener;
     this.open.set(true);
     this.shown.emit();
   }
@@ -125,12 +135,11 @@ export class HxMenu {
     const target = event.target as Node;
     // The release of the gesture that opened a context menu is not an outside click: the right click arrives as
     // `auxclick` (button 2), the macOS ctrl+click as `click` (button 0, ctrl) on the opener. A menu opened by `showAt`
-    // without `returnFocus` has no opener to recognise, so it treats every such event as an outside click.
+    // without `opener` (by default `returnFocus`) has no opener to recognise, so it treats every such event as an outside click.
     const releaseOfOpener =
       (event.type === 'auxclick' && event.button === 2) ||
       (event.type === 'click' && event.button === 0 && event.ctrlKey);
-    if (releaseOfOpener && !(origin instanceof Element) && this.#returnFocus?.contains(target))
-      return;
+    if (releaseOfOpener && !(origin instanceof Element) && this.#opener?.contains(target)) return;
     if (!(origin instanceof Element && origin.contains(target))) this.hide(false);
   }
 }

@@ -27,6 +27,7 @@ const ITEMS: HxQuickPickItem[] = [
   template: `<hx-quick-pick
     [items]="items()"
     [filter]="filter()"
+    [resultsLabel]="resultsLabel()"
     [(query)]="query"
     [(active)]="active"
     (picked)="picked.push($event)"
@@ -35,6 +36,7 @@ const ITEMS: HxQuickPickItem[] = [
 class Host {
   items = signal<HxQuickPickItem[]>(ITEMS);
   filter = signal(true);
+  resultsLabel = signal((n: number) => `${n} ${n === 1 ? 'result' : 'results'}`);
   query = signal('');
   active = signal<string | undefined>(undefined);
   picked: HxQuickPickItem[] = [];
@@ -200,6 +202,21 @@ describe('HxQuickPick', () => {
     expect(el().querySelector('.hx-quick-pick-empty')!.textContent).toBe('No results');
     expect(el().querySelector('[role=status]')!.textContent).toBe('No results');
     expect(activeId()).toBeNull();
+  });
+
+  it('announces the number of results with the given text', async () => {
+    fixture.componentInstance.resultsLabel.set((n) => `${n} Treffer`);
+    await fixture.whenStable();
+    expect(el().querySelector('[role=status]')!.textContent).toBe('5 Treffer');
+  });
+
+  it('announces one result in the singular by default', async () => {
+    const own = TestBed.createComponent(HxQuickPick);
+    own.componentRef.setInput('items', ITEMS.slice(0, 1));
+    await own.whenStable();
+    expect((own.nativeElement as HTMLElement).querySelector('[role=status]')!.textContent).toBe(
+      '1 result',
+    );
   });
 
   it('announces the number of results', () => {

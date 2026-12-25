@@ -15,7 +15,8 @@
     [query]="palette.query()"
     (queryChange)="palette.setQuery($event)"
     [placeholder]="modePlaceholder()"
-    [emptyMessage]="emptyMessage()"
+    [emptyMessage]="listEmptyMessage()"
+    [resultsLabel]="resultsLabel()"
     [ariaLabel]="ariaLabel()"
     (picked)="onPicked($event)"
   />

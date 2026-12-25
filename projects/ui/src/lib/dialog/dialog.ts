@@ -25,6 +25,7 @@ import {
 import type { Observable } from 'rxjs';
 import { nextId } from '../internal/ids';
 import { HX_DIALOG_FOOTER_HOST } from './dialog-footer';
+import { HxDialogOpener } from './dialog-opener';
 
 export type HxDialogPosition =
   | 'center'
@@ -128,7 +129,8 @@ export class HxDialogFrame {
  * `visible` is two-way: closing from the close button, Escape or the mask sets it to `false`, unless the `canClose`
  * guard says `false`. While it is `true` the dialog is open; the content is created when it opens and destroyed when
  * it closes. A modal dialog puts a mask behind it, traps the focus, hides the rest of the page from assistive
- * technology, and gives the focus back to the element that had it when the dialog closes.
+ * technology, and gives the focus back to the element that had it when the dialog closes. A button that was clicked to
+ * open it gets the focus back also where a click does not focus it (WebKit).
  */
 @Component({
   selector: 'hx-dialog',
@@ -144,6 +146,7 @@ export class HxDialog {
   private readonly panel = viewChild<TemplateRef<unknown>>('panel');
   readonly #destroyRef = inject(DestroyRef);
   readonly #errors = inject(ErrorHandler);
+  readonly #opener = inject(HxDialogOpener);
 
   /** Whether the dialog is open. */
   readonly visible = model(false);
@@ -222,7 +225,7 @@ export class HxDialog {
       // Escape and the mask are handled below, so each can be switched off on its own
       disableClose: true,
       autoFocus: 'first-tabbable',
-      restoreFocus: true,
+      restoreFocus: this.#opener.restoreFocus(),
     });
     this.#ref = ref;
     // one per opening: a guard that answers late does not close a dialog opened since
@@ -362,13 +365,14 @@ export class HxDialogHost {
  *
  * Inside `EditUser`: `inject(HX_DIALOG_DATA)` is the `data`, `inject(HxDialogRef).close(result)` closes the dialog
  * with a result. The options are those of `<hx-dialog>`; Escape, the close button and (with `dismissableMask`) the
- * mask close it with no result, unless `canClose` says `false`.
+ * mask close it with no result, unless `canClose` says `false`. Closing returns the focus as `<hx-dialog>` does.
  */
 @Injectable({ providedIn: 'root' })
 export class HxDialogService {
   readonly #dialog = inject(Dialog);
   readonly #overlay = inject(Overlay);
   readonly #errors = inject(ErrorHandler);
+  readonly #opener = inject(HxDialogOpener);
 
   open<C, R = unknown, D = unknown>(
     component: Type<C>,
@@ -400,7 +404,7 @@ export class HxDialogService {
       ariaLabel: config.header ? null : (config.ariaLabel ?? null),
       disableClose: true,
       autoFocus: 'first-tabbable',
-      restoreFocus: true,
+      restoreFocus: this.#opener.restoreFocus(),
       providers: (cdkRef) => {
         hxRef = new HxDialogRef<R, C>(cdkRef as DialogRef<R, unknown>);
         return [

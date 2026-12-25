@@ -1,4 +1,6 @@
-import { HX_THEME_PRESETS, VITEPRESS_PRIMARY } from './presets';
+import { resolveTokens } from '../../../../../scripts/tokens/resolve.mjs';
+import { helixTokens } from '../../../../tokens/src/index';
+import { HX_THEME_PRESETS, VITEPRESS_PRIMARY, type HxBundledPreset } from './presets';
 import { HX_SURFACES } from './surfaces';
 
 /** WCAG 2.x contrast ratio of two `#rrggbb` colours. */
@@ -107,3 +109,93 @@ describe('severity steps as text on white (audit, decision 6: found, not changed
     });
   }
 });
+
+type Scheme = 'light' | 'dark';
+type Rgba = [number, number, number, number];
+
+const SEVERITIES = ['info', 'success', 'warn', 'error', 'secondary', 'contrast'];
+const SURFACES = ['frame', 'panel', 'card', 'overlay'];
+// The page of a web app is the panel; cards and overlays are what else a message stands on.
+const PAGE_SURFACES = ['panel', 'card', 'overlay'];
+
+const RESOLVED = resolveTokens(helixTokens).json as Record<Scheme, Record<string, string>>;
+
+/** The tokens of a preset in a scheme: the Helix tokens with the primary scale of the preset. */
+function tokensOfPreset(preset: HxBundledPreset, scheme: Scheme): Record<string, string> {
+  const { primary } = HX_THEME_PRESETS[preset];
+  const scale = Object.entries(
+    typeof primary === 'string'
+      ? Object.fromEntries(
+          Object.keys(VITEPRESS_PRIMARY).map((step) => [step, `var(--h-${primary}-${step})`]),
+        )
+      : primary,
+  ).map(([step, value]) => [`--h-primary-${step}`, value]);
+  return {
+    ...RESOLVED.light,
+    ...(scheme === 'dark' ? RESOLVED.dark : {}),
+    ...Object.fromEntries(scale),
+  };
+}
+
+/** A token value as RGBA: follows `var()`; knows hex and `color-mix(in srgb, x, transparent n%)`. */
+function rgba(tokens: Record<string, string>, value: string): Rgba {
+  const ref = /^var\((--[\w-]+)\)$/.exec(value);
+  if (ref) return rgba(tokens, tokens[ref[1]]);
+  const mix = /^color-mix\(in srgb, ?(var\(--[\w-]+\)), transparent (\d+)%\)$/.exec(value);
+  if (mix) {
+    const [r, g, b] = rgba(tokens, mix[1]);
+    return [r, g, b, 1 - Number(mix[2]) / 100];
+  }
+  if (!/^#[0-9a-f]{6}$/i.test(value)) throw new Error(`not a colour: ${value}`);
+  const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(value.slice(i, i + 2), 16));
+  return [r, g, b, 1];
+}
+
+/** `top` painted on the opaque `bottom`, as `#rrggbb`. */
+function paint(top: Rgba, bottom: string): string {
+  const under = [1, 3, 5].map((i) => Number.parseInt(bottom.slice(i, i + 2), 16));
+  const mixed = under.map((c, i) => Math.round(top[i] * top[3] + c * (1 - top[3])));
+  return `#${mixed.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+}
+
+describe.each(Object.keys(HX_THEME_PRESETS) as HxBundledPreset[])(
+  'contrast of the severities, preset %s',
+  (preset) => {
+    describe.each(['light', 'dark'] as const)('%s theme', (scheme) => {
+      const tokens = tokensOfPreset(preset, scheme);
+      const token = (name: string) => rgba(tokens, `var(--h-${name})`);
+      const surface = (name: string) => paint(token(`surface-${name}`), '#000000');
+      const ratio = (text: string, background: string) =>
+        contrast(paint(token(text), background), background);
+
+      describe.each(SEVERITIES)('%s', (severity) => {
+        it.each([
+          ['message', 'color'],
+          ['inlinemessage', 'color'],
+          ['toast', 'color'],
+          ['toast', 'detail-color'],
+        ])('%s: its %s is 4.5:1 on its own background', (component, property) => {
+          for (const name of SURFACES) {
+            const background = paint(token(`${component}-${severity}-background`), surface(name));
+            expect(
+              ratio(`${component}-${severity}-${property}`, background),
+              name,
+            ).toBeGreaterThanOrEqual(4.5);
+          }
+        });
+
+        it.each(['outlined', 'simple'])(
+          'the %s message is 4.5:1 on the surface of the page',
+          (variant) => {
+            for (const name of PAGE_SURFACES) {
+              expect(
+                ratio(`message-${severity}-${variant}-color`, surface(name)),
+                name,
+              ).toBeGreaterThanOrEqual(4.5);
+            }
+          },
+        );
+      });
+    });
+  },
+);

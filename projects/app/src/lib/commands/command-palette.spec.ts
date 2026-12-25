@@ -211,7 +211,9 @@ describe('HxCommandPalette', () => {
       expect(labels()).toEqual(['intro']);
       press('Enter');
       await flush();
-      expect(mode.run).toHaveBeenCalledWith(expect.objectContaining({ id: 'intro' }));
+      expect(mode.run).toHaveBeenCalledWith(expect.objectContaining({ id: 'intro' }), {
+        mod: false,
+      });
       expect(palette.isOpen()).toBe(false);
     });
 
@@ -420,6 +422,236 @@ describe('HxCommandPalette', () => {
       shortcuts.assign('bound', '');
       await flush();
       expect(rowOf('bound')?.querySelector('hx-kbd')).toBeNull();
+    });
+  });
+
+  describe('search', () => {
+    const open = async (query: string) => {
+      palette.open(query);
+      await flush();
+    };
+    const marks = () =>
+      [...document.querySelectorAll('hx-quick-pick mark')].map((m) => m.textContent);
+
+    it('finds the words of a query in any order', async () => {
+      commands.register(command('t', { title: 'Close tab' }));
+      await open('tab close');
+      expect(labels()).toEqual(['Close tab']);
+      expect(marks()).toEqual(['Close', 'tab']);
+    });
+
+    it('lists a match in a keyword or the group below the matches in a title', async () => {
+      commands.register(command('k', { title: 'Terminate', keywords: ['exit', 'quit'] }));
+      commands.register(command('g', { title: 'Reload', group: 'Quit and restart' }));
+      commands.register(command('t', { title: 'Show quit dialog' }));
+      await open('quit');
+
+      expect(labels()).toEqual(['Show quit dialog', 'Terminate', 'Reload']);
+      expect(marks()).toEqual(['quit']);
+    });
+
+    it('lists a scattered title match only when no keyword or group matches better', async () => {
+      commands.register(command('s', { title: 'Toggle formatting toolbox' }));
+      await open('git');
+      expect(labels()).toEqual(['Toggle formatting toolbox']);
+
+      commands.register(command('k', { title: 'Commit', keywords: ['git'] }));
+      await flush();
+      expect(labels()).toEqual(['Commit']);
+    });
+
+    it('does not search the keywords and the group of another mode', async () => {
+      palette.registerMode({
+        id: 'other',
+        prefix: '#',
+        label: 'other',
+        items: () => [{ id: 'k', label: 'Alpha', group: 'quit' }],
+        run: () => undefined,
+      });
+      commands.register(command('k', { title: 'Terminate', keywords: ['quit'] }));
+      await open('#quit');
+      expect(labels()).toEqual([]);
+    });
+
+    it('translates the empty message and the number of results', async () => {
+      const host = TestBed.createComponent(HxCommandPalette);
+      host.componentRef.setInput('emptyMessage', 'Nichts gefunden');
+      host.componentRef.setInput('resultsLabel', (n: number) => `${n} Treffer`);
+      fixture.destroy();
+      fixture = host as unknown as ComponentFixture<Host>;
+      commands.register(command('a'));
+      await open('');
+      const status = () => document.querySelector('hx-quick-pick [role="status"]')?.textContent;
+      expect(status()).toBe('1 Treffer');
+
+      palette.setQuery('zzz');
+      await flush();
+      expect(status()).toBe('Nichts gefunden');
+    });
+
+    it('names the commands mode with the given label', async () => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [provideHxCommandPalette({ commandPrefix: '>', commandsLabel: 'Befehle' })],
+      });
+      fixture = TestBed.createComponent(Host);
+      palette = TestBed.inject(HxPaletteRegistry);
+      expect(palette.hints()).toEqual(['> Befehle']);
+    });
+  });
+
+  describe('Mod', () => {
+    const run = vi.fn<HxPaletteMode['run']>();
+    const enter = (init: KeyboardEventInit) =>
+      field()?.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, ...init }),
+      );
+    const click = (init: MouseEventInit) =>
+      document
+        .querySelector('hx-quick-pick [role="option"]')
+        ?.dispatchEvent(new MouseEvent('click', { bubbles: true, ...init }));
+
+    beforeEach(() => {
+      run.mockReset();
+      palette.registerMode({
+        id: 'm',
+        prefix: '#',
+        label: 'm',
+        items: () => [{ id: 'a', label: 'a' }],
+        run,
+      });
+    });
+    afterEach(() => document.documentElement.removeAttribute('data-platform'));
+
+    it.each([
+      ['linux', { ctrlKey: true }, true],
+      ['linux', { metaKey: true }, false],
+      ['linux', {}, false],
+      ['macos', { metaKey: true }, true],
+      ['macos', { ctrlKey: true }, false],
+    ])('tells run on %s about Enter and a click with %o: %s', async (platform, keys, mod) => {
+      document.documentElement.setAttribute('data-platform', platform);
+      for (const pick of [enter, click]) {
+        palette.open('#');
+        await flush();
+        pick(keys);
+        await flush();
+        expect(run).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'a' }), { mod });
+      }
+      expect(run).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('delay', () => {
+    let host: ComponentFixture<HxCommandPalette>;
+    const run = vi.fn<(id: string) => void>();
+    const type = async (text: string) => {
+      const input = field()!;
+      input.value = text;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await settle();
+    };
+    const settle = async () => {
+      await vi.advanceTimersByTimeAsync(0);
+      host.detectChanges();
+    };
+    const wait = async (ms: number) => {
+      await vi.advanceTimersByTimeAsync(ms);
+      host.detectChanges();
+    };
+    const active = () =>
+      document.querySelector('[role="option"][aria-selected="true"]')?.textContent?.trim();
+
+    beforeEach(async () => {
+      vi.useFakeTimers();
+      run.mockReset();
+      fixture.destroy();
+      host = TestBed.createComponent(HxCommandPalette);
+      host.componentRef.setInput('delay', 200);
+      fixture = host as unknown as ComponentFixture<Host>;
+      for (const title of ['alpha', 'beta one', 'beta two']) {
+        commands.register(command(title, { run: () => run(title) }));
+      }
+      palette.open();
+      await settle();
+    });
+    afterEach(() => vi.useRealTimers());
+
+    it('shows the typed text at once and the new list after the last key', async () => {
+      await type('b');
+      expect(field()?.value).toBe('b');
+      expect(labels()).toHaveLength(3);
+      await wait(150);
+      await type('be');
+      await wait(150);
+      expect(labels()).toHaveLength(3);
+      await wait(50);
+      expect(labels()).toEqual(['beta one', 'beta two']);
+      expect(active()).toBe('beta one');
+    });
+
+    it('applies the typed text before Enter', async () => {
+      await type('beta');
+      press('Enter');
+      await settle();
+      expect(run).toHaveBeenCalledExactlyOnceWith('beta one');
+    });
+
+    it.each([
+      ['ArrowDown', 'beta two'],
+      ['ArrowUp', 'beta two'],
+      ['PageDown', 'beta two'],
+    ])('applies the typed text before %s', async (key, expected) => {
+      await type('beta');
+      press(key);
+      await settle();
+      expect(labels()).toEqual(['beta one', 'beta two']);
+      expect(active()).toBe(expected);
+    });
+
+    it.each([
+      ['End', 'beta two'],
+      ['Home', 'beta one'],
+    ])('applies the typed text before Ctrl+%s, not before the key alone', async (key, expected) => {
+      await type('beta');
+      press(key);
+      await settle();
+      expect(labels()).toHaveLength(3);
+
+      field()?.dispatchEvent(
+        new KeyboardEvent('keydown', { key, ctrlKey: true, bubbles: true, cancelable: true }),
+      );
+      await settle();
+      expect(labels()).toEqual(['beta one', 'beta two']);
+      expect(active()).toBe(expected);
+    });
+
+    it('keeps the old list for another key', async () => {
+      await type('beta');
+      press('a');
+      await settle();
+      expect(labels()).toHaveLength(3);
+    });
+
+    it('does not wait when the palette is opened', async () => {
+      await type('beta');
+      palette.open('al');
+      await settle();
+      expect(labels()).toEqual(['alpha']);
+    });
+
+    it('does not wait for a change of the mode', async () => {
+      palette.registerMode({
+        id: 'm',
+        prefix: '#',
+        label: 'm',
+        items: () => [{ id: 'h', label: 'heading' }],
+        run: () => undefined,
+      });
+      await type('#');
+      expect(labels()).toEqual(['heading']);
+      await type('');
+      expect(labels()).toHaveLength(3);
     });
   });
 });

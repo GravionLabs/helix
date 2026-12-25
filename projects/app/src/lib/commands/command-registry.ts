@@ -5,8 +5,10 @@ export interface HxCommand {
   /** Unique id; registering the same id again replaces the command. */
   readonly id: string;
   readonly title: string;
-  /** The heading the palette lists the command under. */
+  /** The heading the palette lists the command under; its search finds the command by it too. */
   readonly group?: string;
+  /** More terms the palette search finds the command by, such as other words for the same thing. */
+  readonly keywords?: readonly string[];
   /** CSS classes of the icon. */
   readonly icon?: string;
   /** A second, muted text: what the command is about, or why it cannot run. */

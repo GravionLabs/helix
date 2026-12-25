@@ -11,6 +11,7 @@ import {
   type HxDialogSize,
 } from './dialog';
 import { HxDialogFooter } from './dialog-footer';
+import { HxButton } from '../button/button';
 
 const REASONS: HxDialogCloseReason[] = ['escape', 'close-button', 'backdrop'];
 type Guard = NonNullable<HxDialogConfig['canClose']>;
@@ -709,5 +710,193 @@ describe('HxDialogService', () => {
       await wait();
       expect(results).toEqual([undefined]);
     });
+  });
+});
+
+/** A mouse click as WebKit does it: the focus goes to what is around the button, not to the button. */
+function mouseClick(button: HTMLElement): void {
+  button.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+  const around = button.parentElement?.closest<HTMLElement>('[tabindex]');
+  if (around) around.focus();
+  else (document.activeElement as HTMLElement | null)?.blur();
+  button.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+}
+
+@Component({
+  imports: [HxDialog],
+  template: `
+    <input id="elsewhere" />
+    <div id="panel" tabindex="0">
+      @if (hasOpener()) {
+        <button id="opener" type="button" [disabled]="disabled()" (click)="openOnClick && open()">
+          <span id="label">Open</span>
+        </button>
+      }
+      <div id="background">Text</div>
+    </div>
+    <hx-dialog [(visible)]="visible" header="Edit"><input /></hx-dialog>
+  `,
+})
+class Openers {
+  readonly #service = inject(HxDialogService);
+  visible = signal(false);
+  hasOpener = signal(true);
+  disabled = signal(false);
+  useService = false;
+  /** Off for a click that opens nothing by itself. */
+  openOnClick = true;
+  ref: HxDialogRef | undefined;
+
+  open(): void {
+    if (this.useService) this.ref = this.#service.open(Dyn, { data: { who: 'f' } });
+    else this.visible.set(true);
+  }
+}
+
+@Component({
+  imports: [HxButton, HxDialog],
+  template: `
+    <button hx-button id="opener" type="button" (click)="created.set(true)">Open</button>
+    @if (created()) {
+      <hx-dialog [visible]="visible()" header="Late"><input /></hx-dialog>
+    }
+  `,
+})
+class CreatedByClick {
+  created = signal(false);
+  visible = signal(true);
+}
+
+describe.each(['hx-dialog', 'HxDialogService'])('%s: where the focus returns', (kind) => {
+  let fixture: ComponentFixture<Openers>;
+  let host: Openers;
+  const byId = (id: string) => document.getElementById(id) as HTMLElement;
+  const settle = async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    fixture.detectChanges();
+  };
+  const close = async () => {
+    expect(document.querySelector('.hx-dialog')).toBeTruthy();
+    (document.querySelector('.hx-dialog-close') as HTMLElement).click();
+    await settle();
+    expect(document.querySelector('.hx-dialog')).toBeNull();
+  };
+
+  beforeEach(async () => {
+    // jsdom has no layout, so the CDK would find nothing visible to focus
+    vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([
+      {},
+    ] as unknown as DOMRectList);
+    fixture = TestBed.createComponent(Openers);
+    host = fixture.componentInstance;
+    host.useService = kind === 'HxDialogService';
+    document.body.append(fixture.nativeElement);
+    await settle();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    fixture.nativeElement.remove();
+    document.querySelectorAll('.cdk-overlay-container').forEach((c) => {
+      c.innerHTML = '';
+    });
+  });
+
+  it.each(['opener', 'label'])('returns to the button clicked on its %s', async (id) => {
+    mouseClick(byId(id));
+    await settle();
+    await close();
+    expect(document.activeElement?.id).toBe('opener');
+  });
+
+  it('returns to the clicked button when the focus was on the body', async () => {
+    byId('panel').removeAttribute('tabindex');
+    mouseClick(byId('opener'));
+    await settle();
+    await close();
+    expect(document.activeElement?.id).toBe('opener');
+  });
+
+  it('returns to the focused element when opened from the keyboard', async () => {
+    byId('opener').focus();
+    byId('opener').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    byId('opener').click();
+    await settle();
+    await close();
+    expect(document.activeElement?.id).toBe('opener');
+  });
+
+  it('returns to the focused element when code clicks the button', async () => {
+    byId('elsewhere').focus();
+    byId('opener').click();
+    await settle();
+    await close();
+    expect(document.activeElement?.id).toBe('elsewhere');
+  });
+
+  it('returns to the focused element when the click did not move the focus away', async () => {
+    byId('elsewhere').focus();
+    // a toolbar button that prevents mousedown leaves the focus where it was
+    byId('opener').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    await settle();
+    await close();
+    expect(document.activeElement?.id).toBe('elsewhere');
+  });
+
+  it.each([
+    [
+      'a key is pressed',
+      () => byId('panel').dispatchEvent(new KeyboardEvent('keydown', { key: 'n', bubbles: true })),
+    ],
+    [
+      'the pointer goes down again',
+      () => byId('background').dispatchEvent(new MouseEvent('mousedown', { bubbles: true })),
+    ],
+    ['the focus moves', () => ['elsewhere', 'panel'].forEach((id) => byId(id).focus())],
+    ['another place is clicked', () => mouseClick(byId('background'))],
+  ])('forgets the clicked button once %s', async (_name, then) => {
+    host.openOnClick = false;
+    mouseClick(byId('opener'));
+    then();
+    host.open();
+    await settle();
+    await close();
+    expect(document.activeElement?.id).toBe('panel');
+  });
+
+  it.each([
+    ['gone', () => host.hasOpener.set(false)],
+    ['disabled', () => host.disabled.set(true)],
+  ])('gives no focus to a button that is %s by then, without an error', async (_name, change) => {
+    const handled = vi.spyOn(TestBed.inject(ErrorHandler), 'handleError');
+    mouseClick(byId('opener'));
+    await settle();
+    const opener = byId('opener');
+    change();
+    await settle();
+    await close();
+    expect(document.activeElement).not.toBe(opener);
+    expect(handled).not.toHaveBeenCalled();
+  });
+});
+
+describe('hx-dialog created by the click that opens it', () => {
+  it('returns the focus to the hx-button', async () => {
+    const fixture = TestBed.createComponent(CreatedByClick);
+    const settle = async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    };
+    document.body.append(fixture.nativeElement);
+    await settle();
+    mouseClick(document.getElementById('opener') as HTMLElement);
+    await settle();
+    fixture.componentInstance.visible.set(false);
+    await settle();
+    expect(document.activeElement?.id).toBe('opener');
+    fixture.nativeElement.remove();
   });
 });

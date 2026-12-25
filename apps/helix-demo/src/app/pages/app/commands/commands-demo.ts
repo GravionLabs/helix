@@ -20,6 +20,7 @@ import {
   COMMANDS,
   type DemoCondition,
   HEADINGS,
+  MANY_COMMANDS,
   PEOPLE,
   PEOPLE_DELAY,
   PREFIX_SAMPLE,
@@ -56,6 +57,7 @@ export class CommandsDemo {
     changes: signal(true),
     canPublish: signal(true),
     released: signal(false),
+    many: signal(false),
   };
 
   protected readonly lastRun = signal('none');
@@ -86,6 +88,16 @@ export class CommandsDemo {
             ? () => this.palette.open()
             : () => this.lastRun.set(command.title),
       }),
+    );
+
+    undo.push(
+      ...MANY_COMMANDS.map((command) =>
+        this.commands.register({
+          ...command,
+          enabled: this.conditions.many,
+          run: () => this.lastRun.set(command.title),
+        }),
+      ),
     );
 
     const people = this.people;

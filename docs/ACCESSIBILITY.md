@@ -42,6 +42,10 @@ the focus back.
 | Tables                          | Sort and filter controls are buttons. A selectable row (`single` or meta key selection) takes Enter or Space.                                                 | [Data table](components/data-table.md), [Table](components/table.md)                                                                     |
 | Slides, pictures and separators | Carousel and galleria: arrows, Home and End on the focused viewport. Image preview: `+` and `-` zoom. Splitter: arrows along its axis, Home and End.          | [Carousel](components/carousel.md), [Galleria](components/galleria.md), [Image](components/image.md), [Splitter](components/splitter.md) |
 
+A tab holds no control: the close buttons of `hx-tab-bar` are outside its `tablist`, lie over their tabs and are no tab
+stops. `apps/helix-demo/e2e/tab-bar.e2e.ts` checks this with axe (`nested-interactive`, `aria-required-children`,
+`aria-required-parent`).
+
 Shortcuts of the app itself are in [Platform](styleguide/platform.md) and [Kbd](components/kbd.md).
 
 ## Translating texts
@@ -179,6 +183,7 @@ Keep the placeholders (`{0}`, `{page}`, `{count}`) in a translated template: the
 | `hx-password`                | `hideLabel`                 | `Hide password`                                                 |
 | `hx-progress-spinner`        | `ariaLabel`                 | `Loading`                                                       |
 | `hx-quick-pick`              | `emptyMessage`              | `No results`                                                    |
+| `hx-quick-pick`              | `resultsLabel`              | `{n} results` (a function; `1 result`)                          |
 | `hx-rating`                  | `ariaLabel`                 | `Rating`                                                        |
 | `hx-select`                  | `emptyMessage`              | `No options`                                                    |
 | `hx-select`                  | `filterPlaceholder`         | `Search`                                                        |
