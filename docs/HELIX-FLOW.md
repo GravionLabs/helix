@@ -2,8 +2,6 @@
 
 `@gravionlabs/helix-flow` draws the steps of a run and the ways between them: the graph is read-only, placed automatically, and shows the state of each step in the themes of Helix.
 
-The package is not on npm until the first release with it.
-
 ## Install
 
 ```bash

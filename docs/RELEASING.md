@@ -14,6 +14,7 @@ with `scripts/publish-packages.mjs`:
 | `lint`      | `@gravionlabs/helix-lint`      |
 | `tauri`     | `@gravionlabs/helix-tauri`     |
 | `starlight` | `@gravionlabs/helix-starlight` |
+| `flow`      | `@gravionlabs/helix-flow`      |
 
 A manual run of the workflow with `force-publish` publishes too. A package whose version is already on npm
 is skipped, so a run that failed half-way is repaired by re-running the job: the rest is published and the
