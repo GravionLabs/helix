@@ -24,6 +24,13 @@ export interface HxFlowConnection {
   state?: HxFlowState;
 }
 
+/**
+ * What the app marks as chosen: a node by its `id`, or a connection by `from`, `to` and, where
+ * needed, `label`. Without a `label` it is the way between the two that has none, and every way
+ * between them where each has one.
+ */
+export type HxFlowChosen = string | Pick<HxFlowConnection, 'from' | 'to' | 'label'>;
+
 /** Size of every node, in canvas pixels. */
 export interface HxFlowNodeSize {
   width: number;

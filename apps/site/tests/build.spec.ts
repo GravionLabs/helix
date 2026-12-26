@@ -65,6 +65,20 @@ describe('the built site', () => {
     );
   });
 
+  it('shows the live example of the button page and the code that runs in it', () => {
+    const button = page('components/button.html');
+    expect(button).toContain(
+      `<iframe class="example-frame" src="${base}demo/embed/?example=button/basic" title="Live example: button/basic" loading="lazy"></iframe>`,
+    );
+    for (const file of ['button-basic.ts', 'button-basic.html', 'button-basic.scss']) {
+      expect(button).toMatch(new RegExp(`<code[^>]*>${file}</code>`));
+    }
+    for (const lang of ['ts', 'html', 'scss']) {
+      expect(button).toContain(`data-language="${lang}"`);
+    }
+    expect(button).toContain('ButtonBasic');
+  });
+
   it('has the nav links, the hero with the demo and the feature cards on the home page', () => {
     const home = page('index.html');
     for (const link of ['components', 'HELIX-APP#web-apps', 'THEMING', 'ROADMAP']) {

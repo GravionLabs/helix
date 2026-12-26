@@ -3,6 +3,8 @@
 `hx-select` is a listbox in a CDK overlay with a combobox trigger. It needs `@angular/cdk` (a peer
 dependency) and the overlay styles that come with `styles.css`.
 
+<!-- example: select/basic 17rem -->
+
 ```ts
 import { HxSelect } from '@gravionlabs/helix-ui';
 ```

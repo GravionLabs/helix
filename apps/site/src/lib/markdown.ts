@@ -4,5 +4,7 @@ export interface MarkdownNode {
   depth?: number;
   url?: string;
   value?: string;
+  /** The language of a code block. */
+  lang?: string;
   children?: MarkdownNode[];
 }

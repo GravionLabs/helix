@@ -131,3 +131,48 @@ test('hx-flow: zooms and pans with keyboard and pointer, and fits again', async 
   await flow.getByRole('button', { name: 'Fit' }).click();
   await expect.poll(async () => (await box()).x).toBeCloseTo(fitted.x, 0);
 });
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`hx-flow: chooses a line beside what is drawn and by keyboard, marked in ${colorScheme}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    if (colorScheme === 'dark') {
+      await page.evaluate(() => document.documentElement.classList.add('app-dark'));
+    }
+    const flow = page.locator('hx-flow').first();
+    await flow.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+    await settled(flow, flow.locator('[data-node-id="build"]'));
+    const line = flow.getByRole('button', { name: 'Plan to Build, done' });
+    const drawn = line.locator('.f-connection-path');
+    await expect(drawn).toHaveCSS('stroke-width', '1.5px');
+
+    // 7 px of the layout beside the drawn line, which is 1.5 wide: a node is 220 wide there
+    const scale = (await flow.locator('[data-node-id="plan"]').boundingBox())!.width / 220;
+    const box = (await drawn.boundingBox())!;
+    await page.mouse.click(box.x + box.width * 0.3, box.y + box.height / 2 + 7 * scale);
+    await expect(page.getByText('Chosen: Plan to Build')).toBeVisible();
+    await expect(line).toHaveAttribute('aria-current', 'true');
+    await expect(drawn).toHaveCSS('stroke-width', '4px');
+
+    const view = (await flow.boundingBox())!;
+    await page.mouse.click(view.x + 20, view.y + view.height - 10);
+    await expect(page.getByText('Chosen: none')).toBeVisible();
+    await expect(drawn).toHaveCSS('stroke-width', '1.5px');
+
+    const step = flow.locator('[data-node-id="plan"]');
+    await step.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Chosen: Plan')).toBeVisible();
+    const ring = () =>
+      step.evaluate((element) => {
+        const { borderTopWidth, borderTopStyle } = getComputedStyle(element, '::after');
+        return `${borderTopWidth} ${borderTopStyle}`;
+      });
+    expect(await ring()).toBe('3px solid');
+
+    await line.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Chosen: Plan to Build')).toBeVisible();
+  });
+}

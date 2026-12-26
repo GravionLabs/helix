@@ -143,6 +143,31 @@ hx-flow .f-connection-drag-handle {
   stroke: transparent;
 }
 
+/* The line that is drawn is thin: the unseen one along it takes the pointer. */
+hx-flow .hx-flow-connection[data-choosable] .f-connection-selection {
+  stroke-width: 20;
+}
+
+hx-flow .hx-flow-connection[data-choosable] .f-connection-selection,
+hx-flow .hx-flow-connection[data-choosable] .f-connection-path,
+hx-flow .hx-flow-connection[data-choosable] .f-connection-content {
+  cursor: pointer;
+}
+
+/* A line has no box of its own: the focus is shown along it. */
+hx-flow .hx-flow-connection:focus {
+  outline: none;
+}
+
+hx-flow .hx-flow-connection:focus-visible .f-connection-selection {
+  stroke: var(--h-primary-color);
+  stroke-opacity: 0.35;
+}
+
+hx-flow .hx-flow-connection:focus-visible .f-connection-content {
+  outline: 2px solid var(--h-primary-color);
+}
+
 hx-flow .f-connection-content {
   padding: 0 0.375rem;
   border: 1px solid var(--h-content-border-color);
@@ -175,6 +200,28 @@ hx-flow .hx-flow-connection[data-state='skipped'] .f-connection-path {
 hx-flow .hx-flow-connection[data-state='failed'] .f-connection-path {
   stroke: var(--h-red-500);
   stroke-dasharray: 2 3;
+}
+
+/* Chosen: told by the width of a line and a ring around a node, not by a color alone. After the
+   states, whose width it replaces. */
+hx-flow .hx-flow-connection[aria-current='true'] .f-connection-path {
+  stroke-width: 4;
+}
+
+hx-flow .hx-flow-connection[aria-current='true'] .f-connection-content {
+  border-color: var(--h-text-color);
+  box-shadow: 0 0 0 1px var(--h-text-color);
+  font-weight: 700;
+}
+
+/* An element of its own, so that the focus outline and the frame of the state stay. */
+hx-flow .hx-flow-node[aria-current='true']::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border: 3px solid var(--h-text-color);
+  border-radius: var(--h-border-radius-md);
+  pointer-events: none;
 }
 
 @keyframes hx-flow-march {
@@ -230,6 +277,14 @@ hx-flow .hx-flow-list {
 
   hx-flow .f-marker {
     color: CanvasText;
+  }
+
+  hx-flow .hx-flow-node[aria-current='true']::after {
+    border-color: Highlight;
+  }
+
+  hx-flow .hx-flow-connection:focus-visible .f-connection-selection {
+    stroke: Highlight;
   }
 }
 

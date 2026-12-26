@@ -57,3 +57,11 @@
 .sl-markdown-content .demo-link a:hover {
   background: var(--vp-button-brand-hover-bg);
 }
+
+/* A live example of a component page: the demo's `embed/` route. */
+.sl-markdown-content .example-frame {
+  width: 100%;
+  height: 12rem;
+  border: 1px solid var(--h-content-border-color);
+  border-radius: var(--h-content-border-radius, 6px);
+}

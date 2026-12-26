@@ -1,0 +1,7 @@
+<main>
+  @if (example(); as component) {
+    <ng-container *ngComponentOutlet="component" />
+  } @else {
+    <p>There is no example named “{{ name() }}”.</p>
+  }
+</main>

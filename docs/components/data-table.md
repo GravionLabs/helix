@@ -4,6 +4,8 @@
 state, striped rows, gridlines, sizes and a scrolling body with a sticky header. It draws with the CSS of
 [`table[hx-table]`](table.md). Sorting, paging (client side or lazy), selection, filters and row expansion are built in.
 
+<!-- example: data-table/basic 18rem -->
+
 ```ts
 import { HxCell, HxDataTable, type HxColumn } from '@gravionlabs/helix-ui';
 ```

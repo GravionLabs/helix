@@ -34,6 +34,15 @@ describe('assemble', () => {
     expect(readFileSync(join(out, 'demo/main.js'), 'utf8')).toBe('js');
   });
 
+  it('serves the frame of the examples as a file, without the 404 redirect', () => {
+    build('site', { 'index.html': 'site' });
+    build('demo', { 'index.html': 'demo' });
+
+    assemble(repo, out);
+
+    expect(readFileSync(join(out, 'demo/embed/index.html'), 'utf8')).toBe('demo');
+  });
+
   it('adds .nojekyll and the deep-link 404.html', () => {
     build('site', { 'index.html': 'site', '404.html': 'starlight 404' });
     build('demo', { 'index.html': 'demo' });
