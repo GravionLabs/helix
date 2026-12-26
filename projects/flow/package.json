@@ -21,7 +21,8 @@
   "peerDependencies": {
     "@angular/common": ">=22",
     "@angular/core": ">=22",
-    "@foblex/flow": "^19.5.0"
+    "@foblex/flow": "^19.5.0",
+    "rxjs": ">=7"
   },
   "dependencies": {
     "@dagrejs/dagre": "^3.1.5",

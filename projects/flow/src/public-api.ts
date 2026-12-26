@@ -1,4 +1,5 @@
 export {
+  type HxFlowChosen,
   type HxFlowConnection,
   type HxFlowDirection,
   type HxFlowNode,

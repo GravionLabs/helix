@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import type { ElementRef } from '@angular/core';
+import { outputFromObservable } from '@angular/core/rxjs-interop';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -24,11 +25,13 @@ import {
   provideFFlow,
   UpdateItemAndChildrenLayers,
 } from '@foblex/flow';
+import { Subject } from 'rxjs';
 import {
   BACK_IN_AT,
   BACK_OUT_AT,
   type FlowPoint,
   layoutFlow,
+  type RoutedConnection,
   SELF_IN_AT,
   SELF_OUT_AT,
 } from '../layout/flow-layout';
@@ -36,6 +39,7 @@ import { FlowRouteBuilder, HX_FLOW_ROUTE } from '../layout/flow-route';
 import {
   HX_FLOW_NODE_SIZE,
   HX_FLOW_STATE_SYMBOLS,
+  type HxFlowChosen,
   type HxFlowConnection,
   type HxFlowDirection,
   type HxFlowNode,
@@ -69,8 +73,10 @@ let flows = 0;
 /**
  * `hx-flow`: a read-only graph of steps, placed automatically, with the state of each step. The
  * steps are reached with the keyboard in the order of the flow; the same content is there as a
- * list for a screen reader. Zoom with the wheel, the buttons or `+`/`-`, fit with `0`, pan by
- * dragging the background or with the arrow keys. New data with the same nodes keeps the view.
+ * list for a screen reader. Where the app listens to `connectionChosen`, the lines are chosen
+ * like the steps; `chosen` marks one of either. Zoom with the wheel, the buttons or `+`/`-`, fit
+ * with `0`, pan by dragging the background or with the arrow keys. New data with the same nodes
+ * keeps the view, as long as the height stays.
  */
 @Component({
   selector: 'hx-flow',
@@ -93,8 +99,18 @@ export class HxFlow<T extends HxFlowNode = HxFlowNode> {
   readonly nodeSize = input<HxFlowNodeSize>(HX_FLOW_NODE_SIZE);
   /** Accessible name of the flow. */
   readonly label = input('Flow');
+  /** The node or connection to mark as chosen; `null` marks nothing. */
+  readonly chosen = input<HxFlowChosen | null>(null);
   /** A node was chosen by click, Enter or space. */
   readonly nodeChosen = output<T>();
+  private readonly lines = new Subject<HxFlowConnection>();
+  /**
+   * A connection was chosen by a click on its line or label, by Enter or space. The lines can
+   * only be chosen, and reached with the keyboard, while the app listens here.
+   */
+  readonly connectionChosen = outputFromObservable(this.lines);
+  /** A click on the background, or Escape in the flow: nothing is chosen. */
+  readonly nothingChosen = output<void>();
 
   protected readonly nodeTemplate = contentChild(HxFlowNodeTemplate);
   private readonly canvas = viewChild.required(FCanvasComponent);
@@ -135,10 +151,25 @@ export class HxFlow<T extends HxFlowNode = HxFlowNode> {
   protected readonly backSide = computed(() =>
     this.direction() === 'LR' ? EFConnectableSide.BOTTOM : EFConnectableSide.RIGHT,
   );
+  /** The ids of the laid out connections that `chosen` names. */
+  protected readonly chosenLines = computed<ReadonlySet<string>>(() => {
+    const chosen = this.chosen();
+    if (chosen === null || typeof chosen === 'string') return new Set();
+    const between = this.layout().connections.filter(
+      ({ connection }) => connection.from === chosen.from && connection.to === chosen.to,
+    );
+    const named = between.filter(
+      ({ connection }) => (connection.label ?? '') === (chosen.label ?? ''),
+    );
+    return new Set((named.length || chosen.label ? named : between).map(({ id }) => id));
+  });
+  private readonly labels = computed(
+    () => new Map(this.layout().nodes.map(({ node }) => [node.id, node.label])),
+  );
   /** The screen reader's list: every step with the ways that leave it. */
   protected readonly list = computed(() => {
     const { nodes, connections } = this.layout();
-    const labels = new Map(nodes.map(({ node }) => [node.id, node.label]));
+    const labels = this.labels();
     return nodes.map(({ node }) => ({
       id: node.id,
       text: this.describe(node),
@@ -163,6 +194,8 @@ export class HxFlow<T extends HxFlowNode = HxFlowNode> {
   });
   /** The shape the view was last fitted to; `null` before the first rendering. */
   private fitted: string | null = null;
+  /** The height of the view at that fit. */
+  private fittedHeight = 0;
 
   constructor() {
     // Raising moves elements in the DOM, and the order of the nodes there is the order of the
@@ -178,7 +211,7 @@ export class HxFlow<T extends HxFlowNode = HxFlowNode> {
       onCleanup(() => clearTimeout(timer));
     });
     // A flow that was drawn or got another shape without a size (a hidden tab) or before its
-    // styles applied is fitted once its box has its size.
+    // styles applied is fitted once its box has its size, and again when its height changes.
     let observer: ResizeObserver | undefined;
     afterNextRender(() => {
       if (typeof ResizeObserver === 'undefined') return;
@@ -189,7 +222,8 @@ export class HxFlow<T extends HxFlowNode = HxFlowNode> {
   }
 
   protected rendered(): void {
-    if (this.fitted !== this.shape()) this.fit(false);
+    const { clientHeight } = this.viewport().nativeElement;
+    if (this.fitted !== this.shape() || this.fittedHeight !== clientHeight) this.fit(false);
   }
 
   /** Shows the whole flow, nodes and lines, never larger than 100 %. */
@@ -202,6 +236,7 @@ export class HxFlow<T extends HxFlowNode = HxFlowNode> {
     // as large as its content, and a fit to it would put the flow out of sight.
     if (getComputedStyle(view).position === 'static') return;
     this.fitted = this.shape();
+    this.fittedHeight = clientHeight;
     if (!nodes.length) return;
     const scale = Math.max(
       MIN_SCALE,
@@ -289,6 +324,68 @@ export class HxFlow<T extends HxFlowNode = HxFlowNode> {
 
   protected chooseByKey(node: T, event: Event): void {
     if (event.target === event.currentTarget) this.choose(node, event);
+  }
+
+  /** Whether the app listens for chosen connections; without it a line is only drawn. */
+  protected get linesChoosable(): boolean {
+    return this.lines.observed;
+  }
+
+  protected clickLine(connection: HxFlowConnection, event: MouseEvent): void {
+    const dragged = this.press?.dragged;
+    this.press = null;
+    if (dragged && event.detail > 0) return;
+    this.lines.next(connection);
+  }
+
+  protected chooseLineByKey(connection: HxFlowConnection, event: Event): void {
+    if (!this.linesChoosable) return;
+    event.preventDefault();
+    this.lines.next(connection);
+  }
+
+  protected clickBackground(event: MouseEvent): void {
+    // Nodes and lines handle their own clicks.
+    if ((event.target as Element).closest('.hx-flow-node, .hx-flow-connection')) return;
+    const dragged = this.press?.dragged;
+    this.press = null;
+    if (dragged && event.detail > 0) return;
+    this.nothingChosen.emit();
+  }
+
+  /** The click on the background for the keyboard. The event goes on, to close a dialog. */
+  protected escape(event: Event): void {
+    if (!(event.target as Element).closest(INTERACTIVE)) this.nothingChosen.emit();
+  }
+
+  protected nameOf({ connection }: RoutedConnection): string {
+    const labels = this.labels();
+    return [
+      `${labels.get(connection.from)} to ${labels.get(connection.to)}`,
+      connection.label,
+      this.stateOf(connection),
+    ]
+      .filter(Boolean)
+      .join(', ');
+  }
+
+  /** Brings a line that got the focus into view, where none of it is there. */
+  protected revealLine(event: FocusEvent): void {
+    if (this.fitted === null) return;
+    const path = (event.currentTarget as Element).querySelector('.f-connection-path');
+    if (!path) return;
+    const view = this.viewport().nativeElement.getBoundingClientRect();
+    const box = path.getBoundingClientRect();
+    const seen =
+      box.right >= view.left &&
+      box.left <= view.right &&
+      box.bottom >= view.top &&
+      box.top <= view.bottom;
+    if (seen) return;
+    this.pan({
+      x: (view.left + view.right - box.left - box.right) / 2,
+      y: (view.top + view.bottom - box.top - box.bottom) / 2,
+    });
   }
 
   /** Brings a node that got the focus into view. */
