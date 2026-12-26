@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import {
   HxFlow,
+  type HxFlowChosen,
   type HxFlowConnection,
   type HxFlowDirection,
   type HxFlowNode,
@@ -29,7 +30,7 @@ const WAYS: HxFlowConnection[] = [
   { from: 'docs', to: 'merge', state: 'skipped' },
 ];
 
-/** `hx-flow`: a loop, a step that leads to itself, the states, and an app's own node content. */
+/** `hx-flow`: a loop, a step that leads to itself, the states, what is chosen, and own nodes. */
 @Component({
   selector: 'app-flow-overview-demo',
   imports: [HxButton, HxFlow, HxFlowNodeTemplate, SourceTabsComponent],
@@ -40,7 +41,15 @@ export class FlowOverviewDemo {
   protected readonly steps = signal(STEPS);
   protected readonly ways = WAYS;
   protected readonly direction = signal<HxFlowDirection>('LR');
-  protected readonly chosen = signal<string | null>(null);
+  protected readonly chosen = signal<HxFlowChosen | null>(null);
+  protected readonly chosenName = computed(() => {
+    const chosen = this.chosen();
+    if (chosen === null) return 'none';
+    const label = (id: string) => this.steps().find((s) => s.id === id)?.label ?? id;
+    if (typeof chosen === 'string') return label(chosen);
+    const way = `${label(chosen.from)} to ${label(chosen.to)}`;
+    return chosen.label ? `${way} (${chosen.label})` : way;
+  });
   protected readonly small = { width: 160, height: 56 };
 
   protected toggleDirection(): void {

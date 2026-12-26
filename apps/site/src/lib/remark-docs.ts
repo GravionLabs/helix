@@ -1,10 +1,12 @@
 /**
  * The remark plugin of the site. The Markdown of `docs` is written for GitHub; this adapts it to the
  * site: the first `# ` heading goes (Starlight renders the title itself), links and images get their
- * address on the site, and component pages and guides with an example get "Open in the demo".
+ * address on the site, component pages and guides with an example get "Open in the demo", and an example
+ * marker becomes the live example with its code.
  */
 import { posix, relative, resolve } from 'node:path';
 import { addDemoLinks } from './demo-links.ts';
+import { addExamples } from './examples.ts';
 import type { MarkdownNode } from './markdown.ts';
 import { routeOf } from './pages.ts';
 import { type RepoFiles, repoFilesOnDisk, repoLink, isSitePage } from './repo-links.ts';
@@ -91,5 +93,6 @@ export function remarkDocs({ repoRoot, base, files }: RemarkDocsOptions) {
     visit(tree);
     // After the links: the demo links already carry the base.
     addDemoLinks(tree, page, base);
+    addExamples(tree, page, repoRoot, base);
   };
 }

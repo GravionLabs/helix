@@ -5,7 +5,8 @@
     <p class="m-0">
       <code>hx-flow</code> places the steps itself. Build leads to itself, and Test leads back to
       Build. Zoom with the wheel or <kbd>+</kbd> and <kbd>-</kbd>, fit with <kbd>0</kbd>, pan by
-      dragging or with the arrow keys.
+      dragging or with the arrow keys. Choose a step or a line with a click or with Tab and
+      <kbd>Enter</kbd>; a click on the background chooses nothing.
     </p>
     <div class="flex gap-2">
       <button type="button" hx-button size="small" (click)="toggleDirection()">
@@ -13,14 +14,17 @@
       </button>
       <button type="button" hx-button size="small" (click)="passTest()">Pass the test</button>
     </div>
-    <p class="m-0" aria-live="polite">Chosen: {{ chosen() ?? "none" }}</p>
+    <p class="m-0" aria-live="polite">Chosen: {{ chosenName() }}</p>
     <hx-flow
       label="Run"
       style="height: 28rem"
       [nodes]="steps()"
       [connections]="ways"
       [direction]="direction()"
-      (nodeChosen)="chosen.set($event.label)"
+      [chosen]="chosen()"
+      (nodeChosen)="chosen.set($event.id)"
+      (connectionChosen)="chosen.set($event)"
+      (nothingChosen)="chosen.set(null)"
     />
 
     <h2 class="demo-title">Your own nodes</h2>

@@ -46,5 +46,17 @@ describe('FlowOverviewDemo', () => {
     flow().querySelector<HTMLElement>('[data-node-id="test"]')!.click();
     await fixture.whenStable();
     expect(root.textContent).toContain('Chosen: Test');
+    expect(flow().querySelector('[data-node-id="test"]')!.getAttribute('aria-current')).toBe(
+      'true',
+    );
+  });
+
+  it('shows the chosen line, and nothing after a click on the background', async () => {
+    flow().querySelector<HTMLElement>('[aria-label="Test to Build, fix, current"]')!.click();
+    await fixture.whenStable();
+    expect(root.textContent).toContain('Chosen: Test to Build (fix)');
+    flow().querySelector<HTMLElement>('.hx-flow-viewport')!.click();
+    await fixture.whenStable();
+    expect(root.textContent).toContain('Chosen: none');
   });
 });

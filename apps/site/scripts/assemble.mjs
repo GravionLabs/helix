@@ -3,6 +3,9 @@
 //   /        the documentation site (Astro Starlight, apps/site)
 //   /demo/   the Angular demo (helix-demo, built with --base-href <base>demo/)
 //
+// /demo/embed/index.html is a copy of the demo's index.html: the pages of the site frame that route, and
+// several frames must not go through the deep-link 404.html, which shares one sessionStorage entry.
+//
 // Usage: node scripts/assemble.mjs <out>   (from apps/site, after both builds; see pages.yml)
 import { copyFileSync, cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -31,6 +34,8 @@ export function assemble(repo, out) {
   mkdirSync(out, { recursive: true });
   cpSync(from('site'), out, { recursive: true });
   cpSync(from('demo'), join(out, 'demo'), { recursive: true });
+  mkdirSync(join(out, 'demo/embed'), { recursive: true });
+  copyFileSync(join(out, 'demo/index.html'), join(out, 'demo/embed/index.html'));
   // Pages only honours the 404.html of the root: it sends deep links of the demo into its router.
   copyFileSync(join(here, '404.html'), join(out, '404.html'));
   writeFileSync(join(out, '.nojekyll'), '');

@@ -3,7 +3,12 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { FCanvasComponent, FZoomDirective } from '@foblex/flow';
 import { By } from '@angular/platform-browser';
 import { layoutFlow } from '../layout/flow-layout';
-import { HX_FLOW_NODE_SIZE, type HxFlowConnection, type HxFlowNode } from '../types';
+import {
+  HX_FLOW_NODE_SIZE,
+  type HxFlowChosen,
+  type HxFlowConnection,
+  type HxFlowNode,
+} from '../types';
 import { HxFlow } from './flow';
 import { HxFlowNodeTemplate } from './flow-node-template';
 
@@ -261,6 +266,154 @@ describe('HxFlow', () => {
     expect(view()).toEqual(fitted);
   });
 
+  describe('choosing', () => {
+    @Component({
+      imports: [HxFlow],
+      template: `
+        <hx-flow
+          [nodes]="nodes"
+          [connections]="connections()"
+          [chosen]="chosen()"
+          (nodeChosen)="told.push($event.id)"
+          (connectionChosen)="told.push($event)"
+          (nothingChosen)="told.push(null)"
+        />
+      `,
+      changeDetection: ChangeDetectionStrategy.OnPush,
+    })
+    class Chooser {
+      readonly nodes = NODES;
+      readonly connections = signal<HxFlowConnection[]>(CONNECTIONS);
+      readonly chosen = signal<HxFlowChosen | null>(null);
+      readonly told: unknown[] = [];
+    }
+
+    let chooser: Chooser;
+
+    beforeEach(async () => {
+      const own = TestBed.createComponent(Chooser);
+      chooser = own.componentInstance;
+      fixture = own as unknown as ComponentFixture<Host>;
+      el = fixture.nativeElement as HTMLElement;
+      await settle();
+    });
+
+    const lines = () => [...el.querySelectorAll<HTMLElement>('.hx-flow-connection')];
+    const marked = () =>
+      [...el.querySelectorAll('[aria-current="true"]')].map((e) => e.getAttribute('aria-label'));
+    const viewport = () => el.querySelector<HTMLElement>('.hx-flow-viewport')!;
+
+    it('gives the connection on a click on its line or its label', () => {
+      lines()[1]
+        .querySelector('.f-connection-selection')!
+        .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      lines()[2].querySelector<HTMLElement>('.hx-flow-connection-label')!.click();
+      expect(chooser.told).toEqual([CONNECTIONS[1], CONNECTIONS[2]]);
+    });
+
+    it('reaches a line with the keyboard, names its two ends, and chooses it', () => {
+      expect(lines().map((l) => [l.tabIndex, l.getAttribute('role')])).toEqual(
+        CONNECTIONS.map(() => [0, 'button']),
+      );
+      expect(lines().map((l) => l.getAttribute('aria-label'))).toEqual([
+        'Plan to Build, done',
+        'Build to Test, then, open',
+        'Test to Build, fix, failed',
+      ]);
+      key(lines()[0], 'Enter');
+      key(lines()[2], ' ');
+      expect(chooser.told).toEqual([CONNECTIONS[0], CONNECTIONS[2]]);
+    });
+
+    it('brings a focused line into view only where none of it is there', () => {
+      const box = (left: number) => ({ left, right: left + 100, top: 0, bottom: 100 }) as DOMRect;
+      vi.spyOn(viewport(), 'getBoundingClientRect').mockReturnValue(box(0));
+      const path = vi.spyOn(
+        lines()[0].querySelector('.f-connection-path')!,
+        'getBoundingClientRect',
+      );
+      const before = place();
+      path.mockReturnValue(box(50));
+      lines()[0].dispatchEvent(new FocusEvent('focus'));
+      expect(place()).toEqual(before);
+      path.mockReturnValue(box(500));
+      lines()[0].dispatchEvent(new FocusEvent('focus'));
+      expect(place()).toEqual({ x: before.x - 500, y: before.y });
+    });
+
+    it('marks the node or the connection the input names', async () => {
+      const cases: [HxFlowChosen | null, string[]][] = [
+        ['build', ['Build, agent, current']],
+        [{ from: 'plan', to: 'build' }, ['Plan to Build, done']],
+        // the only way between the two has a label, and none is named
+        [{ from: 'test', to: 'build' }, ['Test to Build, fix, failed']],
+        [{ from: 'test', to: 'build', label: 'other' }, []],
+        [{ from: 'build', to: 'plan' }, []],
+        ['nowhere', []],
+        [null, []],
+      ];
+      for (const [chosen, names] of cases) {
+        chooser.chosen.set(chosen);
+        await settle();
+        expect(marked(), JSON.stringify(chosen)).toEqual(names);
+      }
+    });
+
+    it('tells apart two ways between the same nodes by their label', async () => {
+      chooser.connections.set([
+        { from: 'plan', to: 'build' },
+        { from: 'plan', to: 'build', label: 'again' },
+      ]);
+      chooser.chosen.set({ from: 'plan', to: 'build', label: 'again' });
+      await settle();
+      expect(marked()).toEqual(['Plan to Build, again, open']);
+      chooser.chosen.set({ from: 'plan', to: 'build' });
+      await settle();
+      expect(marked()).toEqual(['Plan to Build, open']);
+    });
+
+    it('tells that nothing is chosen on a click on the background only', () => {
+      node('plan').click();
+      lines()[0].click();
+      el.querySelector<HTMLButtonElement>('[aria-label="Zoom in"]')!.click();
+      expect(chooser.told).toEqual(['plan', CONNECTIONS[0]]);
+      viewport().click();
+      el.querySelector<HTMLElement>('f-flow')!.click();
+      expect(chooser.told.slice(2)).toEqual([null, null]);
+    });
+
+    it('tells the same for Escape in the flow', () => {
+      key(node('plan'), 'Escape');
+      key(lines()[0], 'Escape');
+      key(viewport(), 'Escape');
+      expect(chooser.told).toEqual([null, null, null]);
+    });
+
+    it('chooses nothing with a drag on the background or a line', () => {
+      for (const target of [viewport(), lines()[0]]) {
+        const pointer = (type: string, x: number) =>
+          target.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: x, detail: 1 }));
+        pointer('pointerdown', 0);
+        pointer('pointermove', 90);
+        pointer('click', 90);
+      }
+      expect(chooser.told).toEqual([]);
+    });
+  });
+
+  it('leaves the lines alone and marks nothing without the new input and outputs', async () => {
+    await create();
+    for (const line of el.querySelectorAll('.hx-flow-connection')) {
+      // the role @foblex/flow gives a line stays
+      expect(line.getAttribute('role')).toBe('group');
+      for (const name of ['tabindex', 'data-choosable', 'aria-current']) {
+        expect(line.getAttribute(name), name).toBeNull();
+      }
+      key(line, 'Enter');
+    }
+    expect(el.querySelector('[aria-current]')).toBeNull();
+  });
+
   describe('in a box that gets its size later', () => {
     const observed: ((entries: never[]) => void)[] = [];
     const resize = (to: number) => {
@@ -283,6 +436,17 @@ describe('HxFlow', () => {
       );
     });
     afterEach(() => vi.unstubAllGlobals());
+
+    it('fits again when the height it is given changes', async () => {
+      await create();
+      const scale = () => canvas().getScale();
+      const full = scale();
+      resize(200);
+      const small = scale();
+      expect(small).toBeLessThan(full);
+      resize(800);
+      expect(scale()).toBe(full);
+    });
 
     it('fits a flow drawn without a size once it has one', async () => {
       size = 0;

@@ -15,6 +15,10 @@ shamefullyHoist: true
 overrides:
   cross-spawn@<7.1.1: ^7.1.2
   css-what@<8.1.0: ^8.1.0
+  # domutils below 4.1.0 overflows the stack or takes quadratic time on deeply nested documents. svgo 4.1.0 still
+  # asks for css-select ^6, which asks for domutils ^3; css-select 6 does not work with domutils 4, 7 does.
+  css-select@<7.0.0: ^7.0.0
+  domutils@<4.1.0: ^4.1.0
   minimatch@>=7.0.0 <11.0.10: ^11.0.13
 minimumReleaseAgeExclude:
   # Renovate security update: vite@8.4.1
