@@ -14,6 +14,8 @@ on:
     paths:
       - 'apps/site/**'
       - 'docs/**'
+      # the pages show the code of the examples
+      - 'apps/helix-demo/src/app/embed/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
