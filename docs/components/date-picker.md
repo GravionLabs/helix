@@ -6,6 +6,8 @@ range or several days. Clicking the month or the year in the header opens the mo
 one date while the range is open and two when it is complete). It works with `ngModel`, reactive forms
 (including `disable()`) and signal forms. For a time use [time picker](time-picker.md), [date-time picker](date-time-picker.md) or [date-time range picker](date-time-range-picker.md).
 
+<!-- example: date-picker/basic 30rem -->
+
 ```html
 <label for="arrival">Arrival</label>
 <hx-date-picker inputId="arrival" showIcon showButtonBar [(ngModel)]="arrival" />
