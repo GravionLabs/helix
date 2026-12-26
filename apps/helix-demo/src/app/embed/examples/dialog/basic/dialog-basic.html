@@ -1,0 +1,16 @@
+<button hx-button type="button" (click)="open.set(true)">Publish draft</button>
+<hx-dialog header="Publish draft" size="sm" [(visible)]="open">
+  <p>Everyone in the team can read the draft after you publish it.</p>
+  <button
+    hxDialogFooter
+    hx-button
+    type="button"
+    variant="text"
+    severity="secondary"
+    (click)="open.set(false)"
+  >
+    Cancel
+  </button>
+  <button hxDialogFooter hx-button type="button" (click)="save()">Publish</button>
+</hx-dialog>
+<p role="status">Published: {{ saves() }}</p>

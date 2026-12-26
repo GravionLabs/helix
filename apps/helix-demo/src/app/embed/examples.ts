@@ -1,6 +1,8 @@
 import type { Type } from '@angular/core';
 import { ButtonBasic } from './examples/button/basic/button-basic';
+import { DataTableBasic } from './examples/data-table/basic/data-table-basic';
 import { DatePickerBasic } from './examples/date-picker/basic/date-picker-basic';
+import { DialogBasic } from './examples/dialog/basic/dialog-basic';
 import { SelectBasic } from './examples/select/basic/select-basic';
 
 /**
@@ -10,6 +12,8 @@ import { SelectBasic } from './examples/select/basic/select-basic';
  */
 export const EXAMPLES: Readonly<Record<string, Type<unknown>>> = {
   'button/basic': ButtonBasic,
+  'data-table/basic': DataTableBasic,
   'date-picker/basic': DatePickerBasic,
+  'dialog/basic': DialogBasic,
   'select/basic': SelectBasic,
 };

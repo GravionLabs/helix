@@ -3,6 +3,8 @@
 `hx-dialog` is a modal or non-modal dialog on `@angular/cdk/dialog`. `HxDialogService` opens a component in one and
 returns its result.
 
+<!-- example: dialog/basic 16rem -->
+
 ```ts
 import { HxDialog, HxDialogFooter, HxDialogService } from '@gravionlabs/helix-ui';
 ```

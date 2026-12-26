@@ -123,9 +123,61 @@ test('the open calendar fits into its frame and can be used', async ({ page }) =
   await expect(field).toHaveValue(/2026/);
 });
 
+test('the dialog opens from its button, fits into its frame and closes with Escape', async ({
+  page,
+  browserName,
+}) => {
+  const frame = await openOverlayExample(page, 'dialog', 'light');
+  const opener = frame.getByRole('button', { name: 'Publish draft' });
+  await expect(opener).toBeVisible();
+  await page.getByRole('button', { name: 'before' }).focus();
+  await tabTo(page, browserName, opener, 3);
+  await page.keyboard.press('Enter');
+
+  const dialog = frame.getByRole('dialog', { name: 'Publish draft' });
+  await expectInsideFrame(dialog);
+  // nothing of it is left to scroll to, and its buttons are in view
+  expect(
+    await dialog.evaluate((el) =>
+      [el, ...el.querySelectorAll('*')].every(
+        (part) =>
+          getComputedStyle(part).overflowY === 'visible' || part.scrollHeight <= part.clientHeight,
+      ),
+    ),
+  ).toBe(true);
+  await expect(dialog.getByRole('button', { name: 'Publish' })).toBeInViewport({ ratio: 1 });
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+
+  await opener.click();
+  await dialog.getByRole('button', { name: 'Publish' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(frame.getByRole('status')).toHaveText('Published: 1');
+});
+
+test('the data table fits into its frame and can be used', async ({ page }) => {
+  const frame = await openOverlayExample(page, 'data-table', 'light');
+  const table = frame.getByRole('table', { name: 'Products' });
+  await expect(table.getByRole('row')).toHaveCount(5);
+
+  // neither the frame, nor the table in it, nor the page around it scrolls sideways or cuts off
+  const fits = (el: Element) =>
+    el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight;
+  expect(await frame.locator('html').evaluate(fits)).toBe(true);
+  expect(await frame.getByRole('region', { name: 'Products' }).evaluate(fits)).toBe(true);
+  expect(await page.locator('html').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+
+  await table.getByRole('button', { name: 'Price' }).click();
+  await expect(table.getByRole('row').nth(1)).toContainText('Blue T-Shirt');
+});
+
 for (const { component, role, name } of [
   { component: 'select', role: 'combobox', name: 'City' },
   { component: 'date-picker', role: 'textbox', name: 'Arrival' },
+  { component: 'dialog', role: 'button', name: 'Publish draft' },
+  { component: 'data-table', role: 'button', name: 'Name' },
 ] as const) {
   test(`the ${component} frame follows the mode of the page`, async ({ page }) => {
     const frame = await openOverlayExample(page, component, 'dark');

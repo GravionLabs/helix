@@ -74,6 +74,8 @@ describe('the example marker', () => {
   it.each([
     ['select', 'select/basic', 'SelectBasic'],
     ['date-picker', 'date-picker/basic', 'DatePickerBasic'],
+    ['dialog', 'dialog/basic', 'DialogBasic'],
+    ['data-table', 'data-table/basic', 'DataTableBasic'],
   ])('stands on the %s page with its own component', (component, name, type) => {
     const page = readFileSync(join(repo, `docs/components/${component}.md`), 'utf8');
 
