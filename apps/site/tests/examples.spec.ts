@@ -50,6 +50,39 @@ describe('the example marker', () => {
     },
   );
 
+  it('gives the frame the height that stands behind the name', () => {
+    const tree: MarkdownNode = { type: 'root', children: [marker('button/basic 22rem')] };
+
+    addExamples(tree, 'components/button.md', repo, '/');
+
+    expect(tree.children![0].value).toContain(
+      'src="/demo/embed/?example=button/basic" title="Live example: button/basic" loading="lazy" style="height: 22rem">',
+    );
+  });
+
+  it.each(['button/basic 22', 'button/basic "><script>', 'button/basic 22rem 3rem'])(
+    'fails for "%s", whose height is none',
+    (content) => {
+      const tree: MarkdownNode = { type: 'root', children: [marker(content)] };
+
+      expect(() => addExamples(tree, 'components/button.md', repo, '/')).toThrow(
+        'docs/components/button.md',
+      );
+    },
+  );
+
+  it.each([
+    ['select', 'select/basic', 'SelectBasic'],
+    ['date-picker', 'date-picker/basic', 'DatePickerBasic'],
+  ])('stands on the %s page with its own component', (component, name, type) => {
+    const page = readFileSync(join(repo, `docs/components/${component}.md`), 'utf8');
+
+    expect(page).toMatch(new RegExp(`^<!-- example: ${name} \\d+rem -->$`, 'm'));
+    expect(page).not.toContain(`export class ${type}`);
+    const source = `${EXAMPLES_DIR}/${name}/${component}-basic.ts`;
+    expect(readFileSync(join(repo, source), 'utf8')).toContain(`export class ${type} `);
+  });
+
   it('leaves every other comment alone', () => {
     const comment: MarkdownNode = { type: 'html', value: '<!-- an example: of a comment -->' };
     const tree: MarkdownNode = { type: 'root', children: [comment, paragraph] };

@@ -51,6 +51,8 @@ An example that a page of `docs` shows is a standalone component with its own fi
 `apps/helix-demo/src/app/embed/examples/<component>/<example>/`, listed in `embed/examples.ts`. A line
 `<!-- example: <component>/<example> -->` in the page (invisible on GitHub) becomes, on the docs site, a
 frame that runs it (the demo's `embed/?example=` route), followed by its `.ts`, `.html` and `.scss` files.
+The frame cuts off what reaches beyond it: an example that opens an overlay gives its height behind the name
+(`<!-- example: select/basic 17rem -->`), and `apps/helix-demo/e2e/embed.e2e.ts` checks that it fits.
 The site is built with `astro build --force`, so a changed example reaches its page; `pnpm docs:dev`
 reads it again when the page itself changes or after a restart with `--force`.
 

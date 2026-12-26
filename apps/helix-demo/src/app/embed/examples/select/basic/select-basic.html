@@ -1,0 +1,11 @@
+<label for="city">City</label>
+<hx-select
+  inputId="city"
+  placeholder="Select a city"
+  [options]="cities"
+  optionLabel="name"
+  optionValue="code"
+  showClear
+  [(value)]="city"
+/>
+<p role="status">Value: {{ city() ?? 'none' }}</p>
