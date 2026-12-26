@@ -1,7 +1,9 @@
 /**
  * Live examples on the pages of the site. A line `<!-- example: button/basic -->` (invisible on GitHub)
  * becomes a frame that runs the example in the demo (its `embed/` route), followed by the files of the
- * example as code blocks. The code is read from those files when the site is built.
+ * example as code blocks. The code is read from those files when the site is built. A height in `rem`
+ * behind the name (`<!-- example: select/basic 17rem -->`) is the height of the frame, for an example that
+ * opens an overlay: the frame cuts off what reaches beyond it.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
@@ -13,6 +15,7 @@ export const EXAMPLES_DIR = 'apps/helix-demo/src/app/embed/examples';
 const MARKER = /^<!--\s*example:([\s\S]*?)-->$/;
 /** `<component>/<example>`: nothing that leads out of the folder of the examples. */
 const NAME = /^[a-z0-9-]+\/[a-z0-9-]+$/;
+const HEIGHT = /^\d+(\.\d+)?rem$/;
 /** The files that are shown, in this order. */
 const SHOWN = ['.ts', '.html', '.scss'];
 
@@ -28,11 +31,17 @@ function filesOf(repoRoot: string, name: string): { file: string; code: string }
 }
 
 /** The frame and the code blocks that stand for one marker. */
-function exampleBlocks(name: string, files: { file: string; code: string }[], base: string) {
+function exampleBlocks(
+  name: string,
+  files: { file: string; code: string }[],
+  base: string,
+  height?: string,
+) {
   const src = `${base.replace(/\/$/, '')}/demo/embed/?example=${name}`;
+  const style = height ? ` style="height: ${height}"` : '';
   const frame: MarkdownNode = {
     type: 'html',
-    value: `<iframe class="example-frame" src="${src}" title="Live example: ${name}" loading="lazy"></iframe>`,
+    value: `<iframe class="example-frame" src="${src}" title="Live example: ${name}" loading="lazy"${style}></iframe>`,
   };
   const code = files.flatMap(({ file, code }): MarkdownNode[] => [
     // The name stands above its block: the site shows no title of a code block.
@@ -60,11 +69,14 @@ export function addExamples(
       if (node.type !== 'paragraph') addExamples(node, page, repoRoot, base);
       continue;
     }
-    const name = marker[1].trim();
+    const [name, height, ...rest] = marker[1].trim().split(/\s+/);
+    if (rest.length > 0 || (height !== undefined && !HEIGHT.test(height))) {
+      throw new Error(`docs/${page}: "${marker[1].trim()}" is not "<example> [<height>rem]".`);
+    }
     const files = filesOf(repoRoot, name);
     if (!files) {
       throw new Error(`docs/${page}: there is no example "${name}" in ${EXAMPLES_DIR}.`);
     }
-    nodes.splice(i, 1, ...exampleBlocks(name, files, base));
+    nodes.splice(i, 1, ...exampleBlocks(name, files, base, height));
   }
 }

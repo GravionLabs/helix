@@ -27,6 +27,16 @@ describe('the embed route', () => {
   });
 
   it.each([
+    ['select/basic', 'app-select-basic', '[role="combobox"]'],
+    ['date-picker/basic', 'app-date-picker-basic', 'input#arrival'],
+  ])('shows the example %s as a component of its own', async (name, selector, control) => {
+    const element = await open(`/embed?example=${name}`);
+
+    expect(element.querySelectorAll(selector)).toHaveLength(1);
+    expect(element.querySelector(`${selector} ${control}`)).not.toBeNull();
+  });
+
+  it.each([
     ['/embed?example=button/nope', 'button/nope'],
     ['/embed?example=toString', 'toString'],
     ['/embed', ''],

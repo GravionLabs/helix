@@ -1,5 +1,7 @@
 import type { Type } from '@angular/core';
 import { ButtonBasic } from './examples/button/basic/button-basic';
+import { DatePickerBasic } from './examples/date-picker/basic/date-picker-basic';
+import { SelectBasic } from './examples/select/basic/select-basic';
 
 /**
  * The examples of the `embed` route, by the name a documentation page uses (`<!-- example: button/basic -->`).
@@ -8,4 +10,6 @@ import { ButtonBasic } from './examples/button/basic/button-basic';
  */
 export const EXAMPLES: Readonly<Record<string, Type<unknown>>> = {
   'button/basic': ButtonBasic,
+  'date-picker/basic': DatePickerBasic,
+  'select/basic': SelectBasic,
 };
