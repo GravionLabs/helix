@@ -40,8 +40,7 @@ describe('the embed route', () => {
 
 describe('followPageTheme', () => {
   let page: Document;
-  const frame = () =>
-    ({ parent: { document: page }, addEventListener: () => undefined }) as unknown as Window;
+  const frame = () => ({ parent: { document: page } }) as unknown as Window;
   /** MutationObserver reports in a microtask. */
   const reported = () => new Promise((resolve) => setTimeout(resolve));
 

@@ -18,7 +18,5 @@ export function followPageTheme(view: Window, setDark: (dark: boolean) => void):
   apply();
   const observer = new MutationObserver(apply);
   observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-  // the observed page outlives the frame
-  view.addEventListener('pagehide', () => observer.disconnect(), { once: true });
   return () => observer.disconnect();
 }
