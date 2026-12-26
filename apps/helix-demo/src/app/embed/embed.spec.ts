@@ -29,6 +29,8 @@ describe('the embed route', () => {
   it.each([
     ['select/basic', 'app-select-basic', '[role="combobox"]'],
     ['date-picker/basic', 'app-date-picker-basic', 'input#arrival'],
+    ['dialog/basic', 'app-dialog-basic', 'button.hx-button'],
+    ['data-table/basic', 'app-data-table-basic', 'table caption'],
   ])('shows the example %s as a component of its own', async (name, selector, control) => {
     const element = await open(`/embed?example=${name}`);
 
