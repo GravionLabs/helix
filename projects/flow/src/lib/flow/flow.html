@@ -7,6 +7,8 @@
   (scroll)="unscroll($event)"
   (pointerdown)="pressed($event)"
   (pointermove)="moved($event)"
+  (click)="clickBackground($event)"
+  (keydown.escape)="escape($event)"
 >
   <f-flow fDraggable (fFullRendered)="rendered()" (scroll)="unscroll($event)">
     <f-canvas fZoom [fZoomMinimum]="minScale" [fZoomMaximum]="1.8">
@@ -22,6 +24,15 @@
           fBehavior="fixed"
           [fReassignDisabled]="true"
           [fSelectionDisabled]="true"
+          [attr.data-choosable]="linesChoosable ? '' : null"
+          [attr.role]="linesChoosable ? 'button' : null"
+          [attr.tabindex]="linesChoosable ? 0 : null"
+          [attr.aria-label]="linesChoosable ? nameOf(item) : null"
+          [attr.aria-current]="chosenLines().has(item.id) ? 'true' : null"
+          (click)="clickLine(item.connection, $event)"
+          (keydown.enter)="chooseLineByKey(item.connection, $event)"
+          (keydown.space)="chooseLineByKey(item.connection, $event)"
+          (focus)="revealLine($event)"
         >
           <f-connection-waypoints [waypoints]="item.waypoints" [visibility]="false" />
           <f-connection-marker-arrow />
@@ -44,6 +55,7 @@
           [attr.data-state]="item.node.state"
           [attr.data-node-id]="item.node.id"
           [attr.aria-label]="describe(item.node)"
+          [attr.aria-current]="chosen() === item.node.id ? 'true' : null"
           [fNodeId]="uid + ':' + item.node.id"
           [fNodePosition]="item.position"
           [fNodeSize]="nodeSize()"
