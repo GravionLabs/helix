@@ -176,3 +176,25 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(page.getByText('Chosen: Plan to Build')).toBeVisible();
   });
 }
+
+test('hx-flow: the main way is straight, and every line starts and ends on its node', async ({
+  page,
+}) => {
+  await page.goto('/flow/pipeline');
+  const flow = page.locator('hx-flow').first();
+  const node = (id: string) => flow.locator(`[data-node-id="${id}"]`);
+  await settled(flow, node('start'));
+  await expect(flow.locator('.hx-flow-node')).toHaveCount(9);
+  await expect(flow.locator('[data-state]')).toHaveCount(0);
+  const top = (await node('start').boundingBox())!.y;
+  for (const id of ['implement', 'review', 'done']) {
+    expect((await node(id).boundingBox())!.y).toBeCloseTo(top, 0);
+  }
+  // the browser draws each line from a node's side: the path of a straight main way has no height
+  // (`getBBox`, as `boundingBox` also counts the arrowhead)
+  for (const line of await flow.locator('[data-main] .f-connection-path').all()) {
+    await expect
+      .poll(() => line.evaluate((path: SVGPathElement) => path.getBBox().height))
+      .toBeLessThan(1);
+  }
+});

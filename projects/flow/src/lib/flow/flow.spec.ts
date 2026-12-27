@@ -2,12 +2,14 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { FCanvasComponent, FZoomDirective } from '@foblex/flow';
 import { By } from '@angular/platform-browser';
+import { palettes } from '../../../../tokens/src/palettes';
 import { layoutFlow } from '../layout/flow-layout';
 import {
   HX_FLOW_NODE_SIZE,
   type HxFlowChosen,
   type HxFlowConnection,
   type HxFlowNode,
+  type HxFlowTone,
 } from '../types';
 import { HxFlow } from './flow';
 import { HxFlowNodeTemplate } from './flow-node-template';
@@ -30,11 +32,13 @@ const CONNECTIONS: HxFlowConnection[] = [
       [nodes]="nodes()"
       [connections]="connections()"
       [nodeSize]="size()"
+      [grid]="grid()"
       (nodeChosen)="chosen.push($event.id)"
     >
       @if (custom()) {
-        <ng-template [hxFlowNode]="nodes()" let-node>
+        <ng-template [hxFlowNode]="nodes()" let-node let-state="state">
           <b class="own">own {{ node.label }}</b>
+          <i class="own-state">{{ state ?? 'none' }}</i>
           <button type="button" class="nested">more</button>
         </ng-template>
       }
@@ -48,6 +52,7 @@ class Host {
   readonly chosen: string[] = [];
   readonly custom = signal(false);
   readonly size = signal(HX_FLOW_NODE_SIZE);
+  readonly grid = signal(false);
 }
 
 describe('HxFlow', () => {
@@ -525,6 +530,213 @@ describe('HxFlow', () => {
     await settle();
     expect(nodes()).toHaveLength(3);
     expect(canvas().getScale()).toBeLessThan(1);
+  });
+
+  /** The rules of the component's stylesheet, as they stand in the page. */
+  const styles = () =>
+    [...document.querySelectorAll('style')]
+      .map((style) => style.textContent)
+      .join('\n')
+      .replace(/['"]/g, '');
+  /** The declarations of the first rule that names the selector. */
+  const rule = (selector: string) => {
+    const css = styles().replace(/\/\*[\s\S]*?\*\//g, '');
+    const found = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(([, selectors]) =>
+      selectors
+        .split(',')
+        .map((s) => s.trim())
+        .includes(selector.replace(/['"]/g, '')),
+    );
+    return found?.[2].replace(/\s+/g, ' ').trim() ?? '';
+  };
+
+  const show = async (next: HxFlowNode[], ways: HxFlowConnection[] = []) => {
+    await create();
+    fixture.componentInstance.nodes.set(next);
+    fixture.componentInstance.connections.set(ways);
+    await settle();
+  };
+
+  const TONES: HxFlowTone[] = ['neutral', 'blue', 'amber', 'violet', 'orange', 'teal'];
+
+  it('gives a node the tone, shape and icon it names, the icon hidden from a screen reader', async () => {
+    await show([
+      { id: 'a', label: 'A', kind: 'agent', tone: 'violet', icon: 'pi pi-bolt', shape: 'start' },
+      { id: 'b', label: 'B', shape: 'end' },
+      { id: 'c', label: 'C' },
+    ]);
+    expect(['a', 'b', 'c'].map((id) => node(id).dataset['shape'])).toEqual([
+      'start',
+      'end',
+      'card',
+    ]);
+    expect(node('a').dataset['tone']).toBe('violet');
+    expect(node('c').hasAttribute('data-tone')).toBe(false);
+    const icon = node('a').querySelector('.hx-flow-icon')!;
+    expect(icon.getAttribute('aria-hidden')).toBe('true');
+    expect(icon.querySelector('.pi.pi-bolt')).not.toBeNull();
+    expect(node('b').querySelector('.hx-flow-icon')).toBeNull();
+    expect(node('a').getAttribute('aria-label')).toBe('A, agent');
+    expect(rule("hx-flow .hx-flow-node[data-shape='start']")).toContain('border-radius: 9999px');
+    expect(rule("hx-flow .hx-flow-node[data-shape='end']")).toContain('border-radius: 9999px');
+  });
+
+  it('keeps texts of a tone at 4.5:1 and icons and bars at 3:1, in light and dark', async () => {
+    await create();
+    /** WCAG 2.x, on colors as red, green and blue. */
+    const contrast = (a: number[], b: number[]) => {
+      const lum = (rgb: number[]) =>
+        rgb
+          .map((v) => v / 255)
+          .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+          .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+      const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+      return (hi + 0.05) / (lo + 0.05);
+    };
+    const rgb = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+    // The background of a node and the Helix surfaces in each scheme (semantic.ts), written out.
+    const panels = ['#ffffff', '#1b1b1f'];
+    const scales = palettes as unknown as Record<string, Record<string, string>>;
+    const surface: Record<string, string> = { '600': '#3c3c43', '300': '#c2c2c4' };
+    const states = [scales['green'], scales['red'], scales['indigo']];
+    for (const tone of TONES) {
+      const declared = rule(`hx-flow .hx-flow-node[data-tone='${tone}']`);
+      const steps = [...declared.matchAll(/var\(--h-([a-z]+)-(\d+)\)/g)];
+      expect(steps, tone).toHaveLength(2);
+      steps.forEach(([, name, step], scheme) => {
+        const color = name === 'surface' ? surface[step] : scales[name][step];
+        const panel = rgb(panels[scheme]);
+        const tint = rgb(color).map((v, i) => v * 0.12 + panel[i] * 0.88);
+        const label = `${tone} ${scheme ? 'dark' : 'light'}`;
+        expect(contrast(rgb(color), panel), label).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(rgb(color), tint), label).toBeGreaterThanOrEqual(3);
+        expect(
+          states.map((s) => s[step]),
+          label,
+        ).not.toContain(color);
+      });
+    }
+    const bar = rule('hx-flow .hx-flow-node[data-tone]');
+    expect(bar).toContain('linear-gradient(var(--hx-flow-tone) 0.25rem');
+    expect(bar).toContain('var(--h-content-background)');
+    expect(rule('hx-flow .hx-flow-node[data-tone] .hx-flow-kind')).toContain('var(--hx-flow-tone)');
+  });
+
+  it('dashes the border of an optional node and names it, apart from a skipped one', async () => {
+    await show([
+      { id: 'a', label: 'A', kind: 'agent', optional: true },
+      { id: 'b', label: 'B', kind: 'agent', state: 'skipped' },
+    ]);
+    expect(node('a').hasAttribute('data-optional')).toBe(true);
+    expect(node('a').getAttribute('aria-label')).toBe('A, agent, optional');
+    expect(node('a').querySelector('.hx-flow-optional')!.textContent).toBe('optional');
+    expect(node('a').querySelector('.hx-flow-badge')).toBeNull();
+    expect(node('b').hasAttribute('data-optional')).toBe(false);
+    expect(node('b').getAttribute('aria-label')).toBe('B, agent, skipped');
+    expect(node('b').querySelector('.hx-flow-optional')).toBeNull();
+    expect(rule('hx-flow .hx-flow-node[data-optional]')).toContain('border-style: dashed');
+  });
+
+  it('shows no sign and no word of a state where there is none', async () => {
+    await show(
+      [
+        { id: 'a', label: 'A' },
+        { id: 'b', label: 'B' },
+        { id: 'c', label: 'C', state: 'done' },
+      ],
+      [
+        { from: 'a', to: 'b', label: 'then' },
+        { from: 'b', to: 'c' },
+      ],
+    );
+    expect(node('a').querySelector('.hx-flow-badge')).toBeNull();
+    expect(node('a').hasAttribute('data-state')).toBe(false);
+    expect(node('a').getAttribute('aria-label')).toBe('A');
+    const lines = [...el.querySelectorAll('.hx-flow-connection')];
+    expect(lines.map((l) => l.getAttribute('data-state'))).toEqual([null, 'open']);
+    expect(el.querySelectorAll('.hx-flow-connection-label')).toHaveLength(1);
+    const items = [...el.querySelectorAll('.hx-flow-list li')].map((li) =>
+      li.firstChild!.textContent!.trim(),
+    );
+    expect(items).toEqual(['A', 'to B, then', 'B', 'to C, open', 'C, done']);
+  });
+
+  it('draws a main way stronger and a way back dashed, apart from the states', async () => {
+    await show(
+      [
+        { id: 'a', label: 'A' },
+        { id: 'b', label: 'B' },
+      ],
+      [
+        { from: 'a', to: 'b', main: true },
+        { from: 'b', to: 'a' },
+      ],
+    );
+    const lines = [...el.querySelectorAll('.hx-flow-connection')];
+    expect(lines.map((l) => [l.hasAttribute('data-main'), l.getAttribute('data-route')])).toEqual([
+      [true, 'forward'],
+      [false, 'back'],
+    ]);
+    const path = (of: string) => rule(`hx-flow .hx-flow-connection${of} .f-connection-path`);
+    expect(styles()).toMatch(/\[data-main\] \.f-connection-path \{\s*stroke-width: 3/);
+    const dashes = [
+      "[data-route='back']",
+      "[data-state='current']",
+      "[data-state='skipped']",
+      "[data-state='failed']",
+    ].map((of) => /stroke-dasharray: ([\d ]+)/.exec(path(of))![1]);
+    expect(new Set(dashes).size).toBe(4);
+    // The states come after, so their dashes replace the one of a way back; the width of a main
+    // way comes after them, so that it stays in the state `current`.
+    const css = styles();
+    expect(css.search(/\[data-main\] \.f-connection-path \{\s*stroke-width/)).toBeGreaterThan(
+      css.indexOf('[data-state=current] .f-connection-path'),
+    );
+    expect(css.indexOf('[data-route=back] .f-connection-path')).toBeLessThan(
+      css.indexOf('[data-state=skipped] .f-connection-path'),
+    );
+  });
+
+  it('puts every line at ends of its own on the nodes', async () => {
+    await show(
+      [
+        { id: 'a', label: 'A' },
+        { id: 'b', label: 'B' },
+      ],
+      [
+        { from: 'a', to: 'b' },
+        { from: 'a', to: 'b' },
+      ],
+    );
+    const at = [...node('a').querySelectorAll<HTMLElement>('.hx-flow-end')].map((end) =>
+      end.style.getPropertyValue('--hx-flow-end-at'),
+    );
+    expect(at).toEqual(['45px', '55px']);
+    expect(node('b').querySelectorAll('.hx-flow-end')).toHaveLength(2);
+  });
+
+  it('draws the grid of dots only when asked for', async () => {
+    await create();
+    expect(el.querySelector('f-background')).toBeNull();
+    fixture.componentInstance.grid.set(true);
+    await settle();
+    // @foblex/flow moves the pattern into the svg of the background
+    expect(el.querySelector('f-background pattern circle')).not.toBeNull();
+  });
+
+  it('gives an own template the frame, with a state of undefined where there is none', async () => {
+    await create(true);
+    fixture.componentInstance.nodes.set([
+      { id: 'plan', label: 'Plan', tone: 'teal', shape: 'end', optional: true },
+    ]);
+    await settle();
+    expect(node('plan').dataset['tone']).toBe('teal');
+    expect(node('plan').dataset['shape']).toBe('end');
+    expect(node('plan').hasAttribute('data-optional')).toBe(true);
+    expect(node('plan').querySelector('.hx-flow-badge')).toBeNull();
+    expect(node('plan').querySelector('.own')!.textContent).toBe('own Plan');
+    expect(node('plan').querySelector('.own-state')!.textContent).toBe('none');
+    expect(rule('hx-flow .hx-flow-node[data-tone] .hx-flow-kind')).toContain('var(--hx-flow-tone)');
   });
 
   it('keeps zoom and position for new data with the same nodes, and fits other nodes', async () => {

@@ -2,8 +2,10 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "outDir": "../../out-tsc/helix-flow-spec",
-    "rootDir": ".",
-    "types": ["vitest/globals"]
+    "rootDir": "../..",
+    "types": ["vitest/globals"],
+    // flow.spec.ts reads projects/tokens, whose imports name the `.ts` file
+    "rewriteRelativeImportExtensions": true
   },
   "include": ["src/**/*.d.ts", "src/**/*.spec.ts"],
   "angularCompilerOptions": {

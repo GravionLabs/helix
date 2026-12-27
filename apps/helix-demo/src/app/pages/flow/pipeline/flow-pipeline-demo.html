@@ -1,0 +1,32 @@
+<h1 class="sr-only">Flow: kinds and the main way</h1>
+<app-source-tabs library="helix-flow" directory="flow/pipeline" componentName="flow-pipeline-demo">
+  <div class="card flex flex-col gap-3">
+    <h2 class="demo-title">A definition: kinds and the main way</h2>
+    <p class="m-0">
+      A node tells its kind by <code>tone</code>, <code>icon</code> and <code>shape</code>, and the
+      <code>main</code> way is drawn stronger and straight. The ways back are dashed. No node has a
+      state.
+    </p>
+    <hx-flow
+      label="Definition"
+      grid
+      style="height: 24rem"
+      [nodes]="definition"
+      [connections]="ways"
+    />
+
+    <h2 class="demo-title">The same as a run</h2>
+    <p class="m-0">With states, the signs and the line styles of the states come on top.</p>
+    <hx-flow label="Run" grid style="height: 24rem" [nodes]="run" [connections]="runWays" />
+
+    <h2 class="demo-title">Top to bottom</h2>
+    <hx-flow
+      label="Definition from top to bottom"
+      grid
+      direction="TB"
+      style="height: 40rem"
+      [nodes]="definition"
+      [connections]="ways"
+    />
+  </div>
+</app-source-tabs>

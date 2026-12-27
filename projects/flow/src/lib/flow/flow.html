@@ -11,15 +11,21 @@
   (keydown.escape)="escape($event)"
 >
   <f-flow fDraggable (fFullRendered)="rendered()" (scroll)="unscroll($event)">
+    @if (grid()) {
+      <f-background>
+        <f-circle-pattern />
+      </f-background>
+    }
     <f-canvas fZoom [fZoomMinimum]="minScale" [fZoomMaximum]="1.8">
       @for (item of layout().connections; track item.id) {
         <f-connection
           class="hx-flow-connection"
           [attr.data-state]="stateOf(item.connection)"
           [attr.data-route]="item.kind"
+          [attr.data-main]="item.connection.main ? '' : null"
           [fConnectionId]="uid + ':' + item.id"
-          [fSourceId]="uid + ':' + ends[item.kind].from + ':' + item.connection.from"
-          [fTargetId]="uid + ':' + ends[item.kind].to + ':' + item.connection.to"
+          [fSourceId]="endId(item.id, 'source', item.source.at)"
+          [fTargetId]="endId(item.id, 'target', item.target.at)"
           [fType]="route"
           fBehavior="fixed"
           [fReassignDisabled]="true"
@@ -36,10 +42,11 @@
         >
           <f-connection-waypoints [waypoints]="item.waypoints" [visibility]="false" />
           <f-connection-marker-arrow />
-          @if (item.connection.label || stateOf(item.connection) !== "open") {
+          @let state = stateOf(item.connection);
+          @if (item.connection.label || (state && state !== "open")) {
             <span fConnectionContent class="hx-flow-connection-label" aria-hidden="true">
-              @if (stateOf(item.connection) !== "open") {
-                {{ symbols[stateOf(item.connection)] }}
+              @if (state && state !== "open") {
+                {{ symbols[state] }}
               }
               {{ item.connection.label }}
             </span>
@@ -53,6 +60,9 @@
           role="button"
           tabindex="0"
           [attr.data-state]="item.node.state"
+          [attr.data-tone]="item.node.tone"
+          [attr.data-shape]="item.node.shape ?? 'card'"
+          [attr.data-optional]="item.node.optional ? '' : null"
           [attr.data-node-id]="item.node.id"
           [attr.aria-label]="describe(item.node)"
           [attr.aria-current]="chosen() === item.node.id ? 'true' : null"
@@ -67,35 +77,20 @@
           (keydown.space)="chooseByKey(item.node, $event)"
           (focus)="reveal(item.node.id, $event)"
         >
-          <span
-            fConnector
-            fConnectorType="target"
-            class="hx-flow-end"
-            [class]="'hx-flow-end hx-flow-end-' + inSide()"
-            [fConnectorId]="uid + ':in:' + item.node.id"
-            [fConnectorConnectableSide]="inSide()"
-            [fConnectorDisabled]="true"
-          ></span>
-          <span
-            fConnector
-            fConnectorType="source"
-            [class]="'hx-flow-end hx-flow-end-' + outSide()"
-            [fConnectorId]="uid + ':out:' + item.node.id"
-            [fConnectorConnectableSide]="outSide()"
-            [fConnectorDisabled]="true"
-          ></span>
-          @for (end of crossEnds; track end.name) {
+          @for (end of ends().get(item.node.id); track end.id) {
             <span
               fConnector
               [fConnectorType]="end.type"
-              [class]="'hx-flow-end hx-flow-end-' + backSide()"
-              [style.--hx-flow-end-at]="end.at"
-              [fConnectorId]="uid + ':' + end.name + ':' + item.node.id"
-              [fConnectorConnectableSide]="backSide()"
+              [class]="'hx-flow-end hx-flow-end-' + end.side"
+              [style.--hx-flow-end-at.px]="end.at"
+              [fConnectorId]="end.id"
+              [fConnectorConnectableSide]="end.side"
               [fConnectorDisabled]="true"
             ></span>
           }
-          <span class="hx-flow-badge" aria-hidden="true">{{ symbols[item.node.state] }}</span>
+          @if (item.node.state; as state) {
+            <span class="hx-flow-badge" aria-hidden="true">{{ symbols[state] }}</span>
+          }
           <div class="hx-flow-content">
             @if (nodeTemplate(); as custom) {
               <ng-container
@@ -106,7 +101,17 @@
               />
             } @else {
               <span class="hx-flow-row">
-                <span class="hx-flow-kind">{{ item.node.kind }}</span>
+                <span class="hx-flow-type">
+                  @if (item.node.icon) {
+                    <span class="hx-flow-icon" aria-hidden="true">
+                      <span [class]="item.node.icon"></span>
+                    </span>
+                  }
+                  <span class="hx-flow-kind">{{ item.node.kind }}</span>
+                  @if (item.node.optional) {
+                    <span class="hx-flow-optional">optional</span>
+                  }
+                </span>
                 <span class="hx-flow-state">{{ item.node.state }}</span>
               </span>
               <span class="hx-flow-label">{{ item.node.label }}</span>
