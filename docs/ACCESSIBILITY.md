@@ -151,6 +151,9 @@ Keep the placeholders (`{0}`, `{page}`, `{count}`) in a translated template: the
 | `hx-date-time-range-picker`  | `chooseLabel`               | `Choose date range`                                             |
 | `hx-dialog`                  | `closeLabel`                | `Close`                                                         |
 | `hx-drawer`                  | `closeLabel`                | `Close`                                                         |
+| `hx-field`                   | `inheritedMessage`          | `In force: {0} ({1})`                                           |
+| `hx-field`                   | `overriddenMessage`         | `Overridden, instead of {0} ({1})`                              |
+| `hx-field`                   | `resetLabel`                | `Reset`                                                         |
 | `hx-file-upload`             | `chooseLabel`               | `Choose`                                                        |
 | `hx-file-upload`             | `uploadLabel`               | `Upload`                                                        |
 | `hx-file-upload`             | `cancelLabel`               | `Cancel`                                                        |
