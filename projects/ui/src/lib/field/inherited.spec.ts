@@ -168,6 +168,8 @@ describe('HxField with an inherited value', () => {
 
     expect(text()).toBe('In force: 10 (default)');
     expect(reset()).toBeNull();
+    // the stylesheet puts source and reset beside a checkbox label below this class
+    expect(field.classList).toContain('hx-field-has-inherited');
     expect(describedBy()).toEqual([state()!.id, field.querySelector('.hx-field-hint')!.id]);
   });
 

@@ -76,12 +76,28 @@
     grid-column: 1 / -1;
   }
 
-  /* source and reset stand beside the label */
+  /* source and reset stand beside the label, and wrap below it when there is no room there */
   &.hx-field-has-inherited {
-    grid-template-columns: auto auto minmax(0, 1fr);
+    display: flex;
+    flex-wrap: wrap;
+
+    > .hx-field-control {
+      flex: none;
+      order: -1;
+    }
+
+    /* never wider than what the widest of these controls leaves, so that the label stays on its line */
+    > .hx-field-label {
+      min-width: 0;
+      max-width: calc(100% - var(--h-toggleswitch-width, 2.5rem) - var(--h-space-2));
+    }
 
     > .hx-field-inherited {
-      grid-area: 1 / 3;
+      min-width: 0;
+    }
+
+    > :is(.hx-field-hint, .hx-field-error) {
+      flex-basis: 100%;
     }
   }
 }
