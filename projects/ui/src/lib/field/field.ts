@@ -175,7 +175,7 @@ export class HxField implements HxFieldContext, AfterContentChecked {
   /** The text of the button that empties the control. */
   readonly resetLabel = input('Reset');
   /** The accessible name of that button; `{0}` is the inherited value, `{1}` its source. */
-  readonly resetName = input('Reset to {0} ({1})');
+  readonly resetNameTemplate = input('Reset to {0} ({1})');
 
   readonly #form = inject(HX_FORM, { optional: true });
 
@@ -269,7 +269,7 @@ export class HxField implements HxFieldContext, AfterContentChecked {
     return this.#aboutInherited(state.empty ? this.inheritedMessage() : this.overriddenMessage());
   });
 
-  protected readonly resetText = computed(() => this.#aboutInherited(this.resetName()));
+  protected readonly resetText = computed(() => this.#aboutInherited(this.resetNameTemplate()));
 
   protected readonly canReset = computed(() => {
     const state = this.#state();

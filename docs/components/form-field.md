@@ -176,7 +176,7 @@ control has none of its own, and from where.
 | `inheritedMessage`  | `string`                   | `In force: {0} ({1})`              | Shown while empty; `{0}` is the value, `{1}` the source.         |
 | `overriddenMessage` | `string`                   | `Overridden, instead of {0} ({1})` | Shown with a value of its own.                                   |
 | `resetLabel`        | `string`                   | `Reset`                            | The text of the button.                                          |
-| `resetName`         | `string`                   | `Reset to {0} ({1})`               | Its accessible name; keep the text of `resetLabel` at its start. |
+| `resetNameTemplate` | `string`                   | `Reset to {0} ({1})`               | Its accessible name; keep the text of `resetLabel` at its start. |
 
 ## Tokens
 

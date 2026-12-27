@@ -305,7 +305,7 @@ describe('HxField with an inherited value', () => {
           inheritedMessage="Es gilt {0} ({1})"
           overriddenMessage="Überschrieben ({1}: {0})"
           resetLabel="Zurücksetzen"
-          resetName="Zurücksetzen auf {0}"
+          resetNameTemplate="Zurücksetzen auf {0}"
         >
           <input hx-input [formControl]="control" />
         </hx-field>
