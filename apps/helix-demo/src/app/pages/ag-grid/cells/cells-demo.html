@@ -22,13 +22,21 @@
           placeholder="Search all columns"
           (input)="quick.set($any($event.target).value)"
         />
-        <button hx-button type="button" variant="outlined" size="small" (click)="simulateLoading()">
+        <button
+          hx-button
+          type="button"
+          variant="outlined"
+          severity="secondary"
+          size="small"
+          (click)="simulateLoading()"
+        >
           Loading overlay
         </button>
         <button
           hx-button
           type="button"
           variant="outlined"
+          severity="secondary"
           size="small"
           (click)="setEmpty(!empty())"
         >

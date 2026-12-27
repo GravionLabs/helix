@@ -41,7 +41,11 @@ describe('@gravionlabs/helix-lint package', () => {
       .default;
     const eslint = (await import(pathToFileURL(join(out, pkg.exports['./eslint'])).href)).default;
     expect(Object.keys(stylelint.rules)).toContain('color-no-hex');
-    expect(Object.keys(eslint[0].rules)).toEqual(['helix/no-raw-control']);
+    expect(Object.keys(eslint[0].rules)).toEqual([
+      'helix/button-look',
+      'helix/no-raw-control',
+      'helix/one-primary-button',
+    ]);
     expect(existsSync(join(out, pkg.bin['helix-lint']))).toBe(true);
     const tauri = await import(pathToFileURL(join(out, pkg.exports['./tauri'])).href);
     expect(tauri.checkTauriConfig({})).not.toEqual([]);

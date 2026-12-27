@@ -15,13 +15,17 @@
 
   <h3>A command that fails</h3>
   <p>
-    <button hx-button type="button" id="fail" (click)="fail()">Call open-project</button>
+    <button hx-button severity="secondary" type="button" id="fail" (click)="fail()">
+      Call open-project
+    </button>
     Error code: <code id="error-code">{{ errorCode() ?? '—' }}</code>
   </p>
 
   <h3>An event</h3>
   <p>
-    <button hx-button type="button" id="emit" (click)="emit()">Emit demo:tick</button>
+    <button hx-button severity="secondary" type="button" id="emit" (click)="emit()">
+      Emit demo:tick
+    </button>
     Last value: <code id="tick">{{ tick() ?? '—' }}</code>
   </p>
 </app-source-tabs>

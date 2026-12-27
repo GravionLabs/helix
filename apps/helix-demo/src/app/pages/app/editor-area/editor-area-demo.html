@@ -10,7 +10,16 @@
   </p>
 
   <p>
-    <button hx-button type="button" variant="text" class="reset" (click)="reset()">Reset</button>
+    <button
+      hx-button
+      type="button"
+      variant="text"
+      severity="secondary"
+      class="reset"
+      (click)="reset()"
+    >
+      Reset
+    </button>
   </p>
 
   <div class="editor-area-demo" style="display: flex; height: 420px; gap: 1rem">
@@ -21,6 +30,7 @@
             hx-button
             type="button"
             variant="text"
+            severity="secondary"
             class="item"
             (click)="openPreview(item.id)"
             (dblclick)="openPinned(item.id)"

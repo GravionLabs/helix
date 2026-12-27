@@ -25,7 +25,9 @@
     </p>
     <hx-menubar ariaLabel="Main" [model]="bar">
       <strong hxMenubarStart>Helix</strong>
-      <button hxMenubarEnd hx-button type="button" size="small">Sign in</button>
+      <button hxMenubarEnd hx-button severity="secondary" type="button" size="small">
+        Sign in
+      </button>
     </hx-menubar>
   </div>
 
@@ -101,7 +103,13 @@
             <div class="flex flex-col items-start gap-3">
               <span>Where should we send it?</span>
               <div class="flex gap-2">
-                <button hx-button type="button" variant="outlined" (click)="activateCallback(1)">
+                <button
+                  hx-button
+                  type="button"
+                  variant="outlined"
+                  severity="secondary"
+                  (click)="activateCallback(1)"
+                >
                   Back
                 </button>
                 <button hx-button type="button" (click)="activateCallback(3)">Next</button>
@@ -113,7 +121,13 @@
           <ng-template hxStepContent let-activateCallback="activateCallback">
             <div class="flex flex-col items-start gap-3">
               <span>All done.</span>
-              <button hx-button type="button" variant="outlined" (click)="activateCallback(1)">
+              <button
+                hx-button
+                type="button"
+                variant="outlined"
+                severity="secondary"
+                (click)="activateCallback(1)"
+              >
                 Start over
               </button>
             </div>

@@ -18,10 +18,24 @@
         tooltip on columns, a caption, stripes and a scrolling body with a sticky header.
       </p>
       <div class="flex gap-2">
-        <button hx-button type="button" size="small" variant="outlined" (click)="toggleLoading()">
+        <button
+          hx-button
+          type="button"
+          size="small"
+          variant="outlined"
+          severity="secondary"
+          (click)="toggleLoading()"
+        >
           Toggle loading
         </button>
-        <button hx-button type="button" size="small" variant="outlined" (click)="toggleEmpty()">
+        <button
+          hx-button
+          type="button"
+          size="small"
+          variant="outlined"
+          severity="secondary"
+          (click)="toggleEmpty()"
+        >
           Toggle empty
         </button>
       </div>

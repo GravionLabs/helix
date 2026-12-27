@@ -63,7 +63,7 @@
             <button hx-button type="button">
               Emails <hx-badge value="8" severity="secondary" size="small" />
             </button>
-            <button hx-button type="button" severity="warn">
+            <button hx-button type="button" severity="secondary">
               <span class="pi pi-users hx-button-icon" aria-hidden="true"></span>
               Messages
               <hx-badge value="8" severity="danger" size="small" />
@@ -204,14 +204,28 @@
         wide for an icon-only button.
       </p>
       <div class="demo-targets flex flex-wrap items-center gap-4">
-        <button hx-button size="small" type="button">Small</button>
-        <button hx-button size="small" iconOnly type="button" aria-label="Refresh, small">
+        <button hx-button severity="secondary" size="small" type="button">Small</button>
+        <button
+          hx-button
+          severity="secondary"
+          size="small"
+          iconOnly
+          type="button"
+          aria-label="Refresh, small"
+        >
           <span class="hx-button-icon pi pi-refresh" aria-hidden="true"></span>
         </button>
-        <button hx-button iconOnly type="button" aria-label="Refresh">
+        <button hx-button severity="secondary" iconOnly type="button" aria-label="Refresh">
           <span class="hx-button-icon pi pi-refresh" aria-hidden="true"></span>
         </button>
-        <button hx-button iconOnly rounded type="button" aria-label="Refresh, rounded">
+        <button
+          hx-button
+          severity="secondary"
+          iconOnly
+          rounded
+          type="button"
+          aria-label="Refresh, rounded"
+        >
           <span class="hx-button-icon pi pi-refresh" aria-hidden="true"></span>
         </button>
       </div>

@@ -60,7 +60,9 @@ export default {
 
 ## ESLint
 
-The preset checks the templates (`**/*.html`) with `helix/no-raw-control`:
+The preset checks the templates (`**/*.html`) with `helix/no-raw-control`, `helix/button-look` and
+`helix/one-primary-button`. The two button rules check the button hierarchy of the style guide: see
+[Button hierarchy](https://github.com/GravionLabs/helix/blob/main/docs/LINT.md#button-hierarchy). `helix/no-raw-control`:
 
 | Raw element  | Result                                                     |
 | ------------ | ---------------------------------------------------------- |

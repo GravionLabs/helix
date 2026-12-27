@@ -50,7 +50,7 @@
         />
       </div>
       <button hx-button>Primary button</button>
-      <button hx-button variant="outlined">Outlined</button>
+      <button hx-button variant="outlined" severity="secondary">Outlined</button>
       <input type="checkbox" hx-checkbox checked aria-label="A checked box" />
       <input type="checkbox" hx-switch checked aria-label="A switch" />
     </div>
@@ -80,16 +80,29 @@
         <button
           hx-button
           variant="outlined"
+          severity="secondary"
           [hx-tooltip]="'Tooltip on the ' + p"
           [hxTooltipPosition]="p"
         >
           {{ p }}
         </button>
       }
-      <button hx-button variant="text" hx-tooltip="Only on keyboard focus" hxTooltipEvent="focus">
+      <button
+        hx-button
+        variant="text"
+        severity="secondary"
+        hx-tooltip="Only on keyboard focus"
+        hxTooltipEvent="focus"
+      >
         focus only
       </button>
-      <button hx-button variant="text" hx-tooltip="Disabled" [hxTooltipDisabled]="true">
+      <button
+        hx-button
+        variant="text"
+        severity="secondary"
+        hx-tooltip="Disabled"
+        [hxTooltipDisabled]="true"
+      >
         disabled tooltip
       </button>
     </div>
