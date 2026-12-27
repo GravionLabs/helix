@@ -2,7 +2,7 @@
 
 The lint preset enforces the part of the [UX rules](styleguide/ux-rules.md) a linter can check: colors and font sizes come from
 the tokens, app styles do not select a raw control by its type, a raw control in a template needs its Helix
-directive or component, and an `hx-button` has the look of its job. It is a Stylelint config and an ESLint flat config, and a command that checks a Tauri config ([ADR 0009](adr/0009-type-scale-spacing-form-field-list-row-and-lint-preset.md)). Helix lints
+directive or component, a form with fields has `hxForm`, and an `hx-button` has the look of its job. It is a Stylelint config and an ESLint flat config, and a command that checks a Tauri config ([ADR 0009](adr/0009-type-scale-spacing-form-field-list-row-and-lint-preset.md)). Helix lints
 itself with it.
 
 ## Install
@@ -22,6 +22,7 @@ The package has no root entry: import one of its two subpaths.
 | `plugin`                            | Named export of `/eslint`: the ESLint plugin with the `helix/*` rules       |
 | `helixAllow`                        | Named export of `/stylelint` and of `/eslint`: the allowlist helper of each |
 | `helix/no-raw-control`              | Template rule: raw controls                                                 |
+| `helix/form-directive`              | Template rule: a form with `hx-field`s has `hxForm`                         |
 | `helix/button-look`                 | Template rule: the look of an `hx-button`                                   |
 | `helix/one-primary-button`          | Template rule: one filled primary `hx-button` per view or dialog            |
 | `@gravionlabs/helix-lint/tauri`     | Named export `checkTauriConfig`: the Tauri config check                     |
@@ -79,8 +80,8 @@ import { defineConfig } from 'eslint/config';
 export default defineConfig({ ignores: ['dist/**'] }, helix);
 ```
 
-The preset parses `**/*.html` with the Angular template parser and reports `helix/no-raw-control`, `helix/button-look`
-and `helix/one-primary-button` as errors. It adds no other rule; keep your angular-eslint template configs next to it.
+The preset parses `**/*.html` with the Angular template parser and reports `helix/no-raw-control`, `helix/form-directive`,
+`helix/button-look` and `helix/one-primary-button` as errors. It adds no other rule; keep your angular-eslint template configs next to it.
 
 ### Raw controls
 
@@ -93,6 +94,24 @@ and `helix/one-primary-button` as errors. It adds no other rule; keep your angul
 | `<progress>` | always reported, use `hx-progress-bar`                     |
 
 `<input type="hidden">`, and `<input type="file">` inside `hx-file-upload`, are not reported.
+
+These are reported even with a Helix directive such as `hx-input`, as the
+[replacement table](styleguide/components.md#which-primitive-replaces-which-raw-element) says. Only a static `type` is
+read, not `[type]`.
+
+| Raw element             | Use                                                                       |
+| ----------------------- | ------------------------------------------------------------------------- |
+| `<input type="number">` | `hx-input-number`                                                         |
+| `<input type="date">`   | `hx-date-picker`                                                          |
+| `<input type="time">`   | `hx-time-picker`                                                          |
+| `<input type="range">`  | `hx-slider`                                                               |
+| `<fieldset>`            | `hx-fieldset`, or `hx-field` with `group` for the choices of one question |
+
+### Forms
+
+`helix/form-directive` reports a `<form>` that holds an `hx-field` in the same template and has no `hxForm`
+([Validation](styleguide/forms.md#validation)), also with control flow or an `ng-template` between them. It does not
+see an `hx-field` inside the template of a child component.
 
 ### Button hierarchy
 
@@ -243,3 +262,7 @@ does not turn its CI red at once:
 An app that already uses the preset gets new errors from `helix/button-look` and `helix/one-primary-button` with the
 update. It takes the same phase: one `helixAllow` entry, with its reason, for the files it does not fix in the update,
 removed as they move to the [job table](styleguide/components.md#button-hierarchy).
+
+The same goes for `helix/form-directive`, and for the input types and the `<fieldset>` that `helix/no-raw-control`
+[also reports](#raw-controls) now. An entry for `helix/no-raw-control` turns the whole rule off for its files, so name
+only those files.

@@ -21,28 +21,30 @@ An app has no component that redraws a Helix one, and no CSS rule on an `.hx-*` 
 
 ## Which primitive replaces which raw element
 
-`helix/no-raw-control` of the [lint preset](../LINT.md) reports these elements in `.html` templates. The same rules
+`helix/no-raw-control` of the [lint preset](../LINT.md) reports these elements in `.html` templates, also an `input`
+of type `number`, `range`, `date` or `time` with `hx-input`. The same rules
 hold for inline templates, which the lint run checks only with the
 [processor of angular-eslint](../LINT.md#inline-templates).
 
-| Instead of                     | Use                                                                                                |
-| ------------------------------ | -------------------------------------------------------------------------------------------------- |
-| `<button>` for an action       | `button[hx-button]`                                                                                |
-| `<button>` that is a row       | `button[hx-list-row]` in an `hx-list`                                                              |
-| `<button>` that stays pressed  | [`hx-toggle-button`](../components/toggle-button.md)                                               |
-| `<input>` for text             | `input[hx-input]`                                                                                  |
-| `<input type="checkbox">`      | `input[hx-checkbox]`, or `input[hx-switch]` for a setting in effect at once                        |
-| `<input type="radio">`         | `input[hx-radio]`                                                                                  |
-| `<input type="number">`        | [`hx-input-number`](../components/input-number.md)                                                 |
-| `<input type="password">`      | [`hx-password`](../components/password.md)                                                         |
-| `<input type="range">`         | [`hx-slider`](../components/slider.md)                                                             |
-| `<input>` for a date or a time | [`hx-date-picker`](../components/date-picker.md), [`hx-time-picker`](../components/time-picker.md) |
-| `<input type="file">`          | [`hx-file-upload`](../components/file-upload.md)                                                   |
-| `<textarea>`                   | `textarea[hx-input]`                                                                               |
-| `<select>`                     | [`hx-select`](../components/select.md)                                                             |
-| `<select multiple>`            | [`hx-multi-select`](../components/multi-select.md)                                                 |
-| `<input>` for a list of texts  | [`hx-chips-input`](../components/chips-input.md)                                                   |
-| `<progress>`                   | [`hx-progress-bar`](../components/progress.md)                                                     |
+| Instead of                     | Use                                                                                                          |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `<button>` for an action       | `button[hx-button]`                                                                                          |
+| `<button>` that is a row       | `button[hx-list-row]` in an `hx-list`                                                                        |
+| `<button>` that stays pressed  | [`hx-toggle-button`](../components/toggle-button.md)                                                         |
+| `<input>` for text             | `input[hx-input]`                                                                                            |
+| `<input type="checkbox">`      | `input[hx-checkbox]`, or `input[hx-switch]` for a setting in effect at once                                  |
+| `<input type="radio">`         | `input[hx-radio]`                                                                                            |
+| `<input type="number">`        | [`hx-input-number`](../components/input-number.md)                                                           |
+| `<input type="password">`      | [`hx-password`](../components/password.md)                                                                   |
+| `<input type="range">`         | [`hx-slider`](../components/slider.md)                                                                       |
+| `<input>` for a date or a time | [`hx-date-picker`](../components/date-picker.md), [`hx-time-picker`](../components/time-picker.md)           |
+| `<input type="file">`          | [`hx-file-upload`](../components/file-upload.md)                                                             |
+| `<textarea>`                   | `textarea[hx-input]`                                                                                         |
+| `<select>`                     | [`hx-select`](../components/select.md)                                                                       |
+| `<select multiple>`            | [`hx-multi-select`](../components/multi-select.md)                                                           |
+| `<input>` for a list of texts  | [`hx-chips-input`](../components/chips-input.md)                                                             |
+| `<fieldset>`                   | [`hx-fieldset`](../components/fieldset.md), or [`hx-field`](../components/form-field.md#groups) with `group` |
+| `<progress>`                   | [`hx-progress-bar`](../components/progress.md)                                                               |
 
 `<input type="hidden">` stays raw. For the control of a form value see
 [Which control for which value](forms.md#which-control-for-which-value).

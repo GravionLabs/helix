@@ -43,6 +43,7 @@ describe('@gravionlabs/helix-lint package', () => {
     expect(Object.keys(stylelint.rules)).toContain('color-no-hex');
     expect(Object.keys(eslint[0].rules)).toEqual([
       'helix/button-look',
+      'helix/form-directive',
       'helix/no-raw-control',
       'helix/one-primary-button',
     ]);

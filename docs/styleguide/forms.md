@@ -131,7 +131,8 @@ A file or folder path is chosen, not typed: an [`hx-input-group`](../components/
 - A form with `hx-field`s is a `<form hxForm>`: errors show after the first submit, then also on blur. The app
   writes no submitted flag and no condition on the error. The carrier is
   [`HxForm`](../components/form-field.md#errors-after-the-first-submit). A form that stays alive while the app resets
-  its values, as in a dialog, calls `reset()` on it too.
+  its values, as in a dialog, calls `reset()` on it too. `helix/form-directive` of the
+  [lint preset](../LINT.md#forms) reports a form without it.
 - While the form is being sent, the submit button has `[loading]`.
 - A message about the whole form (the server refused it) is an `hx-message severity="error"` above the submit
   button. A server answer about one field is set as an error on that control.
