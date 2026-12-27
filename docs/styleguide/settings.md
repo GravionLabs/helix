@@ -40,16 +40,18 @@ A setting either holds at once or is saved. The control says which.
 
 A setting can have a default or the value of a level above (a workspace, an organization).
 
-- An empty field says which value is in force and where it comes from, in the `hint` of its
-  [`hx-field`](../components/form-field.md): "Empty uses 10 (default)", "Empty uses main (workspace)". In
-  `HxSettingsView` this is the `description` of the item, and a value nobody can change here is a `readonly` item with
-  its `source`.
+- An empty field says which value is in force and where it comes from, with the
+  [`inherited`](../components/form-field.md#inherited-value) input of its `hx-field`: "In force: 10 (default)",
+  "In force: main (workspace)". No `hint` repeats it. In `HxSettingsView` it is the `description` of the item
+  ("Empty uses 10 (default)"), and a value nobody can change here is a `readonly` item with its `source`.
+- A field with a value of its own says that it is overridden and offers **Reset**, which empties it: `inherited` does
+  both. No app button does it.
 - The value in force is not a `placeholder` and not filled into the field: a saved copy would stop following the
   default.
-- While it is not known yet or could not be loaded, the hint does not name a value.
+- While it is not known yet or could not be loaded, `inherited` is `null` and no text names a value.
 
 ```html
-<hx-field label="Parallel jobs" hint="Empty uses 10 (default)">
+<hx-field label="Parallel jobs" [inherited]="{ value: '10', source: 'default' }">
   <hx-input-number formControlName="jobs" [min]="1" />
 </hx-field>
 ```
@@ -69,10 +71,3 @@ A setting can have a default or the value of a level above (a workspace, an orga
   through [`HxConfirmationService`](../components/confirm.md) ([Confirm or undo](ux-rules.md#confirm-or-undo)).
 - In `HxSettingsView` it is a `custom` item in the last section, whose `template` holds that button. It is not an
   `action` item: that one takes no `variant` and draws a filled button.
-
-## Not carried yet
-
-These have no Helix carrier and are therefore no rule yet:
-
-- A field that marks a value as overridden and sets it back to the inherited one:
-  [#1788](https://github.com/GravionLabs/helix/issues/1788).

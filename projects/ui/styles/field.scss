@@ -34,6 +34,15 @@
   row-gap: var(--h-space-2);
 }
 
+.hx-field-inherited {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--h-space-2);
+  color: var(--h-text-muted-color);
+  font-size: var(--h-font-size-sm);
+}
+
 .hx-field-hint {
   color: var(--h-text-muted-color);
   font-size: var(--h-font-size-sm);
@@ -65,5 +74,14 @@
 
   > :is(.hx-field-hint, .hx-field-error) {
     grid-column: 1 / -1;
+  }
+
+  /* source and reset stand beside the label */
+  &.hx-field-has-inherited {
+    grid-template-columns: auto auto minmax(0, 1fr);
+
+    > .hx-field-inherited {
+      grid-area: 1 / 3;
+    }
   }
 }

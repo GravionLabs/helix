@@ -33,6 +33,8 @@ import { HxField, HxForm, HxInput } from '@gravionlabs/helix-ui';
 | `required` | `boolean`        | `false` | Marks the field as required; the control's validator or attribute does too. |
 | `group`    | `boolean`        | `false` | The label names a group around the controls ([Groups](#groups)).            |
 
+The inputs of an inherited value are in [Inherited value](#inherited-value).
+
 ## The control
 
 Without [`group`](#groups), put exactly one control in the field: `hx-input` (input or textarea), `hx-checkbox`, `hx-radio`, `hx-switch`,
@@ -64,7 +66,8 @@ or time row with `ariaLabel`.
 
 - **Id:** the control gets a generated `id` unless it has one (`inputId` for a composite control); the label points
   at it.
-- **Description:** `aria-describedby` holds the ids of the hint and the error while they are shown. Ids you set
+- **Description:** `aria-describedby` holds the ids of the [inherited text](#inherited-value), the hint and the error
+  while they are shown. Ids you set
   yourself (`ariaDescribedby` for a composite control) stay.
 - **Required:** from the `required` input, the control's `required` attribute, `Validators.required` /
   `Validators.requiredTrue` or a signal forms `required()` rule. The control gets `aria-required="true"`; the `*`
@@ -137,6 +140,43 @@ Put them in a field with `group`:
   next to the ids of their `ariaDescribedby` input, and show their invalid look with the field. One of them per field.
 - The field's label also names a slider thumb you gave no name (`ariaLabel`, `ariaLabelStart`, `ariaLabelEnd`,
   `ariaLabelledby`, or for a single slider `inputId`).
+
+## Inherited value
+
+A setting often has a default or the value of a level above. `inherited` tells the field which value holds while its
+control has none of its own, and from where.
+
+```html
+<hx-field label="Parallel jobs" [inherited]="{ value: '10', source: 'default' }">
+  <hx-input-number formControlName="jobs" />
+</hx-field>
+```
+
+| The control is | The field shows                                          |
+| -------------- | -------------------------------------------------------- |
+| Empty          | "In force: 10 (default)"                                 |
+| Filled         | "Overridden, instead of 10 (default)" and a Reset button |
+
+- Empty means `null`, `undefined`, `''` or an empty list. `false` and `0` are values of their own.
+- **Reset** empties the control through its form (`''` for a text, `[]` for a list, else `null`), marks it dirty and
+  puts the focus on it. Its accessible name is "Reset to 10 (default)". A disabled or read-only control gets no
+  button.
+- The text is part of `aria-describedby`.
+- It needs a form bound to the control (`ngModel`, `formControl`, `formControlName` or `[formField]`); without one the
+  field shows nothing of it. It works with `hx-input`, `hx-input-number`, `hx-select`, `hx-time-picker`,
+  `hx-chips-input` and `hx-checkbox`; for a checkbox the text and the button stand beside the label.
+- A checkbox is empty while its form value is `null`, and is unchecked then. Signal forms type a checkbox as
+  `boolean`, so use reactive or template-driven forms for one.
+- Without `inherited` (also `null`, as while it is not loaded) the field is as without this feature.
+- The value is not a `placeholder` and not filled into the control, so a saved copy does not stop following it.
+
+| Input               | Type                       | Default                            | Description                                                      |
+| ------------------- | -------------------------- | ---------------------------------- | ---------------------------------------------------------------- |
+| `inherited`         | `HxInheritedValue \| null` |                                    | `{ value: string; source: string }`, the value that holds.       |
+| `inheritedMessage`  | `string`                   | `In force: {0} ({1})`              | Shown while empty; `{0}` is the value, `{1}` the source.         |
+| `overriddenMessage` | `string`                   | `Overridden, instead of {0} ({1})` | Shown with a value of its own.                                   |
+| `resetLabel`        | `string`                   | `Reset`                            | The text of the button.                                          |
+| `resetName`         | `string`                   | `Reset to {0} ({1})`               | Its accessible name; keep the text of `resetLabel` at its start. |
 
 ## Tokens
 
