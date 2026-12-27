@@ -54,16 +54,22 @@ hold for inline templates, which the lint run does not check.
 | --------------------------------- | ----------------------------------- | ------------------ | -------------------------- |
 | Primary action of a view          | `button[hx-button]`                 | `filled` (default) | `primary` (default)        |
 | Secondary action                  | `button[hx-button]`                 | `filled`           | `secondary`                |
-| Cancel, close, dismiss            | `button[hx-button]`                 | `text`             | `secondary`                |
+| Cancel, close, dismiss in a row   | `button[hx-button]`                 | `text`             | `secondary`                |
 | Toolbar action                    | `button[hx-button]`                 | `text`             | `secondary`                |
 | Row trigger (open, choose a row)  | `button[hx-list-row]`               | none               | none                       |
 | Action in a table cell            | `button[hx-button]`                 | `text`             | `secondary`                |
+| Action that stands alone          | `button[hx-button]`                 | `outlined`         | `secondary`                |
 | Link that looks like a button     | `a[hx-button]`                      | by its job above   | by its job above           |
 | Link-styled action or destination | `button[hx-button]`, `a[hx-button]` | `link`             | `primary` (default)        |
 | Starts a destructive action       | `button[hx-button]`                 | `outlined`         | `danger`                   |
 | The same in a toolbar or a cell   | `button[hx-button]`                 | `text`             | `danger`                   |
 | Confirms a destructive action     | `HxConfirmationService`             | `filled`           | `acceptSeverity: 'danger'` |
 
+- `variant="text"` is only for an action in a row of others, such as a toolbar, a dialog footer, a table cell or a
+  list row. An action that stands alone has a background or a border: `variant="filled"` or `"outlined"`.
+- A text button never has the primary color: it sets `severity="secondary"`, or `"danger"` if it destroys. The
+  default `severity` is `primary`, so leaving it out is wrong.
+- What looks like a link and leads somewhere is `variant="link"` or an `a`, never `variant="text"`.
 - A view or dialog has at most one filled primary `hx-button`; a primary action in its toolbar is that one.
 - An action takes `primary`, `secondary` or `danger`. `success`, `info`, `warn`, `help` and `contrast` rank no
   action.
@@ -79,9 +85,21 @@ hold for inline templates, which the lint run does not check.
 <a hx-button variant="link" routerLink="/settings">Open settings</a>
 ```
 
+### Where an action sits
+
+An action sits where what it acts on is.
+
+| The action is of | It sits                    | Carrier                                                                                                                                                                   |
+| ---------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The whole app    | In the top bar or the menu | `topbarActions` of [`hx-topbar`](../HELIX-APP.md#hxtopbar), [`hx-app-toolbar`](../HELIX-APP.md#hxapptoolbar), [`hx-menubar`](../components/menubar.md)                    |
+| One page         | In the header of the page  | `[hxPageActions]` of [`hx-page-header`](../components/page-header.md)                                                                                                     |
+| One thing        | Beside the thing           | [`hxListRowAction`](../components/list-row.md#row-actions), a cell of its table row, `hxCardFooter` of its [`hx-card`](../components/card.md), a button next to its field |
+
+An action of the header of a page stands alone unless the header holds others: it takes `filled` or `outlined`.
+
 ### Icon-only buttons
 
-- It is an `hx-button` with `iconOnly`, with the `variant` and `severity` of its job.
+- It is an `hx-button` with `iconOnly`, with the `variant` and `severity` of its job: `text` only in a row of others.
 - It has an `aria-label` and an `hx-tooltip` with the same text.
 - Its icon is an inline `<svg>` or an element with the class `hx-button-icon`, with `aria-hidden="true"`.
 

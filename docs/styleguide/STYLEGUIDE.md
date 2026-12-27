@@ -56,6 +56,8 @@ A deviation needs a reason in the PR. Names are those of `@gravionlabs/helix-ui`
 - A modal decision is an [`hx-dialog`](../components/dialog.md) with its actions in `hxDialogFooter`.
 - Read [dialogs.md](dialogs.md) when you add or change a dialog or a confirmation.
 - Read [form-patterns.md](form-patterns.md) when you build a dialog with a form: a complete example.
+- Read [settings.md](settings.md) when you add or change settings: groups, saved values, defaults, removal.
+- Read [dashboards.md](dashboards.md) when you add or change a page of figures or a chart.
 - An icon-only `hx-button` (`iconOnly`) has an `aria-label` and an `hx-tooltip`.
 - Hover, focus, active and disabled states are the component's; the app sets `disabled`, it draws no state itself.
 - Read [Accessibility and i18n](../ACCESSIBILITY.md) when you handle focus or keys, or translate a component's texts.
