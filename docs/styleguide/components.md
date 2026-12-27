@@ -22,7 +22,8 @@ An app has no component that redraws a Helix one, and no CSS rule on an `.hx-*` 
 ## Which primitive replaces which raw element
 
 `helix/no-raw-control` of the [lint preset](../LINT.md) reports these elements in `.html` templates. The same rules
-hold for inline templates, which the lint run does not check.
+hold for inline templates, which the lint run checks only with the
+[processor of angular-eslint](../LINT.md#inline-templates).
 
 | Instead of                     | Use                                                                                                |
 | ------------------------------ | -------------------------------------------------------------------------------------------------- |

@@ -19,7 +19,14 @@
   </div>
 
   <p>
-    <button hx-button type="button" variant="text" [disabled]="!values()" (click)="changeByOther()">
+    <button
+      hx-button
+      type="button"
+      variant="text"
+      severity="secondary"
+      [disabled]="!values()"
+      (click)="changeByOther()"
+    >
       Rename the organization as someone else
     </button>
   </p>

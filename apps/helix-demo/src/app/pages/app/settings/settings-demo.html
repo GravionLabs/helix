@@ -28,6 +28,7 @@
         hx-button
         type="button"
         variant="text"
+        severity="secondary"
         [disabled]="page() === ''"
         (click)="page.set('')"
       >
@@ -45,10 +46,10 @@
   </div>
 
   <p>
-    <button hx-button type="button" variant="text" (click)="openEditor()">
+    <button hx-button type="button" variant="text" severity="secondary" (click)="openEditor()">
       Open "Editor" (deep link)
     </button>
-    <button hx-button type="button" variant="text" (click)="openRetired()">
+    <button hx-button type="button" variant="text" severity="secondary" (click)="openRetired()">
       Open the retired id "{{ retired }}"
     </button>
   </p>

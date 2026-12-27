@@ -37,7 +37,14 @@
     <button hx-button type="button" class="check" [disabled]="busy()" (click)="check()">
       Check for updates
     </button>
-    <button hx-button type="button" class="install" [disabled]="!canInstall()" (click)="install()">
+    <button
+      hx-button
+      severity="secondary"
+      type="button"
+      class="install"
+      [disabled]="!canInstall()"
+      (click)="install()"
+    >
       Install and restart
     </button>
   </p>

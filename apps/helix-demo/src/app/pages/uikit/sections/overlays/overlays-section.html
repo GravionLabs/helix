@@ -10,16 +10,26 @@
   <div class="card flex flex-col gap-3">
     <h2 class="demo-title">Toast</h2>
     <div class="flex flex-wrap gap-2">
-      <button hx-button type="button" severity="success" (click)="show('success')">Success</button>
-      <button hx-button type="button" severity="info" (click)="show('info')">Info</button>
-      <button hx-button type="button" severity="warn" (click)="show('warn')">Warn</button>
+      <button hx-button type="button" severity="secondary" (click)="show('success')">
+        Success
+      </button>
+      <button hx-button type="button" severity="secondary" (click)="show('info')">Info</button>
+      <button hx-button type="button" severity="secondary" (click)="show('warn')">Warn</button>
       <button hx-button type="button" severity="danger" (click)="show('error')">
         Error (sticky)
       </button>
-      <button hx-button type="button" variant="outlined" (click)="showKeyed()">
+      <button hx-button type="button" variant="outlined" severity="secondary" (click)="showKeyed()">
         Bottom center
       </button>
-      <button hx-button type="button" variant="text" (click)="messages.clear()">Clear all</button>
+      <button
+        hx-button
+        type="button"
+        variant="text"
+        severity="secondary"
+        (click)="messages.clear()"
+      >
+        Clear all
+      </button>
     </div>
   </div>
 
@@ -40,10 +50,22 @@
     <h2 class="demo-title">Dialog</h2>
     <div class="flex flex-wrap items-center gap-2">
       <button hx-button type="button" (click)="open.set(true)">Open dialog</button>
-      <button hx-button type="button" variant="outlined" (click)="nonModal.set(true)">
+      <button
+        hx-button
+        type="button"
+        variant="outlined"
+        severity="secondary"
+        (click)="nonModal.set(true)"
+      >
         Non-modal, top right
       </button>
-      <button hx-button type="button" variant="outlined" (click)="openFromService()">
+      <button
+        hx-button
+        type="button"
+        variant="outlined"
+        severity="secondary"
+        (click)="openFromService()"
+      >
         From the service
       </button>
     </div>
@@ -69,7 +91,9 @@
       Delete
     </button>
     <div hxDialogFooter>
-      <button hx-button type="button" variant="text" (click)="open.set(false)">Cancel</button>
+      <button hx-button type="button" variant="text" severity="secondary" (click)="open.set(false)">
+        Cancel
+      </button>
       <button hx-button type="button" (click)="open.set(false)">Save</button>
     </div>
   </hx-dialog>
@@ -87,15 +111,49 @@
   <div class="card flex flex-col gap-3">
     <h2 class="demo-title">Drawer</h2>
     <div class="flex flex-wrap items-center gap-2">
-      <button hx-button type="button" variant="outlined" (click)="drawer.set('left')">Left</button>
-      <button hx-button type="button" variant="outlined" (click)="drawer.set('right')">
+      <button
+        hx-button
+        type="button"
+        variant="outlined"
+        severity="secondary"
+        (click)="drawer.set('left')"
+      >
+        Left
+      </button>
+      <button
+        hx-button
+        type="button"
+        variant="outlined"
+        severity="secondary"
+        (click)="drawer.set('right')"
+      >
         Right
       </button>
-      <button hx-button type="button" variant="outlined" (click)="drawer.set('top')">Top</button>
-      <button hx-button type="button" variant="outlined" (click)="drawer.set('bottom')">
+      <button
+        hx-button
+        type="button"
+        variant="outlined"
+        severity="secondary"
+        (click)="drawer.set('top')"
+      >
+        Top
+      </button>
+      <button
+        hx-button
+        type="button"
+        variant="outlined"
+        severity="secondary"
+        (click)="drawer.set('bottom')"
+      >
         Bottom
       </button>
-      <button hx-button type="button" variant="outlined" (click)="full.set(true)">
+      <button
+        hx-button
+        type="button"
+        variant="outlined"
+        severity="secondary"
+        (click)="full.set(true)"
+      >
         Full screen
       </button>
     </div>
@@ -110,14 +168,16 @@
     >
       <p class="m-0">Escape, the close button or a click on the mask closes it.</p>
       <div hxDialogFooter>
-        <button hx-button type="button" (click)="drawer.set(null)">Done</button>
+        <button hx-button severity="secondary" type="button" (click)="drawer.set(null)">
+          Done
+        </button>
       </div>
     </hx-drawer>
   }
   <hx-drawer [(visible)]="full" fullScreen header="Full screen">
     <p class="m-0">This drawer covers the whole screen.</p>
     <div hxDialogFooter>
-      <button hx-button type="button" (click)="full.set(false)">Close</button>
+      <button hx-button severity="secondary" type="button" (click)="full.set(false)">Close</button>
     </div>
   </hx-drawer>
 
@@ -128,6 +188,7 @@
         hx-button
         type="button"
         variant="outlined"
+        severity="secondary"
         aria-haspopup="dialog"
         (click)="share.toggle($event)"
       >
@@ -137,6 +198,7 @@
         hx-button
         type="button"
         variant="outlined"
+        severity="secondary"
         aria-haspopup="dialog"
         (click)="info.toggle($event)"
       >
@@ -156,7 +218,9 @@
         readonly
         value="https://gravionlabs.github.io/helix/"
       />
-      <button hx-button type="button" size="small" (click)="share.hide()">Copy and close</button>
+      <button hx-button severity="secondary" type="button" size="small" (click)="share.hide()">
+        Copy and close
+      </button>
     </div>
   </hx-popover>
   <hx-popover #info ariaLabel="About popovers"
@@ -173,12 +237,19 @@
         hx-button
         type="button"
         variant="outlined"
+        severity="secondary"
         aria-haspopup="dialog"
         (click)="confirmAt($event)"
       >
         Proceed (popup)
       </button>
-      <button hx-button type="button" variant="outlined" (click)="confirmAsync()">
+      <button
+        hx-button
+        type="button"
+        variant="outlined"
+        severity="secondary"
+        (click)="confirmAsync()"
+      >
         Leave (async)
       </button>
     </div>

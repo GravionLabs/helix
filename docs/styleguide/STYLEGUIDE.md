@@ -86,8 +86,8 @@ A deviation needs a reason in the PR. Names are those of `@gravionlabs/helix-ui`
 ## Enforcement
 
 - [`@gravionlabs/helix-lint`](../LINT.md) blocks in CI: Stylelint (no hex, no raw color functions, font sizes from
-  the scale, no raw control type selectors) and the template rule `helix/no-raw-control`.
-- Every exception is a `helixAllow` entry with a reason.
+  the scale, no raw control type selectors) and the rules `helix/no-raw-control`, `button-look`, `one-primary-button`.
+- Every exception is a `helixAllow` entry with a reason; new rules: [allowlist phase](../LINT.md#adopting-the-preset-in-an-app).
 - What lint cannot check is reviewed; a review finding blocks only when an acceptance criterion names it.
 - Read [ux-review-rubric.md](ux-review-rubric.md) when you review a UI change: its questions and fixed output.
 
