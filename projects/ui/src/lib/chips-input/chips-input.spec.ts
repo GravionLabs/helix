@@ -10,7 +10,7 @@ import { HxChipsInput } from './chips-input';
   template: `
     <form>
       <hx-chips-input id="plain" ariaLabel="Plain" placeholder="Add a label" [(value)]="labels"
-                      [suggestions]="suggestions" [maxEntries]="max()" [disabled]="off()"
+                      [suggestions]="suggestions()" [maxEntries]="max()" [disabled]="off()"
                       [readonly]="locked()" (touch)="touched = touched + 1" />
       <hx-chips-input id="reactive" ariaLabel="Reactive" [formControl]="control" />
       <hx-chips-input id="template" ariaLabel="Template" name="template" [(ngModel)]="model" />
@@ -27,7 +27,7 @@ class Host {
   readonly max = signal<number | undefined>(undefined);
   readonly off = signal(false);
   readonly locked = signal(false);
-  readonly suggestions = ['Alpha', 'Beta', 'Gamma', 'Beta'];
+  readonly suggestions = signal(['Alpha', 'Beta', 'Gamma', 'Beta']);
   touched = 0;
   readonly control = new FormControl<string[] | null>(['one']);
   readonly needed = new FormControl<string[]>([], Validators.required);
@@ -243,6 +243,24 @@ describe('HxChipsInput', () => {
       expect(host.touched).toBe(0);
     });
 
+    it('says both when the button takes the focus from a typed text', async () => {
+      await type('new');
+      // a click focuses the button before it removes
+      removeButtons()[0].click();
+      await settle();
+
+      expect(host.labels()).toEqual(['b', 'c', 'new']);
+      expect(spoken()).toBe('new added. a removed');
+    });
+
+    it('keeps the refusal of a typed text next to the removal', async () => {
+      await type('b');
+      removeButtons()[0].click();
+      await settle();
+
+      expect(spoken()).toBe('b is already in the list. a removed');
+    });
+
     it('moves the focus to the field after the last entry is removed', async () => {
       removeButtons()[2].focus();
       removeButtons()[2].click();
@@ -355,6 +373,26 @@ describe('HxChipsInput', () => {
       expect(host.labels()).toEqual(['Beta']);
       expect(input().value).toBe('');
       expect(options()).toEqual([]);
+    });
+
+    it('scrolls the suggestion a key moves to into view', async () => {
+      const scrolled: [string, unknown][] = [];
+      // jsdom has no layout and no scrollIntoView
+      HTMLElement.prototype.scrollIntoView = function (this: HTMLElement, options?: unknown) {
+        scrolled.push([this.textContent!.trim(), options]);
+      };
+      try {
+        host.suggestions.set(Array.from({ length: 30 }, (_, i) => `Item ${i}`));
+        await type('item');
+        for (let i = 0; i < 20; i++) await press('ArrowDown');
+        expect(scrolled.at(-1)).toEqual(['Item 19', { block: 'nearest' }]);
+
+        await press('Escape');
+        await press('ArrowUp');
+        expect(scrolled.at(-1)).toEqual(['Item 29', { block: 'nearest' }]);
+      } finally {
+        delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView;
+      }
     });
 
     it('chooses with a click', async () => {

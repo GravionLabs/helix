@@ -3,13 +3,16 @@ import {
   CdkOverlayOrigin,
   type ConnectedPosition,
 } from '@angular/cdk/overlay';
+import { DOCUMENT } from '@angular/common';
 import {
+  afterNextRender,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
   ElementRef,
   forwardRef,
+  Injector,
   inject,
   input,
   model,
@@ -115,6 +118,8 @@ export class HxChipsInput implements ControlValueAccessor, FormValueControl<stri
     () => [this.ariaDescribedby(), this.field()?.describedBy()].filter(Boolean).join(' ') || null,
   );
 
+  readonly #document = inject(DOCUMENT);
+  readonly #injector = inject(Injector);
   private readonly inputRef = viewChild.required<ElementRef<HTMLInputElement>>('inputRef');
   readonly #cvaDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.#cvaDisabled());
@@ -257,12 +262,12 @@ export class HxChipsInput implements ControlValueAccessor, FormValueControl<stri
         const count = this.matches().length;
         if (!this.open()) {
           this.#showSuggestions();
-          this.active.set(event.key === 'ArrowDown' ? 0 : count - 1);
+          this.#moveTo(event.key === 'ArrowDown' ? 0 : count - 1);
           return;
         }
         const step = event.key === 'ArrowDown' ? 1 : -1;
         const from = this.active() < 0 && step < 0 ? 0 : this.active();
-        this.active.set((from + step + count) % count);
+        this.#moveTo((from + step + count) % count);
         break;
       }
       case 'Escape':
@@ -292,9 +297,12 @@ export class HxChipsInput implements ControlValueAccessor, FormValueControl<stri
     if (this.#locked()) return;
     // the button at this place stays for the next entry; after the last one the text field takes the focus
     const buttons = this.#host.nativeElement.querySelectorAll<HTMLElement>('.hx-chip-remove');
+    const before = this.message();
     if (index < this.entries().length - 1) buttons[index]?.focus();
     else this.focus();
-    this.#removeAt(index);
+    // leaving the text field adds its text; what was said about that is kept
+    const said = this.message();
+    this.#removeAt(index, said === before ? '' : said);
   }
 
   protected onBlur(): void {
@@ -356,11 +364,26 @@ export class HxChipsInput implements ControlValueAccessor, FormValueControl<stri
     return refused;
   }
 
-  #removeAt(index: number): void {
+  #removeAt(index: number, said = ''): void {
     const entry = this.entries()[index];
     this.marked.set(false);
     this.#commit(this.entries().filter((_, i) => i !== index));
-    this.#announce(this.#fill(this.removedMessage(), entry));
+    const removed = this.#fill(this.removedMessage(), entry);
+    this.#announce([said, removed].filter(Boolean).join('. '));
+  }
+
+  /** Makes a suggestion the active one by key and scrolls it into view: the focus stays in the text field. */
+  #moveTo(index: number): void {
+    this.active.set(index);
+    // after rendering: the key may have just opened the panel
+    afterNextRender(
+      () => {
+        const option = this.#document.getElementById(this.optionId(index));
+        if (typeof option?.scrollIntoView === 'function')
+          option.scrollIntoView({ block: 'nearest' });
+      },
+      { injector: this.#injector },
+    );
   }
 
   #showSuggestions(): void {
