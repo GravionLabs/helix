@@ -306,6 +306,50 @@ describe('layoutFlow', () => {
     }
   });
 
+  it.each(['LR', 'TB'] as const)(
+    'runs one branch of a main way straight, and on after the shorter one, %s',
+    (direction) => {
+      const across = direction === 'LR' ? 'y' : 'x';
+      for (const pairs of [
+        ['ab', 'ad', 'de'],
+        ['ad', 'ab', 'de'],
+      ]) {
+        const flow = layoutFlow(
+          ['a', 'b', 'd', 'e'].map(node),
+          pairs.map(([from, to]) => ({ from, to, main: true })),
+          direction,
+          SIZE,
+        );
+        const at = (id: string) => flow.nodes.find((n) => n.node.id === id)!.position[across];
+        const waypoints = (id: string) =>
+          flow.connections.find((c) => c.connection.from + c.connection.to === id)!.waypoints;
+        const straight = pairs[0];
+        expect(at(straight[1])).toBe(at('a'));
+        expect(waypoints(straight)).toEqual([]);
+        expect(at('e')).toBe(at('d'));
+        expect(waypoints('de')).toEqual([]);
+      }
+    },
+  );
+
+  it.each(['LR', 'TB'] as const)(
+    'runs one of two main ways that join straight, %s',
+    (direction) => {
+      for (const from of [
+        ['a', 'b'],
+        ['b', 'a'],
+      ]) {
+        const flow = layoutFlow(
+          ['a', 'b', 'c'].map(node),
+          from.map((id) => ({ from: id, to: 'c', main: true })),
+          direction,
+          SIZE,
+        );
+        expect(flow.connections.filter((c) => !c.waypoints.length)).toHaveLength(1);
+      }
+    },
+  );
+
   it('takes the other way for the way back where a main way is in a cycle', () => {
     const flow = layoutFlow(
       ['a', 'b', 'c'].map(node),

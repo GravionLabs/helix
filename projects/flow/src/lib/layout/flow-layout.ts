@@ -254,6 +254,9 @@ function placeEnds(
   const crossSize = horizontal ? size.height : size.width;
   const radius = Math.min(size.width, size.height) / 2;
   const sides: Record<FlowSide, SideLine[]> = { in: [], out: [], cross: [] };
+  /** Whether `center`, across the flow, is level with the middle of `node`. */
+  const level = (center: number, node: { cross: number }) =>
+    Math.abs(center - node.cross - crossSize / 2) < 0.5;
   for (const line of lines) {
     const { connection, kind, from, to, passed } = line;
     const main = connection.main;
@@ -261,11 +264,19 @@ function placeEnds(
       // In the order of where they come from or go to next, so that they do not cross at once.
       if (connection.from === id) {
         const next = passed[0] ?? to.cross + crossSize / 2;
-        sides.out.push({ end: line.source, order: [next, to.rank], main });
+        sides.out.push({
+          end: line.source,
+          order: [next, to.rank],
+          main: main && level(next, from),
+        });
       }
       if (connection.to === id) {
         const previous = passed.at(-1) ?? from.cross + crossSize / 2;
-        sides.in.push({ end: line.target, order: [previous, -from.rank], main });
+        sides.in.push({
+          end: line.target,
+          order: [previous, -from.rank],
+          main: main && level(previous, to),
+        });
       }
     } else if (kind === 'back') {
       // From the start of the side: detours in, drops out, the loops, drops in, detours out.

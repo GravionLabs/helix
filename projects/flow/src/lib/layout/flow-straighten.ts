@@ -17,16 +17,17 @@ export function straighten(
   ways: readonly MainWay[],
   space: (a: RankItem, b: RankItem) => number,
 ): void {
-  const fixed = new Map<number, RankItem>();
+  /** The step of each rank that is on the line, and the place before it on its way. */
+  const fixed = new Map<number, { held: RankItem; previous?: RankItem }>();
   for (const way of [...ways].sort((a, b) => a[0].rank - b[0].rank)) {
-    for (const [i, item] of way.entries()) {
-      if (fixed.has(item.rank)) continue;
+    for (const [i, held] of way.entries()) {
       // The first step of a way is where its line starts; the next ones go there.
-      if (i) item.center = way[i - 1].center;
-      fixed.set(item.rank, item);
+      if (!fixed.has(held.rank)) fixed.set(held.rank, { held, previous: way[i - 1] });
     }
   }
-  for (const [rank, held] of fixed) {
+  // Rank by rank, so that a step goes to where the one before it ends up.
+  for (const [rank, { held, previous }] of [...fixed].sort((a, b) => a[0] - b[0])) {
+    if (previous) held.center = previous.center;
     const others = items.filter((o) => o.rank === rank && o !== held);
     const before = others.filter((o) => o.center < held.center);
     const after = others.filter((o) => o.center >= held.center);

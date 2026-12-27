@@ -12,7 +12,7 @@ export interface SideLine {
   end: { at: number };
   /** Compared number by number, from the start of the side. */
   order: readonly number[];
-  /** Kept in the middle of the side, so that a main way runs straight. */
+  /** A main way to a place level with its node: kept in the middle, so that it runs straight. */
   main?: boolean;
   /** An end of a self loop. */
   loop?: boolean;

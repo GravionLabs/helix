@@ -190,8 +190,11 @@ test('hx-flow: the main way is straight, and every line starts and ends on its n
   for (const id of ['implement', 'review', 'done']) {
     expect((await node(id).boundingBox())!.y).toBeCloseTo(top, 0);
   }
-  // the browser draws each line from a node's side: a straight main way is as high as its stroke
+  // the browser draws each line from a node's side: the path of a straight main way has no height
+  // (`getBBox`, as `boundingBox` also counts the arrowhead)
   for (const line of await flow.locator('[data-main] .f-connection-path').all()) {
-    await expect.poll(async () => (await line.boundingBox())!.height).toBeLessThan(1);
+    await expect
+      .poll(() => line.evaluate((path: SVGPathElement) => path.getBBox().height))
+      .toBeLessThan(1);
   }
 });
