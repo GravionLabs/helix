@@ -262,6 +262,8 @@ describe('the guides of the sidebar', () => {
     expect(guides).toContainEqual({ text: 'UX style guide', link: '/styleguide/STYLEGUIDE' });
     expect(guides).toContainEqual({ text: 'UX forms', link: '/styleguide/forms' });
     expect(guides).toContainEqual({ text: 'UX dialogs', link: '/styleguide/dialogs' });
+    expect(guides).toContainEqual({ text: 'UX settings', link: '/styleguide/settings' });
+    expect(guides).toContainEqual({ text: 'UX dashboards', link: '/styleguide/dashboards' });
     expect(guides).toContainEqual({ text: 'Form patterns', link: '/styleguide/form-patterns' });
     expect(guides).toContainEqual({ text: 'UX components', link: '/styleguide/components' });
     expect(guides).toContainEqual({ text: 'UX color', link: '/styleguide/color' });
