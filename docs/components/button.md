@@ -34,6 +34,9 @@ Behaviour:
   `aria-disabled="true"`, which the directive honours by ignoring clicks.
 - While `loading` the button is _not_ `disabled`: focus is not lost when an operation starts, and screen
   readers hear the busy state.
+- The border of an `outlined` button is what marks it as a control, so it is at least 3:1 (WCAG 2.2, 1.4.11) on the
+  panel, card and overlay surfaces, in light and dark, for every severity and primary color. A theme that overrides
+  `--h-button-outlined-*-border-color`, the primary scale or the surfaces keeps that contrast itself.
 - Colours, radius, padding and the focus ring come from the `--h-button-*` tokens of the preset, in light and
   dark; override a token in your own preset, not the CSS.
 
