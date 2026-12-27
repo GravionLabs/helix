@@ -1,4 +1,4 @@
-# ADR 0048: Inherited value of `hx-field`
+# ADR 0049: Inherited value of `hx-field`
 
 - Status: Proposed
 - Date: 2026-12-27
