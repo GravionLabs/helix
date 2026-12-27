@@ -4,6 +4,8 @@ export {
   type HxFlowDirection,
   type HxFlowNode,
   type HxFlowNodeSize,
+  type HxFlowShape,
+  type HxFlowTone,
   type HxFlowState,
   HX_FLOW_NODE_SIZE,
 } from './lib/types';

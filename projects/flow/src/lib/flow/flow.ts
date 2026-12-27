@@ -3,6 +3,7 @@ import type { ElementRef } from '@angular/core';
 import { outputFromObservable } from '@angular/core/rxjs-interop';
 import {
   afterNextRender,
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -27,13 +28,10 @@ import {
 } from '@foblex/flow';
 import { Subject } from 'rxjs';
 import {
-  BACK_IN_AT,
-  BACK_OUT_AT,
   type FlowPoint,
+  type FlowSide,
   layoutFlow,
   type RoutedConnection,
-  SELF_IN_AT,
-  SELF_OUT_AT,
 } from '../layout/flow-layout';
 import { FlowRouteBuilder, HX_FLOW_ROUTE } from '../layout/flow-route';
 import {
@@ -70,13 +68,22 @@ const INTERACTIVE = 'a[href], button, input, select, textarea, [contenteditable]
 
 let flows = 0;
 
+/** One end of a line at a node: the connector @foblex/flow draws it from or to. */
+interface NodeEnd {
+  id: string;
+  type: 'source' | 'target';
+  side: EFConnectableSide;
+  at: number;
+}
+
 /**
  * `hx-flow`: a read-only graph of steps, placed automatically, with the state of each step. The
  * steps are reached with the keyboard in the order of the flow; the same content is there as a
  * list for a screen reader. Where the app listens to `connectionChosen`, the lines are chosen
  * like the steps; `chosen` marks one of either. Zoom with the wheel, the buttons or `+`/`-`, fit
  * with `0`, pan by dragging the background or with the arrow keys. New data with the same nodes
- * keeps the view, as long as the height stays.
+ * keeps the view, as long as the height stays. A node may have a `tone`, an `icon`, a `shape`, be
+ * `optional` and be without a state; a connection may be part of the `main` way.
  */
 @Component({
   selector: 'hx-flow',
@@ -99,6 +106,8 @@ export class HxFlow<T extends HxFlowNode = HxFlowNode> {
   readonly nodeSize = input<HxFlowNodeSize>(HX_FLOW_NODE_SIZE);
   /** Accessible name of the flow. */
   readonly label = input('Flow');
+  /** A grid of dots in the background. */
+  readonly grid = input(false, { transform: booleanAttribute });
   /** The node or connection to mark as chosen; `null` marks nothing. */
   readonly chosen = input<HxFlowChosen | null>(null);
   /** A node was chosen by click, Enter or space. */
@@ -124,33 +133,39 @@ export class HxFlow<T extends HxFlowNode = HxFlowNode> {
   protected readonly uid = `hx-flow-${flows++}`;
   protected readonly route = HX_FLOW_ROUTE;
   protected readonly minScale = MIN_SCALE;
-  /** The connectors a line of each kind starts and ends at. */
-  protected readonly ends = {
-    forward: { from: 'out', to: 'in' },
-    back: { from: 'back-out', to: 'back-in' },
-    self: { from: 'self-out', to: 'self-in' },
-  } as const;
   protected readonly symbols = HX_FLOW_STATE_SYMBOLS;
-  /** The ends on the cross side of a node: the ways back and the self loop. */
-  protected readonly crossEnds = [
-    { name: 'back-in', type: 'target', at: `${BACK_IN_AT * 100}%` },
-    { name: 'back-out', type: 'source', at: `${BACK_OUT_AT * 100}%` },
-    { name: 'self-in', type: 'target', at: `${SELF_IN_AT * 100}%` },
-    { name: 'self-out', type: 'source', at: `${SELF_OUT_AT * 100}%` },
-  ] as const;
-
   protected readonly layout = computed(() =>
     layoutFlow(this.nodes(), this.connections(), this.direction(), this.nodeSize()),
   );
-  protected readonly inSide = computed(() =>
-    this.direction() === 'LR' ? EFConnectableSide.LEFT : EFConnectableSide.TOP,
+  private readonly sides = computed<Record<FlowSide, EFConnectableSide>>(() =>
+    this.direction() === 'LR'
+      ? {
+          in: EFConnectableSide.LEFT,
+          out: EFConnectableSide.RIGHT,
+          cross: EFConnectableSide.BOTTOM,
+        }
+      : {
+          in: EFConnectableSide.TOP,
+          out: EFConnectableSide.BOTTOM,
+          cross: EFConnectableSide.RIGHT,
+        },
   );
-  protected readonly outSide = computed(() =>
-    this.direction() === 'LR' ? EFConnectableSide.RIGHT : EFConnectableSide.BOTTOM,
-  );
-  protected readonly backSide = computed(() =>
-    this.direction() === 'LR' ? EFConnectableSide.BOTTOM : EFConnectableSide.RIGHT,
-  );
+  /** The ends of the lines by the node they are at. */
+  protected readonly ends = computed<ReadonlyMap<string, NodeEnd[]>>(() => {
+    const sides = this.sides();
+    const ends = new Map<string, NodeEnd[]>();
+    for (const { id, connection, source, target } of this.layout().connections) {
+      for (const [node, type, end] of [
+        [connection.from, 'source', source],
+        [connection.to, 'target', target],
+      ] as const) {
+        const list = ends.get(node) ?? [];
+        ends.set(node, list);
+        list.push({ id: this.endId(id, type, end.at), type, side: sides[end.side], at: end.at });
+      }
+    }
+    return ends;
+  });
   /** The ids of the laid out connections that `chosen` names. */
   protected readonly chosenLines = computed<ReadonlySet<string>>(() => {
     const chosen = this.chosen();
@@ -166,6 +181,15 @@ export class HxFlow<T extends HxFlowNode = HxFlowNode> {
   private readonly labels = computed(
     () => new Map(this.layout().nodes.map(({ node }) => [node.id, node.label])),
   );
+  /** The ids of the nodes that have a state. */
+  private readonly stated = computed(
+    () =>
+      new Set(
+        this.layout()
+          .nodes.filter(({ node }) => node.state)
+          .map(({ node }) => node.id),
+      ),
+  );
   /** The screen reader's list: every step with the ways that leave it. */
   protected readonly list = computed(() => {
     const { nodes, connections } = this.layout();
@@ -177,7 +201,7 @@ export class HxFlow<T extends HxFlowNode = HxFlowNode> {
         .filter((c) => c.connection.from === node.id)
         .map(({ id, connection }) => ({
           id,
-          text: [`to ${labels.get(connection.to)}`, connection.label, connection.state ?? 'open']
+          text: [`to ${labels.get(connection.to)}`, connection.label, this.stateOf(connection)]
             .filter(Boolean)
             .join(', '),
         })),
@@ -411,11 +435,20 @@ export class HxFlow<T extends HxFlowNode = HxFlowNode> {
   }
 
   protected describe(node: HxFlowNode): string {
-    return [node.label, node.kind, node.state, node.note].filter(Boolean).join(', ');
+    return [node.label, node.kind, node.optional ? 'optional' : '', node.state, node.note]
+      .filter(Boolean)
+      .join(', ');
   }
 
-  protected stateOf(connection: HxFlowConnection): HxFlowState {
-    return connection.state ?? 'open';
+  /** A way without a state has none in a graph that shows no run: neither of its nodes has one. */
+  protected stateOf({ from, to, state }: HxFlowConnection): HxFlowState | undefined {
+    const stated = this.stated();
+    return state ?? (stated.has(from) || stated.has(to) ? 'open' : undefined);
+  }
+
+  protected endId(line: string, type: NodeEnd['type'], at: number): string {
+    // With its place in the id a moved end is a new connector, so that its line is drawn again.
+    return `${this.uid}:${type}:${line}:${Math.round(at * 100) / 100}`;
   }
 
   private motion(): boolean {

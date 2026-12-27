@@ -52,6 +52,7 @@ that status line and links to later records.
 | [0047](0047-hx-chips-input.md)                                                      | `hx-chips-input`, a field for a list of short texts                                      | proposed |
 | [0048](0048-contrast-of-the-outlined-button-border.md)                              | Contrast of the outlined button border                                                   | proposed |
 | [0049](0049-hx-field-inherited-value.md)                                            | Inherited value of `hx-field`                                                            | proposed |
+| [0050](0050-helix-flow-kinds-and-main-way.md)                                       | helix-flow tells the kind of a node and the main way                                     | proposed |
 
 Template:
 
