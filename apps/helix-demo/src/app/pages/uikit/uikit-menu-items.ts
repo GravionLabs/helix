@@ -12,6 +12,7 @@ export const UIKIT_MENU_ITEMS: HxRouteMenuItem[] = [
   { label: 'Dynamic Form Advanced', icon: 'pi pi-fw pi-star', path: 'dynamicform-advanced' },
   { label: 'Dynamic Form JSON', icon: 'pi pi-fw pi-database', path: 'dynamicform-json' },
   { label: 'Input', icon: 'pi pi-fw pi-check-square', path: 'input' },
+  { label: 'Chips input', icon: 'pi pi-fw pi-tags', path: 'chips-input' },
   { label: 'Button', icon: 'pi pi-fw pi-mobile', path: 'button' },
   { label: 'List', icon: 'pi pi-fw pi-list', path: 'list' },
   { label: 'Tree', icon: 'pi pi-fw pi-share-alt', path: 'tree' },

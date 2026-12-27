@@ -43,6 +43,7 @@ export {
 } from './lib/carousel/carousel';
 export { HxCheckbox, type HxCheckboxSize } from './lib/checkbox/checkbox';
 export { HxChip } from './lib/chip/chip';
+export { HxChipsInput } from './lib/chips-input/chips-input';
 export {
   type HxConfirmation,
   HxConfirmationService,

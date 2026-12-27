@@ -27,6 +27,7 @@ export const DEMO_ROUTES: Readonly<Record<string, readonly string[]>> = {
     'time-picker',
     'toggle-button',
   ],
+  'uikit/chips-input': ['chips-input'],
   'uikit/button': ['button', 'button-group', 'split-button'],
   'uikit/list': ['list-row'],
   'uikit/tree': ['tree'],

@@ -1,0 +1,173 @@
+/*
+ * ChipsInput: `<hx-chips-input>`. The box (border, background, focus ring) holds the entries as `hx-chip`s and a
+ * borderless text input; the suggestions are a CDK connected overlay. The box takes the `--h-inputtext-*` tokens, the
+ * entries the `--h-chip-*` tokens of `chip.scss`, the suggestions the `--h-autocomplete-*` tokens.
+ */
+.hx-chips-input {
+  position: relative;
+  display: inline-flex;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.hx-chips-input-fluid {
+  display: flex;
+  width: 100%;
+}
+
+.hx-chips-input-box {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--h-chip-gap);
+  box-sizing: border-box;
+  min-width: 0;
+  padding: calc(var(--h-inputtext-padding-y) - 1px) var(--h-inputtext-padding-x);
+  border: 1px solid var(--h-inputtext-border-color);
+  border-radius: var(--h-inputtext-border-radius);
+  background: var(--h-inputtext-background);
+  color: var(--h-inputtext-color);
+  box-shadow: var(--h-inputtext-shadow);
+  cursor: text;
+  transition:
+    background var(--h-inputtext-transition-duration),
+    border-color var(--h-inputtext-transition-duration),
+    box-shadow var(--h-inputtext-transition-duration);
+}
+
+.hx-chips-input:not(.hx-chips-input-disabled) .hx-chips-input-box:hover {
+  border-color: var(--h-inputtext-hover-border-color);
+}
+
+.hx-chips-input:not(.hx-chips-input-disabled) .hx-chips-input-box:has(.hx-chips-input-field:focus) {
+  border-color: var(--h-inputtext-focus-border-color);
+  outline: var(--h-inputtext-focus-ring-width) var(--h-inputtext-focus-ring-style)
+    var(--h-inputtext-focus-ring-color);
+  outline-offset: var(--h-inputtext-focus-ring-offset);
+  box-shadow: var(--h-inputtext-focus-ring-shadow);
+}
+
+/* the wrappers add no box: the chips wrap together with the text field */
+.hx-chips-input-entries,
+.hx-chips-input-entries > [role='listitem'] {
+  display: contents;
+}
+
+.hx-chips-input .hx-chip {
+  max-width: 100%;
+  padding-block: 0;
+}
+
+.hx-chips-input .hx-chip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--h-chip-gap);
+}
+
+.hx-chips-input-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* the entry the next Backspace removes */
+.hx-chips-input .hx-chips-input-marked {
+  outline: var(--h-chip-remove-icon-focus-ring-width) var(--h-chip-remove-icon-focus-ring-style)
+    var(--h-chip-remove-icon-focus-ring-color);
+  outline-offset: var(--h-chip-remove-icon-focus-ring-offset);
+}
+
+.hx-chips-input-field {
+  flex: 1 1 6rem;
+  min-width: 0;
+  padding: 1px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  outline: 0 none;
+}
+
+.hx-chips-input-field::placeholder {
+  color: var(--h-inputtext-placeholder-color);
+}
+
+/* states */
+.hx-chips-input-invalid .hx-chips-input-box,
+.hx-chips-input.ng-invalid.ng-touched:not(:where(.hx-field-unsubmitted *)) .hx-chips-input-box {
+  border-color: var(--h-inputtext-invalid-border-color);
+}
+
+.hx-chips-input-invalid .hx-chips-input-field::placeholder,
+.hx-chips-input.ng-invalid.ng-touched:not(:where(.hx-field-unsubmitted *))
+  .hx-chips-input-field::placeholder {
+  color: var(--h-inputtext-invalid-placeholder-color);
+}
+
+.hx-chips-input-disabled .hx-chips-input-box {
+  background: var(--h-inputtext-disabled-background);
+  color: var(--h-inputtext-disabled-color);
+  cursor: default;
+}
+
+.hx-chips-input-disabled .hx-chip-remove {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.hx-chips-input-readonly .hx-chips-input-box {
+  cursor: default;
+}
+
+/* the live regions are read, not shown */
+.hx-chips-input-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* the suggestions */
+.hx-chips-input-panel {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-height: 16rem;
+  overflow: auto;
+  border: 1px solid var(--h-autocomplete-overlay-border-color);
+  border-radius: var(--h-autocomplete-overlay-border-radius);
+  background: var(--h-autocomplete-overlay-background);
+  color: var(--h-autocomplete-overlay-color);
+  box-shadow: var(--h-autocomplete-overlay-shadow);
+  font-size: 1rem;
+}
+
+.hx-chips-input-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--h-autocomplete-list-gap);
+  padding: var(--h-autocomplete-list-padding);
+}
+
+.hx-chips-input-option {
+  padding: var(--h-autocomplete-option-padding);
+  border-radius: var(--h-autocomplete-option-border-radius);
+  color: var(--h-autocomplete-option-color);
+  cursor: pointer;
+  user-select: none;
+}
+
+.hx-chips-input-option-active {
+  background: var(--h-autocomplete-option-focus-background);
+  color: var(--h-autocomplete-option-focus-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hx-chips-input-box {
+    transition: none;
+  }
+}
