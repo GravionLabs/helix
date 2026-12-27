@@ -90,17 +90,19 @@
     <h2 class="demo-title">Form field: reactive and template-driven</h2>
     <p class="m-0">
       <code>hx-field</code> renders the label, hint, error and required marker and wires
-      <code>aria-describedby</code> and <code>aria-invalid</code>. Leave a field to see its error.
+      <code>aria-describedby</code> and <code>aria-invalid</code>. Press Check to show what is
+      missing.
     </p>
-    <form class="fields" [formGroup]="profile">
+    <form class="fields" hxForm [formGroup]="profile">
       <hx-field label="Full name" hint="As on your passport" error="Enter your name">
         <input hx-input formControlName="fullName" />
       </hx-field>
       <hx-field label="City" error="Pick a city">
         <hx-select formControlName="city" placeholder="Select a city" [options]="cities" />
       </hx-field>
+      <div><button hx-button severity="secondary" type="submit">Check</button></div>
     </form>
-    <form class="fields" [formGroup]="booking">
+    <form class="fields" hxForm [formGroup]="booking">
       <hx-field label="Guests" error="Enter the number of guests">
         <hx-input-number formControlName="guests" showButtons [min]="1" [max]="9" />
       </hx-field>
@@ -151,6 +153,7 @@
       <hx-field label="Seat" group error="Pick a seat">
         <hx-select-button formControlName="seat" [options]="seats" />
       </hx-field>
+      <div><button hx-button severity="secondary" type="submit">Check</button></div>
     </form>
     <div class="fields">
       <hx-field label="Nickname" error="Enter a nickname">
@@ -163,24 +166,23 @@
     <h2 class="demo-title">A signal form</h2>
     <p class="m-0">
       Angular signal forms (<code>form()</code>, <code>[formField]</code>) in <code>hx-field</code>:
-      the message of the first error shows once the field is touched.
+      the message of the first error shows after the first submit.
     </p>
-    <form class="fields" (submit)="send($event)" novalidate>
+    <form class="fields" hxForm (submit)="send($event)" novalidate>
       <hx-field label="Name">
         <input hx-input [formField]="signup.name" />
       </hx-field>
       <hx-field label="Email" hint="We never share it">
         <input hx-input type="email" [formField]="signup.email" />
       </hx-field>
-      <fieldset>
-        <legend>Plan</legend>
+      <hx-field label="Plan" group>
         <label class="cell"
           ><input type="radio" hx-radio value="free" [formField]="signup.plan" /> Free</label
         >
         <label class="cell"
           ><input type="radio" hx-radio value="pro" [formField]="signup.plan" /> Pro</label
         >
-      </fieldset>
+      </hx-field>
       <hx-field label="Send me the newsletter">
         <input type="checkbox" hx-checkbox [formField]="signup.newsletter" />
       </hx-field>

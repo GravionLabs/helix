@@ -34,20 +34,6 @@
   max-width: 24rem;
 }
 
-fieldset {
-  display: flex;
-  gap: 1.25rem;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-legend {
-  margin-bottom: 0.375rem;
-  padding: 0;
-  font-weight: 500;
-}
-
 /* a narrow screen puts the label above its controls instead of beside them */
 @media (width <= 40rem) {
   .row {
