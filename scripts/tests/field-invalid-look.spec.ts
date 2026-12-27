@@ -8,6 +8,7 @@ const STYLES = join(import.meta.dirname, '../../projects/ui/styles');
 const FIELD_CONTROLS = [
   'auto-complete',
   'checkbox',
+  'chips-input',
   'date-picker',
   'date-time-picker',
   'input',

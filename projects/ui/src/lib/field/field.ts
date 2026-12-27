@@ -38,6 +38,7 @@ const COMPOSITE_CONTROLS: Readonly<Record<string, string>> = {
   'hx-multi-select': '.hx-multi-select-trigger',
   'hx-date-time-range-picker': '.hx-date-picker-input',
   'hx-shortcut-recorder': '.hx-shortcut-recorder-button',
+  'hx-chips-input': '.hx-chips-input-field',
 };
 
 /** The composite controls that take a `group` field as their group; each reads `HX_FIELD` like the ones above. */
@@ -66,7 +67,7 @@ interface ControlState {
 /**
  * A form field around one control (`hx-input`, `hx-checkbox`, `hx-radio`, `hx-switch`, `hx-select`,
  * `hx-input-number`, `hx-password`, `hx-auto-complete`, `hx-date-picker`, `hx-date-time-picker`,
- * `hx-time-picker`, `hx-multi-select` or `hx-date-time-range-picker`): the label, the hint, the error and the required marker, with `id`/`for`, `aria-describedby`,
+ * `hx-time-picker`, `hx-multi-select`, `hx-date-time-range-picker` or `hx-chips-input`): the label, the hint, the error and the required marker, with `id`/`for`, `aria-describedby`,
  * `aria-invalid` and `aria-required` wired for it. The control stays what it is, in template-driven, reactive and
  * signal forms. In an `hx-input-group` the field wires the first `input[hx-input]`; buttons and addons get nothing.
  *

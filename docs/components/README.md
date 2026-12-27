@@ -16,7 +16,7 @@ import { HxButton } from '@gravionlabs/helix-ui';
 | [Toggle button](toggle-button.md) | `hx-toggle-button`: a two-state button with its own labels.                     |
 | [Select button](select-button.md) | `hx-select-button`: a choice among a few options as joined toggle buttons.      |
 
-## Form controls (21)
+## Form controls (22)
 
 | Component                                             | Description                                                                             |
 | ----------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -29,6 +29,7 @@ import { HxButton } from '@gravionlabs/helix-ui';
 | [Password](password.md)                               | `hx-password`: a password field that can show the text.                                 |
 | [Select](select.md)                                   | `hx-select`: a listbox in an overlay with a combobox trigger.                           |
 | [Auto complete](auto-complete.md)                     | `hx-auto-complete`: a text field that suggests values while typing.                     |
+| [Chips input](chips-input.md)                         | `hx-chips-input`: a field for a list of short free texts.                               |
 | [Multi select](multi-select.md)                       | `hx-multi-select`: a select for several values.                                         |
 | [Listbox](listbox.md)                                 | `hx-listbox`: an inline list of options, single or `multiple`.                          |
 | [Quick pick](quick-pick.md)                           | `hx-quick-pick`: an inline pick list with fuzzy search and groups.                      |

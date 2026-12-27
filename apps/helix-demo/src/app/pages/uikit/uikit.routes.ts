@@ -2,6 +2,7 @@ import type { EnvironmentProviders, Provider, Type } from '@angular/core';
 import type { Routes } from '@angular/router';
 import { provideHelixDynamicForms } from '@gravionlabs/helix-zod';
 import { ButtonDemo } from './button/button-demo';
+import { ChipsInputDemo } from './chips-input/chips-input-demo';
 import { DataTableDemo } from './data-table/data-table-demo';
 import { DynamicFormDemo } from './dynamicform/dynamic-form-demo';
 import { advancedErrorResolver } from './dynamicform-advanced/advanced-error-resolver';
@@ -29,6 +30,7 @@ import { UIKIT_MENU_ITEMS } from './uikit-menu-items';
 
 const COMPONENTS: Record<string, Type<unknown>> = {
   button: ButtonDemo,
+  'chips-input': ChipsInputDemo,
   'data-table': DataTableDemo,
   dynamicform: DynamicFormDemo,
   'dynamicform-advanced': DynamicFormAdvancedDemo,

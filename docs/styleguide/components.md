@@ -40,6 +40,7 @@ hold for inline templates, which the lint run does not check.
 | `<textarea>`                   | `textarea[hx-input]`                                                                               |
 | `<select>`                     | [`hx-select`](../components/select.md)                                                             |
 | `<select multiple>`            | [`hx-multi-select`](../components/multi-select.md)                                                 |
+| `<input>` for a list of texts  | [`hx-chips-input`](../components/chips-input.md)                                                   |
 | `<progress>`                   | [`hx-progress-bar`](../components/progress.md)                                                     |
 
 `<input type="hidden">` stays raw. For the control of a form value see

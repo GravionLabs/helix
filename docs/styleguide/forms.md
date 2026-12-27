@@ -7,7 +7,7 @@ built from Helix parts. Dialog layout is in [dialogs.md](dialogs.md).
 
 [`hx-field`](../components/form-field.md) holds one field control: `hx-input` (input or textarea), `hx-checkbox`,
 `hx-radio`, `hx-switch`, `hx-select`, `hx-input-number`, `hx-password`, `hx-auto-complete`, `hx-date-picker`,
-`hx-date-time-picker`, `hx-time-picker`, `hx-multi-select` or `hx-date-time-range-picker`. An
+`hx-date-time-picker`, `hx-time-picker`, `hx-multi-select`, `hx-date-time-range-picker` or `hx-chips-input`. An
 [`hx-input-group`](../components/input-group.md) counts as its first `input[hx-input]`.
 
 - Radios of one question, a slider and a select button sit in one `hx-field` with
@@ -171,6 +171,7 @@ Reactive forms take the validators of
 | One of 2 to 5 choices, all visible         | `input[type=radio][hx-radio]` in an `hx-field` with `group`                              |
 | One of 6 or more, or of a loaded list      | [`hx-select`](../components/select.md), with `filter` from 10 options                    |
 | Several of a list                          | [`hx-multi-select`](../components/multi-select.md), with a checkbox per option           |
+| A list of short free texts (labels, tags)  | [`hx-chips-input`](../components/chips-input.md), never one text with commas             |
 | Free text with suggestions                 | [`hx-auto-complete`](../components/auto-complete.md)                                     |
 | A day or a range of days                   | [`hx-date-picker`](../components/date-picker.md)                                         |
 | A file or folder path                      | [Path picker](#path-pickers)                                                             |

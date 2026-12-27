@@ -1,0 +1,36 @@
+<h1 class="sr-only">Chips input</h1>
+<app-source-tabs
+  library="helix-ui"
+  directory="chips-input"
+  componentName="chips-input-demo"
+  [docs]="['chips-input']"
+>
+  <div class="grid grid-cols-12 gap-layout">
+    <div class="col-span-full lg:col-span-6">
+      <div class="card h-full flex flex-col gap-4">
+        <h2 class="demo-title">In a field</h2>
+        <hx-field
+          label="Labels"
+          hint="Enter or a comma adds a label; up to 5"
+          error="Add at least one label"
+        >
+          <hx-chips-input
+            fluid
+            placeholder="Add a label"
+            [suggestions]="suggestions"
+            [maxEntries]="5"
+            [formControl]="labels"
+          />
+        </hx-field>
+        <p class="m-0">Value: {{ labels.value?.join(', ') || 'none' }}</p>
+      </div>
+    </div>
+    <div class="col-span-full lg:col-span-6">
+      <div class="card h-full flex flex-col gap-4">
+        <h2 class="demo-title">Read-only and disabled</h2>
+        <hx-chips-input ariaLabel="Read-only labels" fluid readonly [value]="['design', 'docs']" />
+        <hx-chips-input ariaLabel="Disabled labels" fluid disabled [value]="['design', 'docs']" />
+      </div>
+    </div>
+  </div>
+</app-source-tabs>
