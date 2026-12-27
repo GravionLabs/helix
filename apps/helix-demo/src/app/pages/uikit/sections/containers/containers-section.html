@@ -8,7 +8,16 @@
     <h2 class="demo-title">Toolbar</h2>
     <hx-toolbar>
       <button hxToolbarStart hx-button type="button" size="small">New</button>
-      <button hxToolbarStart hx-button type="button" size="small" variant="outlined">Edit</button>
+      <button
+        hxToolbarStart
+        hx-button
+        type="button"
+        size="small"
+        variant="outlined"
+        severity="secondary"
+      >
+        Edit
+      </button>
       <span hxToolbarCenter>3 selected</span>
       <button hxToolbarEnd hx-button type="button" size="small" severity="secondary">Export</button>
     </hx-toolbar>
@@ -66,7 +75,16 @@
       <div hxPanelFooter>Footer</div></hx-panel
     >
     <hx-panel header="Toggleable panel" toggleable [(collapsed)]="collapsed">
-      <button hxPanelHeader hx-button size="small" variant="outlined" type="button">Action</button>
+      <button
+        hxPanelHeader
+        hx-button
+        size="small"
+        variant="outlined"
+        severity="secondary"
+        type="button"
+      >
+        Action
+      </button>
       The content collapses and expands.
     </hx-panel>
     <hx-panel header="Starts collapsed" toggleable [collapsed]="true">Hidden at first.</hx-panel>
@@ -77,7 +95,9 @@
     <div class="cards">
       <hx-card title="Shortcut inputs" subtitle="title and subtitle" [headingLevel]="3">
         Content of the card.
-        <div hxCardFooter><button hx-button type="button" size="small">Action</button></div>
+        <div hxCardFooter>
+          <button hx-button severity="secondary" type="button" size="small">Action</button>
+        </div>
       </hx-card>
       <hx-card [headingLevel]="3">
         <span hxCardTitle>Slots</span>

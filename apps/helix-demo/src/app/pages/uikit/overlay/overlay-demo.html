@@ -21,7 +21,13 @@
       <div class="card">
         <h2 class="demo-title mb-2!">Popover</h2>
         <div class="flex flex-wrap gap-1">
-          <button hx-button type="button" aria-haspopup="dialog" (click)="op.toggle($event)">
+          <button
+            hx-button
+            severity="secondary"
+            type="button"
+            aria-haspopup="dialog"
+            (click)="op.toggle($event)"
+          >
             Show
           </button>
           <hx-popover #op ariaLabel="Products">
@@ -78,9 +84,12 @@
             aria-label="Username"
             hx-tooltip="Your username"
           />
-          <button hx-button type="button" hx-tooltip="Click to proceed">Save</button>
+          <button hx-button severity="secondary" type="button" hx-tooltip="Click to proceed">
+            Save
+          </button>
           <button
             hx-button
+            severity="secondary"
             type="button"
             hx-tooltip="Command palette"
             [hxTooltipShortcut]="['Ctrl', 'Shift', 'P']"
@@ -90,6 +99,7 @@
           </button>
           <button
             hx-button
+            severity="secondary"
             type="button"
             hx-tooltip="Search"
             [hxTooltipShortcut]="searchShortcut.keys"
@@ -117,7 +127,13 @@
           (picked)="pick($event)"
         />
         <p class="leading-normal mt-3 mb-2">Picked: {{ picked() ?? 'nothing yet' }}</p>
-        <button hx-button type="button" aria-haspopup="dialog" (click)="quickDialog.set(true)">
+        <button
+          hx-button
+          severity="secondary"
+          type="button"
+          aria-haspopup="dialog"
+          (click)="quickDialog.set(true)"
+        >
           Open in a dialog
         </button>
         <hx-dialog
@@ -155,6 +171,7 @@
         <div class="flex flex-wrap gap-1">
           <button
             hx-button
+            severity="secondary"
             type="button"
             iconOnly
             aria-label="Left drawer"
@@ -164,6 +181,7 @@
           </button>
           <button
             hx-button
+            severity="secondary"
             type="button"
             iconOnly
             aria-label="Right drawer"
@@ -173,6 +191,7 @@
           </button>
           <button
             hx-button
+            severity="secondary"
             type="button"
             iconOnly
             aria-label="Top drawer"
@@ -182,6 +201,7 @@
           </button>
           <button
             hx-button
+            severity="secondary"
             type="button"
             iconOnly
             aria-label="Bottom drawer"
@@ -191,6 +211,7 @@
           </button>
           <button
             hx-button
+            severity="secondary"
             type="button"
             iconOnly
             aria-label="Full screen drawer"
@@ -204,7 +225,13 @@
       <div class="card">
         <h2 class="demo-title mb-2!">ConfirmPopup</h2>
         <hx-confirm-popup />
-        <button hx-button type="button" aria-haspopup="dialog" (click)="confirmPopup($event)">
+        <button
+          hx-button
+          severity="secondary"
+          type="button"
+          aria-haspopup="dialog"
+          (click)="confirmPopup($event)"
+        >
           <span class="pi pi-check hx-button-icon" aria-hidden="true"></span>
           Confirm
         </button>

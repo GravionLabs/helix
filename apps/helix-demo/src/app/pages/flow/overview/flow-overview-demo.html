@@ -12,7 +12,9 @@
       <button type="button" hx-button size="small" (click)="toggleDirection()">
         {{ direction() === "LR" ? "Top to bottom" : "Left to right" }}
       </button>
-      <button type="button" hx-button size="small" (click)="passTest()">Pass the test</button>
+      <button type="button" hx-button severity="secondary" size="small" (click)="passTest()">
+        Pass the test
+      </button>
     </div>
     <p class="m-0" aria-live="polite">Chosen: {{ chosenName() }}</p>
     <hx-flow
