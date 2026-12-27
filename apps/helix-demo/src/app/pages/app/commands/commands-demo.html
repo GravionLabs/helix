@@ -51,6 +51,7 @@
             <li [attr.data-command]="c.id">
               <button
                 hx-button
+                severity="secondary"
                 type="button"
                 [id]="c.id"
                 [disabled]="!enabled"
@@ -81,19 +82,37 @@
   </p>
   <ul class="modes">
     <li>
-      <button hx-button type="button" class="open-headings" (click)="palette.open('#')">
+      <button
+        hx-button
+        severity="secondary"
+        type="button"
+        class="open-headings"
+        (click)="palette.open('#')"
+      >
         Open with <code>#</code>
       </button>
       Headings: a fixed list that the palette ranks.
     </li>
     <li>
-      <button hx-button type="button" class="open-people" (click)="palette.open('@')">
+      <button
+        hx-button
+        severity="secondary"
+        type="button"
+        class="open-people"
+        (click)="palette.open('@')"
+      >
         Open with <code>&#64;</code>
       </button>
       People: <code>items</code> reads a signal that a delayed request sets.
     </li>
     <li>
-      <button hx-button type="button" class="open-help" (click)="palette.open('?')">
+      <button
+        hx-button
+        severity="secondary"
+        type="button"
+        class="open-help"
+        (click)="palette.open('?')"
+      >
         Open with <code>?</code>
       </button>
       Help: <code>filter: false</code>, the mode ranks matching labels before matching details.

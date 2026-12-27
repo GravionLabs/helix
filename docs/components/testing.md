@@ -139,6 +139,40 @@ expect(await city.getValueText()).toBe('Berlin');
 expect(await city.isOpen()).toBe(false);
 ```
 
+## HxChipsInputHarness
+
+The harness of [`hx-chips-input`](chips-input.md). Host selector: `hx-chips-input`.
+
+| Filter  | Type               | Description                                                                                                |
+| ------- | ------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `label` | `string \| RegExp` | The accessible name of the text field: its `aria-label`, else the text of `label[for=<id>]` (without `*`). |
+
+| Method                   | Returns          | Description                                                                            |
+| ------------------------ | ---------------- | -------------------------------------------------------------------------------------- |
+| `getLabel()`             | `string \| null` | The accessible name as for the `label` filter; `null` without one.                     |
+| `getEntries()`           | `string[]`       | The entries, in their order.                                                           |
+| `add(text)`              | `void`           | Types the text and presses Enter.                                                      |
+| `type(text)`             | `void`           | Replaces the text of the field; a comma adds what stands before it.                    |
+| `getText()`              | `string`         | The text that is no entry yet.                                                         |
+| `remove(text)`           | `void`           | Presses the remove button of the entry; throws when there is none or it is not usable. |
+| `getAnnouncement()`      | `string`         | What the live region says about the last change.                                       |
+| `getSuggestions()`       | `string[]`       | The open suggestions; `[]` while they are closed.                                      |
+| `selectSuggestion(text)` | `void`           | Clicks the matching open suggestion; throws when there is none.                        |
+| `isDisabled()`           | `boolean`        | Whether the text field is disabled.                                                    |
+| `isReadonly()`           | `boolean`        | Whether the text field is read-only.                                                   |
+| `isInvalid()`            | `boolean`        | `aria-invalid` of the text field.                                                      |
+| `isRequired()`           | `boolean`        | `aria-required` of the text field (set by a surrounding `hx-field`).                   |
+| `focus()`, `blur()`      | `void`           | Focus or blur the text field; leaving it adds its text.                                |
+
+```ts
+const tags = await loader.getHarness(HxChipsInputHarness.with({ label: 'Tags' }));
+await tags.add('urgent');
+expect(await tags.getEntries()).toEqual(['urgent']);
+
+await tags.remove('urgent');
+expect(await tags.getAnnouncement()).toBe('urgent removed');
+```
+
 ## HxSwitchHarness
 
 The harness of [`input[hx-switch]`](form-controls.md). Host selector: `input[hx-switch]`.

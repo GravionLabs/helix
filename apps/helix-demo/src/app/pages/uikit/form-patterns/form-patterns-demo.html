@@ -71,7 +71,9 @@
       Change the name, then press Escape or the close button: the dialog asks before it discards the
       change.
     </p>
-    <button hx-button type="button" (click)="editProfile()">Edit profile…</button>
+    <button hx-button severity="secondary" type="button" (click)="editProfile()">
+      Edit profile…
+    </button>
   </div>
 
   <hx-dialog
@@ -105,6 +107,25 @@
     </button>
     <button hxDialogFooter hx-button type="submit" form="edit-profile-form">Save</button>
   </hx-dialog>
+
+  <div class="card">
+    <h2 class="demo-title">Inherited values</h2>
+    <p class="intro">
+      An empty field says which value is in force and from where. Give it a value of its own, then
+      press Reset to follow the inherited one again.
+    </p>
+    <div class="form" [formGroup]="settings">
+      <hx-field label="Parallel jobs" [inherited]="{ value: '10', source: 'default' }">
+        <hx-input-number formControlName="jobs" [min]="1" />
+      </hx-field>
+      <hx-field label="Default branch" [inherited]="{ value: 'main', source: 'workspace' }">
+        <input hx-input formControlName="branch" autocomplete="off" />
+      </hx-field>
+      <hx-field label="Fetch on start" [inherited]="{ value: 'On', source: 'default' }">
+        <input type="checkbox" hx-checkbox formControlName="fetch" />
+      </hx-field>
+    </div>
+  </div>
 
   <hx-confirm-dialog />
   <hx-toast />

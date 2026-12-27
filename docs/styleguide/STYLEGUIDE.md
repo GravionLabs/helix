@@ -56,6 +56,8 @@ A deviation needs a reason in the PR. Names are those of `@gravionlabs/helix-ui`
 - A modal decision is an [`hx-dialog`](../components/dialog.md) with its actions in `hxDialogFooter`.
 - Read [dialogs.md](dialogs.md) when you add or change a dialog or a confirmation.
 - Read [form-patterns.md](form-patterns.md) when you build a dialog with a form: a complete example.
+- Read [settings.md](settings.md) when you add or change settings: groups, saved values, defaults, removal.
+- Read [dashboards.md](dashboards.md) when you add or change a page of figures or a chart.
 - An icon-only `hx-button` (`iconOnly`) has an `aria-label` and an `hx-tooltip`.
 - Hover, focus, active and disabled states are the component's; the app sets `disabled`, it draws no state itself.
 - Read [Accessibility and i18n](../ACCESSIBILITY.md) when you handle focus or keys, or translate a component's texts.
@@ -83,9 +85,9 @@ A deviation needs a reason in the PR. Names are those of `@gravionlabs/helix-ui`
 
 ## Enforcement
 
-- [`@gravionlabs/helix-lint`](../LINT.md) blocks in CI: Stylelint (no hex, no raw color functions, font sizes from
-  the scale, no raw control type selectors) and the template rule `helix/no-raw-control`.
-- Every exception is a `helixAllow` entry with a reason.
+- [`@gravionlabs/helix-lint`](../LINT.md) blocks in CI: Stylelint (no hex or raw color functions, font sizes from the
+  scale, no raw control type selectors) and the template rules `helix/*` ([what they report](../LINT.md#eslint)).
+- Every exception is a `helixAllow` entry with a reason; new rules: [allowlist phase](../LINT.md#adopting-the-preset-in-an-app).
 - What lint cannot check is reviewed; a review finding blocks only when an acceptance criterion names it.
 - Read [ux-review-rubric.md](ux-review-rubric.md) when you review a UI change: its questions and fixed output.
 

@@ -1,8 +1,8 @@
 # Helix lint preset (`@gravionlabs/helix-lint`)
 
 The lint preset enforces the part of the [UX rules](styleguide/ux-rules.md) a linter can check: colors and font sizes come from
-the tokens, app styles do not select a raw control by its type, and a raw control in a template needs its Helix
-directive or component. It is a Stylelint config and an ESLint flat config, and a command that checks a Tauri config ([ADR 0009](adr/0009-type-scale-spacing-form-field-list-row-and-lint-preset.md)). Helix lints
+the tokens, app styles do not select a raw control by its type, a raw control in a template needs its Helix
+directive or component, a form with fields has `hxForm`, and an `hx-button` has the look of its job. It is a Stylelint config and an ESLint flat config, and a command that checks a Tauri config ([ADR 0009](adr/0009-type-scale-spacing-form-field-list-row-and-lint-preset.md)). Helix lints
 itself with it.
 
 ## Install
@@ -21,7 +21,10 @@ The package has no root entry: import one of its two subpaths.
 | `@gravionlabs/helix-lint/eslint`    | The ESLint flat config (default export)                                     |
 | `plugin`                            | Named export of `/eslint`: the ESLint plugin with the `helix/*` rules       |
 | `helixAllow`                        | Named export of `/stylelint` and of `/eslint`: the allowlist helper of each |
-| `helix/no-raw-control`              | The template rule                                                           |
+| `helix/no-raw-control`              | Template rule: raw controls                                                 |
+| `helix/form-directive`              | Template rule: a form with `hx-field`s has `hxForm`                         |
+| `helix/button-look`                 | Template rule: the look of an `hx-button`                                   |
+| `helix/one-primary-button`          | Template rule: one filled primary `hx-button` per view or dialog            |
 | `@gravionlabs/helix-lint/tauri`     | Named export `checkTauriConfig`: the Tauri config check                     |
 | `helix-lint`                        | The bin: `helix-lint tauri` checks a Tauri config                           |
 
@@ -33,8 +36,8 @@ eslint "**/*.html"
 ```
 
 Both commands lint every matching file, so leave build output out: `ignoreFiles` in the Stylelint config, an
-`ignores` entry in the ESLint config. The template rule checks `.html` files; these commands do not check inline
-templates in `.ts` files.
+`ignores` entry in the ESLint config. The template rules check `.html` files; these commands check inline templates in
+`.ts` files only with the [processor of angular-eslint](#inline-templates).
 
 ## Stylelint
 
@@ -77,8 +80,10 @@ import { defineConfig } from 'eslint/config';
 export default defineConfig({ ignores: ['dist/**'] }, helix);
 ```
 
-The preset parses `**/*.html` with the Angular template parser and reports `helix/no-raw-control` as an error. It adds
-no other rule; keep your angular-eslint template configs next to it.
+The preset parses `**/*.html` with the Angular template parser and reports `helix/no-raw-control`, `helix/form-directive`,
+`helix/button-look` and `helix/one-primary-button` as errors. It adds no other rule; keep your angular-eslint template configs next to it.
+
+### Raw controls
 
 | Raw element  | Result                                                     |
 | ------------ | ---------------------------------------------------------- |
@@ -90,7 +95,66 @@ no other rule; keep your angular-eslint template configs next to it.
 
 `<input type="hidden">`, and `<input type="file">` inside `hx-file-upload`, are not reported.
 
-To set the rule up in your own config object, for example for other files than the preset's, register `plugin` as
+These are reported even with a Helix directive such as `hx-input`, as the
+[replacement table](styleguide/components.md#which-primitive-replaces-which-raw-element) says. Only a static `type` is
+read, not `[type]`.
+
+| Raw element             | Use                                                                       |
+| ----------------------- | ------------------------------------------------------------------------- |
+| `<input type="number">` | `hx-input-number`                                                         |
+| `<input type="date">`   | `hx-date-picker`                                                          |
+| `<input type="time">`   | `hx-time-picker`                                                          |
+| `<input type="range">`  | `hx-slider`                                                               |
+| `<fieldset>`            | `hx-fieldset`, or `hx-field` with `group` for the choices of one question |
+
+### Forms
+
+`helix/form-directive` reports a `<form>` that holds an `hx-field` in the same template and has no `hxForm`
+([Validation](styleguide/forms.md#validation)), also with control flow or an `ng-template` between them. It does not
+see an `hx-field` inside the template of a child component.
+
+### Button hierarchy
+
+Both rules read an `hx-button` (on a `button` or an `a`) and check the
+[job table](styleguide/components.md#button-hierarchy) of the style guide.
+
+`helix/button-look` reports a static look that is no job:
+
+- `variant="text"` or `variant="outlined"` without a `severity`, or with `severity="primary"`;
+- a `severity` other than `primary`, `secondary` and `danger`.
+
+`helix/one-primary-button` reports every filled primary button after the first one in one scope:
+
+- A template, each `hx-dialog` and each `ng-template` (also the one of a structural directive such as `*appShown`) are
+  scopes of their own.
+- Of the branches of `@if`, the cases of `@switch` and the states of `@defer`, the one with the most buttons counts.
+- A button in `@for` counts once; `@empty` is the alternative to it.
+
+A bound `[variant]` or `[severity]` (or `{{ }}` in one) is not read: `button-look` does not report it, and
+`one-primary-button` does not count that button.
+
+### Inline templates
+
+The processor of angular-eslint hands the inline templates of components to the `**/*.html` rules:
+
+```js
+// eslint.config.mjs
+import helix from '@gravionlabs/helix-lint/eslint';
+import angular from 'angular-eslint';
+import { defineConfig } from 'eslint/config';
+
+export default defineConfig(
+  { files: ['**/*.ts'], extends: [...angular.configs.tsRecommended], processor: angular.processInlineTemplates },
+  helix,
+);
+```
+
+Run it with `eslint "**/*.{ts,html}"`. A `helixAllow` entry names an inline template by the path of its `.ts` file,
+such as `src/app/legacy.component.ts/*.html`.
+
+### Own setup
+
+To set a rule up in your own config object, for example for other files than the preset's, register `plugin` as
 `helix` and set the template parser:
 
 ```js
@@ -194,3 +258,11 @@ does not turn its CI red at once:
 2. Write one `helixAllow` entry, with its reason, for what you do not fix in the same change.
 3. Let the lint run block in CI, so new code follows the rules.
 4. Migrate the allowed files and remove their entries.
+
+An app that already uses the preset gets new errors from `helix/button-look` and `helix/one-primary-button` with the
+update. It takes the same phase: one `helixAllow` entry, with its reason, for the files it does not fix in the update,
+removed as they move to the [job table](styleguide/components.md#button-hierarchy).
+
+The same goes for `helix/form-directive`, and for the input types and the `<fieldset>` that `helix/no-raw-control`
+[also reports](#raw-controls) now. An entry for `helix/no-raw-control` turns the whole rule off for its files, so name
+only those files.

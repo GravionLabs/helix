@@ -1,6 +1,7 @@
-# UX rules for desktop apps
+# UX rules for desktop and web apps
 
-The rules that apps on Helix (poimen, nixe) follow for feedback. They are short on purpose: an agent that writes UI
+The rules that apps on Helix (desktop apps such as poimen and nixe, and web apps) follow for feedback. They hold for web
+apps too. They are short on purpose: an agent that writes UI
 code checks a change against them, and a reviewer checks the same list. An app links to this page from its
 `AGENTS.md`. Each rule names the Helix component or token that carries it.
 

@@ -293,6 +293,19 @@ describe('FormPatternsDemo', () => {
     expect(await dialogs()).toHaveLength(1);
   });
 
+  it('shows inherited values and resets a field with its own to it', async () => {
+    const branch = await page.getHarness(HxFieldHarness.with({ label: 'Default branch' }));
+    const element = TestbedHarnessEnvironment.getNativeElement(await branch.host()) as HTMLElement;
+    const text = () => element.querySelector('.hx-field-inherited-state')?.textContent?.trim();
+    expect(text()).toBe('Overridden, instead of main (workspace)');
+    element.querySelector<HTMLButtonElement>('.hx-field-reset')!.click();
+    await settle();
+    expect(demo.settings.controls.branch.value).toBe('');
+    expect(text()).toBe('In force: main (workspace)');
+    expect(document.body.textContent).toContain('In force: 10 (default)');
+    expect(document.body.textContent).toContain('In force: On (default)');
+  });
+
   describe('Edit profile', () => {
     const name = () => input('Name', 'Edit profile');
     const edit = async () => {

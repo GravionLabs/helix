@@ -19,6 +19,7 @@ import {
 import { type AbstractControl, NgControl, Validators } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 import { merge, type Subscription } from 'rxjs';
+import { HxButton } from '../button/button';
 import { HxInputGroup } from '../input-group/input-group';
 import { HX_FIELD, HX_FORM, type HxFieldContext } from '../internal/field/context';
 import { nextId } from '../internal/ids';
@@ -38,6 +39,7 @@ const COMPOSITE_CONTROLS: Readonly<Record<string, string>> = {
   'hx-multi-select': '.hx-multi-select-trigger',
   'hx-date-time-range-picker': '.hx-date-picker-input',
   'hx-shortcut-recorder': '.hx-shortcut-recorder-button',
+  'hx-chips-input': '.hx-chips-input-field',
 };
 
 /** The composite controls that take a `group` field as their group; each reads `HX_FIELD` like the ones above. */
@@ -56,7 +58,38 @@ function groupedInput(group: Element): Element | null {
   return inputs.find((input) => !input.closest(COMPOSITE_SELECTOR)) ?? null;
 }
 
+/** The controls whose empty text value is `''`; the others are emptied with `null`, a list with `[]`. */
+const TEXT_CONTROLS =
+  'textarea, input:not([type="radio"], [type="checkbox"]), hx-password, hx-auto-complete';
+
+function isEmpty(value: unknown): boolean {
+  return (
+    value === null ||
+    value === undefined ||
+    value === '' ||
+    (Array.isArray(value) && value.length === 0)
+  );
+}
+
+/** What `value` is replaced with when its control is emptied. */
+function emptied(value: unknown, control: Element | null): [] | '' | null {
+  if (Array.isArray(value)) return [];
+  return typeof value === 'string' && control?.matches(TEXT_CONTROLS) ? '' : null;
+}
+
+/** The value that holds while a control has none of its own, and where it comes from. */
+export interface HxInheritedValue {
+  /** The value as the user reads it, such as `10` or `On`. */
+  value: string;
+  /** Where it comes from, such as `default` or `workspace`. */
+  source: string;
+}
+
 interface ControlState {
+  /** No value of its own: `null`, `undefined`, `''` or an empty list. */
+  empty: boolean;
+  /** Disabled or read-only by the form. */
+  locked: boolean;
   invalid: boolean;
   touched: boolean;
   required: boolean;
@@ -66,7 +99,7 @@ interface ControlState {
 /**
  * A form field around one control (`hx-input`, `hx-checkbox`, `hx-radio`, `hx-switch`, `hx-select`,
  * `hx-input-number`, `hx-password`, `hx-auto-complete`, `hx-date-picker`, `hx-date-time-picker`,
- * `hx-time-picker`, `hx-multi-select` or `hx-date-time-range-picker`): the label, the hint, the error and the required marker, with `id`/`for`, `aria-describedby`,
+ * `hx-time-picker`, `hx-multi-select`, `hx-date-time-range-picker` or `hx-chips-input`): the label, the hint, the error and the required marker, with `id`/`for`, `aria-describedby`,
  * `aria-invalid` and `aria-required` wired for it. The control stays what it is, in template-driven, reactive and
  * signal forms. In an `hx-input-group` the field wires the first `input[hx-input]`; buttons and addons get nothing.
  *
@@ -89,6 +122,15 @@ interface ControlState {
  * </hx-field>
  * ```
  *
+ * With `inherited` the field says which value holds while the control has none of its own, and offers **Reset**,
+ * which empties the control, once it has one. It needs a form bound to the control.
+ *
+ * ```html
+ * <hx-field label="Parallel jobs" [inherited]="{ value: '10', source: 'default' }">
+ *   <hx-input-number formControlName="jobs" />
+ * </hx-field>
+ * ```
+ *
  * With a form bound to the control, the control is invalid and the error shows once it is invalid and touched.
  * Inside a `form[hxForm]` it shows once it is invalid and the form was submitted instead.
  * The error is `error`, else (signal forms) the `message` of the field's first error. Without a form, a set
@@ -97,6 +139,7 @@ interface ControlState {
 @Component({
   selector: 'hx-field',
   exportAs: 'hx-field',
+  imports: [HxButton],
   templateUrl: './field.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: HX_FIELD, useExisting: forwardRef(() => HxField) }],
@@ -104,6 +147,7 @@ interface ControlState {
     class: 'hx-field',
     '[class.hx-field-invalid]': 'invalid() === true',
     '[class.hx-field-group]': 'group()',
+    '[class.hx-field-has-inherited]': '!!inheritedText()',
     // the stylesheets of the controls drop their `ng-invalid ng-touched` look below this class
     '[class.hx-field-unsubmitted]': 'unsubmitted()',
   },
@@ -122,6 +166,16 @@ export class HxField implements HxFieldContext, AfterContentChecked {
    * ARIA attributes; nothing is written into the controls.
    */
   readonly group = input(false, { transform: booleanAttribute });
+  /** The value that holds while the control is empty; `null` or nothing for a field without one. */
+  readonly inherited = input<HxInheritedValue | null>();
+  /** Shown while the control is empty; `{0}` is the inherited value, `{1}` its source. */
+  readonly inheritedMessage = input('In force: {0} ({1})');
+  /** Shown while the control has a value of its own; `{0}` is the inherited value, `{1}` its source. */
+  readonly overriddenMessage = input('Overridden, instead of {0} ({1})');
+  /** The text of the button that empties the control. */
+  readonly resetLabel = input('Reset');
+  /** The accessible name of that button; `{0}` is the inherited value, `{1}` its source. */
+  readonly resetNameTemplate = input('Reset to {0} ({1})');
 
   readonly #form = inject(HX_FORM, { optional: true });
 
@@ -129,6 +183,7 @@ export class HxField implements HxFieldContext, AfterContentChecked {
   protected readonly labelElementId = nextId('hx-field-label');
   protected readonly hintId = nextId('hx-field-hint');
   protected readonly errorId = nextId('hx-field-error');
+  protected readonly inheritedId = nextId('hx-field-inherited');
 
   private readonly inputGroup = contentChild<HxInputGroup, ElementRef<HTMLElement>>(HxInputGroup, {
     read: ElementRef,
@@ -158,11 +213,17 @@ export class HxField implements HxFieldContext, AfterContentChecked {
   protected readonly labelFor = signal<string | null>(null);
   readonly #requiredAttribute = signal(false);
   readonly #holdsRadios = signal(false);
+  /** The focusable element of the control is disabled or read-only. */
+  readonly #targetLocked = signal(false);
   protected readonly groupRole = computed(() => (this.#holdsRadios() ? 'radiogroup' : 'group'));
 
   readonly #reactiveState = signal<ControlState | null>(null, {
     equal: (a, b) =>
-      a?.invalid === b?.invalid && a?.touched === b?.touched && a?.required === b?.required,
+      a?.invalid === b?.invalid &&
+      a?.touched === b?.touched &&
+      a?.required === b?.required &&
+      a?.empty === b?.empty &&
+      a?.locked === b?.locked,
   });
 
   /** The state of the form behind the control; `null` without one. */
@@ -172,6 +233,8 @@ export class HxField implements HxFieldContext, AfterContentChecked {
     if (!field) return this.#reactiveState();
     const state = field.state();
     return {
+      empty: isEmpty(state.value()),
+      locked: state.disabled() || state.readonly(),
       invalid: state.invalid(),
       touched: state.touched(),
       required: state.required(),
@@ -199,9 +262,27 @@ export class HxField implements HxFieldContext, AfterContentChecked {
     this.invalid() ? this.error() || this.#state()?.message || null : null,
   );
 
+  /** What the field says about the inherited value; `null` without one or without a form. */
+  protected readonly inheritedText = computed(() => {
+    const state = this.#state();
+    if (!state) return null;
+    return this.#aboutInherited(state.empty ? this.inheritedMessage() : this.overriddenMessage());
+  });
+
+  protected readonly resetText = computed(() => this.#aboutInherited(this.resetNameTemplate()));
+
+  protected readonly canReset = computed(() => {
+    const state = this.#state();
+    return !!state && !state.empty && !state.locked && !this.#targetLocked();
+  });
+
   readonly describedBy = computed(
     () =>
-      [this.hint() ? this.hintId : null, this.message() ? this.errorId : null]
+      [
+        this.inheritedText() ? this.inheritedId : null,
+        this.hint() ? this.hintId : null,
+        this.message() ? this.errorId : null,
+      ]
         .filter(Boolean)
         .join(' ') || null,
   );
@@ -234,6 +315,48 @@ export class HxField implements HxFieldContext, AfterContentChecked {
     this.#read(controls);
   }
 
+  /** Empties the control through its form, marks it dirty and puts the focus on it. */
+  protected reset(): void {
+    const control = this.control();
+    if (this.formField()) {
+      const fields = this.group() ? this.formFields() : [this.formField()!];
+      for (const field of fields) {
+        const state = field.state();
+        state.markAsDirty();
+        state.value.set(emptied(state.value(), control));
+      }
+    } else {
+      for (const bound of this.#watched) {
+        bound.markAsDirty();
+        bound.setValue(emptied(bound.value, control));
+      }
+    }
+    this.#focusControl();
+  }
+
+  #focusControl(): void {
+    const target = this.group() ? null : this.#target(this.control());
+    const focusable =
+      target ??
+      this.box().nativeElement.querySelector(
+        'input:not(:disabled), button:not(:disabled), [tabindex="0"]',
+      );
+    (focusable as HTMLElement | null)?.focus();
+  }
+
+  /** The focusable element of the wired control. */
+  #target(control: Element | null): Element | null {
+    const selector = control && COMPOSITE_CONTROLS[control.localName];
+    return selector ? control.querySelector(selector) : control;
+  }
+
+  #aboutInherited(template: string): string | null {
+    const inherited = this.inherited();
+    if (!inherited) return null;
+    const parts = [inherited.value, inherited.source];
+    return template.replace(/\{([01])\}/g, (_, index: string) => parts[Number(index)]);
+  }
+
   /**
    * The form controls the field follows: the first one, or in a group all of them, as each template-driven radio
    * has a control of its own and only the one the user leaves is touched.
@@ -263,6 +386,8 @@ export class HxField implements HxFieldContext, AfterContentChecked {
     this.#reactiveState.set(
       controls.length
         ? {
+            empty: controls.every((control) => isEmpty(control.value)),
+            locked: controls.every((control) => control.disabled),
             invalid: controls.some((control) => control.invalid),
             touched: controls.some((control) => control.touched),
             required: controls.some((control) =>
@@ -290,6 +415,7 @@ export class HxField implements HxFieldContext, AfterContentChecked {
     this.#requiredAttribute.set(
       group ? !!box.querySelector('[required]') : !!control?.hasAttribute('required'),
     );
+    this.#targetLocked.set(!group && !!this.#target(control)?.matches(':disabled, [readonly]'));
     // a group is named by `aria-labelledby`, a `<label for>` has nothing to point at
     if (group || !control) {
       this.labelFor.set(null);
@@ -321,7 +447,7 @@ export class HxField implements HxFieldContext, AfterContentChecked {
     const current = control.getAttribute('aria-describedby');
     const others = (current ?? '')
       .split(/\s+/)
-      .filter((id) => id && id !== this.hintId && id !== this.errorId);
+      .filter((id) => id && ![this.inheritedId, this.hintId, this.errorId].includes(id));
     const next = [...others, this.describedBy()].filter(Boolean).join(' ');
     if (next === (current ?? '')) return;
     if (next) control.setAttribute('aria-describedby', next);

@@ -21,6 +21,30 @@ A finding of this rubric is a note. It blocks only when an acceptance criterion 
 - Can an invalid form be submitted so that each missing field shows an error that says what to enter?
   ([Validation](forms.md#validation), [Validators](forms.md#validators))
 
+### Settings
+
+- Are the fields grouped by subject, with at most about 8 per group, and from 3 groups on is one group shown at a
+  time or is there a navigation? ([Groups](settings.md#groups))
+- Does each visible form have one primary button, and the view at most one filled primary?
+  ([Saving](settings.md#saving))
+- Does a switch hold at once, and is a saved value a checkbox or another field of a form with a Save button?
+  ([Saving](settings.md#saving))
+- Does an empty field say which value is in force and where it comes from, and can a value of its own be reset to it?
+  ([Defaults and inherited values](settings.md#defaults-and-inherited-values))
+- Is a field that depends on a switch below it, and disabled while the switch is off?
+  ([Fields that depend on a switch](settings.md#fields-that-depend-on-a-switch))
+- Is what removes something at the end, apart from the fields, and confirmed? ([Removal](settings.md#removal))
+
+### Dashboards
+
+- Does the page say first whether something is wrong, also while it loads or a figure failed to load?
+  ([The answer first](dashboards.md#the-answer-first))
+- Are figures of equal kind in cards of equal height? ([Cards](dashboards.md#cards))
+- Has each card a name, a value, the change and one way on? ([Cards](dashboards.md#cards))
+- Are explanations shown on demand? ([Explanations](dashboards.md#explanations))
+- Is color used only for a judgment, and is a chart not in the accent color? ([Color](dashboards.md#color))
+- Are at most about 8 figures shown without scrolling? ([How many figures](dashboards.md#how-many-figures))
+
 ### Dialogs
 
 - Is a dialog used only for a decision that blocks the app, and a popover, toast or inline message otherwise?
@@ -35,6 +59,12 @@ A finding of this rubric is a note. It blocks only when an acceptance criterion 
 - Does the view or dialog have at most one filled primary button, and does each action have the `variant` and
   `severity` of its job? ([Button hierarchy](components.md#button-hierarchy))
 - Is `danger` used only for destructive actions, never for Cancel? ([Danger](color.md#danger))
+- Is `variant="text"` used only in a row of others, and does each action that stands alone have a background or a
+  border? ([Button hierarchy](components.md#button-hierarchy))
+- Is no text button primary, and is what looks like a link and leads somewhere `variant="link"` or an `a`?
+  ([Button hierarchy](components.md#button-hierarchy))
+- Is each action of the app in the top bar or menu, of the page in its header, and of a thing beside the thing?
+  ([Where an action sits](components.md#where-an-action-sits))
 - Does each icon-only button have an `aria-label` and an `hx-tooltip` with the same text?
   ([Icon-only buttons](components.md#icon-only-buttons))
 - Are several actions of one place combined with the component for that need?

@@ -13,8 +13,13 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { componentGroups } from '../../apps/site/src/lib/sidebar';
-import { componentsIndex, packagedLink, rewriteLinks } from '../build-styleguide.mjs';
+import { componentGroups, sidebarOf } from '../../apps/site/src/lib/sidebar';
+import {
+  buildStyleguide,
+  componentsIndex,
+  packagedLink,
+  rewriteLinks,
+} from '../build-styleguide.mjs';
 
 const ROOT = resolve(__dirname, '../..');
 const SOURCE = join(ROOT, 'docs/styleguide');
@@ -114,6 +119,74 @@ describe('helix-ui style guide in the package (#1236)', () => {
         join(out, 'styleguide', file),
       );
     }
+  });
+});
+
+describe('rules for actions, settings and dashboards (#1783)', () => {
+  const read = (file: string) => readFileSync(join(SOURCE, file), 'utf8');
+  /** One line, so that a rule is found wherever its lines wrap. */
+  const flat = (file: string) => read(file).replace(/\s+/g, ' ');
+  const dist = mkdtempSync(join(tmpdir(), 'helix-ui-styleguide-1783-'));
+  afterAll(() => rmSync(dist, { recursive: true, force: true }));
+  const anchor = (heading: string) => heading.toLowerCase().replaceAll(' ', '-');
+  const NEW_DIVES = ['settings.md', 'dashboards.md'];
+
+  it.each(NEW_DIVES)('packages %s, lists it on the docs site and says when to read it', (file) => {
+    expect(GUIDES).toContain(file);
+    expect(buildStyleguide(dist)).toContain(file);
+    const links = sidebarOf('').flatMap((group) => group.items.map((item) => item.link));
+    expect(links).toContain(`/styleguide/${file.slice(0, -'.md'.length)}`);
+    expect(flat('STYLEGUIDE.md')).toContain(`Read [${file}](${file}) when you add or change`);
+  });
+
+  it('keeps the core file within 105 lines', () => {
+    expect(read('STYLEGUIDE.md').trimEnd().split('\n').length).toBeLessThanOrEqual(105);
+  });
+
+  it('keeps a text button to a row, never primary, and says where an action sits', () => {
+    const text = flat('components.md');
+    expect(text).toContain('`variant="text"` is only for an action in a row of others');
+    expect(text).toContain('An action that stands alone has a background or a border');
+    expect(text).toContain('A text button never has the primary color');
+    expect(text).toContain('`variant="link"` or an `a`');
+    for (const place of [
+      'In the top bar or the menu',
+      'In the header of the page',
+      'Beside the thing',
+    ])
+      expect(text).toContain(place);
+  });
+
+  it('keeps the example card of dashboards.md to its own rules', () => {
+    const example = /```html\n([\s\S]*?)```/.exec(read('dashboards.md'))?.[1] ?? '';
+    expect(example).toContain('<hx-tag severity="danger">');
+    expect(example).not.toContain('<p>');
+  });
+
+  it('removes through a custom item in HxSettingsView, as an action item cannot be outlined', () => {
+    const text = flat('settings.md');
+    expect(text).toContain('In `HxSettingsView` it is a `custom` item in the last section');
+    expect(text).toContain('It is not an `action` item');
+  });
+
+  it('says that the UX rules hold for web apps too', () => {
+    expect(flat('ux-rules.md')).toContain('They hold for web apps too.');
+  });
+
+  it.each(NEW_DIVES)('asks in the review rubric about every section of %s', (file) => {
+    const headings = [...read(file).matchAll(/^## (.+)$/gm)]
+      .map(([, heading]) => heading)
+      .filter((heading) => heading !== 'Not carried yet');
+    expect(headings.length).toBeGreaterThan(3);
+    for (const heading of headings)
+      expect(flat('ux-review-rubric.md'), heading).toContain(`](${file}#${anchor(heading)})`);
+  });
+
+  it('asks in the review rubric about the rules for actions', () => {
+    const rubric = flat('ux-review-rubric.md');
+    expect(rubric).toContain('Is `variant="text"` used only in a row of others');
+    expect(rubric).toContain('Is no text button primary');
+    expect(rubric).toContain('](components.md#where-an-action-sits)');
   });
 });
 

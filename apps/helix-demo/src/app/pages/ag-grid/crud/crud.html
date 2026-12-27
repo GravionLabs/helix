@@ -116,24 +116,22 @@
         />
       </div>
 
-      <fieldset class="m-0 border-0 p-0">
-        <legend class="mb-2 font-bold">Category</legend>
+      <hx-field label="Category" group>
         <div class="grid grid-cols-12 gap-3">
           @for (category of categories; track category) {
-            <div class="col-span-6 flex items-center gap-2">
+            <label class="col-span-6 flex items-center gap-2">
               <input
                 hx-radio
                 type="radio"
                 name="category"
-                [id]="'category-' + category"
                 [value]="category"
                 [(ngModel)]="product.category"
               />
-              <label [for]="'category-' + category">{{ category }}</label>
-            </div>
+              {{ category }}
+            </label>
           }
         </div>
-      </fieldset>
+      </hx-field>
 
       <div class="grid grid-cols-12 gap-3">
         <div class="col-span-6">
@@ -154,7 +152,7 @@
       </div>
     </div>
     <div hxDialogFooter>
-      <button hx-button type="button" variant="text" (click)="hideDialog()">
+      <button hx-button type="button" variant="text" severity="secondary" (click)="hideDialog()">
         <span class="pi pi-times hx-button-icon" aria-hidden="true"></span>
         Cancel
       </button>

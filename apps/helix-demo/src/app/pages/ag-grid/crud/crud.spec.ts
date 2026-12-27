@@ -1,6 +1,9 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { HxMessageService } from '@gravionlabs/helix-ui';
 import type { GridReadyEvent } from 'ag-grid-community';
+import { provideHighlightOptions } from 'ngx-highlightjs';
 import type { Product } from '@/app/pages/service/product.service';
 import { Crud } from './crud';
 
@@ -42,5 +45,42 @@ describe('Crud CSV export', () => {
     await crud.exportCSV();
 
     expect(add).not.toHaveBeenCalled();
+  });
+});
+
+describe('Crud product dialog', () => {
+  it('writes the chosen radio of the category group to the product', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideHighlightOptions({
+          coreLibraryLoader: () => import('highlight.js/lib/core'),
+          languages: { xml: () => import('highlight.js/lib/languages/xml') },
+        }),
+      ],
+    });
+    const fixture = TestBed.createComponent(Crud);
+    // In the document, so that the dialog opens.
+    document.body.append(fixture.nativeElement);
+    const crud = fixture.componentInstance;
+    await fixture.whenStable();
+    const create = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')].find(
+      (button) => button.textContent?.trim() === 'New',
+    )!;
+    create.click();
+    await fixture.whenStable();
+
+    const radio = await vi.waitFor(() => {
+      const found = [
+        ...document.querySelectorAll<HTMLInputElement>('[role="radiogroup"] input'),
+      ].find((input) => input.closest('label')?.textContent?.trim() === 'Fitness');
+      expect(found).toBeDefined();
+      return found!;
+    });
+    radio.click();
+
+    expect(crud.product.category).toBe('Fitness');
+    fixture.destroy();
   });
 });

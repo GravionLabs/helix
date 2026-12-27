@@ -1,0 +1,94 @@
+<!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- a click on the free room of the box focuses the text field; the keyboard reaches it by Tab -->
+<div
+  class="hx-chips-input-box"
+  cdkOverlayOrigin
+  #origin="cdkOverlayOrigin"
+  (click)="$event.target === $event.currentTarget && focus()"
+>
+  @if (entries().length) {
+    <span class="hx-chips-input-entries" role="list" [attr.aria-label]="entriesLabel()">
+      @for (entry of entries(); track $index) {
+        <span role="listitem">
+          <hx-chip [class.hx-chips-input-marked]="marked() && $last">
+            <span class="hx-chips-input-text">{{ entry }}</span>
+            @if (!readonly()) {
+              <button
+                type="button"
+                class="hx-chip-remove"
+                [attr.aria-label]="removeName(entry)"
+                [disabled]="isDisabled()"
+                (mousedown)="$event.preventDefault()"
+                (click)="remove($index)"
+              >
+                <span class="hx-chip-remove-icon" aria-hidden="true"></span>
+              </button>
+            }
+          </hx-chip>
+        </span>
+      }
+    </span>
+  }
+  <input
+    #inputRef
+    type="text"
+    class="hx-chips-input-field"
+    autocomplete="off"
+    [attr.role]="suggestions().length ? 'combobox' : null"
+    [attr.aria-autocomplete]="suggestions().length ? 'list' : null"
+    [attr.aria-expanded]="suggestions().length ? open() : null"
+    [attr.aria-controls]="open() ? panelId : null"
+    [attr.aria-activedescendant]="activeId()"
+    [attr.id]="inputId() ?? field()?.controlId ?? null"
+    [placeholder]="entries().length ? '' : placeholder()"
+    [disabled]="isDisabled()"
+    [readOnly]="readonly()"
+    [value]="text()"
+    [attr.aria-label]="ariaLabel() ?? null"
+    [attr.aria-labelledby]="ariaLabelledby() ?? null"
+    [attr.aria-describedby]="describedBy()"
+    [attr.aria-invalid]="showsInvalid() ? 'true' : null"
+    [attr.aria-required]="field()?.isRequired() ? 'true' : null"
+    (input)="onInput($event)"
+    (compositionend)="onInput($event)"
+    (paste)="onPaste($event)"
+    (keydown)="onKeydown($event)"
+    (blur)="onBlur()"
+  />
+</div>
+<span class="hx-chips-input-status" role="status" aria-live="polite">{{ message() }}</span>
+<span class="hx-chips-input-status" role="status" aria-live="polite">{{ suggestionStatus() }}</span>
+
+<ng-template
+  cdkConnectedOverlay
+  cdkConnectedOverlayPanelClass="hx-chips-input-overlay"
+  [cdkConnectedOverlayOrigin]="origin"
+  [cdkConnectedOverlayOpen]="open()"
+  [cdkConnectedOverlayPositions]="positions"
+  [cdkConnectedOverlayMinWidth]="panelWidth()"
+  (detach)="closeSuggestions()"
+>
+  <!-- mousedown is cancelled: the text field keeps the focus, else leaving it would add the typed text -->
+  <div class="hx-chips-input-panel" (mousedown)="$event.preventDefault()">
+    <div
+      class="hx-chips-input-list"
+      role="listbox"
+      [id]="panelId"
+      [attr.aria-label]="suggestionsLabel()"
+    >
+      @for (suggestion of matches(); track suggestion) {
+        <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- listbox option: the text field keeps the focus and handles the keys (aria-activedescendant) -->
+        <div
+          class="hx-chips-input-option"
+          role="option"
+          [id]="optionId($index)"
+          [class.hx-chips-input-option-active]="$index === active()"
+          [attr.aria-selected]="$index === active()"
+          (click)="choose(suggestion)"
+          (mousemove)="active.set($index)"
+        >
+          {{ suggestion }}
+        </div>
+      }
+    </div>
+  </div>
+</ng-template>

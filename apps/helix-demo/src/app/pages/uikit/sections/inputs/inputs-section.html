@@ -536,7 +536,7 @@
       <hx-input-group>
         <hx-input-group-addon id="scheme">https://</hx-input-group-addon>
         <input hx-input aria-label="Domain" aria-describedby="scheme" placeholder="example.com" />
-        <button hx-button type="button">Go</button>
+        <button hx-button severity="secondary" type="button">Go</button>
       </hx-input-group>
     </div>
     <div class="group-row">
@@ -628,7 +628,7 @@
       @if (seatsForm.seats().touched() && seatsForm.seats().invalid()) {
         <span class="error" aria-live="polite">{{ seatsForm.seats().errors()[0].message }}</span>
       }
-      <div><button hx-button type="submit">Save</button></div>
+      <div><button hx-button severity="secondary" type="submit">Save</button></div>
       @if (submitted()) {
         <span>Saved: {{ model().seats }}</span>
       }

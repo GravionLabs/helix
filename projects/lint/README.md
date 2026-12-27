@@ -60,7 +60,10 @@ export default {
 
 ## ESLint
 
-The preset checks the templates (`**/*.html`) with `helix/no-raw-control`:
+The preset checks the templates (`**/*.html`) with `helix/no-raw-control`, `helix/form-directive`,
+`helix/button-look` and `helix/one-primary-button`. `helix/form-directive` reports a `<form>` that holds an `hx-field`
+and has no `hxForm`. The two button rules check the button hierarchy of the style guide: see
+[Button hierarchy](https://github.com/GravionLabs/helix/blob/main/docs/LINT.md#button-hierarchy). `helix/no-raw-control`:
 
 | Raw element  | Result                                                     |
 | ------------ | ---------------------------------------------------------- |
@@ -71,6 +74,9 @@ The preset checks the templates (`**/*.html`) with `helix/no-raw-control`:
 | `<progress>` | always reported, use `hx-progress-bar`                     |
 
 `<input type="hidden">`, and `<input type="file">` inside `hx-file-upload`, are not reported.
+
+Reported even with a Helix directive: `<input type="number">` (use `hx-input-number`), `date` (`hx-date-picker`), `time`
+(`hx-time-picker`) and `range` (`hx-slider`). A `<fieldset>` is reported: use `hx-fieldset`, or `hx-field` with `group`.
 
 `helixAllow` writes an exception. It throws without `files`, `rules` or a `reason`. Put its entries after the preset.
 

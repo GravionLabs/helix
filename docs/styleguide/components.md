@@ -21,26 +21,30 @@ An app has no component that redraws a Helix one, and no CSS rule on an `.hx-*` 
 
 ## Which primitive replaces which raw element
 
-`helix/no-raw-control` of the [lint preset](../LINT.md) reports these elements in `.html` templates. The same rules
-hold for inline templates, which the lint run does not check.
+`helix/no-raw-control` of the [lint preset](../LINT.md) reports these elements in `.html` templates, also an `input`
+of type `number`, `range`, `date` or `time` with `hx-input`. The same rules
+hold for inline templates, which the lint run checks only with the
+[processor of angular-eslint](../LINT.md#inline-templates).
 
-| Instead of                     | Use                                                                                                |
-| ------------------------------ | -------------------------------------------------------------------------------------------------- |
-| `<button>` for an action       | `button[hx-button]`                                                                                |
-| `<button>` that is a row       | `button[hx-list-row]` in an `hx-list`                                                              |
-| `<button>` that stays pressed  | [`hx-toggle-button`](../components/toggle-button.md)                                               |
-| `<input>` for text             | `input[hx-input]`                                                                                  |
-| `<input type="checkbox">`      | `input[hx-checkbox]`, or `input[hx-switch]` for a setting in effect at once                        |
-| `<input type="radio">`         | `input[hx-radio]`                                                                                  |
-| `<input type="number">`        | [`hx-input-number`](../components/input-number.md)                                                 |
-| `<input type="password">`      | [`hx-password`](../components/password.md)                                                         |
-| `<input type="range">`         | [`hx-slider`](../components/slider.md)                                                             |
-| `<input>` for a date or a time | [`hx-date-picker`](../components/date-picker.md), [`hx-time-picker`](../components/time-picker.md) |
-| `<input type="file">`          | [`hx-file-upload`](../components/file-upload.md)                                                   |
-| `<textarea>`                   | `textarea[hx-input]`                                                                               |
-| `<select>`                     | [`hx-select`](../components/select.md)                                                             |
-| `<select multiple>`            | [`hx-multi-select`](../components/multi-select.md)                                                 |
-| `<progress>`                   | [`hx-progress-bar`](../components/progress.md)                                                     |
+| Instead of                     | Use                                                                                                          |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `<button>` for an action       | `button[hx-button]`                                                                                          |
+| `<button>` that is a row       | `button[hx-list-row]` in an `hx-list`                                                                        |
+| `<button>` that stays pressed  | [`hx-toggle-button`](../components/toggle-button.md)                                                         |
+| `<input>` for text             | `input[hx-input]`                                                                                            |
+| `<input type="checkbox">`      | `input[hx-checkbox]`, or `input[hx-switch]` for a setting in effect at once                                  |
+| `<input type="radio">`         | `input[hx-radio]`                                                                                            |
+| `<input type="number">`        | [`hx-input-number`](../components/input-number.md)                                                           |
+| `<input type="password">`      | [`hx-password`](../components/password.md)                                                                   |
+| `<input type="range">`         | [`hx-slider`](../components/slider.md)                                                                       |
+| `<input>` for a date or a time | [`hx-date-picker`](../components/date-picker.md), [`hx-time-picker`](../components/time-picker.md)           |
+| `<input type="file">`          | [`hx-file-upload`](../components/file-upload.md)                                                             |
+| `<textarea>`                   | `textarea[hx-input]`                                                                                         |
+| `<select>`                     | [`hx-select`](../components/select.md)                                                                       |
+| `<select multiple>`            | [`hx-multi-select`](../components/multi-select.md)                                                           |
+| `<input>` for a list of texts  | [`hx-chips-input`](../components/chips-input.md)                                                             |
+| `<fieldset>`                   | [`hx-fieldset`](../components/fieldset.md), or [`hx-field`](../components/form-field.md#groups) with `group` |
+| `<progress>`                   | [`hx-progress-bar`](../components/progress.md)                                                               |
 
 `<input type="hidden">` stays raw. For the control of a form value see
 [Which control for which value](forms.md#which-control-for-which-value).
@@ -54,16 +58,22 @@ hold for inline templates, which the lint run does not check.
 | --------------------------------- | ----------------------------------- | ------------------ | -------------------------- |
 | Primary action of a view          | `button[hx-button]`                 | `filled` (default) | `primary` (default)        |
 | Secondary action                  | `button[hx-button]`                 | `filled`           | `secondary`                |
-| Cancel, close, dismiss            | `button[hx-button]`                 | `text`             | `secondary`                |
+| Cancel, close, dismiss in a row   | `button[hx-button]`                 | `text`             | `secondary`                |
 | Toolbar action                    | `button[hx-button]`                 | `text`             | `secondary`                |
 | Row trigger (open, choose a row)  | `button[hx-list-row]`               | none               | none                       |
 | Action in a table cell            | `button[hx-button]`                 | `text`             | `secondary`                |
+| Action that stands alone          | `button[hx-button]`                 | `outlined`         | `secondary`                |
 | Link that looks like a button     | `a[hx-button]`                      | by its job above   | by its job above           |
 | Link-styled action or destination | `button[hx-button]`, `a[hx-button]` | `link`             | `primary` (default)        |
 | Starts a destructive action       | `button[hx-button]`                 | `outlined`         | `danger`                   |
 | The same in a toolbar or a cell   | `button[hx-button]`                 | `text`             | `danger`                   |
 | Confirms a destructive action     | `HxConfirmationService`             | `filled`           | `acceptSeverity: 'danger'` |
 
+- `variant="text"` is only for an action in a row of others, such as a toolbar, a dialog footer, a table cell or a
+  list row. An action that stands alone has a background or a border: `variant="filled"` or `"outlined"`.
+- A text button never has the primary color: it sets `severity="secondary"`, or `"danger"` if it destroys. The
+  default `severity` is `primary`, so leaving it out is wrong.
+- What looks like a link and leads somewhere is `variant="link"` or an `a`, never `variant="text"`.
 - A view or dialog has at most one filled primary `hx-button`; a primary action in its toolbar is that one.
 - An action takes `primary`, `secondary` or `danger`. `success`, `info`, `warn`, `help` and `contrast` rank no
   action.
@@ -79,9 +89,21 @@ hold for inline templates, which the lint run does not check.
 <a hx-button variant="link" routerLink="/settings">Open settings</a>
 ```
 
+### Where an action sits
+
+An action sits where what it acts on is.
+
+| The action is of | It sits                    | Carrier                                                                                                                                                                   |
+| ---------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The whole app    | In the top bar or the menu | `topbarActions` of [`hx-topbar`](../HELIX-APP.md#hxtopbar), [`hx-app-toolbar`](../HELIX-APP.md#hxapptoolbar), [`hx-menubar`](../components/menubar.md)                    |
+| One page         | In the header of the page  | `[hxPageActions]` of [`hx-page-header`](../components/page-header.md)                                                                                                     |
+| One thing        | Beside the thing           | [`hxListRowAction`](../components/list-row.md#row-actions), a cell of its table row, `hxCardFooter` of its [`hx-card`](../components/card.md), a button next to its field |
+
+An action of the header of a page stands alone unless the header holds others: it takes `filled` or `outlined`.
+
 ### Icon-only buttons
 
-- It is an `hx-button` with `iconOnly`, with the `variant` and `severity` of its job.
+- It is an `hx-button` with `iconOnly`, with the `variant` and `severity` of its job: `text` only in a row of others.
 - It has an `aria-label` and an `hx-tooltip` with the same text.
 - Its icon is an inline `<svg>` or an element with the class `hx-button-icon`, with `aria-hidden="true"`.
 
