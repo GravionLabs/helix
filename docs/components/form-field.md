@@ -37,7 +37,7 @@ import { HxField, HxForm, HxInput } from '@gravionlabs/helix-ui';
 
 Without [`group`](#groups), put exactly one control in the field: `hx-input` (input or textarea), `hx-checkbox`, `hx-radio`, `hx-switch`,
 `hx-select`, `hx-input-number`, `hx-password`, `hx-auto-complete`, `hx-date-picker`, `hx-date-time-picker`,
-`hx-time-picker`, `hx-multi-select` or `hx-date-time-range-picker`. A checkbox, radio or switch stands before the
+`hx-time-picker`, `hx-multi-select`, `hx-date-time-range-picker` or `hx-chips-input`. A checkbox, radio or switch stands before the
 label on one line. Float label is not supported inside a field.
 
 An [`hx-input-group`](input-group.md) is a wrapper: the field wires its first `input[hx-input]` like a plain one, in

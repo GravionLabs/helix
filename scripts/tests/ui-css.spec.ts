@@ -109,6 +109,7 @@ describe('helix-ui styles', () => {
     ['checkbox', 'checkbox/checkbox.ts'],
     ['button-group', 'button-group/button-group.ts'],
     ['chip', 'chip/chip.ts'],
+    ['chips-input', 'chips-input/chips-input.ts'],
     ['progress', 'progress/progress.ts'],
     ['popover', 'popover/popover.ts'],
     ['radio', 'radio/radio.ts'],

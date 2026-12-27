@@ -34,6 +34,7 @@ the focus back.
 | Native form controls            | The keys of the browser: Space for a checkbox or switch, arrows in a radio group; a slider takes arrows, Page Up/Down, Home and End.                          | [Form controls](components/form-controls.md), [Slider](components/slider.md), [Rating](components/rating.md)                             |
 | Number and time fields          | Arrow Up/Down step, Home and End go to the first and last value. The step buttons are not in the tab order.                                                   | [Input number](components/input-number.md), [Time picker](components/time-picker.md)                                                     |
 | Selects and suggestion lists    | Arrows open the list and move, Enter chooses, Escape closes. In `hx-select` and `hx-multi-select` Home, End and typeahead move too.                           | [Select](components/select.md), [Multi select](components/multi-select.md), [Auto complete](components/auto-complete.md)                 |
+| Chips input                     | Enter or a comma adds; Backspace in the empty field marks the last entry, again removes it. Arrows move in the suggestions, Escape closes them.               | [Chips input](components/chips-input.md)                                                                                                 |
 | Inline lists and trees          | Arrows, Home and End; Enter or Space chooses. Trees add Left and Right to collapse and expand. Rows with actions take Arrow Right and Left.                   | [Listbox](components/listbox.md), [List row](components/list-row.md), [Tree](components/tree.md), [Quick pick](components/quick-pick.md) |
 | Date pickers                    | Arrow Down opens the popup. In the day grid the arrows move by a day or a week, Home and End within the week, Page Up/Down by a month (with Shift by a year). | [Date picker](components/date-picker.md), [Date time range picker](components/date-time-range-picker.md)                                 |
 | Menus                           | Arrows, Home, End and typeahead; Right or Enter opens a submenu, Left or Escape closes it. In a menubar Left and Right move between the top items.            | [Menu](components/menu.md), [Menubar](components/menubar.md), [Split button](components/split-button.md)                                 |
@@ -110,6 +111,15 @@ Keep the placeholders (`{0}`, `{page}`, `{count}`) in a translated template: the
 | `hx-carousel`                | `pageLabelTemplate`         | `Page {page} of {pageCount}`                                    |
 | `hx-carousel`                | `itemLabelTemplate`         | `{index} of {count}`                                            |
 | `hx-chip`                    | `removeLabel`               | `Remove`                                                        |
+| `hx-chips-input`             | `entriesLabel`              | `Entries`                                                       |
+| `hx-chips-input`             | `suggestionsLabel`          | `Suggestions`                                                   |
+| `hx-chips-input`             | `removeLabel`               | `Remove {0}`                                                    |
+| `hx-chips-input`             | `addedMessage`              | `{0} added`                                                     |
+| `hx-chips-input`             | `removedMessage`            | `{0} removed`                                                   |
+| `hx-chips-input`             | `duplicateMessage`          | `{0} is already in the list`                                    |
+| `hx-chips-input`             | `maxMessage`                | `No more than {0} entries`                                      |
+| `hx-chips-input`             | `markedMessage`             | `Press Backspace again to remove {0}`                           |
+| `hx-chips-input`             | `suggestionsMessage`        | `Suggestions: {0}`                                              |
 | `hx-data-table`              | `emptyMessage`              | `No records found`                                              |
 | `hx-data-table`              | `allLabel`                  | `All`                                                           |
 | `hx-data-table`              | `selectAllLabel`            | `Select all rows`                                               |

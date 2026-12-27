@@ -34,6 +34,7 @@ const PAGES: Record<string, string[]> = {
   'changed-files': ['HxChangedFiles'],
   chart: ['HxChart'],
   chip: ['HxChip'],
+  'chips-input': ['HxChipsInput'],
   'code-editor': ['HxCodeEditor'],
   'commit-graph': ['HxCommitGraph'],
   'conflict-merge': ['HxConflictMerge'],

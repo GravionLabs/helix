@@ -49,6 +49,7 @@ that status line and links to later records.
 | [0044](0044-what-the-web-layout-remembers-and-what-it-takes-over.md)                | What the web layout remembers and what it takes over                                     | proposed |
 | [0045](0045-how-helix-shell-forwards.md)                                            | How helix-shell forwards to its successors                                               | proposed |
 | [0046](0046-helix-flow-chooses-lines.md)                                            | What helix-flow tells about lines and what is chosen                                     | proposed |
+| [0047](0047-hx-chips-input.md)                                                      | `hx-chips-input`, a field for a list of short texts                                      | proposed |
 | [0048](0048-contrast-of-the-outlined-button-border.md)                              | Contrast of the outlined button border                                                   | proposed |
 
 Template:
