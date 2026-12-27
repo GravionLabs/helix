@@ -29,7 +29,7 @@ A finding of this rubric is a note. It blocks only when an acceptance criterion 
   ([Saving](settings.md#saving))
 - Does a switch hold at once, and is a saved value a checkbox or another field of a form with a Save button?
   ([Saving](settings.md#saving))
-- Does an empty field say which value is in force and where it comes from?
+- Does an empty field say which value is in force and where it comes from, and can a value of its own be reset to it?
   ([Defaults and inherited values](settings.md#defaults-and-inherited-values))
 - Is a field that depends on a switch below it, and disabled while the switch is off?
   ([Fields that depend on a switch](settings.md#fields-that-depend-on-a-switch))

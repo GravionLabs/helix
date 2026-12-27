@@ -9,6 +9,7 @@ import {
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import {
   HxButton,
+  HxCheckbox,
   HxConfirmationService,
   HxConfirmDialog,
   HxDialog,
@@ -16,6 +17,7 @@ import {
   HxForm,
   HxInput,
   HxInputGroup,
+  HxInputNumber,
   HxMessageService,
   HxToast,
 } from '@gravionlabs/helix-ui';
@@ -41,12 +43,14 @@ export const PICKED_FOLDER = '/home/ada/Vaults';
     SourceTabsComponent,
     ReactiveFormsModule,
     HxButton,
+    HxCheckbox,
     HxConfirmDialog,
     HxDialog,
     HxField,
     HxForm,
     HxInput,
     HxInputGroup,
+    HxInputNumber,
     HxToast,
   ],
   templateUrl: './form-patterns-demo.html',
@@ -67,6 +71,13 @@ export class FormPatternsDemo {
   readonly profileOpen = signal(false);
   readonly profile = inject(FormBuilder).nonNullable.group({
     name: [PROFILE_NAME, Validators.required('Enter a name')],
+  });
+
+  /** Settings without a value of their own follow the inherited one. */
+  readonly settings = inject(FormBuilder).group({
+    jobs: [null as number | null],
+    branch: ['release'],
+    fetch: [null as boolean | null],
   });
 
   private readonly cloneForm = viewChild.required<HxForm>('cloneForm');

@@ -27,6 +27,25 @@
 >
   <ng-content />
 </div>
+@if (inheritedText(); as text) {
+  <div class="hx-field-inherited">
+    <span class="hx-field-inherited-state" [id]="inheritedId">{{ text }}</span>
+    @if (canReset()) {
+      <button
+        hx-button
+        type="button"
+        variant="outlined"
+        severity="secondary"
+        size="small"
+        class="hx-field-reset"
+        [attr.aria-label]="resetText()"
+        (click)="reset()"
+      >
+        {{ resetLabel() }}
+      </button>
+    }
+  </div>
+}
 @if (hint()) {
   <div class="hx-field-hint" [id]="hintId">{{ hint() }}</div>
 }
