@@ -321,6 +321,29 @@ describe('layoutFlow', () => {
     expect(flow.connections.map((c) => c.kind)).toEqual(['forward', 'forward', 'forward', 'back']);
   });
 
+  it('turns every way back of a node that cannot drop at a depth of its own', () => {
+    // `c` and `d` share a rank, so the upper one has to go around the other.
+    const flow = layoutFlow(
+      ['r', 'a', 'b', 'c', 'd'].map(node),
+      [
+        ['r', 'a'],
+        ['a', 'b'],
+        ['b', 'c'],
+        ['b', 'd'],
+        ...['c', 'd'].flatMap((from) => ['r', 'a', 'b'].map((to) => [from, to])),
+      ].map(([from, to]) => ({ from, to })),
+      'LR',
+      SIZE,
+    );
+    // A way back that drops starts in its lane; one that goes around turns above it first.
+    const detours = flow.connections.filter(
+      (c) => c.kind === 'back' && c.waypoints[0].y < Math.max(...c.waypoints.map((p) => p.y)),
+    );
+    const depths = detours.map((c) => `${c.connection.from} ${c.waypoints[0].y}`);
+    expect(detours.length).toBeGreaterThanOrEqual(3);
+    expect(new Set(depths).size).toBe(depths.length);
+  });
+
   it('lets the ends of a crowded side come closer, never beyond it', () => {
     const size = { width: 80, height: 40 };
     const targets = Array.from({ length: 12 }, (_, i) => node(`t${i}`));

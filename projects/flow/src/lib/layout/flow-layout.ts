@@ -290,16 +290,18 @@ function placeEnds(
 
 /** How deep each way back that cannot drop turns: the further out its end, the less deep. */
 function placeDetours(ids: readonly string[], lines: readonly Line[]): void {
-  const depth = (nth: number) => Math.min(DETOUR_MAX, DETOUR_MIN + nth * DETOUR_STEP);
+  // With more ways than the room holds at `DETOUR_STEP` they come closer, each still on its own.
+  const depth = (nth: number, deepest: number) =>
+    DETOUR_MIN + nth * Math.min(DETOUR_STEP, (DETOUR_MAX - DETOUR_MIN) / Math.max(1, deepest));
   for (const id of ids) {
     lines
       .filter((l) => l.kind === 'back' && !l.dropOut && l.connection.from === id)
       .sort((a, b) => b.source.at - a.source.at)
-      .forEach((l, i) => (l.detourOut = depth(i + 1)));
+      .forEach((l, i, all) => (l.detourOut = depth(i + 1, all.length)));
     lines
       .filter((l) => l.kind === 'back' && !l.dropIn && l.connection.to === id)
       .sort((a, b) => a.target.at - b.target.at)
-      .forEach((l, i) => (l.detourIn = depth(i)));
+      .forEach((l, i, all) => (l.detourIn = depth(i, all.length - 1)));
   }
 }
 
