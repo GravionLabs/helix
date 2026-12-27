@@ -66,8 +66,9 @@ A setting can have a default or the value of a level above (a workspace, an orga
 - What removes something (the project, the account, all data) is at the end of the page, apart from the fields:
   in a group of its own, after the Save button, with `--h-space-6` before it.
 - It is an `hx-button` with `variant="outlined"` and `severity="danger"` that names what it removes, and it asks
-  through [`HxConfirmationService`](../components/confirm.md) ([Confirm or undo](ux-rules.md#confirm-or-undo)). In
-  `HxSettingsView` it is an `action` item with `severity` `danger` in the last section.
+  through [`HxConfirmationService`](../components/confirm.md) ([Confirm or undo](ux-rules.md#confirm-or-undo)).
+- In `HxSettingsView` it is a `custom` item in the last section, whose `template` holds that button. It is not an
+  `action` item: that one takes no `variant` and draws a filled button.
 
 ## Not carried yet
 

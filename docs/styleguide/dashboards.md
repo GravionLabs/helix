@@ -18,12 +18,14 @@ follow [components.md](components.md), color [color.md](color.md).
 - A card has a name (`label`), a value (`value`), its change (`trend` with a `trendLabel` that says since when) and
   one way on: a single `a[hx-button]` with `variant="link"` as content of the card. A card without a change says
   nothing in its place.
+- A card with a judgment ([Color](#color)) also says it in a short [`hx-tag`](../components/tag.md) as content of
+  the card.
 - A figure that is not known shows a text such as "No data" as its `value`, never `0`.
 
 ```html
 <div class="figures">
   <hx-stat-card label="Failed jobs" [value]="3" severity="danger" icon="pi pi-exclamation-triangle">
-  <p>Check today</p>
+    <hx-tag severity="danger">Check today</hx-tag>
     <a hx-button variant="link" routerLink="/jobs" [queryParams]="{ state: 'failed' }">Show failed jobs</a>
   </hx-stat-card>
 </div>

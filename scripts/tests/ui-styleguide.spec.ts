@@ -157,6 +157,18 @@ describe('rules for actions, settings and dashboards (#1783)', () => {
       expect(text).toContain(place);
   });
 
+  it('keeps the example card of dashboards.md to its own rules', () => {
+    const example = /```html\n([\s\S]*?)```/.exec(read('dashboards.md'))?.[1] ?? '';
+    expect(example).toContain('<hx-tag severity="danger">');
+    expect(example).not.toContain('<p>');
+  });
+
+  it('removes through a custom item in HxSettingsView, as an action item cannot be outlined', () => {
+    const text = flat('settings.md');
+    expect(text).toContain('In `HxSettingsView` it is a `custom` item in the last section');
+    expect(text).toContain('It is not an `action` item');
+  });
+
   it('says that the UX rules hold for web apps too', () => {
     expect(flat('ux-rules.md')).toContain('They hold for web apps too.');
   });
