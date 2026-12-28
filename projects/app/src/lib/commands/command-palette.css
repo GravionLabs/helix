@@ -69,3 +69,19 @@
   padding: var(--h-space-2) var(--h-space-3);
   color: var(--h-text-muted-color);
 }
+
+/* The hints of a mode wrap onto more lines; the palette keeps its width. */
+.hx-command-palette-mode-hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--h-space-2) var(--h-space-3);
+  min-width: 0;
+}
+
+.hx-command-palette-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--h-space-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

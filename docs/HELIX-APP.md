@@ -1036,11 +1036,17 @@ const remove = palette.registerMode({
   label: "headings", // the hint "# headings" in the empty field
   placeholder: "Go to a heading",
   items: () => headings().map((h) => ({ id: h.id, label: h.title })),
+  hints: () => [
+    { keys: hxShortcut("Enter").keys, label: "go to the heading" },
+    { keys: hxShortcut("Mod+Enter").keys, label: "open in a new tab" },
+  ],
   run: (item, { mod }) => scrollTo(item.id, { newTab: mod }),
 });
 ```
 
 `items(text)` gets the text after the prefix and is read inside a computed, so signals it reads are tracked. The palette ranks the items by `text`; set `filter: false` when the mode ranks itself. `run(item, { mod })` is told whether Enter or the click came with Mod (⌘ on macOS and iOS, Ctrl elsewhere); a mode that does not care takes `item` only.
+
+The foot of the palette shows the prefixes of the modes while the field is empty. A mode can bring key hints of its own with the optional `hints(text)`, for example what Enter and Mod+Enter do for its rows: a list of `{ keys, label }`, where `keys` are the labels of the key caps as `hx-kbd` takes them (`hxShortcut` gives those of the platform). While such a mode is active, its hints show in the place of the prefixes, also with text in the field; an empty list shows none. `hints` gets the same text as `items` and is read inside a computed like it, so the hints can follow the typed text and signals. The hints stay below the scrolling list, wrap when they are long, and describe the search field (`aria-describedby`).
 
 `provideHxCommandPalette({ commandPrefix: ">" })` moves the commands to a prefix, so a mode of the app can take the empty prefix.
 
@@ -1063,7 +1069,7 @@ palette.recent.set(JSON.parse(localStorage.getItem("recent-commands") ?? "[]"));
 effect(() => localStorage.setItem("recent-commands", JSON.stringify(palette.recent())));
 ```
 
-The demo page "Commands" (`/app/commands`) registers commands in two groups, one with a condition, and a mode `#`.
+The demo page "Commands" (`/app/commands`) registers commands in two groups, one with a condition, and a mode `#` with hints.
 
 ## Keyboard shortcuts
 
