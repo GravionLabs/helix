@@ -7,11 +7,12 @@ import {
 } from '@angular/core';
 import { HxCard } from '../card/card';
 
-export type HxStatSeverity = 'primary' | 'info' | 'success' | 'warn' | 'danger';
+export type HxStatSeverity = 'primary' | 'info' | 'success' | 'warn' | 'danger' | 'secondary';
 
 /**
  * A dashboard figure: a label, the value, an icon in a tinted box, and a trend ("+12 % since last month") whose
- * direction is shown by an arrow and colour and read out as "up" or "down".
+ * direction is shown by an arrow and read out as "up", "down" or "flat". The colour of the trend follows the direction
+ * unless `trendSeverity` says whether the change is good or bad.
  *
  * ```html
  * <hx-stat-card label="Orders" [value]="152" icon="pi pi-shopping-cart" [trend]="24" trendUnit="" trendLabel="new since last visit" />
@@ -36,12 +37,14 @@ export class HxStatCard {
   readonly locale = input<string>();
   /** Icon classes (`pi pi-users`). */
   readonly icon = input<string>();
-  /** The colour of the icon box. */
+  /** The colour of the icon box; `secondary` is neutral. */
   readonly severity = input<HxStatSeverity>('primary');
   /** The change: positive is up, negative is down, 0 is flat. */
   readonly trend = input<number | undefined, unknown>(undefined, {
     transform: (v) => (v === null || v === undefined || v === '' ? undefined : numberAttribute(v)),
   });
+  /** The judgment on the change: it alone colours the trend; `secondary` is neutral. Unset, the direction does. */
+  readonly trendSeverity = input<'success' | 'warn' | 'danger' | 'secondary'>();
   /** Appended to the trend figure. */
   readonly trendUnit = input('%');
   /** The text after the trend ("since last month"). */

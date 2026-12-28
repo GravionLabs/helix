@@ -26,20 +26,22 @@ import { HxChart } from '@gravionlabs/helix-ui/chart';
 </hx-chart>
 ```
 
-| Input / output                | Type                                                                                        | Default | Description                                                       |
-| ----------------------------- | ------------------------------------------------------------------------------------------- | ------- | ----------------------------------------------------------------- |
-| `type`                        | `'bar' \| 'line' \| 'scatter' \| 'bubble' \| 'pie' \| 'doughnut' \| 'polarArea' \| 'radar'` | `'bar'` | chart.js chart type.                                              |
-| `data`                        | chart.js data                                                                               | `{}`    | `{ labels, datasets }`; pass a new object to update.              |
-| `options`                     | chart.js options                                                                            | `{}`    | On top of the token defaults; yours win.                          |
-| `plugins`                     | `unknown[]`                                                                                 | `[]`    | Extra plugins for this chart.                                     |
-| `width`, `height`             | CSS length                                                                                  |         | Size of the frame. With either set, the aspect ratio is not kept. |
-| `responsive`                  | `boolean`                                                                                   | `true`  | Resize with the container.                                        |
-| `ariaLabel`, `ariaLabelledBy` | `string`                                                                                    |         | Accessible name of the canvas.                                    |
-| `(dataSelect)`                | `{ originalEvent, element, dataset }`                                                       |         | A point or dataset was clicked.                                   |
-| `themeDelay`                  | `number`                                                                                    | `50`    | Milliseconds before the redraw after a theme change.              |
+| Input / output                | Type                                                                                        | Default    | Description                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------- |
+| `type`                        | `'bar' \| 'line' \| 'scatter' \| 'bubble' \| 'pie' \| 'doughnut' \| 'polarArea' \| 'radar'` | `'bar'`    | chart.js chart type.                                              |
+| `data`                        | chart.js data                                                                               | `{}`       | `{ labels, datasets }`; pass a new object to update.              |
+| `options`                     | chart.js options                                                                            | `{}`       | On top of the token defaults; yours win.                          |
+| `plugins`                     | `unknown[]`                                                                                 | `[]`       | Extra plugins for this chart.                                     |
+| `firstSeries`                 | `'accent' \| 'neutral'`                                                                     | `'accent'` | First palette colour: primary, or the muted text colour.          |
+| `width`, `height`             | CSS length                                                                                  |            | Size of the frame. With either set, the aspect ratio is not kept. |
+| `responsive`                  | `boolean`                                                                                   | `true`     | Resize with the container.                                        |
+| `ariaLabel`, `ariaLabelledBy` | `string`                                                                                    |            | Accessible name of the canvas.                                    |
+| `(dataSelect)`                | `{ originalEvent, element, dataset }`                                                       |            | A point or dataset was clicked.                                   |
+| `themeDelay`                  | `number`                                                                                    | `50`       | Milliseconds before the redraw after a theme change.              |
 
 - **Theme:** datasets without `backgroundColor` / `borderColor` get the Helix palette (`--h-primary-color`, then orange,
-  green, purple, sky, red, yellow, teal; every point of a pie). Text, legend, tick and grid colours come from
+  green, purple, sky, red, yellow, teal; the points of `pie`, `doughnut` and `polarArea` take these colours in turn).
+  With `firstSeries="neutral"`, `--h-text-muted-color` takes the place of `--h-primary-color`. Text, legend, tick and grid colours come from
   `--h-text-color`, `--h-text-muted-color` and `--h-content-border-color`. The chart is redrawn when `class`, `style` or
   `data-theme` of `<html>` change (dark mode, a new primary colour); `refresh()` redraws on demand.
 - **Loading chart.js:** `HX_CHART_LOADER` returns the module (default `import('chart.js/auto')`); provide your own

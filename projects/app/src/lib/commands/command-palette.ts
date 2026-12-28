@@ -65,6 +65,8 @@ export class HxCommandPalette {
   private readonly pickerElement = viewChild(HxQuickPick, { read: ElementRef });
   /** Mod of the Enter or click that is about to pick a row. */
   private mod = false;
+  /** The text each list handed to `hx-quick-pick` was made of. */
+  private readonly textOfRows = new WeakMap<readonly HxQuickPickItem[], string>();
   private readonly hintsId = nextHintsId();
 
   /** Accessible name of the dialog. */
@@ -81,7 +83,8 @@ export class HxCommandPalette {
   );
   /**
    * Milliseconds between the last key and the new list; 0, the default, lists at once. The typed text shows at once.
-   * Enter and the keys that move in the list apply the typed text first; opening and a change of the mode do not wait.
+   * Whatever the delay, Enter and the keys that move in the list act on the list of the typed text. Opening and a change
+   * of the mode do not wait.
    */
   readonly delay = input(0);
 
@@ -142,6 +145,13 @@ export class HxCommandPalette {
     }));
   });
 
+  /** `items` as a new array for every listed text, so the rows `hx-quick-pick` has tell which text was rendered. */
+  protected readonly rows = computed(() => {
+    const rows = [...this.items()];
+    this.textOfRows.set(rows, this.listed());
+    return rows;
+  });
+
   constructor() {
     // restarted by every key: the list follows `delay` after the last one
     effect((onCleanup) => {
@@ -194,7 +204,9 @@ export class HxCommandPalette {
     const toEnd = (event.key === 'Home' || event.key === 'End') && (event.ctrlKey || event.metaKey);
     if (!toEnd && !LIST_KEYS.has(event.key)) return;
     this.mod = event.key === 'Enter' && isMod(event);
-    if (this.palette.query() === this.listed()) return;
+    const picker = this.picker();
+    // not `listed`: without a delay it follows the typed text at once, the rows only with the next render
+    if (!picker || this.textOfRows.get(picker.items()) === this.palette.query()) return;
     this.applyQuery();
     // hx-quick-pick handles this key next and needs the new rows
     this.changes.detectChanges();

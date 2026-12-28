@@ -14,7 +14,7 @@ function isPickedElement(value: unknown): value is { datasetIndex: number; index
   );
 }
 
-/** Bar chart of `@gravionlabs/helix-ui`; no colours are set, so the Helix palette is used. */
+/** Bar charts of `@gravionlabs/helix-ui`; no colours are set, so the Helix palette is used, once with a neutral start. */
 @Component({
   selector: 'app-bar-chart-demo',
   imports: [SourceTabsComponent, HxChart],
