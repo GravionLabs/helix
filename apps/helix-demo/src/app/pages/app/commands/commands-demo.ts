@@ -14,7 +14,14 @@ import {
   HxPaletteRegistry,
   HxShortcutRegistry,
 } from '@gravionlabs/helix-app';
-import { HxButton, HxKbd, type HxQuickPickItem, HxSwitch, HxTooltip } from '@gravionlabs/helix-ui';
+import {
+  HxButton,
+  HxKbd,
+  type HxQuickPickItem,
+  hxShortcut,
+  HxSwitch,
+  HxTooltip,
+} from '@gravionlabs/helix-ui';
 import { SourceTabsComponent } from '../../../shared/source-tabs/source-tabs';
 import {
   COMMANDS,
@@ -32,7 +39,7 @@ const PEOPLE_MODE = 'demo.people';
 
 /**
  * A tour of the command registry and the palette of `@gravionlabs/helix-app`: commands in three groups (some bound to
- * switches), the modes `#`, `@` (an async source) and `?` (ranks itself), the hints and the prefix option, and the
+ * switches), the modes `#`, `@` (an async source) and `?` (ranks itself), the hints (the prefixes, and in `#` its own keys) and the prefix option, and the
  * result of what ran last.
  */
 @Component({
@@ -101,6 +108,8 @@ export class CommandsDemo {
     );
 
     const people = this.people;
+    const enter = hxShortcut('Enter').keys;
+    const modEnter = hxShortcut('Mod+Enter').keys;
     undo.push(
       this.palette.registerMode({
         id: 'demo.headings',
@@ -109,7 +118,11 @@ export class CommandsDemo {
         placeholder: 'Go to a heading',
         emptyMessage: 'No heading found',
         items: () => HEADINGS,
-        run: (item) => this.lastHeading.set(item.label),
+        hints: () => [
+          { keys: enter, label: 'go to the heading' },
+          { keys: modEnter, label: 'open in a new tab' },
+        ],
+        run: (item, { mod }) => this.lastHeading.set(mod ? `${item.label} (new tab)` : item.label),
       }),
       this.palette.registerMode({
         id: PEOPLE_MODE,

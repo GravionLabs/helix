@@ -25,7 +25,7 @@ export interface HxPaletteMode {
   readonly id: string;
   /** One character, or `''` for the mode without prefix. A mode registered with a taken prefix replaces that mode. */
   readonly prefix: string;
-  /** Shown as a hint next to the prefix in the empty field, for example `headings`. */
+  /** Shown as a hint next to the prefix in the empty field, for example `headings`; see also `hints`. */
   readonly label: string;
   readonly placeholder?: string;
   readonly emptyMessage?: string;
@@ -36,6 +36,15 @@ export interface HxPaletteMode {
   readonly items: (text: string) => readonly HxQuickPickItem[];
   /** `true` (default): the palette ranks the items by `text`. `false`: the mode ranks itself, its order is kept. */
   readonly filter?: boolean;
+  /**
+   * The key hints at the foot of the palette while the mode is active, for the text after the prefix: what Enter or
+   * Mod+Enter do for its rows. `keys` are key labels as `hx-kbd` takes them. Read inside a computed like `items`.
+   * They show in the place of the prefix hints, also with text in the field; an empty list shows none. A mode
+   * without `hints` leaves the prefix hints in the empty field.
+   */
+  readonly hints?: (
+    text: string,
+  ) => readonly { readonly keys: readonly string[]; readonly label: string }[];
   /** Called after the palette closed, for the row that Enter or a click chose. */
   run(item: HxQuickPickItem, options: HxPaletteRunOptions): void;
 }
@@ -116,7 +125,10 @@ export class HxPaletteRegistry {
   readonly opened = this.openings.asReadonly();
   /** The registered modes, in the order of their registration. */
   readonly modes = this.modeList.asReadonly();
-  /** The `prefix label` hints of the modes with a prefix, shown while the field is empty. */
+  /**
+   * The `prefix label` hints of the modes with a prefix, shown while the field is empty, unless the active mode has
+   * `hints` of its own.
+   */
   readonly hints = computed(() =>
     this.modeList()
       .filter((m) => m.prefix !== '')
