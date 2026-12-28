@@ -1,0 +1,37 @@
+/*
+ * The Tailwind utilities of the demo's own templates: the stylesheets of the libraries scan only the sources of
+ * their library. Theme and utilities only, the preflight comes with `web.css`. Load it after `web.css`.
+ */
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "../../../projects/shell/styles/helix-tailwind/index.css";
+
+@source "./**/*.{html,ts}";
+@source not "./**/*.spec.ts";
+
+/* The sources of `web.css` too: a utility repeated here would else win over a later one of `web.css`, such as
+   `flex` over `md:hidden`. */
+@source "../../../projects/app/web/**/*.{html,ts}";
+@source not "../../../projects/app/web/**/*.spec.ts";
+
+/* `dark`, the breakpoints and `--spacing-layout` are those of `projects/app/styles/web.css`. */
+@custom-variant dark (
+  &:where(
+    [class*="app-dark"],
+    [class*="app-dark"] *,
+    [data-theme="dark"],
+    [data-theme="dark"] *
+  )
+);
+
+@theme {
+  --breakpoint-*: initial;
+  --breakpoint-sm: 576px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 992px;
+  --breakpoint-xl: 1200px;
+  --breakpoint-2xl: 1920px;
+  --spacing-layout: var(--helix-layout-gap);
+}

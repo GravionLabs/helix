@@ -88,3 +88,53 @@ describe('demo stylesheets', () => {
     expect(start).toContain(`-o ${stylesheet} --watch`);
   });
 });
+
+describe('demo Tailwind entry', () => {
+  const entry = 'apps/helix-demo/src/tailwind.css';
+  const output = 'dist/demo/tailwind.css';
+  const web = 'projects/app/styles/web.css';
+  it('scans the sources of the demo, and those of web.css, so its order of utilities wins', () => {
+    const css = read(entry);
+    expect(css).toContain('@source "./**/*.{html,ts}";');
+    expect(css).toContain('@source "../../../projects/app/web/**/*.{html,ts}";');
+  });
+
+  it('brings no second preflight', () => {
+    const css = read(entry);
+    expect(css).not.toContain('preflight.css');
+    expect(css).not.toMatch(/@import ["']tailwindcss["']/);
+  });
+
+  it.each(['@custom-variant dark', '@theme {'])('has the same %s as web.css', (start) => {
+    const part = (css: string) =>
+      css.match(start === '@theme {' ? /@theme \{[^}]*\}/ : /@custom-variant dark \([^;]*;/)?.[0];
+    expect(part(read(entry))).toBeDefined();
+    expect(part(read(entry))).toBe(part(read(web)));
+  });
+
+  it('is loaded by the demo after web.css and lies outside its build output', () => {
+    expect(demoStyles.indexOf(output)).toBeGreaterThan(demoStyles.indexOf('dist/app/web.css'));
+    expect(output.startsWith('dist/helix-demo/')).toBe(false);
+  });
+
+  const demoScripts = Object.keys(scripts).filter((name) =>
+    /ng (serve|build) helix-demo|screenshots\.mjs/.test(scripts[name]),
+  );
+
+  it('finds the scripts that build or serve the demo', () => {
+    expect(demoScripts).toEqual(
+      expect.arrayContaining(['start', 'build', 'build:demo', 'build:demo:pages', 'watch']),
+    );
+  });
+
+  it.each(demoScripts)('pnpm %s builds it before the demo', (name) => {
+    const command = expand(name);
+    const built = command.indexOf(`-o ${output}`);
+    expect(built).toBeGreaterThan(-1);
+    expect(built).toBeLessThan(command.search(/ng (serve|build) helix-demo|screenshots\.mjs/));
+  });
+
+  it.each(['start', 'watch'])('pnpm %s also watches it', (name) => {
+    expect(expand(name)).toContain(`-o ${output} --watch`);
+  });
+});

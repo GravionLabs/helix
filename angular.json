@@ -335,6 +335,7 @@
               "dist/app/styles.css",
               "dist/app/web.css",
               "dist/app/web-globals.css",
+              "dist/demo/tailwind.css",
               "dist/ag-grid/styles.css",
               "dist/ui/tokens.css",
               "dist/ui/styles.css",
