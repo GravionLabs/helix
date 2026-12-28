@@ -69,6 +69,46 @@ describe('page part stylesheets', () => {
     expect(css).not.toMatch(/\.hx-[\w-]+(--|__)/);
   });
 
+  describe('of the stat card', () => {
+    const css = styles.find((s) => s.name === 'stat-card')?.css ?? '';
+    const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(
+      ([, selectors, body]) => ({
+        selectors: selectors.split(',').map((s) => s.trim()),
+        declarations: body
+          .split(';')
+          .map((d) => d.trim())
+          .filter(Boolean),
+      }),
+    );
+    const position = (selector: string) => rules.findIndex((r) => r.selectors.includes(selector));
+    const declarations = (selector: string) => rules[position(selector)]?.declarations;
+
+    it('draws the icon box of a secondary card in the muted colour', () => {
+      expect(declarations('.hx-stat-card-secondary')).toEqual([
+        '--hx-stat-accent: var(--h-text-muted-color)',
+        '--hx-stat-accent-bg: color-mix(in srgb, var(--h-text-muted-color) 12%, transparent)',
+      ]);
+    });
+
+    // Same specificity as the direction rules, so only the order lets `trendSeverity` win over them
+    it.each([
+      ['success', '--h-tag-success-color'],
+      ['warn', '--h-tag-warn-color'],
+      ['danger', '--h-tag-danger-color'],
+      ['secondary', '--h-text-muted-color'],
+    ])('colours the arrow and value of a %s trend over its direction', (severity, token) => {
+      for (const part of ['arrow', 'trend-value']) {
+        const selector = `.hx-stat-card-trend-${severity} .hx-stat-card-${part}`;
+        expect(declarations(selector)).toEqual([`color: var(${token})`]);
+        for (const direction of ['up', 'down']) {
+          const overridden = position(`.hx-stat-card-trend-${direction} .hx-stat-card-${part}`);
+          expect(overridden).toBeGreaterThanOrEqual(0);
+          expect(position(selector)).toBeGreaterThan(overridden);
+        }
+      }
+    });
+  });
+
   it('colour text only with the tokens the contrast test covers', () => {
     const colors = styles.flatMap((s) =>
       [...s.css.matchAll(/(?<![\w-])color:\s*([^;]+);/g)].map((m) => m[1]),
@@ -78,6 +118,7 @@ describe('page part stylesheets', () => {
       'color-mix(in srgb, var(--h-tag-warn-color), var(--h-text-color) 20%)',
       'var(--h-tag-danger-color)',
       'var(--h-tag-success-color)',
+      'var(--h-tag-warn-color)',
       'var(--h-text-color)',
       'var(--h-text-muted-color)',
       'var(--hx-stat-accent)',
@@ -92,10 +133,20 @@ describe.each(['light', 'dark'] as const)('page part contrast, %s theme', (schem
     '--h-text-color',
     '--h-text-muted-color',
     '--h-tag-success-color',
+    '--h-tag-warn-color',
     '--h-tag-danger-color',
   ])('%s is readable on the page and on a card', (color) => {
     for (const surface of surfaces) {
       expect(contrast(rgb(scheme, color), rgb(scheme, surface))).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('the neutral icon of a stat card is readable on its tint', () => {
+    for (const surface of surfaces) {
+      const icon = rgb(scheme, '--h-text-muted-color');
+      // `--hx-stat-accent-bg` of `.hx-stat-card-secondary`: 12% of the muted colour over the card
+      const tint = rgb(scheme, surface).map((c, i) => icon[i] * 0.12 + c * 0.88);
+      expect(contrast(icon, tint)).toBeGreaterThanOrEqual(4.5);
     }
   });
 

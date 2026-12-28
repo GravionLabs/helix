@@ -49,21 +49,16 @@ follow [components.md](components.md), color [color.md](color.md).
 
 - Color says a judgment (good, warning, wrong) and nothing else: `severity` of `hx-stat-card`,
   [`hx-tag`](../components/tag.md) or `hx-message`, with a text or icon next to it ([Status](color.md#status)).
-- The `severity` of a stat card colors only its icon box: a card with a judgment has an `icon` and says the judgment
-  in a text. A card without one has no `icon`, because the default `severity` draws the box in the accent color.
-- A chart does not draw its figures in the accent color; see [Not carried yet](#not-carried-yet).
+- The `severity` of a stat card colors only its icon box: a card with a judgment and an `icon` says the judgment in
+  a text too. A card without a judgment sets `severity="secondary"` with its `icon`, because the default `severity`
+  draws the box in the accent color.
+- A card with a `trend` sets `trendSeverity`: `success`, `warn` or `danger` for what the change means (a rise of
+  failures is `danger`), `secondary` for a change that is neither good nor bad. Without it the direction colors the
+  trend: up is the success color and down the danger color.
+- A chart does not draw its figures in the accent color: its [`hx-chart`](../components/chart.md) sets
+  `firstSeries="neutral"`.
 
 ## How many figures
 
 - The first screen shows at most about 8 figures without scrolling, in the grid of `hx-stat-card`s above. More sit
   further down or behind the way on of a card.
-
-## Not carried yet
-
-These have no Helix carrier and are therefore no rule yet, tracked in
-[#1789](https://github.com/GravionLabs/helix/issues/1789):
-
-- A chart that is not in the accent color: [`hx-chart`](../components/chart.md) gives the first dataset
-  `--h-primary-color`, and there is no token for a neutral series.
-- A trend colored by judgment: `hx-stat-card` colors it by direction, so a rise is the success color also where a rise
-  is bad. Until then such a figure shows no `trend`, and its change is a text in the content of the card.

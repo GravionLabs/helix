@@ -9,10 +9,12 @@ import { HxStatCard } from './stat-card';
     <hx-stat-card id="revenue" label="Revenue" [value]="2100" locale="en-US" [format]="{ style: 'currency', currency: 'USD' }" [trend]="-3.25" severity="warn" />
     <hx-stat-card id="plain" label="Comments" value="152 unread" />
     <helix-stat-card label="Old name" [value]="1" />
+    <hx-stat-card id="judged" label="Failures" [value]="3" severity="secondary" [trend]="trend()" [trendSeverity]="judgment()" />
   `,
 })
 class Host {
   trend = signal<number | undefined>(24);
+  judgment = signal<'success' | 'warn' | 'danger' | 'secondary' | undefined>(undefined);
 }
 
 describe('HxStatCard', () => {
@@ -81,6 +83,40 @@ describe('HxStatCard', () => {
     detect();
     expect(text('orders', '.hx-stat-card-sr')).toBe('flat');
     expect(text('orders', '.hx-stat-card-trend-value')).toBe('0');
+  });
+
+  it('draws the icon box neutral with severity secondary', () => {
+    expect(card('judged').classList.contains('hx-stat-card-secondary')).toBe(true);
+    expect(card('plain').classList.contains('hx-stat-card-primary')).toBe(true);
+  });
+
+  it('colours the trend by trendSeverity whatever its direction, and by direction without it', () => {
+    const trendClasses = () =>
+      [...(card('judged').querySelector('.hx-stat-card-trend')?.classList ?? [])].sort();
+    // sorted: the DOM order of the classes is not part of the behaviour
+    expect(trendClasses()).toEqual(['hx-stat-card-trend', 'hx-stat-card-trend-up']);
+    for (const judgment of ['success', 'warn', 'danger', 'secondary'] as const) {
+      for (const [trend, direction] of [
+        [5, 'up'],
+        [-5, 'down'],
+        [0, 'flat'],
+      ] as const) {
+        host.judgment.set(judgment);
+        host.trend.set(trend);
+        detect();
+        expect(trendClasses()).toEqual(
+          [
+            'hx-stat-card-trend',
+            `hx-stat-card-trend-${direction}`,
+            `hx-stat-card-trend-${judgment}`,
+          ].sort(),
+        );
+        expect(text('judged', '.hx-stat-card-sr')).toBe(direction);
+      }
+    }
+    host.judgment.set(undefined);
+    detect();
+    expect(trendClasses()).toEqual(['hx-stat-card-trend', 'hx-stat-card-trend-flat']);
   });
 
   it('answers to the selector of helix-shell', () => {

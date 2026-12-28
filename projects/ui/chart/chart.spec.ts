@@ -36,6 +36,7 @@ class FakeChart {
       [type]="type()"
       [data]="data()"
       [options]="options()"
+      [firstSeries]="firstSeries()"
       height="12rem"
       ariaLabel="Sales"
       [themeDelay]="0"
@@ -56,6 +57,7 @@ class Host {
     ],
   });
   options = signal<Record<string, unknown>>({});
+  firstSeries = signal<'accent' | 'neutral'>('accent');
   selected: HxChartSelectEvent[] = [];
 }
 
@@ -124,6 +126,35 @@ describe('HxChart', () => {
     const last = FakeChart.instances.at(-1) as FakeChart;
     expect(last.config.type).toBe('pie');
     expect(last.config.data.datasets[0].backgroundColor).toEqual(['rgb(1, 2, 3)', 'rgb(9, 9, 9)']);
+  });
+
+  it('draws the first series of a neutral chart in the muted colour and redraws on the input', async () => {
+    host.firstSeries.set('neutral');
+    await settle();
+    let [a, b] = chart().data.datasets;
+    expect(a.backgroundColor).toBe('rgb(20, 20, 20)');
+    expect(a.borderColor).toBe('rgb(20, 20, 20)');
+    expect(b.backgroundColor).toBe('red'); // the colour of the app wins
+    expect(b.borderColor).toBe('rgb(9, 9, 9)');
+    host.firstSeries.set('accent');
+    await settle();
+    [a, b] = chart().data.datasets;
+    expect(a.backgroundColor).toBe('rgb(1, 2, 3)');
+  });
+
+  it('draws the first point of a neutral pie in the muted colour, also after a theme change', async () => {
+    host.firstSeries.set('neutral');
+    host.type.set('pie');
+    host.data.set({ labels: ['x', 'y'], datasets: [{ data: [1, 2] } as any] });
+    await settle();
+    const last = FakeChart.instances.at(-1) as FakeChart;
+    expect(last.config.data.datasets[0].backgroundColor).toEqual([
+      'rgb(20, 20, 20)',
+      'rgb(9, 9, 9)',
+    ]);
+    document.documentElement.style.setProperty('--h-text-muted-color', 'rgb(99, 99, 99)');
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(last.data.datasets[0].backgroundColor).toEqual(['rgb(99, 99, 99)', 'rgb(9, 9, 9)']);
   });
 
   it('takes text, grid and legend colours from the tokens and lets the options win', async () => {

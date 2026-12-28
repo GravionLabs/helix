@@ -20,7 +20,7 @@
 
   <div class="grid grid-cols-12 gap-layout mb-4">
     <hx-stat-card
-      class="col-span-12 sm:col-span-4"
+      class="col-span-12 sm:col-span-6 xl:col-span-3"
       label="Orders"
       [value]="152"
       icon="pi pi-shopping-cart"
@@ -29,7 +29,7 @@
       trendLabel="since last visit"
     />
     <hx-stat-card
-      class="col-span-12 sm:col-span-4"
+      class="col-span-12 sm:col-span-6 xl:col-span-3"
       label="Revenue"
       [value]="2100"
       [format]="currency"
@@ -39,12 +39,23 @@
       trendLabel="since last week"
     />
     <hx-stat-card
-      class="col-span-12 sm:col-span-4"
+      class="col-span-12 sm:col-span-6 xl:col-span-3"
       label="Comments"
       value="152 unread"
       icon="pi pi-comment"
       severity="info"
       [trend]="0"
+    />
+    <hx-stat-card
+      class="col-span-12 sm:col-span-6 xl:col-span-3"
+      label="Failed jobs"
+      [value]="7"
+      icon="pi pi-cog"
+      severity="secondary"
+      [trend]="4"
+      trendUnit=""
+      trendSeverity="danger"
+      trendLabel="since yesterday"
     />
   </div>
 

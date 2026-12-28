@@ -9,7 +9,14 @@
     }
   </div>
   @if (direction(); as direction) {
-    <div class="hx-stat-card-trend" [class]="'hx-stat-card-trend hx-stat-card-trend-' + direction">
+    <div
+      class="hx-stat-card-trend"
+      [class]="
+        'hx-stat-card-trend hx-stat-card-trend-' +
+        direction +
+        (trendSeverity() ? ' hx-stat-card-trend-' + trendSeverity() : '')
+      "
+    >
       <svg
         class="hx-stat-card-arrow"
         viewBox="0 0 24 24"
