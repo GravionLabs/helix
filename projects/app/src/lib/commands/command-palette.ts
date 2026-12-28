@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import {
   HxDialog,
+  HxKbd,
   hxBindingFromEvent,
   hxFuzzyMatch,
   hxFuzzyRank,
@@ -44,14 +45,15 @@ interface ListSource {
  *
  * The first character of the query can select a mode (`HxPaletteRegistry.registerMode`); the commands are the mode
  * without prefix. Enter or a click closes the palette and then runs the item of the mode (for a command: runs it),
- * telling it whether Mod was held. Escape and a click on the mask close it.
+ * telling it whether Mod was held. Escape and a click on the mask close it. The foot shows the key hints of the active
+ * mode (`HxPaletteMode.hints`), else, while the field is empty, the prefixes of the modes.
  *
  * The commands are searched by title, `keywords` and group: every match in a title is listed above those found only by
  * a keyword or the group. A `scattered` match (see `hxFuzzyMatch`) is listed only when no command matches better.
  */
 @Component({
   selector: 'hx-command-palette',
-  imports: [HxDialog, HxQuickPick],
+  imports: [HxDialog, HxKbd, HxQuickPick],
   templateUrl: './command-palette.html',
   styleUrl: './command-palette.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -112,11 +114,18 @@ export class HxCommandPalette {
   protected readonly listEmptyMessage = computed(
     () => this.mode()?.emptyMessage ?? this.emptyMessage(),
   );
-  protected readonly hints = computed(() =>
-    this.palette.query() === '' ? this.palette.hints() : [],
+  /** The hints of the active mode; `undefined` when it has none of its own. */
+  protected readonly modeHints = computed(() => {
+    const { mode, text } = this.parsed();
+    return mode?.hints?.(text);
+  });
+  /** The prefixes of the modes: in the empty field of a mode without hints of its own. */
+  protected readonly prefixHints = computed(() =>
+    !this.modeHints() && this.palette.query() === '' ? this.palette.hints().join(', ') : '',
   );
-  protected readonly hintText = computed(() => this.hints().join(', '));
-  protected readonly describedBy = computed(() => (this.hints().length > 0 ? this.hintsId : null));
+  protected readonly describedBy = computed(() =>
+    this.modeHints()?.length || this.prefixHints() ? this.hintsId : null,
+  );
 
   /** The items of the mode; ranked here by the text after the prefix (the field holds the prefix as well). */
   protected readonly items = computed<readonly HxQuickPickItem[]>(() => {
@@ -176,9 +185,9 @@ export class HxCommandPalette {
     });
     // the field belongs to hx-quick-pick: point its aria-describedby at the hints
     afterRenderEffect(() => {
-      const id = this.describedBy();
       // the field is only in the document while the palette is open
       if (!this.palette.isOpen()) return;
+      const id = this.describedBy();
       const input = this.host.nativeElement.ownerDocument.querySelector<HTMLInputElement>(
         'hx-quick-pick.hx-command-palette input',
       );

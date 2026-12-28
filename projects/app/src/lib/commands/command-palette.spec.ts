@@ -303,6 +303,109 @@ describe('HxCommandPalette', () => {
     });
   });
 
+  describe('hints of a mode', () => {
+    type Hints = NonNullable<HxPaletteMode['hints']>;
+    const mode = (prefix: string, hints?: Hints): HxPaletteMode => ({
+      id: prefix,
+      prefix,
+      label: prefix === '#' ? 'headings' : 'people',
+      items: () => [],
+      hints,
+      run: () => undefined,
+    });
+    const box = () => document.querySelector('.hx-command-palette-hints');
+    const shown = () =>
+      [...document.querySelectorAll('.hx-command-palette-hint')].map((hint) => ({
+        keys: [...hint.querySelectorAll('hx-kbd kbd')].map((k) => k.textContent?.trim()),
+        label: hint.querySelector('.hx-command-palette-hint-label')?.textContent?.trim(),
+      }));
+    const describedBy = () => field()?.getAttribute('aria-describedby');
+    const type = async (query: string) => {
+      palette.setQuery(query);
+      await flush();
+    };
+
+    it('shows them instead of the prefixes, with and without text, and describes the field', async () => {
+      palette.registerMode(
+        mode('#', (text) => [
+          { keys: ['Enter'], label: text ? `open ${text}` : 'open' },
+          { keys: ['Ctrl', 'Enter'], label: 'open in a new tab' },
+        ]),
+      );
+      palette.open('#');
+      await flush();
+
+      expect(shown()).toEqual([
+        { keys: ['Enter'], label: 'open' },
+        { keys: ['Ctrl', 'Enter'], label: 'open in a new tab' },
+      ]);
+      expect(box()?.textContent).not.toContain('# headings');
+      expect(describedBy()).toBe(box()?.id);
+
+      await type('#intro');
+      expect(shown()[0].label).toBe('open intro');
+      expect(describedBy()).toBe(box()?.id);
+    });
+
+    it('follows a signal read in hints', async () => {
+      const label = signal('open');
+      palette.registerMode(mode('#', () => [{ keys: ['Enter'], label: label() }]));
+      palette.open('#');
+      await flush();
+
+      label.set('insert');
+      await flush();
+      expect(shown()).toEqual([{ keys: ['Enter'], label: 'insert' }]);
+    });
+
+    it('shows those of the active mode, and the prefixes again after leaving it', async () => {
+      palette.registerMode(mode('#', () => [{ keys: ['Enter'], label: 'go' }]));
+      palette.registerMode(mode('@', () => [{ keys: ['Enter'], label: 'mention' }]));
+      palette.open();
+      await flush();
+      expect(box()?.textContent?.trim()).toBe('# headings, @ people');
+      expect(shown()).toEqual([]);
+
+      await type('#');
+      expect(shown().map((h) => h.label)).toEqual(['go']);
+      await type('@');
+      expect(shown().map((h) => h.label)).toEqual(['mention']);
+      await type('');
+      expect(shown()).toEqual([]);
+      expect(box()?.textContent?.trim()).toBe('# headings, @ people');
+      expect(describedBy()).toBe(box()?.id);
+    });
+
+    it('shows nothing and does not describe the field for an empty list', async () => {
+      palette.registerMode(mode('#', (text) => (text ? [{ keys: ['Enter'], label: 'go' }] : [])));
+      palette.open('#');
+      await flush();
+      expect(box()).toBeNull();
+      expect(describedBy()).toBeNull();
+
+      await type('#a');
+      expect(describedBy()).toBe(box()?.id);
+      await type('#');
+      expect(box()).toBeNull();
+      expect(describedBy()).toBeNull();
+    });
+
+    it('shows those of a mode without prefix in the empty field', async () => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [provideHxCommandPalette({ commandPrefix: '>' })],
+      });
+      fixture = TestBed.createComponent(Host);
+      palette = TestBed.inject(HxPaletteRegistry);
+      palette.registerMode(mode('', () => [{ keys: ['Enter'], label: 'open' }]));
+      palette.open();
+      await flush();
+
+      expect(shown().map((h) => h.label)).toEqual(['open']);
+      expect(box()?.textContent).not.toContain('commands');
+    });
+  });
+
   describe('recently used', () => {
     const runFromPalette = async (label: string) => {
       palette.open();

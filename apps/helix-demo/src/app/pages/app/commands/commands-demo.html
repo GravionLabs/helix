@@ -76,9 +76,10 @@
   <p>
     The first character of the query picks a mode. <code>HxPaletteRegistry.registerMode</code> takes
     its <code>id</code>, <code>prefix</code> (one character), <code>label</code> (the hint),
-    <code>placeholder</code>, <code>emptyMessage</code>, <code>items(text)</code> and
-    <code>run(item)</code>. The palette ranks the items by the text unless <code>filter</code> is
-    <code>false</code>.
+    <code>placeholder</code>, <code>emptyMessage</code>, <code>items(text)</code>,
+    <code>hints(text)</code> (its own key hints at the foot of the palette) and
+    <code>run(item, options)</code>. The palette ranks the items by the text unless
+    <code>filter</code> is <code>false</code>.
   </p>
   <ul class="modes">
     <li>
@@ -91,7 +92,7 @@
       >
         Open with <code>#</code>
       </button>
-      Headings: a fixed list that the palette ranks.
+      Headings: a fixed list that the palette ranks, with hints for Enter and Mod+Enter.
     </li>
     <li>
       <button
@@ -122,7 +123,7 @@
   <h3>Prefix</h3>
   <p>
     While the field is empty the palette shows the <code>prefix label</code> hints of
-    <code>HxPaletteRegistry.hints()</code>:
+    <code>HxPaletteRegistry.hints()</code>, unless the active mode has hints of its own:
   </p>
   <ul class="hints">
     @for (hint of palette.hints(); track hint) {

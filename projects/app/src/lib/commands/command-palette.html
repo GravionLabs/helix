@@ -20,9 +20,18 @@
     [ariaLabel]="ariaLabel()"
     (picked)="onPicked($event)"
   />
-  @if (hints().length > 0) {
+  @if (modeHints()?.length) {
+    <p class="hx-command-palette-hints hx-command-palette-mode-hints" [id]="describedBy()">
+      @for (hint of modeHints(); track $index) {
+        <span class="hx-command-palette-hint">
+          <hx-kbd size="sm" [keys]="hint.keys" />
+          <span class="hx-command-palette-hint-label">{{ hint.label }}</span>
+        </span>
+      }
+    </p>
+  } @else if (prefixHints()) {
     <p class="hx-command-palette-hints" [id]="describedBy()">
-      {{ hintText() }}
+      {{ prefixHints() }}
     </p>
   }
 </hx-dialog>
