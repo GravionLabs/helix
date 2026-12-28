@@ -9,7 +9,8 @@
  * layout.
  *
  * The height follows the dynamic viewport (dvh), so it shrinks when a phone shows its on-screen keyboard. An app sets
- * `--h-command-palette-max-height` to give the palette more or less room; the window less 2rem stays the upper bound.
+ * `--h-command-palette-max-height` on `:root` to give the palette more or less room (the overlay does not inherit from
+ * `hx-command-palette`); the window less 2rem stays the upper bound.
  * The `vh` line is the fallback for a browser without dvh.
  */
 ::ng-deep .hx-command-palette-panel .hx-dialog {
