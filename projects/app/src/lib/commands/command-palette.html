@@ -10,7 +10,7 @@
 >
   <hx-quick-pick
     class="hx-command-palette"
-    [items]="items()"
+    [items]="rows()"
     [filter]="false"
     [query]="palette.query()"
     (queryChange)="palette.setQuery($event)"

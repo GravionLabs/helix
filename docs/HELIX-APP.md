@@ -977,7 +977,7 @@ commands.register({ id: "app.quit", title: "Close window", keywords: ["exit", "q
 
 #### Delay
 
-`delay` (milliseconds, default `0`) makes the palette wait for that long after the last key before it lists again; the typed text shows at once. Enter and the keys that move in the list (arrows, PageUp, PageDown, Ctrl+Home, Ctrl+End) apply the typed text first. Opening the palette and a change of the mode do not wait. An async or costly mode gets `items(text)` only for the applied text.
+`delay` (milliseconds, default `0`) makes the palette wait for that long after the last key before it lists again; the typed text shows at once. Whatever the `delay`, `0` included, Enter and the keys that move in the list (arrows, PageUp, PageDown, Ctrl+Home, Ctrl+End) act on the list of the typed text, even when it is not drawn yet. Opening the palette and a change of the mode do not wait. An async or costly mode gets `items(text)` only for the applied text.
 
 ```html
 <hx-command-palette [delay]="150" />
