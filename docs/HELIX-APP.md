@@ -995,7 +995,19 @@ Every text can be translated: the inputs `ariaLabel`, `placeholder`, `recentLabe
 results = (count: number) => `${count} Treffer`;
 ```
 
-The palette is as high as its content, at most 60% of the window height and never higher than the window. Its top edge stays where it is while the number of rows changes. Only the list scrolls: the search field and the hints stay in place, the heading of the group in view sticks to the top of the list, and the highlighted row is scrolled into view below it. An `hx-quick-pick` of your own is not affected; limit its list with `scrollHeight`.
+The palette is as high as its content, at most 60% of the window height (`dvh`, so it follows a phone's on-screen keyboard) and never higher than the window. To give it more room on a phone, set the custom property `--h-command-palette-max-height` on `:root` in the global stylesheet of the app:
+
+```css
+@media (max-width: 40rem) {
+  :root {
+    --h-command-palette-max-height: 85dvh;
+  }
+}
+```
+
+The dialog of the palette opens in the CDK overlay below `body`, so a value on the `hx-command-palette` element or on the app root has no effect. The window less 2rem stays the upper bound whatever the value.
+
+The top edge of the palette stays where it is while the number of rows changes. Only the list scrolls: the search field and the hints stay in place, the heading of the group in view sticks to the top of the list, and the highlighted row is scrolled into view below it. An `hx-quick-pick` of your own is not affected; limit its list with `scrollHeight`.
 
 #### Palette button
 
