@@ -7,9 +7,14 @@
  * quick pick scrolls. The pane of the dialog is in the overlay and the list belongs to the template of hx-quick-pick,
  * hence `::ng-deep`; every rule is scoped to the classes of the palette, so another dialog or quick pick keeps its own
  * layout.
+ *
+ * The height follows the dynamic viewport (dvh), so it shrinks when a phone shows its on-screen keyboard. An app sets
+ * `--h-command-palette-max-height` to give the palette more or less room; the window less 2rem stays the upper bound.
+ * The `vh` line is the fallback for a browser without dvh.
  */
 ::ng-deep .hx-command-palette-panel .hx-dialog {
-  max-height: min(60vh, calc(100vh - 2rem));
+  max-height: min(var(--h-command-palette-max-height, 60vh), calc(100vh - 2rem));
+  max-height: min(var(--h-command-palette-max-height, 60dvh), calc(100dvh - 2rem));
 }
 
 ::ng-deep .hx-command-palette-panel .hx-dialog-content {

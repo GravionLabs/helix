@@ -80,3 +80,45 @@ for (const height of [800, 500]) {
     });
   });
 }
+
+test.describe('command palette, height follows the viewport (#1808)', () => {
+  test('an app sets the limit with --h-command-palette-max-height, the window less 2rem stays the bound', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/app/commands');
+    await page.getByRole('switch', { name: 'Many commands' }).check();
+    const setLimit = (value: string) =>
+      page.evaluate((v) => document.documentElement.style.setProperty('--h-command-palette-max-height', v), value);
+    await setLimit('600px');
+    await page.locator('.open-palette').click();
+    await expect(field(page)).toBeFocused();
+    expect((await box(dialog(page))).height).toBeCloseTo(600, 0);
+
+    // a value above the window is capped at the window less 2rem (the root font size sets the rem)
+    await setLimit('100dvh');
+    const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+    await expect.poll(async () => (await box(dialog(page))).height).toBeCloseTo(800 - 2 * rem, 0);
+  });
+
+  test('on a phone of 390 x 400 px the field, a row and the hints stay visible and only the list scrolls', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 400 });
+    await page.goto('/app/commands');
+    await page.getByRole('switch', { name: 'Many commands' }).check();
+    await page.locator('.open-palette').click();
+    await expect(field(page)).toBeFocused();
+
+    const fieldBox = await box(field(page));
+    const rowBox = await box(dialog(page).getByRole('option').first());
+    const hintsBox = await box(page.locator('.hx-command-palette-hints'));
+    for (const r of [fieldBox, rowBox, hintsBox]) {
+      expect(r.y).toBeGreaterThanOrEqual(0);
+      expect(r.y + r.height).toBeLessThanOrEqual(400);
+    }
+    const dialogBox = await box(dialog(page));
+    expect(dialogBox.height).toBeLessThanOrEqual(400 - 32 + 1);
+    expect(await list(page).evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+  });
+});
