@@ -1,6 +1,7 @@
 /*
- * Stat card: `<hx-stat-card>`. A figure in an `hx-card` with an icon box and a trend. The colours of a rising and a
- * falling trend are those of the success and danger tag, which are readable (4.5:1) in light and dark.
+ * Stat card: `<hx-stat-card>`. A figure in an `hx-card` with an icon box and a trend. The colours of a trend are
+ * those of the success, warn and danger tag or the muted text colour, which are readable (4.5:1) on the card in light
+ * and dark. A rising trend is success and a falling one danger, unless `trendSeverity` sets the colour.
  */
 .hx-stat-card {
   display: block;
@@ -26,6 +27,11 @@
 .hx-stat-card-danger {
   --hx-stat-accent: var(--h-red-500);
   --hx-stat-accent-bg: color-mix(in srgb, var(--h-red-500) 12%, transparent);
+}
+
+.hx-stat-card-secondary {
+  --hx-stat-accent: var(--h-text-muted-color);
+  --hx-stat-accent-bg: color-mix(in srgb, var(--h-text-muted-color) 12%, transparent);
 }
 
 .hx-stat-card-card {
@@ -101,6 +107,27 @@
 .hx-stat-card-trend-down .hx-stat-card-arrow,
 .hx-stat-card-trend-down .hx-stat-card-trend-value {
   color: var(--h-tag-danger-color);
+}
+
+/* `trendSeverity`: after the direction rules, so it wins over them. */
+.hx-stat-card-trend-success .hx-stat-card-arrow,
+.hx-stat-card-trend-success .hx-stat-card-trend-value {
+  color: var(--h-tag-success-color);
+}
+
+.hx-stat-card-trend-warn .hx-stat-card-arrow,
+.hx-stat-card-trend-warn .hx-stat-card-trend-value {
+  color: var(--h-tag-warn-color);
+}
+
+.hx-stat-card-trend-danger .hx-stat-card-arrow,
+.hx-stat-card-trend-danger .hx-stat-card-trend-value {
+  color: var(--h-tag-danger-color);
+}
+
+.hx-stat-card-trend-secondary .hx-stat-card-arrow,
+.hx-stat-card-trend-secondary .hx-stat-card-trend-value {
+  color: var(--h-text-muted-color);
 }
 
 .hx-stat-card-sr {

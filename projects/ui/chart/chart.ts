@@ -75,6 +75,9 @@ const PALETTE = [
   '--h-teal-500',
 ];
 
+/** The first palette colour of a chart whose first series is no judgment and no accent. */
+const NEUTRAL = '--h-text-muted-color';
+
 type Json = Record<string, unknown>;
 
 /** The parts of chart.js data and datasets that are read here; everything else is passed on untouched. */
@@ -110,7 +113,8 @@ function merge(defaults: Json, overrides: Json): Json {
  * ```
  *
  * chart.js is an optional peer dependency, loaded with a dynamic import (see `HX_CHART_LOADER`) the first time a
- * chart is shown. Datasets without colours get the Helix palette; text, grid and legend colours come from
+ * chart is shown. Datasets without colours get the Helix palette, which starts with the primary colour or, with
+ * `firstSeries="neutral"`, with the muted text colour; text, grid and legend colours come from
  * `--h-text-muted-color` and `--h-content-border-color` of the element. Your `options` win over these defaults.
  * The chart is redrawn when `class` or `style` of `<html>` change (dark mode, the primary colour).
  *
@@ -137,6 +141,8 @@ export class HxChart {
   readonly options = input<Json>({});
   /** Extra chart.js plugins for this chart. */
   readonly plugins = input<readonly unknown[]>([]);
+  /** The first palette colour: the accent (primary) colour, or the neutral muted text colour. */
+  readonly firstSeries = input<'accent' | 'neutral'>('accent');
   /** CSS width of the frame, e.g. `30rem`; the chart fills its container by default. */
   readonly width = input<string>();
   /** CSS height of the frame; without it chart.js keeps its aspect ratio. */
@@ -169,6 +175,7 @@ export class HxChart {
       this.data();
       this.options();
       this.plugins();
+      this.firstSeries();
       this.responsive();
       this.width();
       this.height();
@@ -258,7 +265,8 @@ export class HxChart {
     const data = this.data();
     const datasets = data.datasets;
     if (!Array.isArray(datasets)) return data;
-    const palette = PALETTE.map((name) => this.#token(name)).filter(Boolean);
+    const names = this.firstSeries() === 'neutral' ? [NEUTRAL, ...PALETTE.slice(1)] : PALETTE;
+    const palette = names.map((name) => this.#token(name)).filter(Boolean);
     if (palette.length === 0) return data;
     const perPoint = ['pie', 'doughnut', 'polarArea'].includes(this.type());
     return {

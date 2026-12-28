@@ -78,6 +78,7 @@ describe('page part stylesheets', () => {
       'color-mix(in srgb, var(--h-tag-warn-color), var(--h-text-color) 20%)',
       'var(--h-tag-danger-color)',
       'var(--h-tag-success-color)',
+      'var(--h-tag-warn-color)',
       'var(--h-text-color)',
       'var(--h-text-muted-color)',
       'var(--hx-stat-accent)',
@@ -92,10 +93,20 @@ describe.each(['light', 'dark'] as const)('page part contrast, %s theme', (schem
     '--h-text-color',
     '--h-text-muted-color',
     '--h-tag-success-color',
+    '--h-tag-warn-color',
     '--h-tag-danger-color',
   ])('%s is readable on the page and on a card', (color) => {
     for (const surface of surfaces) {
       expect(contrast(rgb(scheme, color), rgb(scheme, surface))).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('the neutral icon of a stat card is readable on its tint', () => {
+    for (const surface of surfaces) {
+      const icon = rgb(scheme, '--h-text-muted-color');
+      // `--hx-stat-accent-bg` of `.hx-stat-card-secondary`: 12% of the muted colour over the card
+      const tint = rgb(scheme, surface).map((c, i) => icon[i] * 0.12 + c * 0.88);
+      expect(contrast(icon, tint)).toBeGreaterThanOrEqual(4.5);
     }
   });
 
