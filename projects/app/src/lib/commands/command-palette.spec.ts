@@ -542,6 +542,66 @@ describe('HxCommandPalette', () => {
     });
   });
 
+  describe.each([0, 200])('a key right after typing, delay %i', (delay) => {
+    let host: ComponentFixture<HxCommandPalette>;
+    const run = vi.fn<(id: string) => void>();
+    const keydown = (key: string, ctrlKey = false) =>
+      field()?.dispatchEvent(
+        new KeyboardEvent('keydown', { key, ctrlKey, bubbles: true, cancelable: true }),
+      );
+    /** No render between this and the next key. */
+    const type = (text: string) => {
+      const input = field()!;
+      input.value = text;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+
+    beforeEach(async () => {
+      run.mockReset();
+      fixture.destroy();
+      host = TestBed.createComponent(HxCommandPalette);
+      host.componentRef.setInput('delay', delay);
+      fixture = host as unknown as ComponentFixture<Host>;
+      // the old list starts and ends with a command that the typed text does not find
+      for (const title of ['alpha', 'beta one', 'beta two', 'gamma']) {
+        commands.register(command(title, { run: () => run(title) }));
+      }
+      palette.open();
+      await flush();
+    });
+
+    it('runs the first command for the typed text on Enter', () => {
+      type('beta');
+      keydown('Enter');
+      expect(run).toHaveBeenCalledExactlyOnceWith('beta one');
+    });
+
+    it.each([
+      ['ArrowDown', false, 'beta two'],
+      ['ArrowUp', false, 'beta two'],
+      ['PageDown', false, 'beta two'],
+      ['PageUp', false, 'beta one'],
+      ['Home', true, 'beta one'],
+      ['End', true, 'beta two'],
+    ])(
+      'moves with %s (Ctrl: %s) in the list of the typed text, and Enter runs that row',
+      (key, ctrl, expected) => {
+        type('beta');
+        keydown(key, ctrl);
+        keydown('Enter');
+        expect(run).toHaveBeenCalledExactlyOnceWith(expected);
+      },
+    );
+
+    it('keeps the row an arrow chose over the next render', async () => {
+      type('beta');
+      keydown('ArrowDown');
+      await flush();
+      keydown('Enter');
+      expect(run).toHaveBeenCalledExactlyOnceWith('beta two');
+    });
+  });
+
   describe('delay', () => {
     let host: ComponentFixture<HxCommandPalette>;
     const run = vi.fn<(id: string) => void>();
