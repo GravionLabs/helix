@@ -13,13 +13,39 @@
  * The `vh` line is the fallback for a browser without dvh.
  */
 ::ng-deep .hx-command-palette-panel .hx-dialog {
-  max-height: min(var(--h-command-palette-max-height, 60vh), calc(100vh - 2rem));
+  max-height: min(
+    var(--h-command-palette-max-height, 60vh),
+    calc(100vh - 2rem)
+  );
 }
 
 @supports (height: 100dvh) {
   ::ng-deep .hx-command-palette-panel .hx-dialog {
-    max-height: min(var(--h-command-palette-max-height, 60dvh), calc(100dvh - 2rem));
+    max-height: min(
+      var(--h-command-palette-max-height, 60dvh),
+      calc(100dvh - 2rem)
+    );
   }
+}
+
+/*
+ * The window bound does not depend on the property: the container is limited to the window less 2rem and the dialog
+ * shrinks inside it. A percentage, `none` or an invalid value of the property then cannot lift the palette above it.
+ */
+::ng-deep .hx-command-palette-panel .cdk-dialog-container {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 2rem);
+}
+
+@supports (height: 100dvh) {
+  ::ng-deep .hx-command-palette-panel .cdk-dialog-container {
+    max-height: calc(100dvh - 2rem);
+  }
+}
+
+::ng-deep .hx-command-palette-panel .hx-dialog {
+  min-height: 0;
 }
 
 ::ng-deep .hx-command-palette-panel .hx-dialog-content {
