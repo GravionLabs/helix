@@ -14,7 +14,12 @@
  */
 ::ng-deep .hx-command-palette-panel .hx-dialog {
   max-height: min(var(--h-command-palette-max-height, 60vh), calc(100vh - 2rem));
-  max-height: min(var(--h-command-palette-max-height, 60dvh), calc(100dvh - 2rem));
+}
+
+@supports (height: 100dvh) {
+  ::ng-deep .hx-command-palette-panel .hx-dialog {
+    max-height: min(var(--h-command-palette-max-height, 60dvh), calc(100dvh - 2rem));
+  }
 }
 
 ::ng-deep .hx-command-palette-panel .hx-dialog-content {

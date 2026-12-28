@@ -89,7 +89,10 @@ test.describe('command palette, height follows the viewport (#1808)', () => {
     await page.goto('/app/commands');
     await page.getByRole('switch', { name: 'Many commands' }).check();
     const setLimit = (value: string) =>
-      page.evaluate((v) => document.documentElement.style.setProperty('--h-command-palette-max-height', v), value);
+      page.evaluate(
+        (v) => document.documentElement.style.setProperty('--h-command-palette-max-height', v),
+        value,
+      );
     await setLimit('600px');
     await page.locator('.open-palette').click();
     await expect(field(page)).toBeFocused();
@@ -97,7 +100,9 @@ test.describe('command palette, height follows the viewport (#1808)', () => {
 
     // a value above the window is capped at the window less 2rem (the root font size sets the rem)
     await setLimit('100dvh');
-    const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+    const rem = await page.evaluate(() =>
+      parseFloat(getComputedStyle(document.documentElement).fontSize),
+    );
     await expect.poll(async () => (await box(dialog(page))).height).toBeCloseTo(800 - 2 * rem, 0);
   });
 
