@@ -130,6 +130,21 @@ describe('CommandsDemo', () => {
     expect(text('.recent')).toBe('none');
   });
 
+  it('shows the hints of the mode # and runs a heading with Mod for a new tab', async () => {
+    await openWith('.open-headings');
+    const labels = [...document.querySelectorAll('.hx-command-palette-hint-label')];
+    expect(labels.map((label) => label.textContent?.trim())).toEqual([
+      'go to the heading',
+      'open in a new tab',
+    ]);
+
+    row('Installation')!.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, ctrlKey: true, metaKey: false }),
+    );
+    await render();
+    expect(text('.last-heading')).toBe('Installation (new tab)');
+  });
+
   it('loads the people of the mode @ after a delay and says when none matches', async () => {
     vi.useFakeTimers();
     const tick = async (ms: number) => {
