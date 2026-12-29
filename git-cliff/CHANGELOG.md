@@ -5,14 +5,10 @@ All notable changes to this project are documented here. Generated with
 
 The 22.0.0 section holds all earlier history. Migration notes: [inset shell](https://github.com/GravionLabs/helix/blob/main/docs/MIGRATION-inset-shell.md), [helix-app](https://github.com/GravionLabs/helix/blob/main/docs/MIGRATION-helix-app.md).
 
-## [23.22.0] - 2026-12-28
+## [23.23.0] - 2026-12-29
 
 ### Added
 
-- A stat card and a chart color a figure only for a judgment (#1804) ([#1804](https://github.com/GravionLabs/helix/pull/1804))
-
-### Fixed
-
-- Build the Tailwind utilities of the demo templates (#1802) ([#1802](https://github.com/GravionLabs/helix/pull/1802))
-- Enter right after typing in the command palette runs a command of the typed text (#1806) ([#1806](https://github.com/GravionLabs/helix/pull/1806))
+- A mode of the command palette shows key hints of its own (#1809) ([#1809](https://github.com/GravionLabs/helix/pull/1809))
+- The command palette follows the dynamic viewport, and an app can set its height (#1810) ([#1810](https://github.com/GravionLabs/helix/pull/1810))
 
