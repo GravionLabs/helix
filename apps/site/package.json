@@ -14,10 +14,10 @@
   },
   "devDependencies": {
     "@astrojs/markdown-remark": "~7.4.0",
-    "@astrojs/starlight": "~0.43.3",
+    "@astrojs/starlight": "~0.43.4",
     "@gravionlabs/helix-starlight": "workspace:*",
     "@types/node": "^26.6.12",
-    "astro": "~7.5.1",
+    "astro": "~7.5.3",
     "starlight-links-validator": "^0.27.2",
     "vitest": "^5.1.2"
   }

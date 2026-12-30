@@ -18,8 +18,10 @@ overrides:
   # domutils below 4.1.0 overflows the stack or takes quadratic time on deeply nested documents. svgo 4.1.0 still
   # asks for css-select ^6, which asks for domutils ^3; css-select 6 does not work with domutils 4, 7 does.
   css-select@<7.0.0: ^7.0.0
-  domutils@<4.1.0: ^4.1.0
-  minimatch@>=7.0.0 <11.0.10: ^11.0.13
+  domutils@<4.1.0: ^4.1.2
+  minimatch@>=7.0.0 <11.0.10: ^11.0.22
 minimumReleaseAgeExclude:
   # Renovate security update: vite@8.4.1
   - vite@8.4.1
+  # Renovate security update: minimatch@11.0.22
+  - minimatch@11.0.22
