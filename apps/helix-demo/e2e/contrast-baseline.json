@@ -7,13 +7,6 @@
       "/ag-grid/overview": [1, 1]
     }
   },
-  "control #f-aNy-item-N": {
-    "reason": "A node of the flow is content with a title and an icon; its border is not needed to find it. A weak border of the flow is a matter of helix-flow.",
-    "found": {
-      "/flow/overview": [8, 6],
-      "/flow/pipeline": [26, 22]
-    }
-  },
   "control #hx-accordion-header-N": {
     "reason": "The header of an accordion panel is recognized by its title and chevron; the lines around it divide the panels.",
     "found": {
@@ -95,8 +88,7 @@
   "control button": {
     "reason": "The tool buttons of the flow show an icon that identifies them; their faint border is a matter of helix-flow.",
     "found": {
-      "/flow/overview": [6, 6],
-      "/flow/pipeline": [9, 9]
+      "/flow/overview": [6, 6]
     }
   },
   "control button.cm-finding-action": {
@@ -123,18 +115,6 @@
       "/code/conflict-markers": [2, 2]
     }
   },
-  "control button.cm-review-button.cm-review-accept": {
-    "reason": "A button inside the code editor, recognized by its label. Its border is a matter of helix-code.",
-    "found": {
-      "/code/review": [2, 2]
-    }
-  },
-  "control button.cm-review-button.cm-review-reject": {
-    "reason": "A button inside the code editor, recognized by its label. Its border is a matter of helix-code.",
-    "found": {
-      "/code/review": [2, 2]
-    }
-  },
   "control button.cm-thread-resolve": {
     "reason": "A button inside the code editor, recognized by its label. Its border is a matter of helix-code.",
     "found": {
@@ -149,13 +129,13 @@
     }
   },
   "control button.hx-galleria-nav.hx-galleria-next": {
-    "reason": "An icon on a half transparent button over a picture; the icon identifies it.",
+    "reason": "An icon on a half transparent button over the black stage beside the picture; the icon identifies it.",
     "found": {
       "/uikit/media": [1, 1]
     }
   },
   "control button.hx-galleria-nav.hx-galleria-prev": {
-    "reason": "An icon on a half transparent button over a picture; the icon identifies it.",
+    "reason": "An icon on a half transparent button over the black stage beside the picture; the icon identifies it.",
     "found": {
       "/uikit/media": [1, 1]
     }
@@ -183,18 +163,6 @@
     "found": {
       "/uikit/data-table": [3, 3],
       "/uikit/menu": [2, 2]
-    }
-  },
-  "control button.hx-tab-nav.hx-tab-nav-next": {
-    "reason": "The arrows that scroll a tab bar are icons on the bar; the icon identifies them, their fill is not a boundary.",
-    "found": {
-      "/uikit/tab-bar": [1, 1]
-    }
-  },
-  "control button.hx-tab-nav.hx-tab-nav-prev": {
-    "reason": "The arrows that scroll a tab bar are icons on the bar; the icon identifies them, their fill is not a boundary.",
-    "found": {
-      "/uikit/tab-bar": [1, 1]
     }
   },
   "control div.ag-wrapper.ag-picker-field-wrapper.ag-picker-collapsed": {
@@ -227,12 +195,6 @@
       "/code/review": [2, 2]
     }
   },
-  "control div.hx-select-panel": {
-    "reason": "The popup of a select is a panel with a line around it, not the boundary of a control.",
-    "found": {
-      "open select": [1, 1]
-    }
-  },
   "control div.p-4.flex.flex-col": {
     "reason": "The pricing cards of the landing page are a demo of content that can be clicked; their title identifies them.",
     "found": {
@@ -251,16 +213,99 @@
       "/code/review": [1, 1]
     }
   },
+  "not-measured #f-aNy-item-N": {
+    "reason": "A node of a flow lies on the SVG of the connections and the grid; its content identifies it.",
+    "found": {
+      "/flow/overview": [12, 12],
+      "/flow/pipeline": [27, 27]
+    }
+  },
+  "not-measured #hx-input-number-N": {
+    "reason": "The input lies partly on a sibling addon of its group; the group shows its border.",
+    "found": {
+      "/uikit/input": [2, 2]
+    }
+  },
   "not-measured #vol": {
     "reason": "A native range input: its track and thumb are pseudo-elements. The tokens of the slider are tested in scripts/tests/control-contrast.spec.ts.",
     "found": {
       "/uikit/input": [1, 1]
     }
   },
+  "not-measured button": {
+    "reason": "A tool button lies on the flow, which is drawn in SVG; its icon identifies it.",
+    "found": {
+      "/flow/pipeline": [9, 9]
+    }
+  },
+  "not-measured button.cm-review-button.cm-review-accept": {
+    "reason": "The button lies on a changed line of the code editor; its text identifies it.",
+    "found": {
+      "/code/review": [2, 2]
+    }
+  },
+  "not-measured button.cm-review-button.cm-review-reject": {
+    "reason": "The button lies on a changed line of the code editor; its text identifies it.",
+    "found": {
+      "/code/review": [2, 2]
+    }
+  },
+  "not-measured button.hx-button": {
+    "reason": "The button lies partly on a sibling of it, such as the input of its group; its text or icon identifies it.",
+    "found": {
+      "/uikit/input": [1, 1]
+    }
+  },
+  "not-measured button.hx-button.hx-button-rounded.hx-button-icon-only": {
+    "reason": "The button lies partly on a sibling of it, such as the input of its group; its text or icon identifies it.",
+    "found": {
+      "/auth/login": [1, 1],
+      "/auth/error": [1, 1],
+      "/auth/access": [1, 1]
+    }
+  },
+  "not-measured button.hx-button.hx-button-secondary.hx-button-rounded": {
+    "reason": "The button lies partly on a sibling of it, such as the input of its group; its text or icon identifies it.",
+    "found": {
+      "/auth/login": [1, 1],
+      "/auth/error": [1, 1],
+      "/auth/access": [1, 1]
+    }
+  },
   "not-measured button.hx-button.mt-8.hx-button-rounded": {
     "reason": "A button of the landing page on a gradient, which has no single color. Its label on its fill is what identifies it.",
     "found": {
       "/landing": [1, 1]
+    }
+  },
+  "not-measured button.hx-input-number-button.hx-input-number-decrement": {
+    "reason": "The spin button lies on its input, which is no ancestor of it; its icon identifies it.",
+    "found": {
+      "/uikit/input": [8, 8]
+    }
+  },
+  "not-measured button.hx-input-number-button.hx-input-number-increment": {
+    "reason": "The spin button lies on its input, which is no ancestor of it; its icon identifies it.",
+    "found": {
+      "/uikit/input": [8, 8]
+    }
+  },
+  "not-measured button.hx-tab-nav.hx-tab-nav-next": {
+    "reason": "The scroll button of a tab bar lies on the tabs; its icon identifies it.",
+    "found": {
+      "/uikit/tab-bar": [1, 1]
+    }
+  },
+  "not-measured button.hx-tab-nav.hx-tab-nav-prev": {
+    "reason": "The scroll button of a tab bar lies on the tabs; its icon identifies it.",
+    "found": {
+      "/uikit/tab-bar": [1, 1]
+    }
+  },
+  "not-measured div.hx-select-panel": {
+    "reason": "The panel of a select lies on the page behind it.",
+    "found": {
+      "open select": [1, 1]
     }
   },
   "not-measured input": {

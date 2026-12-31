@@ -24,9 +24,11 @@ describe('@gravionlabs/helix-lint/contrast', () => {
 
   it('runs from its text alone, without access to its module', () => {
     const context = { fillRect: () => undefined, getImageData: () => ({ data: [0, 0, 0, 255] }) };
+    const element = { getContext: () => context, remove: () => undefined };
     const page = {
       document: {
-        createElement: () => ({ getContext: () => context }),
+        createElement: () => element,
+        head: { append: () => undefined },
         querySelectorAll: () => [],
       },
     };

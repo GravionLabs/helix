@@ -27,6 +27,9 @@ export function measureControlContrast() {
     '[role="searchbox"], [role="spinbutton"], [role="listbox"]';
   // how much higher than the field its box may be: paddings and borders, not a card around it
   const BOX_EXTRA = 20;
+  // elements that show a picture of their own, beside those of SVG
+  const REPLACED =
+    'img, video, canvas, iframe, object, embed, input[type="image"]';
 
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 1;
@@ -69,21 +72,6 @@ export function measureControlContrast() {
     opacity: Number(getComputedStyle(element).opacity || 1),
   });
 
-  /** The layers behind `element`, or the reason why they cannot be measured. */
-  const surfaceOf = (element) => {
-    const layers = [];
-    let hidden = false;
-    for (let node = parentOf(element); node; node = parentOf(node)) {
-      const style = getComputedStyle(node);
-      const picture = style.backgroundImage && style.backgroundImage !== "none";
-      if (picture && !hidden)
-        return { reason: "a background picture or gradient lies behind it" };
-      if (covers(style.backgroundColor)) hidden = true;
-      layers.unshift(layer(node, style.backgroundColor));
-    }
-    return { layers };
-  };
-
   const luminance = (color) => {
     const [r, g, b] = color.map((channel) => {
       const s = channel / 255;
@@ -113,6 +101,118 @@ export function measureControlContrast() {
 
   const hasPicture = (style) =>
     !!style.backgroundImage && style.backgroundImage !== "none";
+
+  /** Whether `inner` is `outer` or lies in it. */
+  const holds = (outer, inner) => {
+    for (let node = inner; node; node = parentOf(node))
+      if (node === outer) return true;
+    return false;
+  };
+
+  /** Whether the background color of `element` lets nothing behind it through, if its opacity does not. */
+  const isCover = (element) => {
+    // without a background on the root, that of the body is painted on the canvas, behind everything
+    const root = getComputedStyle(document.documentElement);
+    if (
+      element === document.body &&
+      !paints(root.backgroundColor) &&
+      !hasPicture(root)
+    ) {
+      return false;
+    }
+    return covers(getComputedStyle(element).backgroundColor);
+  };
+
+  /** Whether `cover` hides `under`: neither it nor a layer between the two is half transparent. */
+  const hides = (cover, under) => {
+    for (let node = cover; node && !holds(node, under); node = parentOf(node))
+      if (Number(getComputedStyle(node).opacity || 1) < 1) return false;
+    return true;
+  };
+
+  const showsSomething = (element) => {
+    if (element.checkVisibility?.({ checkOpacity: true }) === false)
+      return false;
+    const style = getComputedStyle(element);
+    return (
+      element instanceof SVGElement ||
+      element.matches(REPLACED) ||
+      hasPicture(style) ||
+      paints(style.backgroundColor)
+    );
+  };
+
+  /** What `read` returns while `element` is in the viewport; the scroll positions are put back. */
+  const inView = (element, read) => {
+    const box = element.getBoundingClientRect();
+    if (
+      box.top >= 0 &&
+      box.left >= 0 &&
+      box.bottom <= innerHeight &&
+      box.right <= innerWidth
+    ) {
+      return read();
+    }
+    const scrolled = [];
+    for (let node = parentOf(element); node; node = parentOf(node))
+      scrolled.push([node, node.scrollLeft, node.scrollTop]);
+    element.scrollIntoView({
+      block: "center",
+      inline: "center",
+      behavior: "instant",
+    });
+    const result = read();
+    for (const [node, left, top] of scrolled)
+      node.scrollTo({ left, top, behavior: "instant" });
+    return result;
+  };
+
+  /** Whether an element that is no ancestor of `box` is painted behind it, at one of nine points. */
+  const liesOnAnother = (box) =>
+    inView(box, () => {
+      const { left, right, top, bottom, width, height } =
+        box.getBoundingClientRect();
+      for (const x of [left + 1, left + width / 2, right - 1]) {
+        for (const y of [top + 1, top + height / 2, bottom - 1]) {
+          const stack = document.elementsFromPoint(x, y);
+          const at = stack.indexOf(box);
+          if (at < 0) continue;
+          const covering = [];
+          for (const element of stack.slice(at + 1)) {
+            if (holds(box, element)) continue;
+            if (holds(element, box)) {
+              if (isCover(element)) covering.push(element);
+            } else if (
+              showsSomething(element) &&
+              !covering.some((cover) => hides(cover, element))
+            ) {
+              return true;
+            }
+          }
+        }
+      }
+      return false;
+    });
+
+  /** The layers behind `box`, or the reason why they cannot be measured. */
+  const surfaceOf = (box) => {
+    const layers = [];
+    const covering = [];
+    for (let node = parentOf(box); node; node = parentOf(node)) {
+      const style = getComputedStyle(node);
+      if (hasPicture(style) && !covering.some((cover) => hides(cover, node)))
+        return { reason: "a background picture or gradient lies behind it" };
+      if (isCover(node)) covering.push(node);
+      layers.unshift(layer(node, style.backgroundColor));
+    }
+    if (liesOnAnother(box)) {
+      return {
+        reason:
+          "a picture or an element that is no ancestor of it lies behind it",
+      };
+    }
+    return { layers };
+  };
 
   /** Whether `element` draws a boundary of its own. */
   const isDrawn = (element) => {
@@ -229,6 +329,11 @@ export function measureControlContrast() {
   const failed = [];
   const notMeasured = [];
   const seen = new Set();
+  // hit testing passes over what takes no pointer events, but that is painted too
+  const hittable = document.createElement("style");
+  hittable.textContent =
+    "*, *::before, *::after { pointer-events: auto !important }";
+  document.head.append(hittable);
   for (const control of document.querySelectorAll(CONTROLS)) {
     if (ITEMS.test(control.getAttribute("role") ?? "")) continue;
     if (isDisabled(control) || !isVisible(control)) continue;
@@ -258,5 +363,6 @@ export function measureControlContrast() {
       });
     }
   }
+  hittable.remove();
   return { failed, notMeasured };
 }

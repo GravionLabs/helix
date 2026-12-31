@@ -99,6 +99,64 @@ test('a background picture is returned as not measured', async ({ page }) => {
   expect((await measure(page, '<input type="range">')).notMeasured).toHaveLength(1);
 });
 
+const PICTURE = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/>";
+
+test('a control over a picture or another element that is no ancestor is not measured', async ({
+  page,
+}) => {
+  const at = 'position:absolute;left:10px;width:200px;height:100px';
+  const over = (behind: string) =>
+    `${behind}${button('position:absolute;left:20px;top:20px;border:1px solid #000')}`;
+  for (const behind of [
+    `<img src="${PICTURE}" style="${at};top:0;background:#111">`,
+    `<div style="${at};top:0;background:#111"></div>`,
+    `<div style="${at};top:0;background:#111;pointer-events:none"></div>`,
+    `<canvas style="${at};top:0"></canvas>`,
+    `<video style="${at};top:0"></video>`,
+    `<svg style="${at};top:0"></svg>`,
+  ]) {
+    expect(await measure(page, over(behind)), behind).toEqual({
+      failed: [],
+      notMeasured: [{ selector: '#b', reason: expect.stringContaining('no ancestor') }],
+    });
+  }
+  // beside the control, without paint of its own, or behind an opaque ancestor, nothing lies behind it
+  for (const body of [
+    over(`<img src="${PICTURE}" style="${at};top:300px">`),
+    over(`<div style="${at};top:0"></div>`),
+    over(`<div style="${at};top:0;background:#111;opacity:0"></div>`),
+    `<img src="${PICTURE}" style="${at};top:0"><div style="position:relative;background:#fff;height:100px">
+      ${bordered('#000')}</div>`,
+  ]) {
+    expect(await measure(page, body), body).toEqual({ failed: [], notMeasured: [] });
+  }
+});
+
+test('a control outside the viewport is looked at too, and the page stays where it was', async ({
+  page,
+}) => {
+  const body = `<div style="height:2000px"></div><div style="position:relative;height:100px">
+    <img src="${PICTURE}" style="position:absolute;width:200px;height:100px">
+    ${button('position:relative;border:1px solid #000')}</div>`;
+  expect((await measure(page, body)).notMeasured).toHaveLength(1);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
+test('a half transparent layer does not hide a picture', async ({ page }) => {
+  const layered = (outer: string, inner: string) =>
+    `<div style="background:linear-gradient(red, blue)"><div style="${outer}">
+      <div style="${inner}">${bordered('#000')}</div></div></div>`;
+  for (const body of [
+    layered('', 'background:#fff;opacity:0.6'),
+    layered('opacity:0.6', 'background:#fff'),
+  ]) {
+    expect((await measure(page, body)).notMeasured, body).toHaveLength(1);
+  }
+  for (const body of [layered('', 'background:#fff'), layered('background:#fff', 'opacity:0.6')]) {
+    expect(await measure(page, body), body).toEqual({ failed: [], notMeasured: [] });
+  }
+});
+
 test('the box around a borderless field is its boundary, a card around it is not', async ({
   page,
 }) => {

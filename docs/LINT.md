@@ -288,8 +288,10 @@ interface ControlContrast {
 }
 ```
 
-`notMeasured` has not passed: a background picture or gradient has no single color, and the thumb and track of an
-`input[type="range"]` are pseudo-elements that a script cannot read.
+`notMeasured` has not passed: a background picture or gradient has no single color, neither has what lies behind a
+control and is no ancestor of it (an image, a video, a canvas, an SVG or a positioned element with a background), and
+the thumb and track of an `input[type="range"]` are pseudo-elements that a script cannot read. A surface hides a
+picture only when it and the layers between are fully opaque.
 
 What it looks at:
 
