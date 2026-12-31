@@ -130,9 +130,11 @@ export function measureControlContrast() {
     return true;
   };
 
+  const isShown = (element) =>
+    element.checkVisibility?.({ checkOpacity: true }) !== false;
+
   const showsSomething = (element) => {
-    if (element.checkVisibility?.({ checkOpacity: true }) === false)
-      return false;
+    if (!isShown(element)) return false;
     const style = getComputedStyle(element);
     return (
       element instanceof SVGElement ||
@@ -142,14 +144,44 @@ export function measureControlContrast() {
     );
   };
 
-  /** What `read` returns while `element` is in the viewport; the scroll positions are put back. */
+  /** Whether the pseudo-element with `style` is generated and paints a picture or a background. */
+  const drawsPseudo = (style) =>
+    !["", "none", "normal"].includes(style.content) &&
+    style.display !== "none" &&
+    style.visibility === "visible" &&
+    Number(style.opacity || 1) > 0 &&
+    (/url\(|gradient\(/.test(style.content) ||
+      hasPicture(style) ||
+      paints(style.backgroundColor));
+
+  // marks the element whose pseudo-element alone takes pointer events while it is looked for
+  const PROBE = "data-helix-contrast-probe";
+
+  /** Whether `::before` or `::after` of `element` paints something at the point. */
+  const pseudoPaintsAt = (element, x, y) =>
+    isShown(element) &&
+    ["before", "after"].some((which) => {
+      if (!drawsPseudo(getComputedStyle(element, `::${which}`))) return false;
+      element.setAttribute(PROBE, which);
+      const hit = document.elementsFromPoint(x, y);
+      element.removeAttribute(PROBE);
+      return hit.includes(element);
+    });
+
+  /** What `read` returns while `element` is in view; the scroll positions are put back. */
   const inView = (element, read) => {
     const box = element.getBoundingClientRect();
+    // a scrolling box can have its center scrolled away, also inside the viewport
+    const center = document.elementsFromPoint(
+      box.left + box.width / 2,
+      box.top + box.height / 2,
+    );
     if (
       box.top >= 0 &&
       box.left >= 0 &&
       box.bottom <= innerHeight &&
-      box.right <= innerWidth
+      box.right <= innerWidth &&
+      center.includes(element)
     ) {
       return read();
     }
@@ -167,52 +199,79 @@ export function measureControlContrast() {
     return result;
   };
 
-  /** Whether an element that is no ancestor of `box` is painted behind it, at one of nine points. */
-  const liesOnAnother = (box) =>
+  /** The surface behind `box` at a point, as layers, or the reason why it cannot be measured. */
+  const surfaceAt = (box, ancestors, behind, x, y) => {
+    const root = document.documentElement;
+    const rootStyle = getComputedStyle(root);
+    // the background of the root, or that of the body in its place, is painted on the whole canvas
+    const onCanvas = (node) =>
+      node === root ||
+      (node === document.body &&
+        !paints(rootStyle.backgroundColor) &&
+        !hasPicture(rootStyle));
+    const pseudo = {
+      reason: "a picture or background of a pseudo-element lies behind it",
+    };
+    const layers = [];
+    const covering = [];
+    for (const node of ancestors) {
+      const isBehind = onCanvas(node) || behind.includes(node);
+      const style = getComputedStyle(node);
+      const hidden = () => covering.some((cover) => hides(cover, node));
+      // its pseudo-element can lie behind the control also where the ancestor itself does not
+      if (!hidden() && pseudoPaintsAt(node, x, y)) return pseudo;
+      if (isBehind && hasPicture(style) && !hidden())
+        return { reason: "a background picture or gradient lies behind it" };
+      if (isBehind && isCover(node)) covering.push(node);
+      layers.unshift(
+        layer(node, ...(isBehind ? [style.backgroundColor] : [])),
+      );
+    }
+    const inFront = [];
+    for (const element of behind) {
+      if (ancestors.includes(element)) {
+        if (isCover(element)) inFront.push(element);
+        continue;
+      }
+      if (inFront.some((cover) => hides(cover, element))) continue;
+      if (showsSomething(element)) {
+        return {
+          reason:
+            "a picture or an element that is no ancestor of it lies behind it",
+        };
+      }
+      if (pseudoPaintsAt(element, x, y)) return pseudo;
+    }
+    return { layers };
+  };
+
+  /** The layers behind `box`, at nine points of it, or the reason why they cannot be measured. */
+  const surfaceOf = (box) =>
     inView(box, () => {
+      const ancestors = [];
+      for (let node = parentOf(box); node; node = parentOf(node))
+        ancestors.push(node);
       const { left, right, top, bottom, width, height } =
         box.getBoundingClientRect();
+      let surface;
       for (const x of [left + 1, left + width / 2, right - 1]) {
         for (const y of [top + 1, top + height / 2, bottom - 1]) {
           const stack = document.elementsFromPoint(x, y);
           const at = stack.indexOf(box);
           if (at < 0) continue;
-          const covering = [];
-          for (const element of stack.slice(at + 1)) {
-            if (holds(box, element)) continue;
-            if (holds(element, box)) {
-              if (isCover(element)) covering.push(element);
-            } else if (
-              showsSomething(element) &&
-              !covering.some((cover) => hides(cover, element))
-            ) {
-              return true;
-            }
+          const behind = stack
+            .slice(at + 1)
+            .filter((element) => !holds(box, element));
+          const here = surfaceAt(box, ancestors, behind, x, y);
+          if (!here.layers) return here;
+          if (surface && !same(compose(surface.layers), compose(here.layers))) {
+            return { reason: "its surface is not the same at all its points" };
           }
+          surface = here;
         }
       }
-      return false;
+      return surface ?? { reason: "no point of it can be looked at" };
     });
-
-  /** The layers behind `box`, or the reason why they cannot be measured. */
-  const surfaceOf = (box) => {
-    const layers = [];
-    const covering = [];
-    for (let node = parentOf(box); node; node = parentOf(node)) {
-      const style = getComputedStyle(node);
-      if (hasPicture(style) && !covering.some((cover) => hides(cover, node)))
-        return { reason: "a background picture or gradient lies behind it" };
-      if (isCover(node)) covering.push(node);
-      layers.unshift(layer(node, style.backgroundColor));
-    }
-    if (liesOnAnother(box)) {
-      return {
-        reason:
-          "a picture or an element that is no ancestor of it lies behind it",
-      };
-    }
-    return { layers };
-  };
 
   /** Whether `element` draws a boundary of its own. */
   const isDrawn = (element) => {
@@ -331,8 +390,10 @@ export function measureControlContrast() {
   const seen = new Set();
   // hit testing passes over what takes no pointer events, but that is painted too
   const hittable = document.createElement("style");
-  hittable.textContent =
-    "*, *::before, *::after { pointer-events: auto !important }";
+  hittable.textContent = `*, *::before, *::after { pointer-events: auto !important }
+    [${PROBE}], [${PROBE}] *, [${PROBE}] *::before, [${PROBE}] *::after,
+    [${PROBE}="before"]::after, [${PROBE}="after"]::before { pointer-events: none !important }
+    [${PROBE}="before"]::before, [${PROBE}="after"]::after { pointer-events: auto !important }`;
   document.head.append(hittable);
   for (const control of document.querySelectorAll(CONTROLS)) {
     if (ITEMS.test(control.getAttribute("role") ?? "")) continue;
