@@ -35,7 +35,7 @@ export const togglebutton = {
   content: {
     padding: '0.25rem 0.75rem',
     borderRadius: '{content.border.radius}',
-    checkedShadow: '0px 1px 2px 0px rgba(0, 0, 0, 0.02), 0px 1px 2px 0px rgba(0, 0, 0, 0.04)',
+    checkedShadow: 'none',
     sm: {
       padding: '0.25rem 0.75rem',
     },
@@ -47,7 +47,7 @@ export const togglebutton = {
     light: {
       root: {
         background: '{surface.100}',
-        checkedBackground: '{surface.100}',
+        checkedBackground: '{surface.0}',
         hoverBackground: '{surface.100}',
         borderColor: '{border.control}',
         color: '{surface.500}',
@@ -56,7 +56,7 @@ export const togglebutton = {
         checkedBorderColor: '{border.control}',
       },
       content: {
-        checkedBackground: '{surface.0}',
+        checkedBackground: 'transparent',
       },
       icon: {
         color: '{surface.500}',
@@ -67,7 +67,7 @@ export const togglebutton = {
     dark: {
       root: {
         background: '{surface.950}',
-        checkedBackground: '{surface.950}',
+        checkedBackground: '{surface.800}',
         hoverBackground: '{surface.950}',
         borderColor: '{border.control}',
         color: '{surface.400}',
@@ -76,7 +76,7 @@ export const togglebutton = {
         checkedBorderColor: '{border.control}',
       },
       content: {
-        checkedBackground: '{surface.800}',
+        checkedBackground: 'transparent',
       },
       icon: {
         color: '{surface.400}',

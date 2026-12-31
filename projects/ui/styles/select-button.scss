@@ -1,6 +1,6 @@
 /*
  * SelectButton: `<hx-select-button>`. A joined group of toggle buttons from the `--h-togglebutton-*` and
- * `--h-selectbutton-*` tokens: the group is a tinted track, the checked option is a raised segment.
+ * `--h-selectbutton-*` tokens: the group is a tinted track, the checked option fills its segment.
  */
 .hx-select-button {
   display: inline-flex;
@@ -103,6 +103,10 @@
   border-color: var(--h-togglebutton-disabled-border-color);
   color: var(--h-togglebutton-disabled-color);
   cursor: default;
+}
+
+.hx-select-button-option-checked:disabled {
+  background: var(--h-togglebutton-checked-background);
 }
 
 .hx-select-button-sm .hx-select-button-option {
