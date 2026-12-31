@@ -1,0 +1,112 @@
+import { expect, type Page, test } from '@playwright/test';
+import { measureControlContrast } from '../../../projects/lint/contrast.mjs';
+
+// `measureControlContrast` of helix-lint on small pages: it needs a browser that paints. `#909090` is 3.2:1 on
+// white, `#a0a0a0` is 2.6:1.
+
+const measure = async (page: Page, body: string) => {
+  await page.setContent(`<!doctype html><body style="margin:8px;background:#fff">${body}</body>`);
+  return page.evaluate(measureControlContrast);
+};
+const failedOf = async (page: Page, body: string) =>
+  (await measure(page, body)).failed.map(({ selector }) => selector);
+
+const button = (style: string, attributes = '') =>
+  `<button id="b" ${attributes} style="border:0;background:none;${style}">Run</button>`;
+const bordered = (color: string, attributes = '') =>
+  button(`border:1px solid ${color}`, attributes);
+
+test('a border is compared with the surface behind it', async ({ page }) => {
+  expect(await failedOf(page, bordered('#909090'))).toEqual([]);
+  expect((await measure(page, bordered('#a0a0a0'))).failed).toEqual([
+    {
+      selector: '#b',
+      color: 'rgb(160, 160, 160)',
+      surface: 'rgb(255, 255, 255)',
+      ratio: 2.61,
+    },
+  ]);
+});
+
+test('without a border the background is compared', async ({ page }) => {
+  expect(await failedOf(page, button('background:#909090'))).toEqual([]);
+  expect(await failedOf(page, button('background:#a0a0a0'))).toEqual(['#b']);
+  // a transparent border is no border
+  expect(await failedOf(page, button('background:#909090;border:1px solid transparent'))).toEqual(
+    [],
+  );
+});
+
+test('a disabled or invisible control is left out, an enabled and visible one is not', async ({
+  page,
+}) => {
+  expect(await failedOf(page, bordered('#a0a0a0'))).toEqual(['#b']);
+  for (const body of [
+    bordered('#a0a0a0', 'disabled'),
+    bordered('#a0a0a0', 'aria-disabled="true"'),
+    `<fieldset disabled style="border:0">${bordered('#a0a0a0')}</fieldset>`,
+    bordered('#a0a0a0', 'hidden'),
+    `<div style="opacity:0">${bordered('#a0a0a0')}</div>`,
+    `<div style="visibility:hidden">${bordered('#a0a0a0')}</div>`,
+  ]) {
+    expect(await failedOf(page, body), body).toEqual([]);
+  }
+});
+
+test('a link and a text button without a border or a background are left out', async ({ page }) => {
+  const text = `<a href="#x">Link</a>${button('')}${button('background:#fff')}`;
+  expect(await measure(page, text)).toEqual({ failed: [], notMeasured: [] });
+  const drawn = '<a id="a" href="#x" style="border:1px solid #a0a0a0">Link</a>';
+  expect(await failedOf(page, drawn)).toEqual(['#a']);
+  // a field that is only told apart by a background like its surface is not seen
+  expect(await failedOf(page, '<input id="i" style="border:0;background:#fff">')).toEqual(['#i']);
+});
+
+test('a half transparent color is measured as it is painted', async ({ page }) => {
+  expect(await failedOf(page, bordered('rgb(0 0 0 / 50%)'))).toEqual([]);
+  expect(await failedOf(page, bordered('rgb(0 0 0 / 30%)'))).toEqual(['#b']);
+  expect(await failedOf(page, `<div style="opacity:0.4">${bordered('#000')}</div>`)).toEqual([
+    '#b',
+  ]);
+  expect(await failedOf(page, `<div style="opacity:0.8">${bordered('#000')}</div>`)).toEqual([]);
+});
+
+test('a color-mix result is measured', async ({ page }) => {
+  expect(await failedOf(page, bordered('color-mix(in srgb, #000 50%, #fff)'))).toEqual([]);
+  expect(await failedOf(page, bordered('color-mix(in oklab, #000 20%, #fff)'))).toEqual(['#b']);
+});
+
+test('nested surfaces are painted on one another', async ({ page }) => {
+  const nested = (color: string) =>
+    `<div style="background:#000;padding:4px"><div style="background:rgb(255 255 255 / 10%);padding:4px">
+      ${bordered(color)}</div></div>`;
+  expect(await failedOf(page, nested('#909090'))).toEqual([]);
+  expect(await failedOf(page, nested('#505050'))).toEqual(['#b']);
+});
+
+test('a background picture is returned as not measured', async ({ page }) => {
+  const picture = 'linear-gradient(red, blue)';
+  expect(
+    await measure(page, `<div style="background:${picture}">${bordered('#000')}</div>`),
+  ).toEqual({
+    failed: [],
+    notMeasured: [{ selector: '#b', reason: expect.stringContaining('picture') }],
+  });
+  expect((await measure(page, button(`background-image:${picture}`))).notMeasured).toHaveLength(1);
+  // an opaque surface in front of the picture hides it
+  const covered = `<div style="background:${picture}"><div style="background:#fff">${bordered('#000')}</div></div>`;
+  expect(await measure(page, covered)).toEqual({ failed: [], notMeasured: [] });
+  expect((await measure(page, '<input type="range">')).notMeasured).toHaveLength(1);
+});
+
+test('the box around a borderless field is its boundary, a card around it is not', async ({
+  page,
+}) => {
+  const input = '<input style="border:0;background:none">';
+  const box = (color: string) =>
+    `<div id="box" style="border:1px solid ${color};display:inline-block">${input}</div>`;
+  expect(await failedOf(page, box('#909090'))).toEqual([]);
+  expect(await failedOf(page, box('#a0a0a0'))).toEqual(['#box']);
+  const card = `<div style="border:1px solid #a0a0a0;height:200px">${input}</div>`;
+  expect(await failedOf(page, card)).toEqual([]);
+});

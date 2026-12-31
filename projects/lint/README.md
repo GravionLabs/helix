@@ -6,6 +6,9 @@ The lint preset of Helix: a Stylelint config and an ESLint flat config that enfo
 - `@gravionlabs/helix-lint/stylelint`: the Stylelint config.
 - `@gravionlabs/helix-lint/eslint`: the ESLint flat config.
 - `@gravionlabs/helix-lint/tauri`: `checkTauriConfig`, the Tauri config check (no peer dependency).
+- `@gravionlabs/helix-lint/contrast`: `measureControlContrast`, which runs in a page and returns the controls below 3:1;
+  see [Contrast of controls](https://github.com/GravionLabs/helix/blob/main/docs/LINT.md#contrast-of-controls) (no peer
+  dependency).
 
 `stylelint`, `eslint` and `@angular-eslint/template-parser` are peer dependencies.
 
@@ -50,15 +53,15 @@ exception as an `overrides` entry. It throws without `files`, `rules` or a `reas
 
 ```js
 // stylelint.config.mjs
-import { helixAllow } from '@gravionlabs/helix-lint/stylelint';
+import { helixAllow } from "@gravionlabs/helix-lint/stylelint";
 
 export default {
-  extends: ['stylelint-config-standard-scss', '@gravionlabs/helix-lint/stylelint'],
+  extends: ["stylelint-config-standard-scss", "@gravionlabs/helix-lint/stylelint"],
   overrides: [
     helixAllow({
-      files: ['src/app/legacy/**'],
-      rules: ['declaration-property-value-allowed-list'],
-      reason: 'Off-scale sizes until the legacy screens move to the type scale',
+      files: ["src/app/legacy/**"],
+      rules: ["declaration-property-value-allowed-list"],
+      reason: "Off-scale sizes until the legacy screens move to the type scale",
     }),
   ],
 };
@@ -88,15 +91,15 @@ Reported even with a Helix directive: `<input type="number">` (use `hx-input-num
 
 ```js
 // eslint.config.mjs
-import helix, { helixAllow } from '@gravionlabs/helix-lint/eslint';
-import { defineConfig } from 'eslint/config';
+import helix, { helixAllow } from "@gravionlabs/helix-lint/eslint";
+import { defineConfig } from "eslint/config";
 
 export default defineConfig(
   helix,
   helixAllow({
-    files: ['src/app/legacy/**'],
-    rules: ['helix/no-raw-control'],
-    reason: 'Native file input until the upload screen moves to hx-file-upload',
+    files: ["src/app/legacy/**"],
+    rules: ["helix/no-raw-control"],
+    reason: "Native file input until the upload screen moves to hx-file-upload",
   }),
 );
 ```
