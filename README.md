@@ -68,10 +68,6 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-## Agent skills
-
-The Angular agent skills are installed with [`npx skills`](https://github.com/GravionLabs/skills) (`/skills-manage` in an agent) and committed: `skills-lock.json`, `.agents/skills/` and `.claude/skills/`. Update them with `npx skills update`.
-
 ## Documentation
 
 Browse it as a website at [gravionlabs.github.io/helix](https://gravionlabs.github.io/helix/), or read the Markdown here:

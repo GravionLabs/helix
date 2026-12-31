@@ -14,9 +14,5 @@
       "command": "pnpm lint:styles",
       "fast": true
     }
-  ],
-  "deliver": {
-    "mergeProtected": true,
-    "requireReady": true
-  }
+  ]
 }
