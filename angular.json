@@ -166,6 +166,7 @@
           },
           "defaultConfiguration": "production",
           "options": {
+            "allowedNonPeerDependencies": ["dompurify", "marked", "tslib"],
             "assets": [
               {
                 "input": "projects/app/styles",

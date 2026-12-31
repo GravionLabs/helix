@@ -1,0 +1,36 @@
+<app-source-tabs
+  library="helix-app"
+  directory="app/release-notes"
+  componentName="release-notes-demo"
+  [extraSources]="['sample-release-notes.ts']"
+>
+  <h2>Release notes</h2>
+  <p>
+    <code>HxReleaseNotesService</code> of <code>&#64;gravionlabs/helix-app</code> on a sample
+    <code>HxReleaseNotesBackend</code>, which runs in the browser.
+  </p>
+
+  <p>
+    Answer of the backend:
+    <hx-select-button
+      ariaLabel="Answer of the backend"
+      [allowEmpty]="false"
+      [options]="answers"
+      [value]="sample.answer()"
+      (valueChange)="setAnswer($event)"
+    />
+  </p>
+  <p><button hx-button type="button" class="show" (click)="show()">Show release notes</button></p>
+
+  <h3>After an update</h3>
+  <p>
+    The app runs version {{ version }} and the last seen one is 1.2.0. An app calls
+    <code>announce()</code> when it has started: the message comes once, a second call shows none.
+  </p>
+  <p>
+    <button hx-button type="button" severity="secondary" class="announce" (click)="announce()">
+      Start after the update
+    </button>
+  </p>
+  <hx-toast />
+</app-source-tabs>

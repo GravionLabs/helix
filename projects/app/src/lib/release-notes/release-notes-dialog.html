@@ -1,0 +1,55 @@
+<div [attr.aria-busy]="data.state().status === 'loading'">
+  @let state = data.state();
+  @switch (state.status) {
+    @case ('loading') {
+      <p class="hx-release-notes-state" role="status">{{ data.texts.loading }}</p>
+    }
+    @case ('failed') {
+      <p class="hx-release-notes-state" role="alert">{{ data.texts.failed }}</p>
+    }
+    @case ('loaded') {
+      @if (state.releases.length) {
+        <!-- A tab stop, so the arrow keys scroll a long text also where a browser does not focus scroll areas. -->
+        <div
+          class="hx-release-notes"
+          role="region"
+          tabindex="0"
+          [attr.aria-label]="data.texts.title"
+        >
+          @for (release of state.releases; track $index) {
+            <section>
+              <h3 class="hx-release-notes-version">{{ release.version }}</h3>
+              <div class="hx-release-notes-text" [innerHTML]="release.html"></div>
+            </section>
+          }
+        </div>
+      } @else {
+        <p class="hx-release-notes-state" role="status">{{ data.texts.empty }}</p>
+      }
+    }
+  }
+</div>
+
+@if (data.releasesUrl; as url) {
+  <button
+    hxDialogFooterStart
+    hx-button
+    type="button"
+    class="hx-release-notes-all"
+    variant="text"
+    severity="secondary"
+    (click)="data.openLink(url)"
+  >
+    {{ data.texts.allReleases }}
+  </button>
+}
+<button
+  hxDialogFooter
+  hx-button
+  type="button"
+  class="hx-release-notes-close"
+  cdkFocusInitial
+  (click)="ref.close()"
+>
+  {{ data.texts.close }}
+</button>

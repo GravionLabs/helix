@@ -17,6 +17,8 @@ import { DesktopComponentsDemo } from './components/desktop-components-demo';
 import { APP_MENU_ITEMS } from './app-menu-items';
 import { EditorAreaDemo } from './editor-area/editor-area-demo';
 import { DesktopOverviewDemo } from './overview/desktop-overview-demo';
+import { ReleaseNotesDemo } from './release-notes/release-notes-demo';
+import { provideSampleReleaseNotes } from './release-notes/sample-release-notes';
 import { SettingsDemo } from './settings/settings-demo';
 import { SettingsServerDemo } from './settings-server/settings-server-demo';
 import { provideSampleUpdates } from './updates/sample-update-backend';
@@ -51,6 +53,7 @@ const COMPONENTS: Record<string, Type<unknown>> = {
   settings: SettingsDemo,
   'settings-server': SettingsServerDemo,
   updates: UpdatesDemo,
+  'release-notes': ReleaseNotesDemo,
 };
 
 /** The providers of a route, for the pages that need the settings of the shared groups. */
@@ -78,6 +81,7 @@ const PROVIDERS: Record<string, Routes[number]['providers']> = {
     HxUpdateService,
   ],
   updates: provideSampleUpdates(),
+  'release-notes': provideSampleReleaseNotes(),
 };
 
 export default [

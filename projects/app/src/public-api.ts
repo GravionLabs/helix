@@ -2,7 +2,8 @@
  * Public API Surface of @gravionlabs/helix-app
  *
  * The view contract, the platform switch, the window, the settings, the commands and their shortcuts, the
- * storage backends, the layout state, the zoom, the app info, the update service and the status bar (ADR 0005, ADR 0036). This entry imports
+ * storage backends, the layout state, the zoom, the app info, the update service, the release notes and the
+ * status bar (ADR 0005, ADR 0036, ADR 0051). This entry imports
  * nothing from `@tauri-apps/*` and nothing of the frame components: those are in
  * `@gravionlabs/helix-tauri` and in the secondary entry points `/workbench` and `/web` of this package.
  */
@@ -25,6 +26,12 @@ export * from './lib/editor-area/editor-tabs';
 export * from './lib/layout/layout-state';
 export * from './lib/list/grouped-list';
 export * from './lib/platform';
+export * from './lib/release-notes/release-notes-backend';
+export type {
+  HxReleaseNotesOptions,
+  HxReleaseNotesTexts,
+} from './lib/release-notes/release-notes-options';
+export * from './lib/release-notes/release-notes.service';
 export * from './lib/settings/appearance-store';
 export * from './lib/settings/provide-settings';
 export * from './lib/settings/settings-model';
