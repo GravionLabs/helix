@@ -1,7 +1,7 @@
 # @gravionlabs/helix-tauri
 
 The Tauri bindings of [`@gravionlabs/helix-app`](../app): the platform of the running app, its version, the
-updater and the IPC. Outside Tauri everything but the IPC is a no-op, so the same app also runs in a browser.
+updater, the release notes and the IPC. Outside Tauri everything but the IPC is a no-op, so the same app also runs in a browser.
 See [ADR 0036](../../docs/adr/0036-helix-app-its-split-with-helix-ui-and-tauri-in-helix-tauri.md).
 
 ```sh
@@ -21,6 +21,7 @@ bootstrapApplication(App, { providers: [providePlatform(), provideTauriUpdater()
 | `readTauriVersion(fallback)`                       | The version of the running app, `fallback` outside Tauri.                             |
 | `readTauriIdentifier(fallback)`                    | The bundle identifier of the running app, `fallback` outside Tauri.                   |
 | `provideTauriUpdater()`                            | Let `HxUpdateService` of helix-app update the app through Tauri.                      |
+| `provideTauriReleaseNotes()`                       | Let `HxReleaseNotesService` of helix-app read the releases of the app.                |
 | `tauriUpdateBackend()`, `defaultUpdateBackend()`   | The update backend on the Tauri plugins; the one for the current environment.         |
 | `HX_IPC_INVOKE`, `HX_IPC_LISTEN`, `HX_IPC_CHANNEL` | Call commands, listen to events and open channels.                                    |
 | `HxCommandError`, `isHxCommandError()`             | A failed command.                                                                     |

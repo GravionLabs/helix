@@ -1,6 +1,6 @@
 [package]
 name = "tauri-plugin-helix"
-description = "Tauri 2 plugin of Helix: settings file, updater and logging for an app"
+description = "Tauri 2 plugin of Helix: settings file, release notes, updater and logging for an app"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -12,6 +12,10 @@ links = "tauri-plugin-helix"
 tauri = "2.11.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# The request of `release_notes`: rustls with bundled roots, so it needs no OpenSSL on Android and iOS. With `ring`,
+# as the updater: a second crypto provider (`aws-lc`, the default of ureq) makes rustls panic where none is named.
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots", "gzip"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 # 2.14.1 is the first release on zip 9; older ones pull in a vulnerable zip.

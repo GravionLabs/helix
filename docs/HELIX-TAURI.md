@@ -54,6 +54,8 @@ bootstrapApplication(App, {
 | `readTauriVersion(fallback)`                                         | The version of the running app; `fallback` outside Tauri.                                                                                                                             |
 | `readTauriIdentifier(fallback)`                                      | The bundle identifier of the running app; `fallback` outside Tauri.                                                                                                                   |
 | `provideHxTauriZoom()`, `tauriZoomBackend()`, `defaultZoomBackend()` | `HxZoom` of [helix-app](HELIX-APP.md) zooms the webview, see [Zoom](#zoom).                                                                                                           |
+| `provideTauriReleaseNotes()`                                         | Let `HxReleaseNotesService` of [helix-app](HELIX-APP.md#release-notes) read the releases of the app, see [Release notes](#release-notes).                                             |
+| `tauriReleaseNotesBackend()`, `defaultReleaseNotesBackend()`         | The `HxReleaseNotesBackend` on the crate; the one for the current environment.                                                                                                        |
 | `provideTauriUpdater()`                                              | Let `HxUpdateService` of [helix-app](HELIX-APP.md#update-service-and-app-info) update the app through Tauri.                                                                          |
 | `provideHxTauriStorage()`, `tauriStorageBackend()`                   | Keep the settings in a file, see [Settings file](#settings-file).                                                                                                                     |
 | `tauriUpdateBackend()`, `defaultUpdateBackend()`                     | The `HxUpdateBackend` on the Tauri plugins; the one for the current environment.                                                                                                      |
@@ -291,6 +293,43 @@ When someone edits `settings.json` while the app runs, e.g. the user in an edito
 - A damaged edit (no JSON object) leaves the signals as they are and the store writes nothing, until the file is valid again. When the file was already damaged at the start, the signals follow a valid edit, but the store writes again only after the app restarts.
 - A `watch` that fails, e.g. with a crate that does not have the commands yet, is logged to the console; reading and writing still work.
 
+## Release notes
+
+`provideTauriReleaseNotes()` is the backend of the [release notes](HELIX-APP.md#release-notes) of helix-app: inside Tauri it calls the [release notes command](#release-notes-command) of the crate, which reads the releases of the app's GitHub repository. Outside Tauri it lists nothing and throws nothing. The network is used only when the notes are opened.
+
+```ts
+bootstrapApplication(App, {
+  providers: [
+    provideTauriAppInfo(),
+    provideTauriReleaseNotes(),
+    provideHxReleaseNotes({ releasesUrl: "https://github.com/<owner>/<repo>/releases" }),
+  ],
+});
+```
+
+The app calls `announce()` and, to open links, provides `HX_RELEASE_NOTES_LINK_OPENER`, both as described in [helix-app](HELIX-APP.md#release-notes). The app needs two things more:
+
+1. The registration with the repository, `owner/name` of a public repository on GitHub. Only Rust names it, so the webview cannot choose another one:
+
+   ```rust
+   tauri::Builder::default()
+       .plugin(
+           tauri_plugin_helix::Builder::default()
+               .repository("<owner>/<repo>")
+               .build(),
+       )
+   ```
+
+2. The permission `helix:default` in `src-tauri/capabilities/default.json`:
+
+   ```json
+   {
+     "identifier": "default",
+     "windows": ["main"],
+     "permissions": ["core:default", "helix:default"]
+   }
+   ```
+
 ## Window size and position
 
 A window opens with the size of `tauri.conf.json` unless the app restores the one the user left. `tauri-plugin-window-state` does that; the Helix apps do not use it yet. The plugin is an app dependency, not part of `tauri-plugin-helix`, so the app adds it itself. Use the 2.x line for Tauri 2 (`2.5.1` at the time of writing; the newest release is a 3.x alpha).
@@ -375,6 +414,23 @@ They fail with a [`CommandError`](#commanderror) of the code `invalid-key`, `inv
 await this.invoke<void>("plugin:helix|storage_write", { key: "settings", content: JSON.stringify(settings) });
 const text = await this.invoke<string | null>("plugin:helix|storage_read", { key: "settings" });
 ```
+
+### Release notes command
+
+On desktop, Android and iOS. The permission `helix:default` allows it.
+
+| Command                       | Arguments                  | Result                                               |
+| ----------------------------- | -------------------------- | ---------------------------------------------------- |
+| `plugin:helix\|release_notes` | `since`: a version or none | `[{ version, notes }]` of the releases, newest first |
+
+- The repository is the one of `Builder::repository`, see [Release notes](#release-notes); the command has no argument for it.
+- It reads the newest 30 releases of the repository, without a token, so GitHub limits the number of requests per hour and address.
+- With `since` (`1.4.0`, a leading `v` is accepted) only newer releases are listed, without it all of them.
+- Drafts, pre-releases (marked as one, or with a tag such as `v1.5.0-rc.1`) and tags that are no version `major.minor.patch` are left out.
+- `notes` is the Markdown of the release body after its first line that starts with `## [`: the header of the changelog and the version heading that git-cliff writes are left out. A body without such a line stays as it is.
+- The request takes at most 20 seconds, and an answer of more than 8 MiB is refused.
+
+It fails with a [`CommandError`](#commanderror) of the code `no-repository`, `invalid-repository`, `invalid-version`, `network` (also an error status of GitHub), `invalid-answer` or `failed`.
 
 ### Update commands
 

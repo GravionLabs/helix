@@ -1,12 +1,13 @@
 "$schema" = "schemas/schema.json"
 
 [default]
-description = "Allows reading, writing and watching the JSON documents of the app, checking for an update of the app and installing it."
+description = "Allows reading, writing and watching the JSON documents of the app, reading the release notes of the app, checking for an update of the app and installing it."
 permissions = [
   "allow-storage-read",
   "allow-storage-write",
   "allow-storage-watch",
   "allow-storage-unwatch",
+  "allow-release-notes",
   "allow-update-check",
   "allow-update-install",
 ]
