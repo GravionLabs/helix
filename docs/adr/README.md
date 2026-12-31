@@ -54,6 +54,7 @@ that status line and links to later records.
 | [0049](0049-hx-field-inherited-value.md)                                            | Inherited value of `hx-field`                                                            | proposed |
 | [0050](0050-helix-flow-kinds-and-main-way.md)                                       | helix-flow tells the kind of a node and the main way                                     | proposed |
 | [0051](0051-release-notes-in-helix-app.md)                                          | Release notes in helix-app                                                               | proposed |
+| [0052](0052-release-notes-command-in-tauri-plugin-helix.md)                         | Release notes command in tauri-plugin-helix                                              | proposed |
 
 Template:
 

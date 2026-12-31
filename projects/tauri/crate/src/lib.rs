@@ -1,7 +1,8 @@
-//! Tauri 2 plugin of Helix: the storage commands, the updater commands (desktop only)
-//! and the error of a command.
+//! Tauri 2 plugin of Helix: the storage commands, the release notes command, the updater
+//! commands (desktop only) and the error of a command.
 
 mod error;
+mod releases;
 mod storage;
 mod storage_watch;
 #[cfg(desktop)]
@@ -21,11 +22,20 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
 /// Builds the plugin `helix` with options.
 #[derive(Debug, Default)]
 pub struct Builder {
+    repository: Option<String>,
     #[cfg(desktop)]
     channel: Option<UpdateChannel>,
 }
 
 impl Builder {
+    /// Names the public GitHub repository of the app as `owner/name`; `release_notes` reads its
+    /// releases. Without it the command fails.
+    #[must_use]
+    pub fn repository(mut self, repository: impl Into<String>) -> Self {
+        self.repository = Some(repository.into());
+        self
+    }
+
     /// Sets the release channel of the app. Without it, the app is an RC build when its bundle
     /// identifier ends in `.rc`.
     #[cfg(desktop)]
@@ -43,6 +53,7 @@ impl Builder {
                 storage::storage_write,
                 storage::storage_watch,
                 storage::storage_unwatch,
+                releases::release_notes,
                 #[cfg(desktop)]
                 update::update_check,
                 #[cfg(desktop)]
@@ -50,6 +61,7 @@ impl Builder {
             ])
             .setup(move |app, _api| {
                 app.manage(storage::AppStorage::new(app));
+                app.manage(releases::Repository(self.repository));
                 #[cfg(desktop)]
                 update::setup(app, self.channel)?;
                 Ok(())
@@ -124,6 +136,19 @@ mod tests {
         assert!(permissions.contains("\"allow-storage-write\""));
         assert!(permissions.contains("\"allow-storage-watch\""));
         assert!(permissions.contains("\"allow-storage-unwatch\""));
+    }
+
+    #[test]
+    fn the_release_notes_command_needs_a_repository_that_the_webview_cannot_name() {
+        let args = json!({ "since": null, "repository": "GravionLabs/helix" });
+        let error = error_of("release_notes", args);
+        assert_eq!(error["code"], "no-repository", "{error}");
+    }
+
+    #[test]
+    fn the_default_permission_set_allows_the_release_notes_command() {
+        let permissions = include_str!("../permissions/default.toml");
+        assert!(permissions.contains("\"allow-release-notes\""));
     }
 
     #[test]

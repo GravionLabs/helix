@@ -1,6 +1,6 @@
 ## Default Permission
 
-Allows reading, writing and watching the JSON documents of the app, checking for an update of the app and installing it.
+Allows reading, writing and watching the JSON documents of the app, reading the release notes of the app, checking for an update of the app and installing it.
 
 #### This default permission set includes the following:
 
@@ -8,6 +8,7 @@ Allows reading, writing and watching the JSON documents of the app, checking for
 - `allow-storage-write`
 - `allow-storage-watch`
 - `allow-storage-unwatch`
+- `allow-release-notes`
 - `allow-update-check`
 - `allow-update-install`
 
@@ -19,6 +20,32 @@ Allows reading, writing and watching the JSON documents of the app, checking for
 <th>Description</th>
 </tr>
 
+
+<tr>
+<td>
+
+`helix:allow-release-notes`
+
+</td>
+<td>
+
+Enables the release_notes command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`helix:deny-release-notes`
+
+</td>
+<td>
+
+Denies the release_notes command without any pre-configured scope.
+
+</td>
+</tr>
 
 <tr>
 <td>
