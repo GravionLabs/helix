@@ -411,6 +411,64 @@ test('an inert element later in the document can be painted over the card of a c
   expect(await measure(page, earlier + card(''))).toEqual(PASSED);
 });
 
+test('an earlier element that is painted later than the card is not passed', async ({ page }) => {
+  const pair = (parent: string, behind: string, card = '') => `<div style="${parent}">
+    <div inert style="height:100px;background:#111;${behind}"></div>
+    <div style="position:relative;background:#fff;height:100px;${card}">
+      ${button('position:relative;z-index:2;border:1px solid #000')}</div></div>`;
+  const cell = 'grid-area:1/1;position:relative;';
+  const row = 'flex:0 0 200px;position:relative;';
+  const space = 'transform-style:preserve-3d';
+  const up = 'margin-bottom:-100px;';
+  for (const [parent, behind, card] of [
+    ['display:grid', `${cell}order:1`, cell],
+    ['display:grid', cell, `${cell}order:-1`],
+    ['display:flex', `${row}order:1;margin-left:-200px`, row],
+    [space, `${up}transform:translateZ(1px)`, ''],
+    // the card shares the space of its parent, so the control can lie before the element and the card behind it
+    [space, `${up}transform:translateZ(1px)`, `${space};transform:translateZ(0)`],
+  ]) {
+    const body = pair(parent, behind, card);
+    expect(await measure(page, body), body).toEqual(UNREACHED);
+  }
+  expect(await measure(page, pair('display:grid', cell, cell))).toEqual(PASSED);
+  expect(await measure(page, pair('', up))).toEqual(PASSED);
+});
+
+test('an element without a box neither cuts off, positions nor isolates', async ({ page }) => {
+  const dark = 'position:absolute;left:0;top:0;width:200px;height:200px;background:#111';
+  const clipped = (style: string) => `<div style="overflow:hidden;height:1px"><div style="${style}">
+    <div inert style="${dark}"></div></div></div>
+    ${button('position:relative;top:20px;border:1px solid #000')}`;
+  expect(await measure(page, clipped('display:contents;position:relative'))).toEqual(UNREACHED);
+  expect(await measure(page, clipped('position:relative'))).toEqual(PASSED);
+
+  const isolated = (
+    style: string,
+  ) => `<div style="${style}"><div style="background:#fff;height:100px">
+    ${button('position:relative;z-index:2;border:1px solid #000')}</div></div><div inert style="${dark}"></div>`;
+  for (const style of ['isolation:isolate', 'position:relative;z-index:0']) {
+    expect(await measure(page, isolated(`display:contents;${style}`)), style).toEqual(UNREACHED);
+    expect(await measure(page, isolated(style)), style).toEqual(PASSED);
+  }
+  // but its pseudo-elements are painted
+  const run = button('position:relative;border:1px solid #000');
+  const before = `<style>.o::before{content:"";${dark}}</style>`;
+  for (const body of [
+    `${before}<div inert class="o" style="display:contents"></div>${run}`,
+    `${before}<div class="o" style="display:contents"></div>${run}`,
+    `${before}<div class="o" style="display:contents">${run}</div>`,
+  ]) {
+    expect((await measure(page, body)).notMeasured, body).toHaveLength(1);
+  }
+  const hidden = `<div style="display:none"><div inert class="o" style="display:contents"></div></div>`;
+  expect(await measure(page, before + hidden + run)).toEqual(PASSED);
+
+  // nor is it half transparent
+  const faint = `<div style="display:contents;opacity:0.2">${bordered('#000')}</div>`;
+  expect(await measure(page, faint)).toEqual(PASSED);
+});
+
 test('a row of a table does not cut off what overflows it', async ({ page }) => {
   const table = (row: string, cell: string) => `<table inert style="position:absolute;left:0;top:0;
     border-spacing:0"><tr style="height:1px;${row}"><td style="padding:0;${cell}"><div style="height:1px">
@@ -435,6 +493,82 @@ test('the backdrop of a popover behind another popover is not passed', async ({ 
   for (const color of ['#000', '#ddd']) expect(await measureOpen(color)).toEqual(UNREACHED);
   expect(await measureOpen('#000', '#r{background:#fff}')).toEqual(PASSED);
   expect(await measureOpen('#000', '#q::backdrop{background:none}')).toEqual(PASSED);
+});
+
+/** The result for `body` with the popovers `ids` opened in this order. */
+const measurePopovers = async (page: Page, body: string, ids = ['q', 'r']) => {
+  await page.setContent(`<!doctype html><style>[popover]{border:0;margin:0;padding:40px;background:none;
+    inset:0 auto auto 0} #q{padding:0}</style><body style="margin:0;background:#fff">${body}</body>`);
+  await page.evaluate((all) => {
+    for (const id of all) document.getElementById(id)!.showPopover();
+  }, ids);
+  return page.evaluate(measureControlContrast);
+};
+const popover = (id: string, content: string, attributes = '') =>
+  `<div popover="manual" id="${id}" ${attributes}>${content}</div>`;
+
+test('a card on the page hides nothing that lies between it and a popover in it', async ({
+  page,
+}) => {
+  const card = (style: string, color = '#000') =>
+    `<div style="background:#fff;height:720px;${style}">${popover('r', bordered(color))}</div>`;
+  const backdrop = `<style>#q::backdrop{background:#111}</style>`;
+  const dark = 'inert style="width:300px;height:200px;background:#111"';
+  const over =
+    '<div inert style="position:relative;margin-top:-720px;height:720px;background:#111">';
+  for (const style of ['isolation:isolate', 'position:relative', 'position:relative;z-index:0']) {
+    for (const color of ['#000', '#ddd']) {
+      for (const body of [
+        backdrop + popover('q', '') + card(style, color),
+        backdrop + popover('q', '', 'style="opacity:0"') + card(style, color),
+        popover('q', '', dark) + card(style, color),
+        `${popover('q', '')}${card(style, color)}${over}</div>`,
+      ]) {
+        expect(await measurePopovers(page, body), body).toEqual(UNREACHED);
+      }
+    }
+  }
+  // an earlier element of the page is painted over a card with a negative index
+  const earlier = '<div inert style="height:720px;margin-bottom:-720px;background:#111"></div>';
+  const inPage = (style: string) =>
+    `<div style="isolation:isolate">${popover('q', '')}${earlier}${card(style)}</div>`;
+  expect(await measurePopovers(page, inPage('position:relative;z-index:-1'))).toEqual(UNREACHED);
+  expect(await measurePopovers(page, inPage('position:relative'))).toEqual(PASSED);
+  // without anything between them the card is the surface
+  expect((await measurePopovers(page, popover('q', '') + card('', '#ddd'))).failed).toEqual([
+    expect.objectContaining({ selector: '#b', surface: 'rgb(255, 255, 255)' }),
+  ]);
+});
+
+test('a card in one popover hides the page from a popover in it, but no other popover', async ({
+  page,
+}) => {
+  const dark = 'inert style="width:300px;height:200px;background:#111"';
+  const nested = popover(
+    'o',
+    `<div style="background:#fff;height:200px;width:300px">${popover('r', bordered('#000'))}</div>`,
+  );
+  const page1 = '<div inert style="height:720px;background:#111"></div>';
+  expect(await measurePopovers(page, page1 + nested, ['o', 'r'])).toEqual(PASSED);
+  const between = popover('q', '', dark) + nested;
+  expect(await measurePopovers(page, between, ['o', 'q', 'r'])).toEqual(UNREACHED);
+});
+
+test('the opacity of an ancestor does not count for a popover in it', async ({ page }) => {
+  const faint = (outer: string, color: string, inner = '') =>
+    `<div style="height:720px;${outer}">${popover('r', bordered(color), `style="${inner}"`)}</div>`;
+  const run = (body: string) => measurePopovers(page, body, ['r']);
+  for (const outer of ['opacity:0.2', 'opacity:0']) {
+    expect(await run(faint(outer, '#000')), outer).toEqual(PASSED);
+    expect((await run(faint(outer, '#ddd'))).failed, outer).toHaveLength(1);
+  }
+  // the ancestor is painted with its own opacity below the popover: #000 at 50% is a surface of #808080
+  expect((await run(faint('opacity:0.5;background:#000', '#909090'))).failed).toEqual([
+    expect.objectContaining({ color: 'rgb(144, 144, 144)', surface: 'rgb(128, 128, 128)' }),
+  ]);
+  expect(await run(faint('opacity:0.5;background:#000', '#000'))).toEqual(PASSED);
+  // that of the popover itself counts
+  expect((await run(faint('', '#000', 'opacity:0.2'))).failed).toHaveLength(1);
 });
 
 test('what lies below a clear modal dialog is not passed', async ({ page }) => {

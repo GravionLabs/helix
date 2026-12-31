@@ -57,8 +57,30 @@ export function measureControlContrast() {
   const parentOf = (element) =>
     element.parentElement ?? element.getRootNode().host ?? null;
 
-  /** The color of a stack of layers, outermost first; the opacity of a layer covers all above it. */
+  // what is painted above the page, and without the opacity of its ancestors
+  const ABOVE_PAGE = ":is(:modal, :popover-open, :fullscreen)";
+
+  /** The element of the top layer that `element` is or lies in, `null` for one on the page. */
+  const topOf = (element) => {
+    let node = element;
+    while (node && !node.matches(ABOVE_PAGE)) node = parentOf(node);
+    return node;
+  };
+
+  /** The opacity `element` itself is painted with; without a box it has none. */
+  const opacityOf = (element) => {
+    const { display, opacity } = getComputedStyle(element);
+    return display === "contents" ? 1 : Number(opacity || 1);
+  };
+
+  /**
+   * The color of a stack of layers, outermost first; the opacity of a layer covers all above it, up to the next
+   * element of the top layer: that is painted over the result of all before it.
+   */
   const compose = (layers, under = WHITE, index = 0) => {
+    const top = layers.findLastIndex(({ isTop }) => isTop);
+    if (index === 0 && top > 0)
+      return compose(layers.slice(top), compose(layers.slice(0, top), under));
     if (index === layers.length) return under;
     const { colors, opacity } = layers[index];
     const painted = compose(layers, colors.reduce(over, under), index + 1);
@@ -69,7 +91,8 @@ export function measureControlContrast() {
 
   const layer = (element, ...colors) => ({
     colors,
-    opacity: Number(getComputedStyle(element).opacity || 1),
+    opacity: opacityOf(element),
+    isTop: element.matches(ABOVE_PAGE),
   });
 
   const luminance = (color) => {
@@ -125,13 +148,32 @@ export function measureControlContrast() {
 
   /** Whether `cover` hides `under`: neither it nor a layer between the two is half transparent. */
   const hides = (cover, under) => {
-    for (let node = cover; node && !holds(node, under); node = parentOf(node))
-      if (Number(getComputedStyle(node).opacity || 1) < 1) return false;
+    for (let node = cover; node && !holds(node, under); node = parentOf(node)) {
+      if (opacityOf(node) < 1) return false;
+      // the opacity of what is around it does not count for an element of the top layer
+      if (node.matches(ABOVE_PAGE)) return true;
+    }
     return true;
   };
 
-  const isShown = (element) =>
-    element.checkVisibility?.({ checkOpacity: true }) !== false;
+  /** Whether `element` is rendered and not fully transparent; `options` are those of `checkVisibility`. */
+  const isShown = (element, options = {}) => {
+    if (!element.checkVisibility) return true;
+    if (element.checkVisibility({ ...options, checkOpacity: true }))
+      return true;
+    // an element without a box is never visible for it, but its pseudo-elements and children are painted
+    if (getComputedStyle(element).display === "contents") {
+      const parent = parentOf(element);
+      return !parent || isShown(parent, options);
+    }
+    // it counts the opacity of all ancestors, also of those that do not count for the top layer
+    if (!element.checkVisibility(options)) return false;
+    for (let node = element; node; node = parentOf(node)) {
+      if (opacityOf(node) === 0) return false;
+      if (node.matches(ABOVE_PAGE)) return true;
+    }
+    return true;
+  };
 
   const showsSomething = (element) => {
     if (!isShown(element)) return false;
@@ -165,9 +207,6 @@ export function measureControlContrast() {
 
   // `:is` passes over a selector the browser does not know
   const TOP_LAYER = ":is(:modal, :popover-open)";
-
-  // what is painted above the page: only there a backdrop can lie behind a control
-  const ABOVE_PAGE = ":is(:modal, :popover-open, :fullscreen)";
 
   /** Whether `element` has a `::backdrop` that paints. */
   const drawsBackdrop = (element) =>
@@ -235,14 +274,14 @@ export function measureControlContrast() {
       };
       const isSeen = getComputedStyle(element).visibility === "visible";
       if (isSeen && showsSomething(element)) add("");
-      if (!isShown(element)) continue;
       for (const which of ["::before", "::after"]) {
         const style = getComputedStyle(element, which);
-        if (drawsPseudo(style))
+        if (drawsPseudo(style) && isShown(element))
           add(which, passedOver || style.pointerEvents === "none");
       }
-      // the browser keeps the backdrop of a popover from taking pointer events, whatever a page says
-      if (drawsBackdrop(element))
+      // the browser keeps the backdrop of a popover from taking pointer events, whatever a page says; the opacity
+      // of the element does not count for its backdrop
+      if (drawsBackdrop(element) && element.checkVisibility?.() !== false)
         add("::backdrop", passedOver || !element.matches(MODAL));
     }
     return found;
@@ -261,6 +300,8 @@ export function measureControlContrast() {
       // the overflow of the body and the root is that of the viewport
       if (position === "fixed" || node === document.body) return false;
       const style = getComputedStyle(node);
+      // it has no box, so it neither cuts off nor positions anything
+      if (style.display === "contents") continue;
       // what is positioned is not cut off by a box that does not position it
       if (position === "absolute" && style.position === "static") continue;
       if (
@@ -295,9 +336,12 @@ export function measureControlContrast() {
 
   /** Whether `element` is surely painted as one, with nothing from outside between its descendants. */
   const isStackingContext = (element) => {
+    if (element.matches(TOP_LAYER)) return true;
     const style = getComputedStyle(element);
+    // without a box it is none, and with `preserve-3d` its children can share a space with what is outside
+    if (style.display === "contents" || style.transformStyle === "preserve-3d")
+      return false;
     return (
-      element.matches(TOP_LAYER) ||
       ["fixed", "sticky"].includes(style.position) ||
       (style.position !== "static" && style.zIndex !== "auto") ||
       style.isolation === "isolate" ||
@@ -306,11 +350,21 @@ export function measureControlContrast() {
   };
 
   /**
-   * Whether `cover`, an opaque ancestor of a control, surely hides something of `findUnreachable` from it. Hit
+   * Whether `cover`, an opaque ancestor of `box`, surely hides something of `findUnreachable` from it. Hit
    * testing cannot tell their order, so it follows from the rules of painting; in doubt it is not hidden.
    */
-  const surelyHides = (cover, { element, which }) => {
+  const surelyHides = (box, cover, { element, which }) => {
     if (holds(cover, element) || !hides(cover, element)) return false;
+    // whether the control lies in an element of the top layer that `cover` is not in: then something can be painted
+    // over all of the cover and still below the control
+    const top = topOf(cover);
+    const isApart = topOf(box) !== top;
+    if (isApart) {
+      if (which === "::backdrop") return false;
+      const other = topOf(element);
+      // the page lies below the whole top layer, and the order in the top layer is that of opening
+      if (other !== top) return !other;
+    }
     // the background of an ancestor lies below all in it
     if (!which && holds(element, cover)) return true;
     const branch = [];
@@ -321,9 +375,26 @@ export function measureControlContrast() {
     const around = [];
     for (let node = cover; node && node !== common; node = parentOf(node))
       around.push(node);
-    // it lies below all in this ancestor or above all in it, also above the control
-    if (around.some(isStackingContext)) return true;
-    if (around.every((node) => getComputedStyle(node).position === "static"))
+    // it lies below all in this ancestor or above all in it, also above a control in it
+    if (!isApart && around.some(isStackingContext)) return true;
+    const styles = around.map((node) => getComputedStyle(node));
+    const isLifted = styles.some(
+      ({ display, position }) =>
+        display !== "contents" && position !== "static",
+    );
+    if (!isLifted || styles.some(({ zIndex }) => Number(zIndex) < 0))
+      return false;
+    // `order` and a shared 3d space change the order of painting
+    if ([...branch, ...styles].some(({ order }) => Number(order) !== 0))
+      return false;
+    const spaces = [...branch, ...styles];
+    // an ancestor without a box hands its children to the next one
+    for (let node = common; node; node = parentOf(node)) {
+      const style = getComputedStyle(node);
+      spaces.push(style);
+      if (style.display !== "contents") break;
+    }
+    if (spaces.some((style) => style.transformStyle === "preserve-3d"))
       return false;
     // the cover is painted in the order of the document with all that is lifted out of the flow. What comes later can
     // be lifted too, by more properties than can be listed here, so only what comes earlier surely lies below
@@ -377,8 +448,7 @@ export function measureControlContrast() {
 
   /** What of `findUnreachable` can lie behind `box`, wherever that is. */
   const unreachableFor = (box) => {
-    let top = box;
-    while (top && !top.matches(ABOVE_PAGE)) top = parentOf(top);
+    const top = topOf(box);
     let modal = box;
     while (modal && !modal.matches(MODAL)) modal = parentOf(modal);
     return unreachable.filter(({ element, which, byModal }) => {
@@ -394,7 +464,7 @@ export function measureControlContrast() {
    * The surface behind `box` at a point, as layers, or the reason why it cannot be measured. `behind` are the
    * elements hit there below `box`, `boxes` those of them whose own box is there, `unreached` what cannot be hit.
    */
-  const surfaceAt = (ancestors, behind, boxes, unreached, x, y) => {
+  const surfaceAt = (box, ancestors, behind, boxes, unreached, x, y) => {
     const pseudo = {
       reason: "a picture or background of a pseudo-element lies behind it",
     };
@@ -440,7 +510,7 @@ export function measureControlContrast() {
     const isOpen = unreached.some(
       (item) =>
         canBeAt(item, x, y) &&
-        !covering.some((cover) => surelyHides(cover, item)),
+        !covering.some((cover) => surelyHides(box, cover, item)),
     );
     if (isOpen) {
       return {
@@ -472,6 +542,7 @@ export function measureControlContrast() {
           const boxes = loose ? boxesAt(x, y) : stack;
           if (!stack.includes(box) || !boxes.includes(box)) continue;
           const here = surfaceAt(
+            box,
             ancestors,
             below(stack),
             below(boxes),
@@ -513,14 +584,7 @@ export function measureControlContrast() {
   };
 
   const isVisible = (element) => {
-    if (
-      element.checkVisibility?.({
-        checkOpacity: true,
-        checkVisibilityCSS: true,
-      }) === false
-    ) {
-      return false;
-    }
+    if (!isShown(element, { checkVisibilityCSS: true })) return false;
     const box = element.getBoundingClientRect();
     // 1px is the size of content that is only read out, and a negative end lies before the page
     return (
