@@ -31,6 +31,10 @@
     "./stylelint": "./stylelint.mjs",
     "./eslint": "./eslint.mjs",
     "./tauri": "./tauri.mjs",
+    "./contrast": {
+      "types": "./contrast.d.mts",
+      "default": "./contrast.mjs"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -38,6 +42,8 @@
     "eslint.mjs",
     "allow.mjs",
     "tauri.mjs",
+    "contrast.mjs",
+    "contrast.d.mts",
     "bin",
     "rules",
     "README.md",

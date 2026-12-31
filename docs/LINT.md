@@ -13,7 +13,7 @@ pnpm add -D @gravionlabs/helix-lint stylelint eslint @angular-eslint/template-pa
 
 `stylelint` (18), `eslint` (10) and `@angular-eslint/template-parser` (22) are peer dependencies.
 
-The package has no root entry: import one of its two subpaths.
+The package has no root entry: import one of its subpaths.
 
 | Name                                | What it is                                                                  |
 | ----------------------------------- | --------------------------------------------------------------------------- |
@@ -27,6 +27,7 @@ The package has no root entry: import one of its two subpaths.
 | `helix/one-primary-button`          | Template rule: one filled primary `hx-button` per view or dialog            |
 | `@gravionlabs/helix-lint/tauri`     | Named export `checkTauriConfig`: the Tauri config check                     |
 | `helix-lint`                        | The bin: `helix-lint tauri` checks a Tauri config                           |
+| `@gravionlabs/helix-lint/contrast`  | Named export `measureControlContrast`: the contrast of controls in a page   |
 
 ## Commands
 
@@ -47,8 +48,8 @@ config that parses it, such as `stylelint-config-standard-scss` (install it sepa
 ```js
 // stylelint.config.mjs
 export default {
-  extends: ['stylelint-config-standard-scss', '@gravionlabs/helix-lint/stylelint'],
-  ignoreFiles: ['dist/**'],
+  extends: ["stylelint-config-standard-scss", "@gravionlabs/helix-lint/stylelint"],
+  ignoreFiles: ["dist/**"],
 };
 ```
 
@@ -89,9 +90,9 @@ reason, such as a theme of its host, names the files in a [`helixAllow`](#allowl
 
 ```js
 helixAllow({
-  files: ['src/host-theme.css'],
-  rules: ['property-disallowed-list'],
-  reason: 'The buttons follow the theme of the host window',
+  files: ["src/host-theme.css"],
+  rules: ["property-disallowed-list"],
+  reason: "The buttons follow the theme of the host window",
 });
 ```
 
@@ -101,10 +102,10 @@ An app that has its own `property-disallowed-list` replaces the one of the prese
 
 ```js
 // eslint.config.mjs
-import helix from '@gravionlabs/helix-lint/eslint';
-import { defineConfig } from 'eslint/config';
+import helix from "@gravionlabs/helix-lint/eslint";
+import { defineConfig } from "eslint/config";
 
-export default defineConfig({ ignores: ['dist/**'] }, helix);
+export default defineConfig({ ignores: ["dist/**"] }, helix);
 ```
 
 The preset parses `**/*.html` with the Angular template parser and reports `helix/no-raw-control`, `helix/form-directive`,
@@ -166,14 +167,11 @@ The processor of angular-eslint hands the inline templates of components to the 
 
 ```js
 // eslint.config.mjs
-import helix from '@gravionlabs/helix-lint/eslint';
-import angular from 'angular-eslint';
-import { defineConfig } from 'eslint/config';
+import helix from "@gravionlabs/helix-lint/eslint";
+import angular from "angular-eslint";
+import { defineConfig } from "eslint/config";
 
-export default defineConfig(
-  { files: ['**/*.ts'], extends: [...angular.configs.tsRecommended], processor: angular.processInlineTemplates },
-  helix,
-);
+export default defineConfig({ files: ["**/*.ts"], extends: [...angular.configs.tsRecommended], processor: angular.processInlineTemplates }, helix);
 ```
 
 Run it with `eslint "**/*.{ts,html}"`. A `helixAllow` entry names an inline template by the path of its `.ts` file,
@@ -186,15 +184,15 @@ To set a rule up in your own config object, for example for other files than the
 
 ```js
 // eslint.config.mjs
-import * as templateParser from '@angular-eslint/template-parser';
-import { plugin } from '@gravionlabs/helix-lint/eslint';
-import { defineConfig } from 'eslint/config';
+import * as templateParser from "@angular-eslint/template-parser";
+import { plugin } from "@gravionlabs/helix-lint/eslint";
+import { defineConfig } from "eslint/config";
 
 export default defineConfig({
-  files: ['src/app/**/*.html'],
+  files: ["src/app/**/*.html"],
   languageOptions: { parser: templateParser },
   plugins: { helix: plugin },
-  rules: { 'helix/no-raw-control': 'warn' },
+  rules: { "helix/no-raw-control": "warn" },
 });
 ```
 
@@ -208,15 +206,15 @@ For Stylelint the entry goes into `overrides`:
 
 ```js
 // stylelint.config.mjs
-import { helixAllow } from '@gravionlabs/helix-lint/stylelint';
+import { helixAllow } from "@gravionlabs/helix-lint/stylelint";
 
 export default {
-  extends: ['stylelint-config-standard-scss', '@gravionlabs/helix-lint/stylelint'],
+  extends: ["stylelint-config-standard-scss", "@gravionlabs/helix-lint/stylelint"],
   overrides: [
     helixAllow({
-      files: ['src/app/legacy/**'],
-      rules: ['declaration-property-value-allowed-list'],
-      reason: 'Off-scale sizes until the legacy screens move to the type scale',
+      files: ["src/app/legacy/**"],
+      rules: ["declaration-property-value-allowed-list"],
+      reason: "Off-scale sizes until the legacy screens move to the type scale",
     }),
   ],
 };
@@ -226,15 +224,15 @@ For ESLint it is a config object; put it after the preset:
 
 ```js
 // eslint.config.mjs
-import helix, { helixAllow } from '@gravionlabs/helix-lint/eslint';
-import { defineConfig } from 'eslint/config';
+import helix, { helixAllow } from "@gravionlabs/helix-lint/eslint";
+import { defineConfig } from "eslint/config";
 
 export default defineConfig(
   helix,
   helixAllow({
-    files: ['src/app/legacy/**'],
-    rules: ['helix/no-raw-control'],
-    reason: 'Native file input until the upload screen moves to hx-file-upload',
+    files: ["src/app/legacy/**"],
+    rules: ["helix/no-raw-control"],
+    reason: "Native file input until the upload screen moves to hx-file-upload",
   }),
 );
 ```
@@ -274,6 +272,98 @@ the exception shows in the log. Repeat the flag for more rules. An unknown rule 
 The check is a function too, for a test or a script: `checkTauriConfig(config, { allow })` of
 `@gravionlabs/helix-lint/tauri` returns the findings as `{ rule, key, message }`. An app adds the command to its `lint`
 script, so CI runs it with the other checks.
+
+## Contrast of controls
+
+`measureControlContrast` of `@gravionlabs/helix-lint/contrast` runs in a page and returns the controls that are not seen
+well: their border, or their background when they have no border, is below 3:1 against the surface behind it
+([WCAG 2.2, 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)). It measures what the page
+paints, so a control on another surface, an override of the app and a half transparent color count. It needs no peer
+dependency. Text contrast is not its job: run the `color-contrast` rule of axe-core beside it.
+
+```ts
+interface ControlContrast {
+  failed: { selector: string; color: string; surface: string; ratio: number }[];
+  notMeasured: { selector: string; reason: string }[];
+}
+```
+
+`notMeasured` has not passed: a background picture or gradient has no single color, neither has what lies behind a
+control and is no ancestor of it (an image, a video, a canvas, an SVG or a positioned element with a background) or is
+drawn in a `::before`, an `::after` or the `::backdrop` of a dialog behind it, and the thumb and track of an `input[type="range"]` are pseudo-elements
+that a script cannot read. A surface hides a picture only when it and the layers between are fully opaque.
+
+Hit testing finds what lies behind a control, and it passes over what is inert, lies below a modal dialog, or has
+`pointer-events: none !important` in a style attribute or a cascade layer, and over the `::backdrop` of a popover. When
+something of that kind is painted and can lie behind the control, the control is not measured, unless an opaque ancestor
+surely hides it. A script cannot read where a pseudo-element lies, so one of such an element counts as behind the control
+unless a scrolling or clipping box cuts it off.
+
+The surface is read at nine points of the control. An ancestor counts only where it lies behind the control, so a
+control that reaches over the edge of its card is compared with what is painted there. A control with different surfaces
+at these points, or with no point that can be looked at, is not measured.
+
+What it looks at:
+
+- Buttons, inputs, selects, text areas, links, editable content and the roles of these controls, when they are visible
+  and not disabled.
+- A field without a border and a background is measured at the box around it, when that box is hardly higher than the
+  field.
+- A link and a button without a border or a background are text and are left out, as are the rows of menus, lists, tab
+  bars and grids (`menuitem`, `option`, `tab`, `treeitem`, `row`, `gridcell`).
+- Not the content of shadow roots and frames, and not borders drawn by a shadow or an outline.
+
+It measures the state the page is in. Open a dialog, a menu or a select, or hover a control, before the call to measure
+that state, and switch off transitions so the colors are the final ones.
+
+### With Playwright
+
+The function has no imports and uses nothing of its module, so `page.evaluate` takes it as it is:
+
+```ts
+import { measureControlContrast } from "@gravionlabs/helix-lint/contrast";
+import { expect, test } from "@playwright/test";
+
+test("the controls of the start page are seen", async ({ page }) => {
+  await page.goto("/");
+  await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important }" });
+  const { failed, notMeasured } = await page.evaluate(measureControlContrast);
+  expect(failed).toEqual([]);
+  expect(notMeasured).toEqual([]);
+});
+```
+
+### Without Playwright
+
+A tool that runs a script in the page, such as a WebDriver or the DevTools protocol, sends the text of the function and
+reads the value of the call:
+
+```js
+import { measureControlContrast } from "@gravionlabs/helix-lint/contrast";
+
+const script = `(${measureControlContrast})()`;
+```
+
+### Baseline
+
+An app that cannot fix every finding at once keeps a baseline: for each finding the reason why it stays, and how often
+it is found on each screen in each theme. A test fails when there are more findings than listed, and also when there
+are fewer, so a fixed finding leaves the file and the baseline only shrinks.
+
+```json
+{
+  "button.toolbar-toggle": {
+    "reason": "An icon that identifies the button; its fill only shows the state",
+    "found": { "/start": [1, 1] }
+  }
+}
+```
+
+The two numbers are the light and the dark theme. The key is the last step of the selector without positions and
+generated numbers, so it survives a change of the page around the control. The demo of Helix does this for every route:
+[`contrast.e2e.ts`](https://github.com/GravionLabs/helix/blob/main/apps/helix-demo/e2e/contrast.e2e.ts) scans, and
+[`contrast-baseline.ts`](https://github.com/GravionLabs/helix/blob/main/apps/helix-demo/e2e/contrast-baseline.ts)
+compares.
 
 ## Adopting the preset in an app
 
