@@ -32,9 +32,9 @@ export const toggleswitch = {
   colorScheme: {
     light: {
       root: {
-        background: '{surface.300}',
+        background: '{border.control}',
         disabledBackground: '{form.field.disabled.background}',
-        hoverBackground: '{surface.400}',
+        hoverBackground: '{border.control.hover}',
         checkedBackground: '{primary.color}',
         checkedHoverBackground: '{primary.hover.color}',
       },
@@ -52,20 +52,20 @@ export const toggleswitch = {
     },
     dark: {
       root: {
-        background: '{surface.700}',
+        background: '{border.control}',
         disabledBackground: '{surface.600}',
-        hoverBackground: '{surface.600}',
+        hoverBackground: '{border.control.hover}',
         checkedBackground: '{primary.color}',
         checkedHoverBackground: '{primary.hover.color}',
       },
       handle: {
-        background: '{surface.400}',
+        background: '{surface.900}',
         disabledBackground: '{surface.900}',
-        hoverBackground: '{surface.300}',
+        hoverBackground: '{surface.900}',
         checkedBackground: '{surface.900}',
         checkedHoverBackground: '{surface.900}',
-        color: '{surface.900}',
-        hoverColor: '{surface.800}',
+        color: '{surface.400}',
+        hoverColor: '{surface.300}',
         checkedColor: '{primary.color}',
         checkedHoverColor: '{primary.hover.color}',
       },

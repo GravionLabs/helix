@@ -216,7 +216,8 @@ describe.skipIf(!existsSync(EXPORT))('buildTokens (Helix tokens)', () => {
       light: `{surface-${light}}`,
       dark: `{surface-${dark}}`,
     });
-    const roles = colors.filter((t) => /^(surface-[a-z]+|border-[a-z]+)$/.test(t.name));
+    // `border-control` mixes two steps: it is a color of its own, tested below
+    const roles = colors.filter((t) => /^(surface-[a-z]+|border-(?!control)[a-z]+)$/.test(t.name));
     expect(roles.map((t) => [t.name, t.value])).toEqual([
       ['surface-frame', steps(50, 950)],
       ['surface-panel', steps(0, 900)],
@@ -248,9 +249,13 @@ describe.skipIf(!existsSync(EXPORT))('buildTokens (Helix tokens)', () => {
     }
   });
 
-  it('flags severity text below 4.5:1 in its usage note', () => {
-    const onSuccess = colors.find((t) => t.name === 'on-success');
-    expect(onSuccess?.usage).toMatch(/below 4\.5:1/);
+  it('has no severity text below 4.5:1 to flag', () => {
+    expect(colors.filter((t) => /below 4\.5:1/.test(t.usage))).toEqual([]);
+  });
+
+  it('resolves the mix of the control border to one color', () => {
+    expect(hex('field-border', 'light')).toBe(hex('border-control', 'light'));
+    expect(hex('border-control', 'light')).toMatch(/^#[0-9a-f]{6}$/);
   });
 
   it('carries the font with files, and a radius and shadow set', () => {
