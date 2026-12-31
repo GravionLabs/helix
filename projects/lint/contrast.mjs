@@ -204,6 +204,158 @@ export function measureControlContrast() {
       isGenerated(getComputedStyle(element, which)),
     );
 
+  /** Whether hit testing passes over `element` although all takes pointer events: it is inert, or wins over that. */
+  const isPassedOver = (element) => {
+    const style = getComputedStyle(element);
+    return (
+      !!element.closest("[inert]") ||
+      style.interactivity === "inert" ||
+      style.pointerEvents === "none"
+    );
+  };
+
+  const MODAL = ":is(dialog:modal)";
+
+  /**
+   * What is painted on the page and hit testing cannot find: the own box (`which` is empty), a pseudo-element or
+   * the backdrop of an element. What is not found only because of an open modal dialog has `byModal`: it is found
+   * for a control in the same dialog.
+   */
+  const findUnreachable = () => {
+    const hasModal = document.querySelectorAll(MODAL).length > 0;
+    const found = [];
+    for (const element of document.querySelectorAll("*")) {
+      const passedOver = isPassedOver(element);
+      const add = (which, isPassed = passedOver) => {
+        if (isPassed || hasModal)
+          found.push({ element, which, byModal: !isPassed });
+      };
+      const isSeen = getComputedStyle(element).visibility === "visible";
+      if (isSeen && showsSomething(element)) add("");
+      if (!isShown(element)) continue;
+      for (const which of ["::before", "::after"]) {
+        const style = getComputedStyle(element, which);
+        if (drawsPseudo(style))
+          add(which, passedOver || style.pointerEvents === "none");
+      }
+      if (drawsBackdrop(element)) add("::backdrop");
+    }
+    return found;
+  };
+
+  const contains = (rect, x, y) =>
+    x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom;
+
+  /** Whether a scrolling or clipping box from `parent` on cuts off the point for a child with `position`. */
+  const isClipped = (parent, position, x, y) => {
+    for (let node = parent; node; node = parentOf(node)) {
+      // the overflow of the body and the root is that of the viewport
+      if (position === "fixed" || node === document.body) return false;
+      const style = getComputedStyle(node);
+      // what is positioned is not cut off by a box that does not position it
+      if (position === "absolute" && style.position === "static") continue;
+      if (
+        ["hidden", "auto", "scroll"].includes(style.overflowX) &&
+        !["inline", "contents"].includes(style.display) &&
+        !contains(node.getBoundingClientRect(), x, y)
+      ) {
+        return true;
+      }
+      if (node.matches(TOP_LAYER)) return false;
+      position = style.position;
+    }
+    return false;
+  };
+
+  /** Whether something of `findUnreachable` can be painted at the point, by the box of its element. */
+  const canBeAt = ({ element, which }, x, y) => {
+    if (which === "::backdrop") return true;
+    const own = getComputedStyle(element);
+    const rects = [...element.getClientRects()];
+    if (which) {
+      const style = getComputedStyle(element, which);
+      // a script cannot read the box of a pseudo-element: one that is moved can be anywhere
+      const isMoved =
+        style.position !== "static" ||
+        [style.transform, style.translate].some((v) => v && v !== "none");
+      if (isMoved || !rects.length)
+        return !isClipped(element, style.position, x, y);
+    }
+    return (
+      rects.some((rect) => contains(rect, x, y)) &&
+      (element.matches(TOP_LAYER) ||
+        !isClipped(parentOf(element), own.position, x, y))
+    );
+  };
+
+  /** Whether `element` is surely painted as one, with nothing from outside between its descendants. */
+  const isStackingContext = (element) => {
+    const style = getComputedStyle(element);
+    return (
+      element.matches(TOP_LAYER) ||
+      ["fixed", "sticky"].includes(style.position) ||
+      (style.position !== "static" && style.zIndex !== "auto") ||
+      style.isolation === "isolate" ||
+      (style.transform !== "none" && style.display !== "inline")
+    );
+  };
+
+  /** Whether what has `style` can be painted after the content that is not positioned. */
+  const canBeLifted = (style) =>
+    style.position !== "static" ||
+    style.zIndex !== "auto" ||
+    Number(style.opacity || 1) < 1 ||
+    Object.entries({
+      transform: "none",
+      translate: "none",
+      rotate: "none",
+      scale: "none",
+      filter: "none",
+      backdropFilter: "none",
+      perspective: "none",
+      clipPath: "none",
+      maskImage: "none",
+      viewTransitionName: "none",
+      contain: "none",
+      isolation: "auto",
+      willChange: "auto",
+      mixBlendMode: "normal",
+      containerType: "normal",
+    }).some(([property, initial]) => (style[property] || initial) !== initial);
+
+  /**
+   * Whether `cover`, an opaque ancestor of a control, surely hides something of `findUnreachable` from it. Hit
+   * testing cannot tell their order, so it follows from the rules of painting; in doubt it is not hidden.
+   */
+  const surelyHides = (cover, { element, which }) => {
+    if (holds(cover, element) || !hides(cover, element)) return false;
+    // the background of an ancestor lies below all in it
+    if (!which && holds(element, cover)) return true;
+    const branch = [];
+    let common = element;
+    for (; common && !holds(common, cover); common = parentOf(common))
+      branch.push(getComputedStyle(common));
+    if (which) branch.push(getComputedStyle(element, which));
+    const around = [];
+    for (let node = cover; node && node !== common; node = parentOf(node))
+      around.push(node);
+    // it lies below all in this ancestor or above all in it, also above the control
+    if (around.some(isStackingContext)) return true;
+    if (around.every((node) => getComputedStyle(node).position === "static"))
+      return false;
+    const lifted = branch.filter(canBeLifted);
+    if (!lifted.length) return true;
+    // both are lifted: the later one in the document is painted over the other
+    const isEarlier =
+      common === element
+        ? which === "::before"
+        : !!(
+            element.compareDocumentPosition(cover) &
+            Node.DOCUMENT_POSITION_FOLLOWING
+          );
+    return isEarlier && !lifted.some((style) => Number(style.zIndex) > 0);
+  };
+
   /** What `read` returns while `element` is in view; the scroll positions are put back. */
   const inView = (element, read) => {
     const box = element.getBoundingClientRect();
@@ -235,19 +387,33 @@ export function measureControlContrast() {
     return result;
   };
 
+  /** Whether the background of `node`, the root or the body in its place, is painted on the whole canvas. */
+  const onCanvas = (node) => {
+    const root = document.documentElement;
+    if (node === root) return true;
+    if (node !== document.body) return false;
+    const style = getComputedStyle(root);
+    return !paints(style.backgroundColor) && !hasPicture(style);
+  };
+
+  /** What of `findUnreachable` can lie behind `box`, wherever that is. */
+  const unreachableFor = (box) => {
+    let modal = box;
+    while (modal && !modal.matches(MODAL)) modal = parentOf(modal);
+    return unreachable.filter(({ element, which, byModal }) => {
+      if (holds(box, element)) return false;
+      if (byModal && modal && holds(modal, element)) return false;
+      // these are read from the styles of the ancestors
+      if (which === "::backdrop") return !holds(element, box);
+      return which || !onCanvas(element);
+    });
+  };
+
   /**
    * The surface behind `box` at a point, as layers, or the reason why it cannot be measured. `behind` are the
-   * elements hit there below `box`, `boxes` those of them whose own box is there.
+   * elements hit there below `box`, `boxes` those of them whose own box is there, `unreached` what cannot be hit.
    */
-  const surfaceAt = (ancestors, behind, boxes, x, y) => {
-    const root = document.documentElement;
-    const rootStyle = getComputedStyle(root);
-    // the background of the root, or that of the body in its place, is painted on the whole canvas
-    const onCanvas = (node) =>
-      node === root ||
-      (node === document.body &&
-        !paints(rootStyle.backgroundColor) &&
-        !hasPicture(rootStyle));
+  const surfaceAt = (ancestors, behind, boxes, unreached, x, y) => {
     const pseudo = {
       reason: "a picture or background of a pseudo-element lies behind it",
     };
@@ -290,6 +456,17 @@ export function measureControlContrast() {
       if (pseudoPaintsAt(element, x, y)) return pseudo;
       if (drawsBackdrop(element)) return backdrop;
     }
+    const isOpen = unreached.some(
+      (item) =>
+        canBeAt(item, x, y) &&
+        !covering.some((cover) => surelyHides(cover, item)),
+    );
+    if (isOpen) {
+      return {
+        reason:
+          "a picture or an element that hit testing cannot reach can lie behind it",
+      };
+    }
     return { layers };
   };
 
@@ -300,6 +477,7 @@ export function measureControlContrast() {
       for (let node = parentOf(box); node; node = parentOf(node))
         ancestors.push(node);
       const loose = ancestors.some(reachesOut);
+      const unreached = unreachableFor(box);
       const below = (stack) =>
         stack
           .slice(stack.indexOf(box) + 1)
@@ -312,7 +490,14 @@ export function measureControlContrast() {
           const stack = document.elementsFromPoint(x, y);
           const boxes = loose ? boxesAt(x, y) : stack;
           if (!stack.includes(box) || !boxes.includes(box)) continue;
-          const here = surfaceAt(ancestors, below(stack), below(boxes), x, y);
+          const here = surfaceAt(
+            ancestors,
+            below(stack),
+            below(boxes),
+            unreached,
+            x,
+            y,
+          );
           if (!here.layers) return here;
           if (surface && !same(compose(surface.layers), compose(here.layers))) {
             return { reason: "its surface is not the same at all its points" };
@@ -439,7 +624,8 @@ export function measureControlContrast() {
   const notMeasured = [];
   const seen = new Set();
   // hit testing passes over what takes no pointer events, but that is painted too
-  // (a constructed sheet, as a policy of the page can block a style element; a layer wins over its !important)
+  // (a constructed sheet, as a policy of the page can block a style element; the layer wins over an !important of
+  // the page, but not over one in a style attribute or an earlier layer: that is left to `unreachable`)
   const hittable = new CSSStyleSheet();
   hittable.replaceSync(`@layer helix-contrast {
     *, *::before, *::after, *::backdrop { pointer-events: auto !important }
@@ -449,6 +635,7 @@ export function measureControlContrast() {
     [${PROBE}="before"]::before, [${PROBE}="after"]::after { pointer-events: auto !important }
   }`);
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, hittable];
+  const unreachable = findUnreachable();
   for (const control of document.querySelectorAll(CONTROLS)) {
     if (ITEMS.test(control.getAttribute("role") ?? "")) continue;
     if (isDisabled(control) || !isVisible(control)) continue;

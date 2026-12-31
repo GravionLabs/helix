@@ -324,6 +324,86 @@ test('what takes no pointer events is found under a policy that blocks style ele
   }
 });
 
+const UNREACHED = {
+  failed: [],
+  notMeasured: [{ selector: '#b', reason: expect.stringContaining('cannot reach') }],
+};
+const PASSED = { failed: [], notMeasured: [] };
+
+test('what is inert or keeps taking no pointer events behind a control is not passed', async ({
+  page,
+}) => {
+  const at = 'position:absolute;left:0;top:0;width:200px;height:100px';
+  const over = (behind: string, color = '#000') =>
+    `${behind}${button(`position:relative;border:1px solid ${color}`)}`;
+  const layered = (css: string) => `<style>@layer page{${css}}</style>`;
+  const none = 'pointer-events:none!important';
+  const before = 'content:"";position:absolute;inset:0;background:#111';
+  for (const body of [
+    over(`<img inert src="${PICTURE}" style="${at};background:#111">`),
+    over(`<div inert style="${at};background:#111"></div>`),
+    over(`<div inert style="${at};background:#111"></div>`, '#222'),
+    over(`<div inert style="${at};background:linear-gradient(#000, #111)"></div>`),
+    over(`<div inert><div style="${at};background:#111"></div></div>`),
+    over(`<div style="${at};background:#111;${none}"></div>`),
+    over(`${layered(`.o{${none}}`)}<div class="o" style="${at};background:#111"></div>`),
+    over(`${layered(`.o::before{${none};${before}}`)}<div class="o" style="${at}"></div>`),
+    over(`<style>.o::before{${before}}</style><div inert class="o" style="${at}"></div>`),
+    // an ancestor
+    `<div style="background:#111;${none}">${button('border:1px solid #222;pointer-events:auto')}</div>`,
+    // in the opaque card of the control, or painted over a card that is not positioned
+    `<div style="position:relative;background:#fff">${over(`<div inert style="${at};background:#111"></div>`)}</div>`,
+    `<div inert style="${at};background:#111"></div><div style="background:#fff">${over('')}</div>`,
+    `<div inert style="${at};background:#111;z-index:1"></div><div style="position:relative;background:#fff">
+      ${button('position:relative;z-index:2;border:1px solid #000')}</div>`,
+  ]) {
+    expect(await measure(page, body), body).toEqual(UNREACHED);
+  }
+  // beside the control, cut off, not painted, or behind an opaque ancestor
+  const box = `<div inert style="${at};background:#111"></div>`;
+  for (const body of [
+    over(`<div inert style="${at};top:300px;background:#111"></div>`),
+    over(`<div inert style="position:relative;height:0;overflow:hidden">${box}</div>`),
+    over(`<div inert style="${at}"></div>`),
+    over(`<div inert style="${at};background:#111;visibility:hidden"></div>`),
+    over(`<div inert style="${at};background:#111;opacity:0"></div>`),
+    `${box}<div style="position:relative;background:#fff">${over('')}</div>`,
+    `<div style="position:relative;z-index:0;background:#fff">${over('')}</div>${box}`,
+  ]) {
+    expect(await measure(page, body), body).toEqual(PASSED);
+  }
+});
+
+test('what lies below a clear modal dialog is not passed', async ({ page }) => {
+  const measureOpen = async (css: string, content: string, behind: string) => {
+    await page.setContent(`<!doctype html><style>dialog{border:0;padding:40px;background:none}
+      dialog::backdrop{background:none} ${css}</style><body style="background:#fff">${behind}
+      <dialog id="top">${content}</dialog></body>`);
+    await page.evaluate(() => {
+      document.querySelector<HTMLDialogElement>('#first')?.showModal();
+      document.querySelector<HTMLDialogElement>('#top')!.showModal();
+    });
+    return page.evaluate(measureControlContrast);
+  };
+  const dark = '<div style="position:absolute;inset:0;background:#111"></div>';
+  const first = '<dialog id="first"><div style="width:300px;height:100px"></div></dialog>';
+  for (const [css, behind] of [
+    ['', dark],
+    ['#first{background:#111}', first],
+    ['#first::backdrop{background:#111}', first],
+  ]) {
+    for (const color of ['#000', '#ddd']) {
+      expect(await measureOpen(css, bordered(color), behind), css).toEqual(UNREACHED);
+    }
+    const white = `${css} #top{background:#fff}`;
+    expect(await measureOpen(white, bordered('#000'), behind), white).toEqual(PASSED);
+    expect((await measureOpen(white, bordered('#ddd'), behind)).failed, white).toHaveLength(1);
+  }
+  // a box in the dialog itself is found as always
+  const card = `<div style="background:#111">${bordered('#ddd')}</div>`;
+  expect(await measureOpen('', card, dark)).toEqual(PASSED);
+});
+
 test('an ancestor is a surface only where it lies behind the control', async ({ page }) => {
   const above = (color: string, card: string, outer = '') =>
     `<div style="padding-top:80px;${outer}"><div style="position:relative;height:60px;background:${card}">

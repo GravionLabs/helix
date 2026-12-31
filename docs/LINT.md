@@ -293,6 +293,10 @@ control and is no ancestor of it (an image, a video, a canvas, an SVG or a posit
 drawn in a `::before`, an `::after` or the `::backdrop` of a dialog behind it, and the thumb and track of an `input[type="range"]` are pseudo-elements
 that a script cannot read. A surface hides a picture only when it and the layers between are fully opaque.
 
+Hit testing finds what lies behind a control, and it passes over what is inert, lies below a modal dialog, or has
+`pointer-events: none !important` in a style attribute or a cascade layer. When something of that kind is painted and
+can lie behind the control by its box, the control is not measured, unless an opaque ancestor surely hides it.
+
 The surface is read at nine points of the control. An ancestor counts only where it lies behind the control, so a
 control that reaches over the edge of its card is compared with what is painted there. A control with different surfaces
 at these points, or with no point that can be looked at, is not measured.
