@@ -10,7 +10,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, 'release/**']
     paths:
       - 'apps/site/**'
       - 'docs/**'
@@ -61,6 +61,9 @@ jobs:
       # from projects/tokens and need nothing built.
       - name: Build the libraries
         run: pnpm build:lib
+      # The site shows the demo as it is now; the committed pictures are for the README.
+      - name: Take the pictures
+        run: pnpm demo:generate-sources && pnpm build:demo:css && node scripts/screenshots.mjs
       # Dead links in the documents fail this step.
       - name: Build the documentation site
         run: SITE_BASE="$PAGES_BASE" pnpm build:site
