@@ -69,6 +69,7 @@
 }
 
 .hx-radio:disabled {
+  border-color: var(--h-border-control-disabled);
   background: var(--h-radiobutton-disabled-background);
   cursor: default;
 }

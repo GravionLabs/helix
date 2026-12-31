@@ -106,7 +106,8 @@
 }
 
 .hx-select-button-option-checked:disabled {
-  background: var(--h-togglebutton-checked-background);
+  background: var(--h-togglebutton-checked-disabled-background);
+  color: var(--h-togglebutton-checked-disabled-color);
 }
 
 .hx-select-button-sm .hx-select-button-option {

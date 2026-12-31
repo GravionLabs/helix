@@ -25,8 +25,6 @@ change (`governance.adrPaths`), and every app looks different.
   in light (hovered `surface.500`) and in dark (hovered `surface.400`). The component tokens only refer to them.
 - They are the border of the form fields, the track of a switch that is off, the empty track and the handle of a
   slider, the group of toggle and select buttons and the border of a filled `secondary` button.
-- The chosen option of a toggle or select button is filled up to its border. The raised segment inside it was made for
-  a track without a border; inside one it looks like a patch behind the text.
 - The dark handle of a switch that is off becomes `surface.900`, so it is seen on the new track.
 - The invalid border of a field is `red.600` in light.
 - Filled buttons in light: `info`, `success` and `warn` start at `700`, `help` and `danger` at `600`.

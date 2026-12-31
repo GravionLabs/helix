@@ -41,6 +41,7 @@
 }
 
 .hx-input:disabled {
+  border-color: var(--h-border-control-disabled);
   background: var(--h-inputtext-disabled-background);
   color: var(--h-inputtext-disabled-color);
   opacity: 1;

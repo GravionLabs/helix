@@ -18,7 +18,7 @@ export const checkbox = {
     checkedBorderColor: '{primary.color}',
     checkedHoverBorderColor: '{primary.hover.color}',
     checkedFocusBorderColor: '{primary.color}',
-    checkedDisabledBorderColor: '{form.field.border.color}',
+    checkedDisabledBorderColor: '{border.control.disabled}',
     invalidBorderColor: '{form.field.invalid.border.color}',
     shadow: '{form.field.shadow}',
     focusRing: {

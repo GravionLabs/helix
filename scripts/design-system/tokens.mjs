@@ -112,6 +112,7 @@ const SURFACE_ROLES = [
   ['border-divider', 'Role: dividers inside a panel or card.'],
   ['border-control', 'Role: what makes a control recognizable (border, track); 3:1 on panel, card and overlay.'],
   ['border-control-hover', 'Role: the border or track of a hovered control.'],
+  ['border-control-disabled', 'Role: the quiet border of a disabled control; exempt from 3:1.'],
 ];
 
 /** [token name, custom property, usage] — the curated colour tokens, in display order. */

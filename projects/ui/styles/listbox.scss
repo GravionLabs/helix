@@ -115,6 +115,7 @@
 }
 
 .hx-listbox-disabled {
+  border-color: var(--h-border-control-disabled);
   background: var(--h-listbox-disabled-background);
   color: var(--h-listbox-disabled-color);
 }
