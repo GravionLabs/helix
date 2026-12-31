@@ -166,6 +166,9 @@ export function measureControlContrast() {
   // `:is` passes over a selector the browser does not know
   const TOP_LAYER = ":is(:modal, :popover-open)";
 
+  // what is painted above the page: only there a backdrop can lie behind a control
+  const ABOVE_PAGE = ":is(:modal, :popover-open, :fullscreen)";
+
   /** Whether `element` has a `::backdrop` that paints. */
   const drawsBackdrop = (element) =>
     element.matches(TOP_LAYER) &&
@@ -218,8 +221,8 @@ export function measureControlContrast() {
 
   /**
    * What is painted on the page and hit testing cannot find: the own box (`which` is empty), a pseudo-element or
-   * the backdrop of an element. What is not found only because of an open modal dialog has `byModal`: it is found
-   * for a control in the same dialog.
+   * the backdrop of an element. The backdrop of a popover is never found. What is not found only because of an
+   * open modal dialog has `byModal`: it is found for a control in the same dialog.
    */
   const findUnreachable = () => {
     const hasModal = document.querySelectorAll(MODAL).length > 0;
@@ -238,13 +241,19 @@ export function measureControlContrast() {
         if (drawsPseudo(style))
           add(which, passedOver || style.pointerEvents === "none");
       }
-      if (drawsBackdrop(element)) add("::backdrop");
+      // the browser keeps the backdrop of a popover from taking pointer events, whatever a page says
+      if (drawsBackdrop(element))
+        add("::backdrop", passedOver || !element.matches(MODAL));
     }
     return found;
   };
 
   const contains = (rect, x, y) =>
     x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom;
+
+  // the boxes that `overflow` applies to: not a row of a table, for one
+  const CLIPPING =
+    /^(block|inline-block|flow-root|list-item|(inline-)?(flex|grid)|table-cell)$/;
 
   /** Whether a scrolling or clipping box from `parent` on cuts off the point for a child with `position`. */
   const isClipped = (parent, position, x, y) => {
@@ -256,7 +265,7 @@ export function measureControlContrast() {
       if (position === "absolute" && style.position === "static") continue;
       if (
         ["hidden", "auto", "scroll"].includes(style.overflowX) &&
-        !["inline", "contents"].includes(style.display) &&
+        CLIPPING.test(style.display) &&
         !contains(node.getBoundingClientRect(), x, y)
       ) {
         return true;
@@ -267,24 +276,20 @@ export function measureControlContrast() {
     return false;
   };
 
-  /** Whether something of `findUnreachable` can be painted at the point, by the box of its element. */
+  /** Whether something of `findUnreachable` can be painted at the point. */
   const canBeAt = ({ element, which }, x, y) => {
     if (which === "::backdrop") return true;
-    const own = getComputedStyle(element);
-    const rects = [...element.getClientRects()];
+    // a script cannot read the box of a pseudo-element, and it can overflow its element or be moved out of it
     if (which) {
-      const style = getComputedStyle(element, which);
-      // a script cannot read the box of a pseudo-element: one that is moved can be anywhere
-      const isMoved =
-        style.position !== "static" ||
-        [style.transform, style.translate].some((v) => v && v !== "none");
-      if (isMoved || !rects.length)
-        return !isClipped(element, style.position, x, y);
+      const { position } = getComputedStyle(element, which);
+      return !isClipped(element, position, x, y);
     }
+    const { position } = getComputedStyle(element);
+    const rects = [...element.getClientRects()];
     return (
       rects.some((rect) => contains(rect, x, y)) &&
       (element.matches(TOP_LAYER) ||
-        !isClipped(parentOf(element), own.position, x, y))
+        !isClipped(parentOf(element), position, x, y))
     );
   };
 
@@ -299,29 +304,6 @@ export function measureControlContrast() {
       (style.transform !== "none" && style.display !== "inline")
     );
   };
-
-  /** Whether what has `style` can be painted after the content that is not positioned. */
-  const canBeLifted = (style) =>
-    style.position !== "static" ||
-    style.zIndex !== "auto" ||
-    Number(style.opacity || 1) < 1 ||
-    Object.entries({
-      transform: "none",
-      translate: "none",
-      rotate: "none",
-      scale: "none",
-      filter: "none",
-      backdropFilter: "none",
-      perspective: "none",
-      clipPath: "none",
-      maskImage: "none",
-      viewTransitionName: "none",
-      contain: "none",
-      isolation: "auto",
-      willChange: "auto",
-      mixBlendMode: "normal",
-      containerType: "normal",
-    }).some(([property, initial]) => (style[property] || initial) !== initial);
 
   /**
    * Whether `cover`, an opaque ancestor of a control, surely hides something of `findUnreachable` from it. Hit
@@ -343,17 +325,14 @@ export function measureControlContrast() {
     if (around.some(isStackingContext)) return true;
     if (around.every((node) => getComputedStyle(node).position === "static"))
       return false;
-    const lifted = branch.filter(canBeLifted);
-    if (!lifted.length) return true;
-    // both are lifted: the later one in the document is painted over the other
+    // the cover is painted in the order of the document with all that is lifted out of the flow. What comes later can
+    // be lifted too, by more properties than can be listed here, so only what comes earlier surely lies below
     const isEarlier =
       common === element
         ? which === "::before"
-        : !!(
-            element.compareDocumentPosition(cover) &
-            Node.DOCUMENT_POSITION_FOLLOWING
-          );
-    return isEarlier && !lifted.some((style) => Number(style.zIndex) > 0);
+        : element.compareDocumentPosition(cover) ===
+          Node.DOCUMENT_POSITION_FOLLOWING;
+    return isEarlier && !branch.some((style) => Number(style.zIndex) > 0);
   };
 
   /** What `read` returns while `element` is in view; the scroll positions are put back. */
@@ -398,13 +377,15 @@ export function measureControlContrast() {
 
   /** What of `findUnreachable` can lie behind `box`, wherever that is. */
   const unreachableFor = (box) => {
+    let top = box;
+    while (top && !top.matches(ABOVE_PAGE)) top = parentOf(top);
     let modal = box;
     while (modal && !modal.matches(MODAL)) modal = parentOf(modal);
     return unreachable.filter(({ element, which, byModal }) => {
       if (holds(box, element)) return false;
       if (byModal && modal && holds(modal, element)) return false;
-      // these are read from the styles of the ancestors
-      if (which === "::backdrop") return !holds(element, box);
+      // a backdrop lies above the page, and that of an ancestor is read from its styles
+      if (which === "::backdrop") return !!top && !holds(element, box);
       return which || !onCanvas(element);
     });
   };

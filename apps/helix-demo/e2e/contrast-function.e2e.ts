@@ -374,6 +374,69 @@ test('what is inert or keeps taking no pointer events behind a control is not pa
   }
 });
 
+test('a pseudo-element of an inert element can lie outside its box', async ({ page }) => {
+  const over = (pseudo: string, wrapper = '') => `<style>.o::before{content:"";width:200px;
+    height:100px;background:#111;${pseudo}}</style><div style="${wrapper}">
+    <div inert class="o" style="height:10px"></div></div>
+    ${button('position:absolute;left:20px;top:20px;border:1px solid #000')}`;
+  for (const pseudo of [
+    'display:block',
+    'float:left',
+    'display:block;margin-top:-20px',
+    'display:block;height:1px;scale:1 200',
+  ]) {
+    expect(await measure(page, over(pseudo)), pseudo).toEqual(UNREACHED);
+  }
+  // cut off before it reaches the control
+  expect(await measure(page, over('display:block', 'height:5px;overflow:hidden'))).toEqual(PASSED);
+});
+
+test('an inert element later in the document can be painted over the card of a control', async ({
+  page,
+}) => {
+  const card = (behind: string) => `<div style="position:relative;background:#fff;height:60px">
+    ${button('position:relative;z-index:2;border:1px solid #000')}</div>${behind}`;
+  const later = (style: string) =>
+    `<div inert style="margin-top:-60px;height:60px;background:#111;${style}"></div>`;
+  for (const style of [
+    'content-visibility:auto',
+    'transform-style:preserve-3d',
+    'offset-path:path("M 0 0 L 1 0")',
+    'opacity:0.99',
+  ]) {
+    expect(await measure(page, card(later(style))), style).toEqual(UNREACHED);
+  }
+  // an earlier one lies below the card
+  const earlier = '<div inert style="height:60px;margin-bottom:-60px;background:#111"></div>';
+  expect(await measure(page, earlier + card(''))).toEqual(PASSED);
+});
+
+test('a row of a table does not cut off what overflows it', async ({ page }) => {
+  const table = (row: string, cell: string) => `<table inert style="position:absolute;left:0;top:0;
+    border-spacing:0"><tr style="height:1px;${row}"><td style="padding:0;${cell}"><div style="height:1px">
+    <div style="width:200px;height:100px;background:#111"></div></div></td></tr></table>
+    ${button('position:relative;top:20px;border:1px solid #000')}`;
+  expect(await measure(page, table('overflow:hidden', ''))).toEqual(UNREACHED);
+  expect(await measure(page, table('', 'overflow:hidden'))).toEqual(PASSED);
+});
+
+test('the backdrop of a popover behind another popover is not passed', async ({ page }) => {
+  const measureOpen = async (color: string, css = '') => {
+    await page.setContent(`<!doctype html><style>[popover]{border:0;padding:40px;background:none}
+      #q{inset:auto 0 0 auto;margin:0;padding:10px} #q::backdrop{background:#111} ${css}</style><body style="background:#fff">
+      ${bordered('#000').replace('id="b"', 'id="page"')}
+      <div popover="manual" id="q"></div><div popover="manual" id="r">${bordered(color)}</div></body>`);
+    await page.evaluate(() => {
+      for (const id of ['q', 'r']) document.getElementById(id)!.showPopover();
+    });
+    return page.evaluate(measureControlContrast);
+  };
+  // the control on the page lies below the backdrop, so only the one in the popover is not measured
+  for (const color of ['#000', '#ddd']) expect(await measureOpen(color)).toEqual(UNREACHED);
+  expect(await measureOpen('#000', '#r{background:#fff}')).toEqual(PASSED);
+  expect(await measureOpen('#000', '#q::backdrop{background:none}')).toEqual(PASSED);
+});
+
 test('what lies below a clear modal dialog is not passed', async ({ page }) => {
   const measureOpen = async (css: string, content: string, behind: string) => {
     await page.setContent(`<!doctype html><style>dialog{border:0;padding:40px;background:none}

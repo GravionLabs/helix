@@ -294,8 +294,10 @@ drawn in a `::before`, an `::after` or the `::backdrop` of a dialog behind it, a
 that a script cannot read. A surface hides a picture only when it and the layers between are fully opaque.
 
 Hit testing finds what lies behind a control, and it passes over what is inert, lies below a modal dialog, or has
-`pointer-events: none !important` in a style attribute or a cascade layer. When something of that kind is painted and
-can lie behind the control by its box, the control is not measured, unless an opaque ancestor surely hides it.
+`pointer-events: none !important` in a style attribute or a cascade layer, and over the `::backdrop` of a popover. When
+something of that kind is painted and can lie behind the control, the control is not measured, unless an opaque ancestor
+surely hides it. A script cannot read where a pseudo-element lies, so one of such an element counts as behind the control
+unless a scrolling or clipping box cuts it off.
 
 The surface is read at nine points of the control. An ancestor counts only where it lies behind the control, so a
 control that reaches over the edge of its card is compared with what is painted there. A control with different surfaces
