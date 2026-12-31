@@ -43,24 +43,27 @@ The tokens are Aura's, adapted by Helix (decided in [ADR 0001](adr/0001-styling-
 
 ## Surface roles
 
-Seven roles per colour scheme in `projects/tokens/src/semantic.ts` are the only source of the surfaces
-([ADR 0004](adr/0004-surface-roles-dark-elevation-density-and-named-theme-presets.md)). Components and the shell
+Nine roles per colour scheme in `projects/tokens/src/semantic.ts` are the only source of the surfaces
+([ADR 0004](adr/0004-surface-roles-dark-elevation-density-and-named-theme-presets.md),
+[ADR 0053](adr/0053-contrast-of-the-borders-of-controls.md)). Components and the shell
 read the roles, not the scale steps:
 
-| Role (`--h-*`)    | Used for                                                     | Light         | Dark          |
-| ----------------- | ------------------------------------------------------------ | ------------- | ------------- |
-| `surface-frame`   | ground behind the shell, sidebar of the docs site            | `surface.50`  | `surface.950` |
-| `surface-panel`   | content panel, nav rail, page                                | `surface.0`   | `surface.900` |
-| `surface-card`    | cards, table head, code                                      | `surface.0`   | `surface.800` |
-| `surface-overlay` | dialog, popover, menu                                        | `surface.0`   | `surface.800` |
-| `surface-hover`   | hovered row, menu item, rail link                            | `surface.100` | `surface.700` |
-| `border-panel`    | hairline around panels and cards, `--h-content-border-color` | `surface.200` | `surface.700` |
-| `border-divider`  | lines inside a panel (table rows, dividers)                  | `surface.100` | `surface.700` |
+| Role (`--h-*`)         | Used for                                                     | Light                               | Dark                                |
+| ---------------------- | ------------------------------------------------------------ | ----------------------------------- | ----------------------------------- |
+| `surface-frame`        | ground behind the shell, sidebar of the docs site            | `surface.50`                        | `surface.950`                       |
+| `surface-panel`        | content panel, nav rail, page                                | `surface.0`                         | `surface.900`                       |
+| `surface-card`         | cards, table head, code                                      | `surface.0`                         | `surface.800`                       |
+| `surface-overlay`      | dialog, popover, menu                                        | `surface.0`                         | `surface.800`                       |
+| `surface-hover`        | hovered row, menu item, rail link                            | `surface.100`                       | `surface.700`                       |
+| `border-panel`         | hairline around panels and cards, `--h-content-border-color` | `surface.200`                       | `surface.700`                       |
+| `border-divider`       | lines inside a panel (table rows, dividers)                  | `surface.100`                       | `surface.700`                       |
+| `border-control`       | border and track of a control                                | `surface.400` 30 % in `surface.500` | `surface.400` 60 % in `surface.500` |
+| `border-control-hover` | the same, hovered                                            | `surface.500`                       | `surface.400`                       |
 
 In dark mode `surface-hover` is `surface.700`: one step lighter than a card or an overlay (`surface.800`) and two
 steps lighter than the panel (`surface.900`), so a hovered row, menu item or option shows a step on every host. It
-is the same colour as the hairline, the dividers and the other `surface.700` controls (toggle-off, progress and
-slider tracks, ...), so a divider or such a control inside a hovered row merges with it (a known trade-off, a
+is the same colour as the hairline, the dividers and the other `surface.700` parts (progress bars, ...), so a divider
+or such a part inside a hovered row merges with it (a known trade-off, a
 possible follow-up). The hard-coded 800 hovers not yet routed through `surface.hover` (text and outlined buttons,
 input number button, filled form field, toast and message close buttons) are the same follow-up. Text keeps
 4.5:1 on it. In light mode it is `surface.100` on the white panel, card and overlay.
@@ -73,6 +76,14 @@ least 4.5:1 on every surface (`scripts/tests/surface-roles.spec.ts`). The shell 
 `--helix-surface-hover`, `--helix-border` and the old `--surface-*` names are aliases of the roles, so an app that
 overrides them keeps working. The documentation site binds its `--vp-c-bg*`, `--vp-c-divider` and `--vp-c-gutter`
 to the same roles.
+
+`border-control` is what makes a control recognizable: the border of the form fields
+(`--h-form-field-border-color`, hovered `--h-form-field-hover-border-color`), the track of a switch that is off, the
+empty track and the handle of a slider, the group of toggle and select buttons and the border of a filled `secondary`
+button. It follows the surface scale and has at least 3:1 on `panel`, `card` and `overlay` in both schemes
+(`scripts/tests/control-contrast.spec.ts`). The invalid border of a field is `red.600` in light and `red.300` in
+dark. The filled buttons of a severity carry white text at 4.5:1 in light: `info`, `success` and `warn` start at
+step `700`, `help` and `danger` at step `600`; hovered and pressed are one and two steps darker.
 
 ## Type scale and spacing
 
@@ -436,12 +447,12 @@ reaches every component that refers to the token:
 /* styles.css of the app, loaded after tokens.css */
 :root:root {
   --h-button-border-radius: 999px;
-  --h-form-field-border-color: var(--h-surface-400);
+  --h-form-field-border-color: var(--h-surface-500);
 }
 
 /* only in dark mode */
 :root:root.app-dark {
-  --h-form-field-border-color: var(--h-surface-600);
+  --h-form-field-border-color: var(--h-surface-400);
 }
 ```
 

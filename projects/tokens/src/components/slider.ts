@@ -7,7 +7,7 @@ export const slider = {
     transitionDuration: '{transition.duration}',
   },
   track: {
-    background: '{content.border.color}',
+    background: '{border.control}',
     borderRadius: '{content.border.radius}',
     size: '3px',
   },
@@ -18,8 +18,8 @@ export const slider = {
     width: '20px',
     height: '20px',
     borderRadius: '50%',
-    background: '{content.border.color}',
-    hoverBackground: '{content.border.color}',
+    background: '{border.control}',
+    hoverBackground: '{border.control.hover}',
     content: {
       borderRadius: '50%',
       hoverBackground: '{content.background}',

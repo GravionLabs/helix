@@ -61,6 +61,15 @@ export function createResolver(tokens) {
       const [r, g, b] = hexToRgb(base);
       return `rgba(${r}, ${g}, ${b}, ${Number(((100 - Number(mix[2])) / 100).toFixed(2))})`;
     }
+    const blend = /^color-mix\(\s*in srgb,\s*(var\([^)]+\))\s+(\d+)%,\s*(var\([^)]+\))\s*\)$/.exec(raw);
+    if (blend) {
+      const [a, b] = [blend[1], blend[3]].map((part) => literalOf(part, scheme, depth + 1));
+      if (!a?.startsWith('#') || !b?.startsWith('#')) return null;
+      const [from, to] = [hexToRgb(a), hexToRgb(b)];
+      const share = Number(blend[2]) / 100;
+      const mixed = from.map((c, i) => Math.round(c * share + to[i] * (1 - share)));
+      return `#${mixed.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+    }
     return raw;
   };
   return { value, literal, literalOf };
@@ -82,10 +91,10 @@ const SURFACE_USAGE = {
   50: 'Chrome on light (topbar, nav, status bar) and soft blocks.',
   100: 'Hover and quiet fills on light (secondary button, row hover).',
   200: 'Dividers and card borders on light.',
-  300: 'Control borders on light.',
+  300: 'Disabled and pressed fills on light.',
   400: 'Muted text on dark; placeholders.',
   500: 'Muted text on light.',
-  600: 'Text on light; control borders on dark.',
+  600: 'Text on light; pressed fills on dark.',
   700: 'Dividers and hover on dark.',
   800: 'Cards and overlays on dark.',
   900: 'Page on dark.',
@@ -101,6 +110,8 @@ const SURFACE_ROLES = [
   ['surface-hover', 'Role: hover on rows, options and menu items, on any of the surface roles.'],
   ['border-panel', 'Role: the hairline around panels, cards and overlays.'],
   ['border-divider', 'Role: dividers inside a panel or card.'],
+  ['border-control', 'Role: what makes a control recognizable (border, track); 3:1 on panel, card and overlay.'],
+  ['border-control-hover', 'Role: the border or track of a hovered control.'],
 ];
 
 /** [token name, custom property, usage] — the curated colour tokens, in display order. */
@@ -171,7 +182,7 @@ export function buildColors(tokens) {
     // Same value in both themes: a plain string (the first theme's), the type's shorthand.
     out.push({ name, value: perTheme.dark && perTheme.dark !== perTheme.light ? perTheme : perTheme.light, usage });
   }
-  // Text on a fill below 4.5:1 stays as the preset has it (Aura's semantics), flagged in its usage note.
+  // Text on a fill below 4.5:1 is flagged in its usage note; no fill of the Helix preset is (ADR 0053).
   for (const [sev] of SEVERITIES) {
     const token = out.find((t) => t.name === `on-${sev}`);
     const ratios = SCHEMES.map((scheme) => {
