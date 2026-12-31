@@ -26,7 +26,6 @@ export default defineConfig(
       'apps/helix-demo/public/**',
       '.agents/**',
       '.claude/**',
-      '.opencode/**',
       // deliberate violations, linted by scripts/tests/lint-probe.spec.ts
       'scripts/lint/probe/**',
       // deliberate violations, linted by scripts/tests/lint-preset-template.spec.ts

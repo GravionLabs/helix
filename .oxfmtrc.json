@@ -53,7 +53,6 @@
     "CHANGELOG.md",
     // installed agent skills (`npx skills`), owned by GravionLabs/skills
     ".agents/**",
-    ".claude/skills",
-    ".opencode/**"
+    ".claude/skills"
   ]
 }
