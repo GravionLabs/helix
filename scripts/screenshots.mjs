@@ -127,8 +127,8 @@ async function shoot(browser, view, theme, file) {
     await view.run(page);
     // the demo starts light whatever the system says: the top bar switches the theme
     if (theme === 'dark') {
-      await page.locator('.layout-topbar-action:has(.pi-sun)').click();
-      await page.locator('.layout-topbar-action:has(.pi-moon)').waitFor();
+      await page.locator('hx-dark-mode-action button').click();
+      await page.locator('html.app-dark').waitFor();
       await page.evaluate(() => document.activeElement?.blur());
       await page.mouse.move(0, 0);
     }
