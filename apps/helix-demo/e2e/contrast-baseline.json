@@ -1,0 +1,538 @@
+{
+  "control #ag-N-input": {
+    "reason": "Drawn by AG Grid with the line color of the grid theme: a matter of helix-ag-grid.",
+    "found": {
+      "/ag-grid/cells": [1, 1],
+      "/ag-grid/crud": [1, 1],
+      "/ag-grid/overview": [1, 1]
+    }
+  },
+  "control #hx-accordion-header-N": {
+    "reason": "The header of an accordion panel is recognized by its title and chevron; the lines around it divide the panels.",
+    "found": {
+      "/uikit/panel": [0, 7]
+    }
+  },
+  "control a.helix-nav-rail-link.active": {
+    "reason": "The fill marks the current entry of a navigation. The entry is recognized by its icon and label, and the current one also by their color.",
+    "found": {
+      "/ag-grid/cells": [1, 1],
+      "/ag-grid/crud": [1, 1],
+      "/ag-grid/editing": [1, 1],
+      "/ag-grid/overview": [1, 1],
+      "/app/commands": [1, 1],
+      "/app/components": [1, 1],
+      "/app/editor-area": [1, 1],
+      "/app/overview": [1, 1],
+      "/app/release-notes": [1, 1],
+      "/app/settings": [1, 1],
+      "/app/settings-server": [1, 1],
+      "/app/updates": [1, 1],
+      "/charts/bar": [1, 1],
+      "/charts/line": [1, 1],
+      "/charts/pie": [1, 1],
+      "/charts/polar-area": [1, 1],
+      "/charts/radar": [1, 1],
+      "/code/changed-files": [1, 1],
+      "/code/commit-graph": [1, 1],
+      "/code/conflict-markers": [1, 1],
+      "/code/conflict-merge": [1, 1],
+      "/code/diff": [1, 1],
+      "/code/editor": [1, 1],
+      "/code/language": [1, 1],
+      "/code/overview": [1, 1],
+      "/code/review": [1, 1],
+      "/code/theme": [1, 1],
+      "/documentation": [1, 1],
+      "/flow/overview": [1, 1],
+      "/flow/pipeline": [1, 1],
+      "/pages/empty": [1, 1],
+      "/tauri/ipc": [1, 1],
+      "/uikit/button": [1, 1],
+      "/uikit/chips-input": [1, 1],
+      "/uikit/data-table": [1, 1],
+      "/uikit/dynamicform": [1, 1],
+      "/uikit/dynamicform-advanced": [1, 1],
+      "/uikit/dynamicform-json": [1, 1],
+      "/uikit/file": [1, 1],
+      "/uikit/form-patterns": [1, 1],
+      "/uikit/formlayout": [1, 1],
+      "/uikit/input": [1, 1],
+      "/uikit/list": [1, 1],
+      "/uikit/media": [1, 1],
+      "/uikit/menu": [1, 1],
+      "/uikit/message": [1, 1],
+      "/uikit/misc": [1, 1],
+      "/uikit/overlay": [1, 1],
+      "/uikit/page-parts": [1, 1],
+      "/uikit/panel": [1, 1],
+      "/uikit/tab-bar": [1, 1],
+      "/uikit/table": [1, 1],
+      "/uikit/timeline": [1, 1],
+      "/uikit/topbar": [1, 1],
+      "/uikit/tree": [1, 1]
+    }
+  },
+  "control a.hx-list-row.hx-list-row-current": {
+    "reason": "A row of a list: its text identifies it, and the faint fill or line only groups or marks it.",
+    "found": {
+      "/uikit/list": [1, 1]
+    }
+  },
+  "control a.w-full.flex.items-center": {
+    "reason": "A link of the not-found page with a line that divides it from the next one.",
+    "found": {
+      "/notfound": [3, 0]
+    }
+  },
+  "control button": {
+    "reason": "The tool buttons of the flow show an icon that identifies them; their faint border is a matter of helix-flow.",
+    "found": {
+      "/flow/overview": [6, 6]
+    }
+  },
+  "control button.cm-finding-action": {
+    "reason": "A button inside the code editor, recognized by its label. Its border is a matter of helix-code.",
+    "found": {
+      "/code/review": [2, 2]
+    }
+  },
+  "control button.cm-hx-conflict-action.cm-hx-conflict-action-both": {
+    "reason": "A button inside the code editor, recognized by its label. Its border is a matter of helix-code.",
+    "found": {
+      "/code/conflict-markers": [2, 2]
+    }
+  },
+  "control button.cm-hx-conflict-action.cm-hx-conflict-action-ours": {
+    "reason": "A button inside the code editor, recognized by its label. Its border is a matter of helix-code.",
+    "found": {
+      "/code/conflict-markers": [2, 2]
+    }
+  },
+  "control button.cm-hx-conflict-action.cm-hx-conflict-action-theirs": {
+    "reason": "A button inside the code editor, recognized by its label. Its border is a matter of helix-code.",
+    "found": {
+      "/code/conflict-markers": [2, 2]
+    }
+  },
+  "control button.cm-thread-resolve": {
+    "reason": "A button inside the code editor, recognized by its label. Its border is a matter of helix-code.",
+    "found": {
+      "/code/review": [2, 2]
+    }
+  },
+  "control button.hx-activity-bar-item.hx-activity-bar-active": {
+    "reason": "The fill marks the current entry of a navigation. The entry is recognized by its icon and label, and the current one also by their color.",
+    "found": {
+      "/app/components": [4, 4],
+      "/app/overview": [1, 1]
+    }
+  },
+  "control button.hx-galleria-nav.hx-galleria-next": {
+    "reason": "An icon on a half transparent button over the black stage beside the picture; the icon identifies it.",
+    "found": {
+      "/uikit/media": [1, 1]
+    }
+  },
+  "control button.hx-galleria-nav.hx-galleria-prev": {
+    "reason": "An icon on a half transparent button over the black stage beside the picture; the icon identifies it.",
+    "found": {
+      "/uikit/media": [1, 1]
+    }
+  },
+  "control button.hx-grouped-row.hx-list-row": {
+    "reason": "A row of a list: its text identifies it, and the faint fill or line only groups or marks it.",
+    "found": {
+      "/app/components": [1, 1]
+    }
+  },
+  "control button.hx-grouped-row.hx-list-row.hx-grouped-row-chevron": {
+    "reason": "A row of a list: its text identifies it, and the faint fill or line only groups or marks it.",
+    "found": {
+      "/app/components": [2, 2]
+    }
+  },
+  "control button.hx-list-row.hx-list-row-selected": {
+    "reason": "A row of a list: its text identifies it, and the faint fill or line only groups or marks it.",
+    "found": {
+      "/uikit/list": [2, 2]
+    }
+  },
+  "control button.hx-paginator-button.hx-paginator-page.hx-paginator-page-current": {
+    "reason": "The fill marks the current page. The page is recognized by its number.",
+    "found": {
+      "/uikit/data-table": [3, 3],
+      "/uikit/menu": [2, 2]
+    }
+  },
+  "control div.ag-wrapper.ag-picker-field-wrapper.ag-picker-collapsed": {
+    "reason": "Drawn by AG Grid with the line color of the grid theme: a matter of helix-ag-grid.",
+    "found": {
+      "/ag-grid/cells": [1, 1],
+      "/ag-grid/crud": [1, 1],
+      "/ag-grid/overview": [1, 1]
+    }
+  },
+  "control div.cm-editor": {
+    "reason": "The surface of a code editor: its text, gutter and caret show the field, and the card around it frames it.",
+    "found": {
+      "/code/conflict-markers": [1, 1],
+      "/code/editor": [1, 1],
+      "/code/theme": [1, 1]
+    }
+  },
+  "control div.cm-editor.cm-merge-a": {
+    "reason": "The surface of a code editor: its text, gutter and caret show the field, and the card around it frames it.",
+    "found": {
+      "/code/diff": [1, 1],
+      "/code/review": [1, 1]
+    }
+  },
+  "control div.cm-editor.cm-merge-b": {
+    "reason": "The surface of a code editor: its text, gutter and caret show the field, and the card around it frames it.",
+    "found": {
+      "/code/diff": [1, 1],
+      "/code/review": [2, 2]
+    }
+  },
+  "control div.p-4.flex.flex-col": {
+    "reason": "The pricing cards of the landing page are a demo of content that can be clicked; their title identifies them.",
+    "found": {
+      "/landing": [3, 3]
+    }
+  },
+  "control hx-commit-graph.hx-commit-graph": {
+    "reason": "The frame around the commit graph groups the rows; it is not the boundary of a control.",
+    "found": {
+      "/code/commit-graph": [2, 2]
+    }
+  },
+  "control textarea.cm-thread-input": {
+    "reason": "The comment field of a review thread is framed by the faint border of helix-code: a matter of that package.",
+    "found": {
+      "/code/review": [1, 1]
+    }
+  },
+  "not-measured #f-aNy-item-N": {
+    "reason": "A node of a flow lies on the SVG of the connections and the grid; its content identifies it.",
+    "found": {
+      "/flow/overview": [12, 12],
+      "/flow/pipeline": [27, 27]
+    }
+  },
+  "not-measured #hx-input-number-N": {
+    "reason": "The input lies partly on a sibling addon of its group; the group shows its border.",
+    "found": {
+      "/uikit/input": [2, 2]
+    }
+  },
+  "not-measured #vol": {
+    "reason": "A native range input: its track and thumb are pseudo-elements. The tokens of the slider are tested in scripts/tests/control-contrast.spec.ts.",
+    "found": {
+      "/uikit/input": [1, 1]
+    }
+  },
+  "not-measured button": {
+    "reason": "A tool button lies on the flow, which is drawn in SVG; its icon identifies it.",
+    "found": {
+      "/flow/pipeline": [9, 9]
+    }
+  },
+  "not-measured button.cm-review-button.cm-review-accept": {
+    "reason": "The button lies on a changed line of the code editor; its text identifies it.",
+    "found": {
+      "/code/review": [2, 2]
+    }
+  },
+  "not-measured button.cm-review-button.cm-review-reject": {
+    "reason": "The button lies on a changed line of the code editor; its text identifies it.",
+    "found": {
+      "/code/review": [2, 2]
+    }
+  },
+  "not-measured button.hx-button": {
+    "reason": "The button lies partly on a sibling of it, such as the input of its group; its text or icon identifies it.",
+    "found": {
+      "/uikit/input": [1, 1]
+    }
+  },
+  "not-measured button.hx-button.hx-button-rounded.hx-button-icon-only": {
+    "reason": "The button lies partly on a sibling of it, such as the input of its group; its text or icon identifies it.",
+    "found": {
+      "/auth/login": [1, 1],
+      "/auth/error": [1, 1],
+      "/auth/access": [1, 1]
+    }
+  },
+  "not-measured button.hx-button.hx-button-secondary.hx-button-rounded": {
+    "reason": "The button lies partly on a sibling of it, such as the input of its group; its text or icon identifies it.",
+    "found": {
+      "/auth/login": [1, 1],
+      "/auth/error": [1, 1],
+      "/auth/access": [1, 1]
+    }
+  },
+  "not-measured button.hx-button.mt-8.hx-button-rounded": {
+    "reason": "A button of the landing page on a gradient, which has no single color. Its label on its fill is what identifies it.",
+    "found": {
+      "/landing": [1, 1]
+    }
+  },
+  "not-measured button.hx-input-number-button.hx-input-number-decrement": {
+    "reason": "The spin button lies on its input, which is no ancestor of it; its icon identifies it.",
+    "found": {
+      "/uikit/input": [8, 8]
+    }
+  },
+  "not-measured button.hx-input-number-button.hx-input-number-increment": {
+    "reason": "The spin button lies on its input, which is no ancestor of it; its icon identifies it.",
+    "found": {
+      "/uikit/input": [8, 8]
+    }
+  },
+  "not-measured button.hx-tab-nav.hx-tab-nav-next": {
+    "reason": "The scroll button of a tab bar lies on the tabs; its icon identifies it.",
+    "found": {
+      "/uikit/tab-bar": [1, 1]
+    }
+  },
+  "not-measured button.hx-tab-nav.hx-tab-nav-prev": {
+    "reason": "The scroll button of a tab bar lies on the tabs; its icon identifies it.",
+    "found": {
+      "/uikit/tab-bar": [1, 1]
+    }
+  },
+  "not-measured div.hx-select-panel": {
+    "reason": "The panel of a select lies on the page behind it.",
+    "found": {
+      "open select": [1, 1]
+    }
+  },
+  "not-measured input": {
+    "reason": "A native range input: its track and thumb are pseudo-elements. The tokens of the slider are tested in scripts/tests/control-contrast.spec.ts.",
+    "found": {
+      "/code/diff": [1, 1]
+    }
+  },
+  "not-measured input.hx-slider-input": {
+    "reason": "A native range input: its track and thumb are pseudo-elements. The tokens of the slider are tested in scripts/tests/control-contrast.spec.ts.",
+    "found": {
+      "/uikit/input": [3, 3]
+    }
+  },
+  "not-measured input.hx-slider-input.hx-slider-input-end": {
+    "reason": "A native range input: its track and thumb are pseudo-elements. The tokens of the slider are tested in scripts/tests/control-contrast.spec.ts.",
+    "found": {
+      "/uikit/input": [1, 1]
+    }
+  },
+  "not-measured input.hx-slider-input.hx-slider-input-start": {
+    "reason": "A native range input: its track and thumb are pseudo-elements. The tokens of the slider are tested in scripts/tests/control-contrast.spec.ts.",
+    "found": {
+      "/uikit/input": [1, 1]
+    }
+  },
+  "text #00b8db on #ffffff": {
+    "reason": "Accent colors of the figures on the demo start page, set by demo templates, not by Helix.",
+    "found": {
+      "/": [1, 0]
+    }
+  },
+  "text #00bba7 on #ffffff": {
+    "reason": "Accent colors of the figures on the demo start page, set by demo templates, not by Helix.",
+    "found": {
+      "/": [1, 0]
+    }
+  },
+  "text #0369a1 on #a1dab6": {
+    "reason": "Text of the code editor theme (markers and highlighted changes) below 4.5:1: a matter of helix-code.",
+    "found": {
+      "/code/review": [1, 0]
+    }
+  },
+  "text #0f766e on #dbe8fc": {
+    "reason": "Text of the code editor theme (markers and highlighted changes) below 4.5:1: a matter of helix-code.",
+    "found": {
+      "/code/conflict-markers": [1, 0]
+    }
+  },
+  "text #0f766e on #f2afaf": {
+    "reason": "Text of the code editor theme (markers and highlighted changes) below 4.5:1: a matter of helix-code.",
+    "found": {
+      "/code/diff": [1, 0]
+    }
+  },
+  "text #4a7754 on #202127": {
+    "reason": "Counts and folder names of the changed files of helix-code, below 4.5:1: to be fixed in that package.",
+    "found": {
+      "/code/changed-files": [0, 6],
+      "/code/commit-graph": [0, 1]
+    }
+  },
+  "text #4a7754 on #3d3e41": {
+    "reason": "Counts and folder names of the changed files of helix-code, below 4.5:1: to be fixed in that package.",
+    "found": {
+      "/code/changed-files": [0, 1]
+    }
+  },
+  "text #4a7754 on #e2e2e3": {
+    "reason": "Counts and folder names of the changed files of helix-code, below 4.5:1: to be fixed in that package.",
+    "found": {
+      "/code/changed-files": [1, 0]
+    }
+  },
+  "text #67676c on #e2e2e3": {
+    "reason": "Counts and folder names of the changed files of helix-code, below 4.5:1: to be fixed in that package.",
+    "found": {
+      "/code/changed-files": [1, 0],
+      "/code/commit-graph": [3, 0]
+    }
+  },
+  "text #67a1c6 on #ffffff": {
+    "reason": "The label of a text button (or a grid action) in a severity color below 4.5:1: a matter of the button tokens.",
+    "found": {
+      "/uikit/button": [2, 0]
+    }
+  },
+  "text #6eacbc on #ffffff": {
+    "reason": "Text of the code editor theme (markers and highlighted changes) below 4.5:1: a matter of helix-code.",
+    "found": {
+      "/code/conflict-markers": [2, 0]
+    }
+  },
+  "text #74b881 on #f8f8f8": {
+    "reason": "The label of a text button (or a grid action) in a severity color below 4.5:1: a matter of the button tokens.",
+    "found": {
+      "/ag-grid/cells": [2, 0],
+      "/ag-grid/editing": [2, 0]
+    }
+  },
+  "text #74b881 on #ffffff": {
+    "reason": "The label of a text button (or a grid action) in a severity color below 4.5:1: a matter of the button tokens.",
+    "found": {
+      "/ag-grid/cells": [3, 0],
+      "/ag-grid/editing": [5, 0],
+      "/uikit/button": [2, 0]
+    }
+  },
+  "text #77777b on #ffffff": {
+    "reason": "The muted text of the empty file upload is just below 4.5:1: a matter of the text tokens.",
+    "found": {
+      "/uikit/file": [1, 0]
+    }
+  },
+  "text #7dd3fc on #2f6f49": {
+    "reason": "Text of the code editor theme (markers and highlighted changes) below 4.5:1: a matter of helix-code.",
+    "found": {
+      "/code/review": [0, 1]
+    }
+  },
+  "text #8a8a8e on #ffffff": {
+    "reason": "Text of the code editor theme (markers and highlighted changes) below 4.5:1: a matter of helix-code.",
+    "found": {
+      "/code/conflict-markers": [3, 0]
+    }
+  },
+  "text #984b43 on #202127": {
+    "reason": "Counts and folder names of the changed files of helix-code, below 4.5:1: to be fixed in that package.",
+    "found": {
+      "/code/changed-files": [0, 6]
+    }
+  },
+  "text #984b43 on #3d3e41": {
+    "reason": "Counts and folder names of the changed files of helix-code, below 4.5:1: to be fixed in that package.",
+    "found": {
+      "/code/changed-files": [0, 1]
+    }
+  },
+  "text #98989f on #3d3e41": {
+    "reason": "Counts and folder names of the changed files of helix-code, below 4.5:1: to be fixed in that package.",
+    "found": {
+      "/code/changed-files": [0, 1],
+      "/code/commit-graph": [0, 3]
+    }
+  },
+  "text #9973c7 on #ffffff": {
+    "reason": "The label of a text button (or a grid action) in a severity color below 4.5:1: a matter of the button tokens.",
+    "found": {
+      "/uikit/button": [2, 0]
+    }
+  },
+  "text #a25e48 on #f8eee1": {
+    "reason": "The label of a warn tag is below 4.5:1: a matter of the tag tokens, outside this check of controls.",
+    "found": {
+      "/ag-grid/crud": [2, 0],
+      "/uikit/list": [1, 0],
+      "/uikit/media": [1, 0],
+      "/uikit/misc": [3, 0]
+    }
+  },
+  "text #ad46ff on #202127": {
+    "reason": "Accent colors of the figures on the demo start page, set by demo templates, not by Helix.",
+    "found": {
+      "/": [0, 1]
+    }
+  },
+  "text #ad46ff on #ffffff": {
+    "reason": "Accent colors of the figures on the demo start page, set by demo templates, not by Helix.",
+    "found": {
+      "/": [1, 0]
+    }
+  },
+  "text #c76e67 on #f8f8f8": {
+    "reason": "The label of a text button (or a grid action) in a severity color below 4.5:1: a matter of the button tokens.",
+    "found": {
+      "/ag-grid/cells": [2, 0]
+    }
+  },
+  "text #c76e67 on #ffffff": {
+    "reason": "The label of a text button (or a grid action) in a severity color below 4.5:1: a matter of the button tokens.",
+    "found": {
+      "/ag-grid/cells": [3, 0],
+      "/uikit/button": [2, 0]
+    }
+  },
+  "text #d48c67 on #ffffff": {
+    "reason": "The label of a text button (or a grid action) in a severity color below 4.5:1: a matter of the button tokens.",
+    "found": {
+      "/app/overview": [1, 0],
+      "/uikit/button": [2, 0]
+    }
+  },
+  "text #dfdfd6 on #2f6f49": {
+    "reason": "Text of the code editor theme (markers and highlighted changes) below 4.5:1: a matter of helix-code.",
+    "found": {
+      "/code/diff": [0, 1]
+    }
+  },
+  "text #f6339a on #202127": {
+    "reason": "Accent colors of the figures on the demo start page, set by demo templates, not by Helix.",
+    "found": {
+      "/": [0, 1]
+    }
+  },
+  "text #f6339a on #ffffff": {
+    "reason": "Accent colors of the figures on the demo start page, set by demo templates, not by Helix.",
+    "found": {
+      "/": [1, 0]
+    }
+  },
+  "text #ff6900 on #ffffff": {
+    "reason": "Accent colors of the figures on the demo start page, set by demo templates, not by Helix.",
+    "found": {
+      "/": [1, 0]
+    }
+  },
+  "text #ffffff on #2b7fff": {
+    "reason": "Demo content of the landing page with Tailwind colors.",
+    "found": {
+      "/landing": [3, 3]
+    }
+  },
+  "text #ffffff on #d48c67": {
+    "reason": "The label of a warn badge is below 4.5:1: a matter of the badge tokens.",
+    "found": {
+      "/uikit/misc": [1, 0]
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # ADR 0004: Surface roles, dark elevation, density and named theme presets
 
-- Status: Accepted
+- Status: Accepted; "field borders stay a component token" superseded in part by [ADR 0053](0053-contrast-of-the-borders-of-controls.md)
 - Date: 2026-11-06
 - Accepted: 2026-11-26 (#1227)
 - Issues: #1027, #1028, #1029

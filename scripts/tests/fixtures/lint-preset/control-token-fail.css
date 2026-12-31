@@ -1,0 +1,17 @@
+:root {
+  --h-button-secondary-border-color: var(--h-primary-color);
+  --h-button-outlined-secondary-border-color: var(--h-primary-color);
+  --h-button-primary-hover-background: var(--h-primary-color);
+  --h-button-text-danger-color: var(--h-primary-color);
+  --h-form-field-border-color: var(--h-primary-color);
+  --h-form-field-disabled-color: var(--h-primary-color);
+  --h-inputtext-focus-border-color: var(--h-primary-color);
+  --h-select-placeholder-color: var(--h-primary-color);
+  --h-multiselect-overlay-background: var(--h-primary-color);
+  --h-checkbox-checked-background: var(--h-primary-color);
+  --h-radiobutton-icon-checked-color: var(--h-primary-color);
+  --h-toggleswitch-checked-hover-background: var(--h-primary-color);
+  --h-slider-range-background: var(--h-primary-color);
+  --h-togglebutton-hover-color: var(--h-primary-color);
+  --h-selectbutton-invalid-border-color: var(--h-primary-color);
+}

@@ -178,6 +178,9 @@ export const semantic = {
       border: {
         panel: '{surface.200}',
         divider: '{surface.100}',
+        // what makes a control recognizable: 3:1 on panel, card and overlay with every surface scale (ADR 0053)
+        control: 'color-mix(in srgb, {surface.400} 30%, {surface.500})',
+        controlHover: '{surface.500}',
       },
       primary: {
         color: '{primary.600}',
@@ -205,10 +208,10 @@ export const semantic = {
         filledBackground: '{surface.50}',
         filledHoverBackground: '{surface.50}',
         filledFocusBackground: '{surface.50}',
-        borderColor: '{surface.300}',
-        hoverBorderColor: '{surface.400}',
+        borderColor: '{border.control}',
+        hoverBorderColor: '{border.control.hover}',
         focusBorderColor: '{primary.color}',
-        invalidBorderColor: '{red.400}',
+        invalidBorderColor: '{red.600}',
         color: '{surface.600}',
         disabledColor: '{surface.500}',
         placeholderColor: '{surface.500}',
@@ -316,6 +319,8 @@ export const semantic = {
       border: {
         panel: '{surface.700}',
         divider: '{surface.700}',
+        control: 'color-mix(in srgb, {surface.400} 60%, {surface.500})',
+        controlHover: '{surface.400}',
       },
       primary: {
         color: '{primary.400}',
@@ -343,8 +348,8 @@ export const semantic = {
         filledBackground: '{surface.800}',
         filledHoverBackground: '{surface.800}',
         filledFocusBackground: '{surface.800}',
-        borderColor: '{surface.600}',
-        hoverBorderColor: '{surface.500}',
+        borderColor: '{border.control}',
+        hoverBorderColor: '{border.control.hover}',
         focusBorderColor: '{primary.color}',
         invalidBorderColor: '{red.300}',
         color: '{text.color}',

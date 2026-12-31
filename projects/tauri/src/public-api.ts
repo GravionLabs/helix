@@ -27,6 +27,7 @@ export {
   type HxIpcRegistryChannel,
 } from './lib/ipc/registry';
 export * from './lib/platform';
+export * from './lib/release-notes-backend';
 export * from './lib/storage-backend';
 export * from './lib/update-backend';
 export * from './lib/version';

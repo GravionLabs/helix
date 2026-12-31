@@ -1,5 +1,5 @@
-// The Stylelint config of the Helix lint preset (ADR 0008, ADR 0009): colors and font sizes come from the tokens, and
-// app styles do not select a raw form control by its type.
+// The Stylelint config of the Helix lint preset (ADR 0008, ADR 0009): colors and font sizes come from the tokens,
+// app styles do not select a raw form control by its type and do not set the colors of a Helix control.
 // No `extends` and no formatting rules: an app adds the preset next to its own base config.
 import { assertAllowEntry } from './allow.mjs';
 import { HELIX_CONTROLS } from './rules/no-raw-control.mjs';
@@ -35,6 +35,52 @@ function controlMessage(selector) {
   return `Raw \`${element}\` type selector in "${selector}": use ${primitives.join(' or ')} instead of styling the raw control.`;
 }
 
+/**
+ * The token groups of the controls: `--h-<group>-*`. Every component of projects/tokens that is a control, and the
+ * `form-field` roles of the fields (scripts/tests/lint-preset-stylelint.spec.ts compares the list with the tokens).
+ */
+export const CONTROL_TOKEN_GROUPS = [
+  'autocomplete',
+  'button',
+  'cascadeselect',
+  'checkbox',
+  'colorpicker',
+  'datepicker',
+  'floatlabel',
+  'form-field',
+  'iconfield',
+  'iftalabel',
+  'inputchips',
+  'inputgroup',
+  'inputnumber',
+  'inputotp',
+  'inputtext',
+  'knob',
+  'listbox',
+  'multiselect',
+  'password',
+  'radiobutton',
+  'rating',
+  'select',
+  'selectbutton',
+  'slider',
+  'speeddial',
+  'splitbutton',
+  'textarea',
+  'togglebutton',
+  'toggleswitch',
+  'treeselect',
+];
+
+/** A token of a control that sets a background, a border color or a text color, in any state. */
+const CONTROL_COLOR = new RegExp(
+  `^--h-(?:${CONTROL_TOKEN_GROUPS.join('|')})-(?:[a-z0-9-]+-)?(?:background|color)$`,
+);
+
+function controlColorMessage(token) {
+  return `"${token}" sets the color of a control, so a fix of Helix does not reach it: leave the color to Helix, set the role of the theme (--h-primary-*, --h-surface-*, --h-content-*, --h-text-*, --h-border-control), or add a \`helixAllow\` entry with a reason.`;
+}
+
 /** @type {import('stylelint').Config} */
 export default {
   rules: {
@@ -43,6 +89,8 @@ export default {
     'declaration-property-value-allowed-list': { 'font-size': FONT_SIZES },
     // Stylelint has no list rule for type selectors, so a pattern over each selector of a list
     'selector-disallowed-list': [[CONTROL_SELECTOR], { splitList: true, message: controlMessage }],
+    // also reports custom properties, so no plugin is needed
+    'property-disallowed-list': [[CONTROL_COLOR], { message: controlColorMessage }],
   },
 };
 

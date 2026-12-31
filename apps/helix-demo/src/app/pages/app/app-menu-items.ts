@@ -13,4 +13,5 @@ export const APP_MENU_ITEMS: HxRouteMenuItem[] = [
   { label: 'Settings', icon: 'pi pi-fw pi-cog', path: 'settings' },
   { label: 'Settings from a server', icon: 'pi pi-fw pi-server', path: 'settings-server' },
   { label: 'Updates', icon: 'pi pi-fw pi-sync', path: 'updates' },
+  { label: 'Release notes', icon: 'pi pi-fw pi-megaphone', path: 'release-notes' },
 ];

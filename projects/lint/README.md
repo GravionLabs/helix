@@ -6,6 +6,9 @@ The lint preset of Helix: a Stylelint config and an ESLint flat config that enfo
 - `@gravionlabs/helix-lint/stylelint`: the Stylelint config.
 - `@gravionlabs/helix-lint/eslint`: the ESLint flat config.
 - `@gravionlabs/helix-lint/tauri`: `checkTauriConfig`, the Tauri config check (no peer dependency).
+- `@gravionlabs/helix-lint/contrast`: `measureControlContrast`, which runs in a page and returns the controls below 3:1;
+  see [Contrast of controls](https://github.com/GravionLabs/helix/blob/main/docs/LINT.md#contrast-of-controls) (no peer
+  dependency).
 
 `stylelint`, `eslint` and `@angular-eslint/template-parser` are peer dependencies.
 
@@ -31,6 +34,7 @@ eslint "**/*.html"
 | `function-disallowed-list`                | no `rgb()`, `rgba()`, `hsl()` or `hsla()`                   |
 | `declaration-property-value-allowed-list` | `font-size` only from the type scale, a keyword or a `calc` |
 | `selector-disallowed-list`                | no `button`, `input`, `select`, `textarea`, `progress`      |
+| `property-disallowed-list`                | no color token of a control, such as a button's border      |
 
 Allowed as `font-size`: `var(--h-font-size-*)`, `inherit`, `initial`, `unset`, `revert`, `smaller`, `larger`, and
 `calc()` or `clamp()` over `--h-font-size-*` tokens and unitless numbers. Every other `var()`, component tokens
@@ -39,20 +43,25 @@ included, is reported.
 A raw control type selector (`button`, `.x button`) is reported; the message names the Helix primitive to use. An app
 can remove its local rule for these selectors; a local `selector-disallowed-list` would replace the preset's.
 
+A declaration of a background, border color or text color token of a control (`--h-button-*`, `--h-form-field-*`, …)
+is reported: see
+[Colors of a control](https://github.com/GravionLabs/helix/blob/main/docs/LINT.md#colors-of-a-control). A local
+`property-disallowed-list` would replace the preset's.
+
 The preset sets no `extends` and no formatting rules; add it next to your base config. `helixAllow` writes an
 exception as an `overrides` entry. It throws without `files`, `rules` or a `reason`.
 
 ```js
 // stylelint.config.mjs
-import { helixAllow } from '@gravionlabs/helix-lint/stylelint';
+import { helixAllow } from "@gravionlabs/helix-lint/stylelint";
 
 export default {
-  extends: ['stylelint-config-standard-scss', '@gravionlabs/helix-lint/stylelint'],
+  extends: ["stylelint-config-standard-scss", "@gravionlabs/helix-lint/stylelint"],
   overrides: [
     helixAllow({
-      files: ['src/app/legacy/**'],
-      rules: ['declaration-property-value-allowed-list'],
-      reason: 'Off-scale sizes until the legacy screens move to the type scale',
+      files: ["src/app/legacy/**"],
+      rules: ["declaration-property-value-allowed-list"],
+      reason: "Off-scale sizes until the legacy screens move to the type scale",
     }),
   ],
 };
@@ -82,15 +91,15 @@ Reported even with a Helix directive: `<input type="number">` (use `hx-input-num
 
 ```js
 // eslint.config.mjs
-import helix, { helixAllow } from '@gravionlabs/helix-lint/eslint';
-import { defineConfig } from 'eslint/config';
+import helix, { helixAllow } from "@gravionlabs/helix-lint/eslint";
+import { defineConfig } from "eslint/config";
 
 export default defineConfig(
   helix,
   helixAllow({
-    files: ['src/app/legacy/**'],
-    rules: ['helix/no-raw-control'],
-    reason: 'Native file input until the upload screen moves to hx-file-upload',
+    files: ["src/app/legacy/**"],
+    rules: ["helix/no-raw-control"],
+    reason: "Native file input until the upload screen moves to hx-file-upload",
   }),
 );
 ```

@@ -21,11 +21,11 @@ A deviation needs a reason in the PR. Names are those of `@gravionlabs/helix-ui`
 | Border                 | `--h-border-panel` around, `--h-border-divider` inside                              |
 | Text, muted text       | `--h-text-color`, `--h-text-muted-color`                                            |
 | Primary action, danger | `hx-button` (default severity), `severity="danger"`                                 |
-| Focus                  | `--h-focus-ring-*`                                                                  |
+| Focus                  | `--h-focus-ring-*`, marks focus only                                                |
 
 - Text on a surface role is `--h-text-color` or `--h-text-muted-color` (at least 4.5:1 on each of them).
+- What makes a control recognizable has at least 3:1; an app does not set the colors of a control.
 - A view or dialog has at most one filled primary `hx-button`; `danger` is for destructive actions, never for Cancel.
-- The focus ring tokens mark focus only.
 - A status is never color alone: an `hx-tag` has a text, an `hx-message` keeps its icon and a text.
 - Read [color.md](color.md) when you set a color in app CSS, show a status or pick a `severity`.
 
@@ -85,8 +85,8 @@ A deviation needs a reason in the PR. Names are those of `@gravionlabs/helix-ui`
 
 ## Enforcement
 
-- [`@gravionlabs/helix-lint`](../LINT.md) blocks in CI: Stylelint (no hex or raw color functions, font sizes from the
-  scale, no raw control type selectors) and the template rules `helix/*` ([what they report](../LINT.md#eslint)).
+- [`@gravionlabs/helix-lint`](../LINT.md) blocks in CI: Stylelint (no hex or raw color, font sizes from the scale, no
+  raw control selectors, no control colors: `property-disallowed-list`) and `helix/*` ([reports](../LINT.md#eslint)).
 - Every exception is a `helixAllow` entry with a reason; new rules: [allowlist phase](../LINT.md#adopting-the-preset-in-an-app).
 - What lint cannot check is reviewed; a review finding blocks only when an acceptance criterion names it.
 - Read [ux-review-rubric.md](ux-review-rubric.md) when you review a UI change: its questions and fixed output.
