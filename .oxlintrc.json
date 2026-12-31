@@ -26,8 +26,7 @@
     "**/public",
     // installed agent skills (`npx skills`), owned by GravionLabs/skills
     ".agents/**",
-    ".claude/**",
-    ".opencode/**"
+    ".claude/**"
   ],
   "rules": {
     // Biome recommended
