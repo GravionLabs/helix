@@ -1,0 +1,96 @@
+/*
+ * The dialog stays inside the window: the element between the pane and the box of a service dialog does not hand on
+ * the height of the pane. Only the text scrolls (`.hx-dialog-content`); the title and the buttons stay. The `vh` line
+ * is the fallback for a browser without dvh.
+ */
+.hx-release-notes-panel .hx-dialog {
+  max-height: calc(100vh - 2rem);
+}
+
+@supports (height: 100dvh) {
+  .hx-release-notes-panel .hx-dialog {
+    max-height: calc(100dvh - 2rem);
+  }
+}
+
+.hx-release-notes-state {
+  margin: 0;
+}
+
+.hx-release-notes {
+  overflow-wrap: anywhere;
+}
+
+.hx-release-notes:focus-visible {
+  outline: var(--h-focus-ring-width) var(--h-focus-ring-style) var(--h-focus-ring-color);
+  outline-offset: var(--h-focus-ring-offset);
+}
+
+.hx-release-notes section + section {
+  margin-block-start: 1.5rem;
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid var(--h-content-border-color);
+}
+
+.hx-release-notes-version {
+  margin: 0 0 0.5rem;
+  font-size: var(--h-font-size-lg);
+  font-weight: 600;
+}
+
+.hx-release-notes-text :is(h1, h2, h3, h4, h5, h6) {
+  margin: 1rem 0 0.5rem;
+  font-size: var(--h-font-size-md);
+  font-weight: 600;
+}
+
+.hx-release-notes-text :is(p, ul, ol, dl, pre, blockquote, table, details) {
+  margin: 0 0 0.75rem;
+}
+
+/* A CSS reset of the app may have removed the markers. */
+.hx-release-notes-text :is(ul, ol) {
+  padding-inline-start: 1.5rem;
+}
+
+.hx-release-notes-text ul {
+  list-style: disc;
+}
+
+.hx-release-notes-text ol {
+  list-style: decimal;
+}
+
+.hx-release-notes-text a {
+  color: var(--h-primary-color);
+  text-decoration: underline;
+}
+
+.hx-release-notes-text img {
+  max-width: 100%;
+  height: auto;
+}
+
+.hx-release-notes-text pre {
+  overflow-x: auto;
+  padding: 0.75rem;
+  border: 1px solid var(--h-content-border-color);
+  border-radius: 6px;
+}
+
+.hx-release-notes-text table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.hx-release-notes-text :is(th, td) {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--h-content-border-color);
+}
+
+.hx-release-notes-text blockquote {
+  padding-inline-start: 0.75rem;
+  border-inline-start: 3px solid var(--h-content-border-color);
+  color: var(--h-text-muted-color);
+}

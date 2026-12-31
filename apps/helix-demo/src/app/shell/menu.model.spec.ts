@@ -235,6 +235,7 @@ describe('DEMO_MENU_MODEL app group', () => {
       ['Settings', ['/app/settings']],
       ['Settings from a server', ['/app/settings-server']],
       ['Updates', ['/app/updates']],
+      ['Release notes', ['/app/release-notes']],
     ]);
   });
 });
