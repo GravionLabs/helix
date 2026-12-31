@@ -181,6 +181,7 @@ export const semantic = {
         // what makes a control recognizable: 3:1 on panel, card and overlay with every surface scale (ADR 0053)
         control: 'color-mix(in srgb, {surface.400} 30%, {surface.500})',
         controlHover: '{surface.500}',
+        controlDisabled: '{surface.300}',
       },
       primary: {
         color: '{primary.600}',
@@ -321,6 +322,7 @@ export const semantic = {
         divider: '{surface.700}',
         control: 'color-mix(in srgb, {surface.400} 60%, {surface.500})',
         controlHover: '{surface.400}',
+        controlDisabled: '{surface.600}',
       },
       primary: {
         color: '{primary.400}',

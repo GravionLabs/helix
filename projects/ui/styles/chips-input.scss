@@ -106,6 +106,7 @@
 }
 
 .hx-chips-input-disabled .hx-chips-input-box {
+  border-color: var(--h-border-control-disabled);
   background: var(--h-inputtext-disabled-background);
   color: var(--h-inputtext-disabled-color);
   cursor: default;

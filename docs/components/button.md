@@ -37,6 +37,7 @@ Behaviour:
 - The border of an `outlined` button is what marks it as a control, so it is at least 3:1 (WCAG 2.2, 1.4.11) on the
   panel, card and overlay surfaces, in light and dark, for every severity and primary color. A theme that overrides
   `--h-button-outlined-*-border-color`, the primary scale or the surfaces keeps that contrast itself.
+  Its text has 4.5:1 on the same surfaces.
 - Colours, radius, padding and the focus ring come from the `--h-button-*` tokens of the preset, in light and
   dark; override a token in your own preset, not the CSS.
 

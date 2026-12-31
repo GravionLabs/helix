@@ -144,13 +144,16 @@
 }
 
 .hx-auto-complete-disabled .hx-auto-complete-field {
+  border-color: var(--h-border-control-disabled);
   background: var(--h-autocomplete-disabled-background);
   color: var(--h-autocomplete-disabled-color);
 }
 
 .hx-auto-complete-disabled .hx-auto-complete-dropdown {
+  border-color: var(--h-border-control-disabled);
+  background: var(--h-autocomplete-disabled-background);
+  color: var(--h-autocomplete-disabled-color);
   cursor: default;
-  opacity: 0.6;
 }
 
 .hx-auto-complete-sm .hx-auto-complete-field {

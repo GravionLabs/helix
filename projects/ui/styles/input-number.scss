@@ -53,8 +53,9 @@
 }
 
 .hx-input-number-button:disabled {
+  border-color: var(--h-border-control-disabled);
+  color: var(--h-form-field-disabled-color);
   cursor: default;
-  opacity: 0.6;
 }
 
 /* stacked: one column of two buttons on the end edge, inside the field's border */
