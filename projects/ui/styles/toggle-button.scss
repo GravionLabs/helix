@@ -1,6 +1,6 @@
 /*
  * ToggleButton: `<hx-toggle-button>`. One segment like a SelectButton option, from the `--h-togglebutton-*`
- * tokens: a bordered button, the checked state is the raised segment.
+ * tokens: a bordered button, the checked state fills the button.
  */
 .hx-toggle-button {
   display: inline-flex;
@@ -60,7 +60,7 @@
   height: 1em;
 }
 
-.hx-toggle-button-control:not(:disabled):hover {
+.hx-toggle-button:not(.hx-toggle-button-checked) .hx-toggle-button-control:not(:disabled):hover {
   background: var(--h-togglebutton-hover-background);
   color: var(--h-togglebutton-hover-color);
 }
@@ -96,6 +96,10 @@
   border-color: var(--h-togglebutton-disabled-border-color);
   color: var(--h-togglebutton-disabled-color);
   cursor: default;
+}
+
+.hx-toggle-button-checked .hx-toggle-button-control:disabled {
+  background: var(--h-togglebutton-checked-background);
 }
 
 .hx-toggle-button-control:disabled .hx-toggle-button-icon {

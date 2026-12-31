@@ -38,9 +38,16 @@
   box-shadow: var(--h-splitbutton-raised-shadow);
 }
 
-/* an outlined pair shares one border line instead of drawing two */
-.hx-split-button-outlined .hx-split-button-menu {
+/* a pair with a visible border shares one border line instead of drawing two */
+.hx-split-button-outlined .hx-split-button-menu,
+.hx-split-button-menu.hx-button-secondary {
   margin-inline-start: -1px;
+}
+
+/* the hovered or focused button shows its whole border above its neighbour */
+.hx-split-button-main:hover,
+.hx-split-button-main:focus-visible {
+  z-index: 1;
 }
 
 .hx-split-button-chevron {

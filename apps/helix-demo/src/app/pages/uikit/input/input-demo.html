@@ -23,10 +23,24 @@
         <div class="card flex flex-col gap-3 h-full">
           <h2 class="demo-title">InputText</h2>
           <div class="flex flex-col md:flex-row gap-3">
-            <input hx-input type="text" placeholder="Default" aria-label="Default" />
-            <input hx-input type="text" placeholder="Disabled" aria-label="Disabled" disabled />
             <input
               hx-input
+              class="min-w-0"
+              type="text"
+              placeholder="Default"
+              aria-label="Default"
+            />
+            <input
+              hx-input
+              class="min-w-0"
+              type="text"
+              placeholder="Disabled"
+              aria-label="Disabled"
+              disabled
+            />
+            <input
+              hx-input
+              class="min-w-0"
               type="text"
               placeholder="Invalid"
               aria-label="Invalid"
