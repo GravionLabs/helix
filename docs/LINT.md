@@ -1,7 +1,7 @@
 # Helix lint preset (`@gravionlabs/helix-lint`)
 
 The lint preset enforces the part of the [UX rules](styleguide/ux-rules.md) a linter can check: colors and font sizes come from
-the tokens, app styles do not select a raw control by its type, a raw control in a template needs its Helix
+the tokens, app styles do not select a raw control by its type and do not set the colors of a control, a raw control in a template needs its Helix
 directive or component, a form with fields has `hxForm`, and an `hx-button` has the look of its job. It is a Stylelint config and an ESLint flat config, and a command that checks a Tauri config ([ADR 0009](adr/0009-type-scale-spacing-form-field-list-row-and-lint-preset.md)). Helix lints
 itself with it.
 
@@ -41,7 +41,7 @@ Both commands lint every matching file, so leave build output out: `ignoreFiles`
 
 ## Stylelint
 
-The preset sets four rules, no `extends` and no formatting rules; add it next to your base config. SCSS needs a base
+The preset sets five rules, no `extends` and no formatting rules; add it next to your base config. SCSS needs a base
 config that parses it, such as `stylelint-config-standard-scss` (install it separately).
 
 ```js
@@ -58,6 +58,7 @@ export default {
 | `function-disallowed-list`                | no `rgb()`, `rgba()`, `hsl()` or `hsla()`                   |
 | `declaration-property-value-allowed-list` | `font-size` only from the type scale, a keyword or a `calc` |
 | `selector-disallowed-list`                | no `button`, `input`, `select`, `textarea`, `progress`      |
+| `property-disallowed-list`                | no color token of a control                                 |
 
 Allowed as `font-size`: `var(--h-font-size-*)`, `inherit`, `initial`, `unset`, `revert`, `smaller`, `larger`, and
 `calc()` or `clamp()` over `--h-font-size-*` tokens and unitless numbers. Everything else is reported: `px`, `rem` and
@@ -69,6 +70,32 @@ Allowed as `font-size`: `var(--h-font-size-*)`, `inherit`, `initial`, `unset`, `
 remove its local rule after the update: a local value of `selector-disallowed-list` replaces the preset's pattern and
 message, so an app that disallows other selectors with it loses this check there. A library that styles the controls it
 renders turns the rule off for those files with [`helixAllow`](#allowlist).
+
+### Colors of a control
+
+`property-disallowed-list` reports a declaration of a component token of a control that sets a background, a border
+color or a text color (also an icon or focus ring color), in every state: `--h-button-secondary-border-color`,
+`--h-checkbox-checked-background`. An app that sets one covers the color of Helix, so a later fix, for example of the
+contrast, has no effect there. The controls are the buttons (also split, speed dial, toggle and select buttons), the
+fields (text, textarea, number, password, one-time code, chips, auto-complete, date, color, their labels, icons and
+groups), the selects and the list box, checkboxes, radios, switches, sliders, knobs, ratings and the
+`--h-form-field-*` roles.
+
+Sizes, spaces, radii, fonts and shadows of the same controls pass, such as `--h-button-sm-padding-x`, and so do the
+roles of a theme: `--h-primary-*`, `--h-surface-*`, `--h-content-*`, `--h-text-*` and `--h-border-control`.
+
+To fix a finding, remove the declaration and leave the color to Helix, or set the role of the theme. An app that has a
+reason, such as a theme of its host, names the files in a [`helixAllow`](#allowlist) entry:
+
+```js
+helixAllow({
+  files: ['src/host-theme.css'],
+  rules: ['property-disallowed-list'],
+  reason: 'The buttons follow the theme of the host window',
+});
+```
+
+An app that has its own `property-disallowed-list` replaces the one of the preset, and so loses this check there.
 
 ## ESLint
 
@@ -262,6 +289,9 @@ does not turn its CI red at once:
 An app that already uses the preset gets new errors from `helix/button-look` and `helix/one-primary-button` with the
 update. It takes the same phase: one `helixAllow` entry, with its reason, for the files it does not fix in the update,
 removed as they move to the [job table](styleguide/components.md#button-hierarchy).
+
+The same goes for `property-disallowed-list` ([Colors of a control](#colors-of-a-control)): an update can report new
+findings in the styles of an app. An entry for it turns the whole rule off for its files.
 
 The same goes for `helix/form-directive`, and for the input types and the `<fieldset>` that `helix/no-raw-control`
 [also reports](#raw-controls) now. An entry for `helix/no-raw-control` turns the whole rule off for its files, so name

@@ -447,14 +447,17 @@ reaches every component that refers to the token:
 /* styles.css of the app, loaded after tokens.css */
 :root:root {
   --h-button-border-radius: 999px;
-  --h-form-field-border-color: var(--h-surface-500);
+  --h-border-control: var(--h-surface-500);
 }
 
 /* only in dark mode */
 :root:root.app-dark {
-  --h-form-field-border-color: var(--h-surface-400);
+  --h-border-control: var(--h-surface-400);
 }
 ```
+
+Do not set the color tokens of a control, such as `--h-button-secondary-border-color`: a later fix of Helix does not
+reach them, and [the lint preset reports them](LINT.md#colors-of-a-control).
 
 ### Mapping the roles to the app's own tokens
 
@@ -471,7 +474,7 @@ one. Load a stylesheet after `tokens.css` (or `core.css`) that sets the semantic
   --h-text-muted-color: var(--ink-soft);
   --h-content-background: var(--paper);
   --h-content-border-color: var(--line);
-  --h-form-field-border-color: var(--line-strong);
+  --h-border-control: var(--line-strong);
 }
 
 /* the app's own dark rule */

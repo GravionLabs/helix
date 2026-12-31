@@ -1,0 +1,20 @@
+:root {
+  --h-button-sm-padding-x: inherit;
+  --h-button-border-radius: inherit;
+  --h-button-label-font-weight: inherit;
+  --h-button-sm-font-size: inherit;
+  --h-form-field-padding-y: inherit;
+  --h-checkbox-width: inherit;
+  --h-slider-handle-width: inherit;
+  --h-toggleswitch-gap: inherit;
+  --h-select-focus-ring-width: inherit;
+  --h-button-raised-shadow: inherit;
+  --h-primary-color: inherit;
+  --h-surface-500: inherit;
+  --h-content-background: inherit;
+  --h-content-border-color: inherit;
+  --h-text-color: inherit;
+  --h-text-muted-color: inherit;
+  --h-border-control: inherit;
+  --h-tag-primary-background: inherit;
+}
