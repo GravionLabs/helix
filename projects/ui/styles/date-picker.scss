@@ -187,7 +187,8 @@
   color: var(--h-datepicker-date-selected-color);
 }
 
-.hx-date-picker-disabled {
+/* the field has a disabled look of its own; a panel on the page is faded */
+.hx-date-picker-disabled .hx-date-picker-panel {
   opacity: 0.6;
 }
 
@@ -257,6 +258,7 @@
 }
 
 .hx-date-picker-input:disabled {
+  border-color: var(--h-border-control-disabled);
   background: var(--h-inputtext-disabled-background);
   color: var(--h-inputtext-disabled-color);
 }
@@ -286,6 +288,13 @@
   color: var(--h-datepicker-dropdown-color);
   cursor: pointer;
   outline: 0 none;
+}
+
+.hx-date-picker-trigger:disabled {
+  border-color: var(--h-border-control-disabled);
+  background: var(--h-inputtext-disabled-background);
+  color: var(--h-inputtext-disabled-color);
+  cursor: default;
 }
 
 .hx-date-picker-trigger:not(:disabled):hover {

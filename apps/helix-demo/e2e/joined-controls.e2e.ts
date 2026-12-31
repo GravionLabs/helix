@@ -47,6 +47,38 @@ for (const theme of THEMES) {
     }
   });
 
+  test(`disabled controls have one border color, ${theme}`, async ({ page }) => {
+    await open(page, '/uikit/input', theme);
+    const found = await page.evaluate(() => {
+      const probe = document.createElement('i');
+      probe.style.color = 'var(--h-border-control-disabled)';
+      document.body.append(probe);
+      const role = getComputedStyle(probe).color;
+      probe.remove();
+      const drawn = [
+        'input.hx-input:disabled',
+        '.hx-select-disabled',
+        '.hx-multi-select-disabled',
+        '.hx-date-picker-input:disabled',
+        '.hx-input-number-button:disabled',
+        'input.hx-checkbox:disabled',
+        'input.hx-radio:disabled',
+        '.hx-toggle-button-control:disabled',
+      ].map((selector) => {
+        const element = [...document.querySelectorAll(selector)].find((e) => e.checkVisibility());
+        if (!element) return `${selector}: not in the demo`;
+        // a faded ancestor changes the color that is seen
+        let opacity = 1;
+        for (let e: Element | null = element; e; e = e.parentElement) {
+          opacity *= Number(getComputedStyle(e).opacity);
+        }
+        return `${selector}: ${getComputedStyle(element).borderBottomColor}, opacity ${opacity}`;
+      });
+      return drawn.filter((line) => !line.endsWith(`: ${role}, opacity 1`));
+    });
+    expect(found).toEqual([]);
+  });
+
   test(`a chosen button is filled up to its border, ${theme}`, async ({ page }) => {
     await open(page, '/uikit/input', theme);
     for (const [button, content, checked] of [

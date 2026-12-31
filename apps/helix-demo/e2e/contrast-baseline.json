@@ -391,7 +391,7 @@
   "text #67a1c6 on #ffffff": {
     "reason": "The label of a text button (or a grid action) in a severity color below 4.5:1: a matter of the button tokens.",
     "found": {
-      "/uikit/button": [2, 0]
+      "/uikit/button": [1, 0]
     }
   },
   "text #6eacbc on #ffffff": {
@@ -412,7 +412,7 @@
     "found": {
       "/ag-grid/cells": [3, 0],
       "/ag-grid/editing": [5, 0],
-      "/uikit/button": [2, 0]
+      "/uikit/button": [1, 0]
     }
   },
   "text #77777b on #ffffff": {
@@ -455,7 +455,7 @@
   "text #9973c7 on #ffffff": {
     "reason": "The label of a text button (or a grid action) in a severity color below 4.5:1: a matter of the button tokens.",
     "found": {
-      "/uikit/button": [2, 0]
+      "/uikit/button": [1, 0]
     }
   },
   "text #a25e48 on #f8eee1": {
@@ -489,14 +489,14 @@
     "reason": "The label of a text button (or a grid action) in a severity color below 4.5:1: a matter of the button tokens.",
     "found": {
       "/ag-grid/cells": [3, 0],
-      "/uikit/button": [2, 0]
+      "/uikit/button": [1, 0]
     }
   },
   "text #d48c67 on #ffffff": {
     "reason": "The label of a text button (or a grid action) in a severity color below 4.5:1: a matter of the button tokens.",
     "found": {
       "/app/overview": [1, 0],
-      "/uikit/button": [2, 0]
+      "/uikit/button": [1, 0]
     }
   },
   "text #dfdfd6 on #2f6f49": {

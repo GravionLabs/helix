@@ -74,6 +74,7 @@
 }
 
 .hx-date-time-picker-input:disabled {
+  border-color: var(--h-border-control-disabled);
   background: var(--h-inputtext-disabled-background);
   color: var(--h-inputtext-disabled-color);
 }
@@ -96,7 +97,8 @@
   border-end-end-radius: 0;
 }
 
-.hx-date-time-picker-disabled {
+/* the field has a disabled look of its own; a panel on the page is faded */
+.hx-date-time-picker-disabled .hx-date-time-picker-panel {
   opacity: 0.6;
 }
 
@@ -114,6 +116,13 @@
   color: var(--h-datepicker-dropdown-color);
   cursor: pointer;
   outline: 0 none;
+}
+
+.hx-date-time-picker-trigger:disabled {
+  border-color: var(--h-border-control-disabled);
+  background: var(--h-inputtext-disabled-background);
+  color: var(--h-inputtext-disabled-color);
+  cursor: default;
 }
 
 .hx-date-time-picker-trigger:not(:disabled):hover {

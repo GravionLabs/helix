@@ -48,17 +48,18 @@ Nine roles per colour scheme in `projects/tokens/src/semantic.ts` are the only s
 [ADR 0053](adr/0053-contrast-of-the-borders-of-controls.md)). Components and the shell
 read the roles, not the scale steps:
 
-| Role (`--h-*`)         | Used for                                                     | Light                               | Dark                                |
-| ---------------------- | ------------------------------------------------------------ | ----------------------------------- | ----------------------------------- |
-| `surface-frame`        | ground behind the shell, sidebar of the docs site            | `surface.50`                        | `surface.950`                       |
-| `surface-panel`        | content panel, nav rail, page                                | `surface.0`                         | `surface.900`                       |
-| `surface-card`         | cards, table head, code                                      | `surface.0`                         | `surface.800`                       |
-| `surface-overlay`      | dialog, popover, menu                                        | `surface.0`                         | `surface.800`                       |
-| `surface-hover`        | hovered row, menu item, rail link                            | `surface.100`                       | `surface.700`                       |
-| `border-panel`         | hairline around panels and cards, `--h-content-border-color` | `surface.200`                       | `surface.700`                       |
-| `border-divider`       | lines inside a panel (table rows, dividers)                  | `surface.100`                       | `surface.700`                       |
-| `border-control`       | border and track of a control                                | `surface.400` 30 % in `surface.500` | `surface.400` 60 % in `surface.500` |
-| `border-control-hover` | the same, hovered                                            | `surface.500`                       | `surface.400`                       |
+| Role (`--h-*`)            | Used for                                                     | Light                               | Dark                                |
+| ------------------------- | ------------------------------------------------------------ | ----------------------------------- | ----------------------------------- |
+| `surface-frame`           | ground behind the shell, sidebar of the docs site            | `surface.50`                        | `surface.950`                       |
+| `surface-panel`           | content panel, nav rail, page                                | `surface.0`                         | `surface.900`                       |
+| `surface-card`            | cards, table head, code                                      | `surface.0`                         | `surface.800`                       |
+| `surface-overlay`         | dialog, popover, menu                                        | `surface.0`                         | `surface.800`                       |
+| `surface-hover`           | hovered row, menu item, rail link                            | `surface.100`                       | `surface.700`                       |
+| `border-panel`            | hairline around panels and cards, `--h-content-border-color` | `surface.200`                       | `surface.700`                       |
+| `border-divider`          | lines inside a panel (table rows, dividers)                  | `surface.100`                       | `surface.700`                       |
+| `border-control`          | border and track of a control                                | `surface.400` 30 % in `surface.500` | `surface.400` 60 % in `surface.500` |
+| `border-control-hover`    | the same, hovered                                            | `surface.500`                       | `surface.400`                       |
+| `border-control-disabled` | border of a disabled control                                 | `surface.300`                       | `surface.600`                       |
 
 In dark mode `surface-hover` is `surface.700`: one step lighter than a card or an overlay (`surface.800`) and two
 steps lighter than the panel (`surface.900`), so a hovered row, menu item or option shows a step on every host. It
@@ -81,7 +82,8 @@ to the same roles.
 (`--h-form-field-border-color`, hovered `--h-form-field-hover-border-color`), the track of a switch that is off, the
 empty track and the handle of a slider, the group of toggle and select buttons and the border of a filled `secondary`
 button. It follows the surface scale and has at least 3:1 on `panel`, `card` and `overlay` in both schemes
-(`scripts/tests/control-contrast.spec.ts`). The invalid border of a field is `red.600` in light and `red.300` in
+(`scripts/tests/control-contrast.spec.ts`). A disabled control is exempt and has the quiet `border-control-disabled`.
+The chosen option of a toggle or select button is filled with `--h-primary-color`. The invalid border of a field is `red.600` in light and `red.300` in
 dark. The filled buttons of a severity carry white text at 4.5:1 in light: `info`, `success` and `warn` start at
 step `700`, `help` and `danger` at step `600`; hovered and pressed are one and two steps darker.
 

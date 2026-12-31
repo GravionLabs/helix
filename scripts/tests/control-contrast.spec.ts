@@ -278,6 +278,41 @@ describe.each(['light', 'dark'] as const)('controls, %s theme', (scheme) => {
   });
 });
 
+describe.each(['light', 'dark'] as const)('chosen and outlined buttons, %s theme', (scheme) => {
+  it.each(themes)('the chosen option is told from the others, %s', (_name, theme) => {
+    const value = (name: string) => token(scheme, theme, `--h-togglebutton-${name}`);
+    const chosen = value('checked-background');
+    expect(contrast(chosen, value('background'))).toBeGreaterThanOrEqual(3);
+    expect(contrast(chosen, value('hover-background'))).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each(presets)('the text of the chosen option is 4.5:1, %s', (_name, theme) => {
+    const value = (name: string) => token(scheme, theme, `--h-togglebutton-${name}`);
+    for (const text of ['checked-color', 'icon-checked-color']) {
+      expect(contrast(value(text), value('checked-background')), text).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it.each(presets)(
+    'the text of an outlined button is 4.5:1 on every surface, %s',
+    (_name, theme) => {
+      for (const severity of Object.keys(
+        helixTokens.components.button.colorScheme.light.outlined,
+      )) {
+        const text = token(scheme, theme, `--h-button-outlined-${severity}-color`);
+        for (const surface of SURFACES) {
+          const ratio = contrast(text, token(scheme, theme, surface));
+          expect(ratio, `${severity} on ${surface}`).toBeGreaterThanOrEqual(4.5);
+        }
+        // in dark the hovered background is a see-through tint of the text color
+        if (scheme === 'dark') continue;
+        const hovered = token(scheme, theme, `--h-button-outlined-${severity}-hover-background`);
+        expect(contrast(text, hovered), `${severity}, hovered`).toBeGreaterThanOrEqual(4.5);
+      }
+    },
+  );
+});
+
 describe('controls drawn by a stylesheet of their own', () => {
   it('the side of the quick date range reads the control border', () => {
     const scss = readFileSync(

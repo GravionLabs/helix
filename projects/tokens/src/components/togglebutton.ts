@@ -9,7 +9,7 @@ export const togglebutton = {
     gap: '{space.2}',
     fontWeight: '500',
     disabledBackground: '{form.field.disabled.background}',
-    disabledBorderColor: '{form.field.disabled.background}',
+    disabledBorderColor: '{border.control.disabled}',
     disabledColor: '{form.field.disabled.color}',
     invalidBorderColor: '{form.field.invalid.border.color}',
     focusRing: {
@@ -47,13 +47,15 @@ export const togglebutton = {
     light: {
       root: {
         background: '{surface.100}',
-        checkedBackground: '{surface.0}',
+        checkedBackground: '{primary.color}',
+        checkedDisabledBackground: '{surface.400}',
+        checkedDisabledColor: '{surface.0}',
         hoverBackground: '{surface.100}',
         borderColor: '{border.control}',
         color: '{surface.500}',
         hoverColor: '{surface.700}',
-        checkedColor: '{surface.900}',
-        checkedBorderColor: '{border.control}',
+        checkedColor: '{primary.contrast.color}',
+        checkedBorderColor: '{primary.color}',
       },
       content: {
         checkedBackground: 'transparent',
@@ -61,19 +63,21 @@ export const togglebutton = {
       icon: {
         color: '{surface.500}',
         hoverColor: '{surface.700}',
-        checkedColor: '{surface.900}',
+        checkedColor: '{primary.contrast.color}',
       },
     },
     dark: {
       root: {
         background: '{surface.950}',
-        checkedBackground: '{surface.800}',
+        checkedBackground: '{primary.color}',
+        checkedDisabledBackground: '{surface.500}',
+        checkedDisabledColor: '{surface.950}',
         hoverBackground: '{surface.950}',
         borderColor: '{border.control}',
         color: '{surface.400}',
         hoverColor: '{surface.300}',
-        checkedColor: '{surface.0}',
-        checkedBorderColor: '{border.control}',
+        checkedColor: '{primary.contrast.color}',
+        checkedBorderColor: '{primary.color}',
       },
       content: {
         checkedBackground: 'transparent',
@@ -81,7 +85,7 @@ export const togglebutton = {
       icon: {
         color: '{surface.400}',
         hoverColor: '{surface.300}',
-        checkedColor: '{surface.0}',
+        checkedColor: '{primary.contrast.color}',
       },
     },
   },

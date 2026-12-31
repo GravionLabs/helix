@@ -28,7 +28,8 @@ sets, or inherits, the foreground of the same row.
 - What makes a control recognizable has at least 3:1 on `panel`, `card` and `overlay`, in both themes: the border of
   a form field, the track of a switch or slider, the group of toggle and select buttons, the border of a `secondary`
   and of an outlined [`hx-button`](../components/button.md). A control of the app reads `--h-border-control`, hovered
-  `--h-border-control-hover`. A disabled control is exempt. Lines around panels and cards and dividers are not meant.
+  `--h-border-control-hover`. A disabled control is exempt and reads
+  `--h-border-control-disabled`. Lines around panels and cards and dividers are not meant.
 - A row of [`hx-list`](../components/list-row.md) or a table paints its own hover and selection.
 - A line around a panel or card is `--h-border-panel` (`--h-content-border-color`), a line inside one
   `--h-border-divider`.

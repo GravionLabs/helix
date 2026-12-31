@@ -82,7 +82,7 @@
 }
 
 .hx-checkbox:disabled {
-  border-color: var(--h-checkbox-border-color);
+  border-color: var(--h-border-control-disabled);
   background: var(--h-checkbox-disabled-background);
   cursor: default;
 }
