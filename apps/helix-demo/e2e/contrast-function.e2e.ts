@@ -208,6 +208,122 @@ test('a picture or background in a pseudo-element behind a control is not passed
   }
 });
 
+test('a pseudo-element painted over an opaque card in its element is not hidden by it', async ({
+  page,
+}) => {
+  const inCard = (pseudo: string, card: string, inCardOnly = '') => `<style>
+    .o{position:relative} .o::${pseudo}} .card{background:#fff;padding:20px;${card}} ${inCardOnly}</style>
+    <div class="o"><div class="card">${button('position:relative;border:1px solid #000')}</div></div>`;
+  const cover = 'content:"";position:absolute;inset:0';
+  for (const pseudo of [
+    `before{${cover};background:#111`,
+    `after{${cover};background:linear-gradient(#000, #111)`,
+    `before{${cover};background:rgb(0 0 0 / 80%)`,
+  ]) {
+    expect(await measure(page, inCard(pseudo, '')), pseudo).toEqual({
+      failed: [],
+      notMeasured: [{ selector: '#b', reason: expect.stringContaining('pseudo-element') }],
+    });
+  }
+  // a clear pseudo-element of the card on top does not lift the card itself
+  const lifted = '.card::after{content:"";position:absolute;inset:0;z-index:2}';
+  const before = `before{${cover};background:#111`;
+  expect((await measure(page, inCard(before, '', lifted))).notMeasured).toHaveLength(1);
+  // a positioned card is painted over it
+  expect(await measure(page, inCard(before, 'position:relative'))).toEqual({
+    failed: [],
+    notMeasured: [],
+  });
+});
+
+test('a card below a clear pseudo-element of its own is still the surface', async ({ page }) => {
+  const card = (color: string) => `<style>.card::after{content:"";position:absolute;inset:0}</style>
+    <div class="card" style="position:relative;background:#111;padding:20px">${bordered(color)}</div>`;
+  expect(await failedOf(page, card('#222'))).toEqual(['#b']);
+  expect(await measure(page, card('#ddd'))).toEqual({ failed: [], notMeasured: [] });
+});
+
+test('the backdrop of a modal dialog behind a control is not passed', async ({ page }) => {
+  const measureOpen = async (css: string, content: string, open = 'dialog') => {
+    await page.setContent(`<!doctype html><style>dialog,[popover]{border:0;padding:40px;overflow:visible}
+      ${css}</style><body style="background:#fff"><dialog>${content}</dialog>
+      <div popover="manual">${content.replace('id="b"', 'id="p"')}</div></body>`);
+    await page.evaluate((what) => {
+      if (what.includes('dialog')) document.querySelector('dialog')!.showModal();
+      if (what.includes('popover')) document.querySelector<HTMLElement>('[popover]')!.showPopover();
+    }, open);
+    return page.evaluate(measureControlContrast);
+  };
+  const notMeasured = (selector: string) => ({
+    failed: [],
+    notMeasured: [{ selector, reason: expect.stringContaining('backdrop') }],
+  });
+  const clear = 'dialog,[popover]{background:none}';
+  const dark = 'dialog::backdrop,[popover]::backdrop{background:#111}';
+  const outside = (color: string) =>
+    button(`position:absolute;left:0;top:-60px;border:1px solid ${color}`);
+  for (const [css, content] of [
+    [clear + dark, bordered('#000')],
+    [clear + dark, bordered('#ddd')],
+    [`${dark}dialog{background:#fff;opacity:0.5}`, bordered('#000')],
+    // a close button beside the box of the dialog
+    [`${dark}dialog{background:#fff}`, outside('#000')],
+  ]) {
+    expect(await measureOpen(css, content), css).toEqual(notMeasured('#b'));
+  }
+  expect(await measureOpen(clear + dark, bordered('#000'), 'popover')).toEqual(notMeasured('#p'));
+
+  // hidden by the dialog or by a card in it, or without paint
+  const white = `${dark}dialog{background:#fff}`;
+  expect(await measureOpen(white, bordered('#000'))).toEqual({ failed: [], notMeasured: [] });
+  expect((await measureOpen(white, bordered('#ddd'))).failed).toEqual([
+    expect.objectContaining({ selector: '#b', surface: 'rgb(255, 255, 255)' }),
+  ]);
+  const card = `<div style="background:#fff">${bordered('#000')}</div>`;
+  expect(await measureOpen(clear + dark, card)).toEqual({ failed: [], notMeasured: [] });
+  const none = `${clear}dialog::backdrop{background:none}`;
+  expect(await measureOpen(none, bordered('#000'))).toEqual({ failed: [], notMeasured: [] });
+  expect((await measureOpen(none, bordered('#ddd'))).failed).toHaveLength(1);
+});
+
+test('what takes no pointer events is found under a policy that blocks style elements', async ({
+  page,
+}) => {
+  const measureStrict = async (css: string, body: string) => {
+    await page.route('http://strict.test/', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        headers: { 'content-security-policy': "style-src 'self' 'nonce-a'" },
+        body: `<!doctype html><style nonce="a">body{background:#fff}
+          button{position:absolute;left:20px;top:20px;background:none}
+          .box{position:absolute;left:0;top:0;width:200px;height:100px;background:#111}
+          ${css}</style>${body}`,
+      }),
+    );
+    await page.goto('http://strict.test/');
+    const result = await page.evaluate(measureControlContrast);
+    // nothing of the function stays on the page
+    expect(await page.evaluate(() => document.adoptedStyleSheets.length)).toBe(0);
+    await page.unroute('http://strict.test/');
+    return result;
+  };
+  const beside = '<div class="box"></div><button id="b">Run</button>';
+  const inside = '<div class="box"><button id="b">Run</button></div>';
+  for (const none of ['pointer-events:none', 'pointer-events:none!important']) {
+    expect(await measureStrict(`.box{${none}} button{border:1px solid #000}`, beside)).toEqual({
+      failed: [],
+      notMeasured: [{ selector: '#b', reason: expect.stringContaining('no ancestor') }],
+    });
+    expect(
+      (await measureStrict(`.box{${none}} button{border:1px solid #222}`, inside)).failed,
+    ).toEqual([expect.objectContaining({ selector: '#b', ratio: 1.18 })]);
+    expect(await measureStrict(`.box{${none}} button{border:1px solid #ddd}`, inside)).toEqual({
+      failed: [],
+      notMeasured: [],
+    });
+  }
+});
+
 test('an ancestor is a surface only where it lies behind the control', async ({ page }) => {
   const above = (color: string, card: string, outer = '') =>
     `<div style="padding-top:80px;${outer}"><div style="position:relative;height:60px;background:${card}">

@@ -290,7 +290,7 @@ interface ControlContrast {
 
 `notMeasured` has not passed: a background picture or gradient has no single color, neither has what lies behind a
 control and is no ancestor of it (an image, a video, a canvas, an SVG or a positioned element with a background) or is
-drawn in a `::before` or `::after` behind it, and the thumb and track of an `input[type="range"]` are pseudo-elements
+drawn in a `::before`, an `::after` or the `::backdrop` of a dialog behind it, and the thumb and track of an `input[type="range"]` are pseudo-elements
 that a script cannot read. A surface hides a picture only when it and the layers between are fully opaque.
 
 The surface is read at nine points of the control. An ancestor counts only where it lies behind the control, so a

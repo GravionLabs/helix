@@ -144,29 +144,65 @@ export function measureControlContrast() {
     );
   };
 
-  /** Whether the pseudo-element with `style` is generated and paints a picture or a background. */
-  const drawsPseudo = (style) =>
-    !["", "none", "normal"].includes(style.content) &&
+  /** Whether a pseudo-element with `style` is seen, and with a picture or a background. */
+  const drawsBox = (style) =>
     style.display !== "none" &&
     style.visibility === "visible" &&
     Number(style.opacity || 1) > 0 &&
-    (/url\(|gradient\(/.test(style.content) ||
-      hasPicture(style) ||
-      paints(style.backgroundColor));
+    (hasPicture(style) || paints(style.backgroundColor));
 
-  // marks the element whose pseudo-element alone takes pointer events while it is looked for
+  /** Whether `::before` or `::after` with `style` is generated. */
+  const isGenerated = (style) =>
+    !["", "none", "normal"].includes(style.content) && style.display !== "none";
+
+  /** Whether `::before` or `::after` with `style` is generated and paints a picture or a background. */
+  const drawsPseudo = (style) =>
+    isGenerated(style) &&
+    (drawsBox(style) ||
+      (/url\(|gradient\(/.test(style.content) &&
+        style.visibility === "visible" &&
+        Number(style.opacity || 1) > 0));
+
+  // `:is` passes over a selector the browser does not know
+  const TOP_LAYER = ":is(:modal, :popover-open)";
+
+  /** Whether `element` has a `::backdrop` that paints. */
+  const drawsBackdrop = (element) =>
+    element.matches(TOP_LAYER) &&
+    drawsBox(getComputedStyle(element, "::backdrop"));
+
+  // on the root while no pseudo-element takes pointer events, so an element is hit only at its own box
+  const BOXES = "data-helix-contrast-boxes";
+  // marks the element that takes none itself then, but its pseudo-element does
   const PROBE = "data-helix-contrast-probe";
 
-  /** Whether `::before` or `::after` of `element` paints something at the point. */
-  const pseudoPaintsAt = (element, x, y) =>
+  /** The elements whose own box is painted at the point, topmost first; `probed` stands for its `which`. */
+  const boxesAt = (x, y, probed, which) => {
+    document.documentElement.setAttribute(BOXES, "");
+    probed?.setAttribute(PROBE, which);
+    const hit = document.elementsFromPoint(x, y);
+    probed?.removeAttribute(PROBE);
+    document.documentElement.removeAttribute(BOXES);
+    return hit;
+  };
+
+  /** Whether `::before` or `::after` of `element` paints something at the point, over all `covers`. */
+  const pseudoPaintsAt = (element, x, y, covers = []) =>
     isShown(element) &&
     ["before", "after"].some((which) => {
       if (!drawsPseudo(getComputedStyle(element, `::${which}`))) return false;
-      element.setAttribute(PROBE, which);
-      const hit = document.elementsFromPoint(x, y);
-      element.removeAttribute(PROBE);
-      return hit.includes(element);
+      const hit = boxesAt(x, y, element, which);
+      const at = hit.indexOf(element);
+      // the order of painting counts: a positioned one is painted over a card in the element
+      return at >= 0 && !hit.slice(0, at).some((e) => covers.includes(e));
     });
+
+  /** Whether hit testing can find `element` where its own box is not: at a pseudo-element of it. */
+  const reachesOut = (element) =>
+    element.matches(TOP_LAYER) ||
+    ["::before", "::after"].some((which) =>
+      isGenerated(getComputedStyle(element, which)),
+    );
 
   /** What `read` returns while `element` is in view; the scroll positions are put back. */
   const inView = (element, read) => {
@@ -199,8 +235,11 @@ export function measureControlContrast() {
     return result;
   };
 
-  /** The surface behind `box` at a point, as layers, or the reason why it cannot be measured. */
-  const surfaceAt = (box, ancestors, behind, x, y) => {
+  /**
+   * The surface behind `box` at a point, as layers, or the reason why it cannot be measured. `behind` are the
+   * elements hit there below `box`, `boxes` those of them whose own box is there.
+   */
+  const surfaceAt = (ancestors, behind, boxes, x, y) => {
     const root = document.documentElement;
     const rootStyle = getComputedStyle(root);
     // the background of the root, or that of the body in its place, is painted on the whole canvas
@@ -212,17 +251,25 @@ export function measureControlContrast() {
     const pseudo = {
       reason: "a picture or background of a pseudo-element lies behind it",
     };
+    const backdrop = { reason: "the backdrop of a dialog lies behind it" };
     const layers = [];
     const covering = [];
     for (const node of ancestors) {
-      const isBehind = onCanvas(node) || behind.includes(node);
+      const isBehind = onCanvas(node) || boxes.includes(node);
       const style = getComputedStyle(node);
-      const hidden = () => covering.some((cover) => hides(cover, node));
+      const covers = covering.filter((cover) => hides(cover, node));
       // its pseudo-element can lie behind the control also where the ancestor itself does not
-      if (!hidden() && pseudoPaintsAt(node, x, y)) return pseudo;
-      if (isBehind && hasPicture(style) && !hidden())
+      if (pseudoPaintsAt(node, x, y, covers)) return pseudo;
+      if (isBehind && hasPicture(style) && !covers.length)
         return { reason: "a background picture or gradient lies behind it" };
       if (isBehind && isCover(node)) covering.push(node);
+      // the backdrop lies below the whole dialog, so the opacity of the dialog counts too
+      if (
+        drawsBackdrop(node) &&
+        !covering.some((cover) => hides(cover, parentOf(node)))
+      ) {
+        return backdrop;
+      }
       layers.unshift(
         layer(node, ...(isBehind ? [style.backgroundColor] : [])),
       );
@@ -230,7 +277,7 @@ export function measureControlContrast() {
     const inFront = [];
     for (const element of behind) {
       if (ancestors.includes(element)) {
-        if (isCover(element)) inFront.push(element);
+        if (boxes.includes(element) && isCover(element)) inFront.push(element);
         continue;
       }
       if (inFront.some((cover) => hides(cover, element))) continue;
@@ -241,6 +288,7 @@ export function measureControlContrast() {
         };
       }
       if (pseudoPaintsAt(element, x, y)) return pseudo;
+      if (drawsBackdrop(element)) return backdrop;
     }
     return { layers };
   };
@@ -251,18 +299,20 @@ export function measureControlContrast() {
       const ancestors = [];
       for (let node = parentOf(box); node; node = parentOf(node))
         ancestors.push(node);
+      const loose = ancestors.some(reachesOut);
+      const below = (stack) =>
+        stack
+          .slice(stack.indexOf(box) + 1)
+          .filter((element) => !holds(box, element));
       const { left, right, top, bottom, width, height } =
         box.getBoundingClientRect();
       let surface;
       for (const x of [left + 1, left + width / 2, right - 1]) {
         for (const y of [top + 1, top + height / 2, bottom - 1]) {
           const stack = document.elementsFromPoint(x, y);
-          const at = stack.indexOf(box);
-          if (at < 0) continue;
-          const behind = stack
-            .slice(at + 1)
-            .filter((element) => !holds(box, element));
-          const here = surfaceAt(box, ancestors, behind, x, y);
+          const boxes = loose ? boxesAt(x, y) : stack;
+          if (!stack.includes(box) || !boxes.includes(box)) continue;
+          const here = surfaceAt(ancestors, below(stack), below(boxes), x, y);
           if (!here.layers) return here;
           if (surface && !same(compose(surface.layers), compose(here.layers))) {
             return { reason: "its surface is not the same at all its points" };
@@ -389,12 +439,16 @@ export function measureControlContrast() {
   const notMeasured = [];
   const seen = new Set();
   // hit testing passes over what takes no pointer events, but that is painted too
-  const hittable = document.createElement("style");
-  hittable.textContent = `*, *::before, *::after { pointer-events: auto !important }
-    [${PROBE}], [${PROBE}] *, [${PROBE}] *::before, [${PROBE}] *::after,
-    [${PROBE}="before"]::after, [${PROBE}="after"]::before { pointer-events: none !important }
-    [${PROBE}="before"]::before, [${PROBE}="after"]::after { pointer-events: auto !important }`;
-  document.head.append(hittable);
+  // (a constructed sheet, as a policy of the page can block a style element; a layer wins over its !important)
+  const hittable = new CSSStyleSheet();
+  hittable.replaceSync(`@layer helix-contrast {
+    *, *::before, *::after, *::backdrop { pointer-events: auto !important }
+    [${BOXES}]::before, [${BOXES}]::after, [${BOXES}]::backdrop,
+    [${BOXES}] *::before, [${BOXES}] *::after, [${BOXES}] *::backdrop,
+    [${PROBE}] { pointer-events: none !important }
+    [${PROBE}="before"]::before, [${PROBE}="after"]::after { pointer-events: auto !important }
+  }`);
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, hittable];
   for (const control of document.querySelectorAll(CONTROLS)) {
     if (ITEMS.test(control.getAttribute("role") ?? "")) continue;
     if (isDisabled(control) || !isVisible(control)) continue;
@@ -424,6 +478,8 @@ export function measureControlContrast() {
       });
     }
   }
-  hittable.remove();
+  document.adoptedStyleSheets = document.adoptedStyleSheets.filter(
+    (sheet) => sheet !== hittable,
+  );
   return { failed, notMeasured };
 }
