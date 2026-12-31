@@ -67,4 +67,4 @@ body:
   - type: markdown
     attributes:
       value: |
-        Order between PBIs is a native **blocked by** link on this issue, not text. Details: `.github/ISSUE_CONVENTIONS.md` and the `github-issue` skill.
+        Order between PBIs is a native **blocked by** link on this issue, not text. Details: the `github-issue` skill.
