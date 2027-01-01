@@ -353,9 +353,29 @@
     padding-inline-start: env(safe-area-inset-left, 0);
     box-sizing: border-box;
   }
+  /*
+   * The body is the scroll area of the sheet and holds its padding: a column of a definite height, so projected
+   * content can fill it, and the bottom padding still follows content that is too tall.
+   */
+  .hx-mobile-shell-drawer .hx-dialog-content {
+    padding: 0;
+  }
   .hx-mobile-shell-drawer-body {
-    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    box-sizing: border-box;
+    overflow: auto;
+    padding: var(--h-drawer-content-padding);
     touch-action: pan-y;
+  }
+  /* Nothing is squashed to fit, not even what clips its overflow; content that fills shrinks by its own flex. */
+  :where(.hx-mobile-shell-drawer-body) > :where(*) {
+    flex-shrink: 0;
+  }
+  /* A button or link that is a direct child keeps its width, as outside the column. */
+  .hx-mobile-shell-drawer-body > :where(button, a) {
+    align-self: flex-start;
   }
   .hx-mobile-shell-drawer-body button,
   .hx-mobile-shell-drawer-body a,
@@ -390,6 +410,23 @@
   .hx-mobile-shell-drawer-active {
     font-weight: 600;
     background: var(--h-surface-frame);
+  }
+
+  /* With a grouped list the sheet is one surface with it: the safe areas of the pane too, nothing beside it. */
+  .hx-mobile-shell-drawer:has(.hx-grouped-list) {
+    background: var(--h-surface-frame);
+    box-shadow: var(--h-drawer-shadow);
+  }
+  .hx-mobile-shell-drawer:has(.hx-grouped-list) .hx-drawer {
+    background: var(--h-surface-frame);
+    box-shadow: none;
+  }
+  .hx-mobile-shell-drawer:has(.hx-grouped-list) .hx-mobile-shell-drawer-body {
+    padding-inline: 0;
+  }
+  /* The frame surface is the sheet here, so the active entry takes the card surface. */
+  .hx-mobile-shell-drawer:has(.hx-grouped-list) .hx-mobile-shell-drawer-active {
+    background: var(--h-surface-card);
   }
 
   .hx-bottom-bar {

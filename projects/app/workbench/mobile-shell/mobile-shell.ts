@@ -53,6 +53,10 @@ const DIRECTION_SLOP = 10;
  * </hx-mobile-shell>
  * ```
  *
+ * The body of the drawer is a column of the full height of the sheet: content of the `drawer` slot with
+ * `flex: 1; min-height: 0` fills what is left, so it can keep a footer at the bottom and scroll the part above
+ * it. With an `hx-grouped-list` in the drawer the sheet has the surface of the list and no padding beside it.
+ *
  * With `views` (and `platform`, default `getHxPlatform()`) the bottom bar shows the views with
  * `mobilePlacement: 'bar'` in `barOrder` and the drawer lists the others (icon and label, the active one
  * marked) above the `drawer` slot. `showView(id)` activates a view of the platform and closes the drawer;
@@ -112,6 +116,8 @@ export class HxMobileShell {
   readonly edgeSwipe = input(false, { transform: booleanAttribute });
   readonly menuLabel = input('Menu');
   readonly closeLabel = input('Close');
+  /** CSS width of the drawer; it is read when the drawer opens. */
+  readonly drawerWidth = input('min(20rem, 85vw)');
   readonly barLabel = input('Views');
 
   /** Emits the id of every tap on a bar or drawer entry, an action included. */

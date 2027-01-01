@@ -798,7 +798,7 @@ The phone layout: the same views, a different shell. A top bar with the menu but
 
 - `views` (a list of `HelixView`) and `platform` (default `getHxPlatform()`) are optional. With `views`, `showView(id)` and `selectView(id)` change nothing (no `activeId`, no `collapsed`, no `sidebarChange`) for an id that is not a view of the platform, the same rule as in `HxMobileShell`; without `views` any id is accepted. The activity bar stays a slotted component: bind `hxViewsFor(VIEWS)` to its `items`, and pass the same `VIEWS` to `HxMobileShell` as `[views]`, so one list serves both shells.
 - `HxBottomBar` (`items`, `activeId`, `label`, output `selected`) shows the first five items (`HX_BOTTOM_BAR_MAX_ITEMS`) of the list it is given (the shell hands it the bar views when `views` is used); an item has the shape of an activity bar item.
-- `HxMobileShell`: `views` (a list of `HelixView`) and `platform` (default `getHxPlatform()`), or `items`; models `activeId` and `drawerOpen`, inputs `bottomBar` (default `true`), `menuButton` (default `true`), `largeTitle` and `edgeSwipe` (default `false`), output `back`, `heading`, `menuLabel`, `closeLabel`, `barLabel`. See the slots below. With `views`, the bottom bar shows the views with `mobilePlacement: 'bar'` in `barOrder` (`hxMobileViews`, at most five) and the drawer lists the others (icon and label, the active one with `aria-current`) above the `drawer` slot; `views` wins over `items`, and a view that does not exist on the platform is in neither. `showView(id)` activates a view of the platform and closes the drawer, and does nothing for another id; without `views` it behaves like `chooseView(id)`, which delegates to it. The output `selected` emits the id of every tap on a bar or drawer entry; an entry with `kind: 'action'` never becomes the active view.
+- `HxMobileShell`: `views` (a list of `HelixView`) and `platform` (default `getHxPlatform()`), or `items`; models `activeId` and `drawerOpen`, inputs `bottomBar` (default `true`), `menuButton` (default `true`), `largeTitle` and `edgeSwipe` (default `false`), output `back`, `heading`, `menuLabel`, `closeLabel`, `barLabel`, `drawerWidth` (default `min(20rem, 85vw)`). See the slots below. With `views`, the bottom bar shows the views with `mobilePlacement: 'bar'` in `barOrder` (`hxMobileViews`, at most five) and the drawer lists the others (icon and label, the active one with `aria-current`) above the `drawer` slot; `views` wins over `items`, and a view that does not exist on the platform is in neither. `showView(id)` activates a view of the platform and closes the drawer, and does nothing for another id; without `views` it behaves like `chooseView(id)`, which delegates to it. The output `selected` emits the id of every tap on a bar or drawer entry; an entry with `kind: 'action'` never becomes the active view.
 - Slots, by the `slot` attribute:
 
   | Slot        | Place                                                                                                          |
@@ -823,6 +823,17 @@ The phone layout: the same views, a different shell. A top bar with the menu but
     <button slot="start" type="button" (click)="goBack()">Back</button>
     ...
   </hx-mobile-shell>
+  ```
+
+- `drawerWidth` is the CSS width of the drawer, read when it opens.
+- The body of the drawer is a column of the full height of the sheet, below the close button. Give the element in the `drawer` slot `flex: 1; min-height: 0` (a flex column itself), its scrolling part `flex: 1; min-height: 0; overflow: auto` and the footer follows at the bottom.
+- With an [`hx-grouped-list`](#hxgroupedlist) in the drawer, sheet and safe areas have the surface of the list and the sheet has no padding beside the content; the active entry of the view list takes the card surface. The rows are inset through the `inset` input of the list.
+
+  ```html
+  <div slot="drawer" style="display: flex; flex: 1; flex-direction: column; min-height: 0">
+    <hx-grouped-list aria-label="Menu" style="flex: 1; min-height: 0; overflow: auto">…</hx-grouped-list>
+    <footer>Signed in as Jane</footer>
+  </div>
   ```
 
 - The drawer opens with the menu button or through `drawerOpen`; it closes with a tap outside, a swipe toward its edge, Escape and after a view was chosen.
