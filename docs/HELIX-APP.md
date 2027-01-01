@@ -835,6 +835,7 @@ The phone layout: the same views, a different shell. A top bar with the menu but
     <footer>Signed in as Jane</footer>
   </div>
   ```
+
 - The drawer opens with the menu button or through `drawerOpen`; it closes with a tap outside, a swipe toward its edge, Escape and after a view was chosen.
 - Safe areas: the top bar, the bottom bar and the drawer pad with `env(safe-area-inset-*)`, the content with `env(keyboard-inset-height)`. Use `viewport-fit=cover` and `interactive-widget=resizes-content` in the viewport meta tag.
 - Pick the shell by platform, not by width: `getHxPlatform()` reads `data-platform` of the root element (`desktop`, `mobile` or `web`), `setHxPlatform()` sets it. A narrow desktop window keeps the desktop shell.
