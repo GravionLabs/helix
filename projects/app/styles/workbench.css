@@ -354,8 +354,15 @@
     box-sizing: border-box;
   }
   .hx-mobile-shell-drawer-body {
-    min-height: 100%;
+    /* A column of a definite height, so projected content can fill it; what is too tall still scrolls the sheet. */
+    display: flex;
+    flex-direction: column;
+    height: 100%;
     touch-action: pan-y;
+  }
+  /* A button or link that is a direct child keeps its width, as outside the column. */
+  .hx-mobile-shell-drawer-body > :where(button, a) {
+    align-self: flex-start;
   }
   .hx-mobile-shell-drawer-body button,
   .hx-mobile-shell-drawer-body a,
@@ -390,6 +397,23 @@
   .hx-mobile-shell-drawer-active {
     font-weight: 600;
     background: var(--h-surface-frame);
+  }
+
+  /* With a grouped list the sheet is one surface with it: the safe areas of the pane too, nothing beside it. */
+  .hx-mobile-shell-drawer:has(.hx-grouped-list) {
+    background: var(--h-surface-frame);
+    box-shadow: var(--h-drawer-shadow);
+  }
+  .hx-mobile-shell-drawer:has(.hx-grouped-list) .hx-drawer {
+    background: var(--h-surface-frame);
+    box-shadow: none;
+  }
+  .hx-mobile-shell-drawer:has(.hx-grouped-list) .hx-dialog-content {
+    padding-inline: 0;
+  }
+  /* The frame surface is the sheet here, so the active entry takes the card surface. */
+  .hx-mobile-shell-drawer:has(.hx-grouped-list) .hx-mobile-shell-drawer-active {
+    background: var(--h-surface-card);
   }
 
   .hx-bottom-bar {

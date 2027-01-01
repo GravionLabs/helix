@@ -89,6 +89,7 @@ export class DesktopComponentsDemo {
   protected readonly drawerOpen = signal(false);
   protected readonly backs = signal(0);
   protected readonly tapped = signal('');
+  protected readonly projects = ['Helix', 'Nixe', 'Partition'];
   protected readonly rows = Array.from({ length: 20 }, (_, i) => i + 1);
   protected readonly views = DEMO_VIEWS;
 

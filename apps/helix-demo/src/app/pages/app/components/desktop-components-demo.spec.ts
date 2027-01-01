@@ -47,7 +47,9 @@ describe('DesktopComponentsDemo', () => {
     const fixture = TestBed.createComponent(DesktopComponentsDemo);
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
-    const rows = root.querySelectorAll<HTMLButtonElement>('hx-grouped-list .hx-grouped-row');
+    const rows = root.querySelectorAll<HTMLButtonElement>(
+      '.grouped-list-demo hx-grouped-list .hx-grouped-row',
+    );
     expect(rows.length).toBe(4);
     rows[0].click();
     fixture.detectChanges();
@@ -100,6 +102,9 @@ describe('DesktopComponentsDemo', () => {
       text(e).trim(),
     );
     expect(drawer).toEqual(['Settings']);
+    const pane = document.querySelector('.hx-mobile-shell-drawer') as HTMLElement;
+    expect(pane.style.width).toBe('18rem');
+    expect(pane.querySelectorAll('hx-grouped-list .hx-grouped-row').length).toBe(3);
   });
 
   it('renders the mobile content of a view on the phone and the shared content on the desktop', () => {

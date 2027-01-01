@@ -223,6 +223,48 @@ describe('HxMobileShell', () => {
     expect(title?.textContent?.trim()).toBe('Settings');
   });
 
+  describe('drawer width', () => {
+    @Component({
+      imports: [HxMobileShell],
+      template: `
+        <hx-mobile-shell [drawerWidth]="width()" [(drawerOpen)]="open">
+          <p slot="drawer">Nav</p>
+        </hx-mobile-shell>
+      `,
+    })
+    class WidthHost {
+      readonly width = signal('18rem');
+      readonly open = signal(false);
+    }
+
+    const pane = () => document.querySelector<HTMLElement>('.hx-mobile-shell-drawer');
+
+    it('is min(20rem, 85vw) by default', async () => {
+      const { host, settle } = setup();
+      host.open.set(true);
+      await settle();
+      expect(pane()?.style.width).toBe('min(20rem, 85vw)');
+    });
+
+    it('takes the drawerWidth input, read when the drawer opens', async () => {
+      const fixture = TestBed.createComponent(WidthHost);
+      const settle = async () => {
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+      };
+      fixture.componentInstance.open.set(true);
+      await settle();
+      expect(pane()?.style.width).toBe('18rem');
+      fixture.componentInstance.open.set(false);
+      await settle();
+      fixture.componentInstance.width.set('100vw');
+      fixture.componentInstance.open.set(true);
+      await settle();
+      expect(pane()?.style.width).toBe('100vw');
+    });
+  });
+
   describe('without a bottom bar', () => {
     @Component({
       imports: [HxMobileShell],
