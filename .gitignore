@@ -56,8 +56,8 @@ apps/helix-demo/src/app/shell/build-info.ts
 /apps/site/.astro
 /apps/site/src/generated
 
-# Agent files: keep the installed skills and the project config (`npx skills`)
+# Agent files: keep the project config and the lessons; skills are installed on each machine
 .agents/*
-!.agents/skills/
 !.agents/config.json
 !.agents/lessons/
+.claude/skills/

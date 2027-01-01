@@ -22,12 +22,12 @@ The other commands are listed in the [README](README.md#development).
 
 ## Issues
 
-Start from an issue: bugs and planned work are described there first. [Issue conventions](.github/ISSUE_CONVENTIONS.md) explains the types, titles and labels.
+Start from an issue: bugs and planned work are described there first. The issue forms set the type, the title and the label; [Issue conventions](.github/ISSUE_CONVENTIONS.md) has what is particular to this repository.
 
 ## Branches
 
 - Create your branch from `release/next` and name it `<type>/<issue>-<slug>`, for example `fix/123-dialog-focus`. `<type>` is the Conventional Commit type.
-- Open the pull request into `release/next` and write `Closes #<issue>` in its description.
+- Open the pull request into `release/next`.
 - `main` changes only through the release pull request from `release/next`. A push to `main` publishes the packages ([Releasing](docs/RELEASING.md)).
 
 ## Commits
