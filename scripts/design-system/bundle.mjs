@@ -66,7 +66,7 @@ export const CHROME_SHEETS = {
   'web/variables': { css: webVariables },
   'web/layout': { css: () => `${BUTTON_RESET}\n${webLayoutCss()}`, tokens: ['inputtext'] },
   'app/styles': { css: () => appCss('styles.css') },
-  'app/workbench': { css: () => appCss('workbench.css') },
+  'app/workbench': { css: () => appCss('workbench.css'), tokens: ['drawer'] },
 };
 
 export async function buildBundleCss() {
